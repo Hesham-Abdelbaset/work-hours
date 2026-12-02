@@ -11,6 +11,9 @@ label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13px;
 @media(max-width:430px){.hero{padding-top:22px}.hero h1{font-size:20px}.form-grid{gap:10px}.panel{padding:14px}.tab{font-size:11px}.result strong{font-size:23px}}
 @media print{body{background:white}.hero,.tabs,.action-row,.print-btn,.record-actions,footer{display:none!important}.container{margin:0;padding:0}.page{display:none!important}#history{display:block!important}.panel,.record{box-shadow:none;break-inside:avoid}}
 
+#netHours{
+  color: #2782f4;
+}
 /* أيقونات التطبيق الملونة */
 .app-icon {
   width: 42px;
