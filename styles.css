@@ -57,3 +57,7 @@ label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13px;
   object-fit: contain;
   vertical-align: middle;
 }
+
+.result-grid img {
+  align-content: center;
+}
