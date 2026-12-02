@@ -10,22 +10,18 @@
 <script>
   const params = new URLSearchParams(window.location.search);
 
-  // إذا لم يضغط المستخدم على زر بدء التطبيق،
-  // اعرض صفحة المقدمة أولاً.
-  if (params.get("from-intro") !== "1") {
-    window.location.replace("./welcome.html");
-  } else {
-    // بعد الضغط على بدء التطبيق،
-    // تحقق من إكمال الإعدادات.
-    try {
-      if (
-        localStorage.getItem("work-hours-setup-complete-v1") !== "true"
-      ) {
-        window.location.replace("./settings.html");
-      }
-    } catch (error) {
+  // التحقق من إكمال الإعدادات أولاً
+  try {
+    if (
+      localStorage.getItem("work-hours-setup-complete-v1") !== "true"
+    ) {
       window.location.replace("./settings.html");
+    } else if (params.get("from-intro") !== "1") {
+      // عرض صفحة الترحيب عند فتح التطبيق بالطريقة المعتادة
+      window.location.replace("./welcome.html");
     }
+  } catch (error) {
+    window.location.replace("./settings.html");
   }
 </script>
 
