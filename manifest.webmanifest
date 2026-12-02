@@ -1,0 +1,20 @@
+{
+  "name": "حساب ساعات العمل",
+  "short_name": "ساعات العمل",
+  "description": "تطبيق شخصي لحساب ساعات العمل والأجر",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6fc",
+  "theme_color": "#1264e8",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

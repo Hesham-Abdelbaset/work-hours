@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1264e8">
+  <meta name="description" content="إعدادات حساب ساعات العمل">
+  <title>إعدادات حساب ساعات العمل</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .setup-wrap{max-width:560px;margin:28px auto;padding:0 16px}
+    .setup-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 8px 28px #183a7012}
+    .setup-card h2{margin:0 0 7px;font-size:21px}
+    .setup-intro{color:var(--muted);font-size:13px;line-height:1.9;margin:0 0 20px}
+    .setup-fields{display:grid;gap:16px}
+    .setup-note{font-size:11px;color:var(--muted);line-height:1.8;margin-top:14px}
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-top">
+      <div class="brand-icon">◷</div>
+      <div>
+        <h1>حساب ساعات العمل</h1>
+        <p>الإعداد الأول للتطبيق</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="setup-wrap">
+    <form id="firstSettingsForm" class="setup-card">
+      <h2>إعدادات الحساب</h2>
+      <p class="setup-intro">أدخل القيم التي تريد استخدامها في حساب ساعات عملك. يمكنك تعديلها لاحقاً من داخل التطبيق.</p>
+      <div class="setup-fields">
+        <label>سعر الساعة 
+          <input id="setupRate" type="number" min="0" step="0.01" inputmode="decimal" value="1" required>
+        </label>
+        <label>عدد ساعات العمل العادية يومياً
+          <input id="setupNormalHours" type="number" min="0.25" max="24" step="0.25" inputmode="decimal" value="8" required>
+        </label>
+        <label>معامل أجر الساعة الإضافية
+          <input id="setupOvertimeMultiplier" type="number" min="0" max="10" step="0.5" value="1" required>
+          <small class="field-help">مثال: 1 يعني أن ساعة العمل الإضافية تُحسب بسعر الساعة.</small>
+          <small class="field-help">مثال: 1.5 يعني أن ساعة العمل الإضافية تُحسب بسعر ساعة ونصف.</small>
+          <small class="field-help">مثال: 2 يعني أن ساعة العمل الإضافية تُحسب بساعتين.</small>
+        </label>
+      </div>
+      <div id="setupError" class="validation" role="alert"></div>
+      <button class="primary-btn" id="saveAndStart" type="button">حفظ الإعدادات وبدء الاستخدام</button>
+      <p class="setup-note">تُحفظ هذه الإعدادات على هذا الجهاز وفي هذا المتصفح فقط.</p>
+    </form>
+  </main>
+  <script>
+    const SETTINGS_KEY = "work-hours-settings-v1";
+    const SETUP_KEY = "work-hours-setup-complete-v1";
+    try {
+      const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
+      if (saved) {
+        document.getElementById("setupRate").value = saved.defaultRate ?? 1;
+        document.getElementById("setupNormalHours").value = saved.normalHours ?? 8;
+        document.getElementById("setupOvertimeMultiplier").value = saved.overtimeMultiplier ?? 1.5;
+      }
+    } catch (_) {}
+    function saveAndStart() {
+      const defaultRate = Number(document.getElementById("setupRate").value);
+      const normalHours = Number(document.getElementById("setupNormalHours").value);
+      const overtimeMultiplier = Number(document.getElementById("setupOvertimeMultiplier").value);
+      const error = document.getElementById("setupError");
+      error.textContent = "";
+      if (![defaultRate, normalHours, overtimeMultiplier].every(Number.isFinite) ||
+          document.getElementById("setupRate").value.trim() === "" ||
+          document.getElementById("setupNormalHours").value.trim() === "" ||
+          document.getElementById("setupOvertimeMultiplier").value.trim() === "" ||
+          defaultRate < 0 || normalHours <= 0 || normalHours > 24 ||
+          overtimeMultiplier <= 0 || overtimeMultiplier > 10) {
+        error.textContent = "يرجى إدخال قيم صحيحة في الخانات الثلاث. ساعات العمل يجب أن تكون أكبر من صفر ولا تتجاوز 24 ساعة.";
+        return;
+      }
+      try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify({defaultRate, normalHours, overtimeMultiplier}));
+        localStorage.setItem(SETUP_KEY, "true");
+        // تأكد من أن الحفظ تم قبل الانتقال.
+        if (localStorage.getItem(SETUP_KEY) !== "true") {
+          throw new Error("تعذر التحقق من حفظ الإعدادات");
+        }
+        window.location.href = new URL("index.html", window.location.href).href;
+      } catch (e) {
+        error.textContent = "تعذر حفظ الإعدادات في هذا المتصفح. تأكد من السماح بتخزين بيانات المواقع ثم حاول مرة أخرى.";
+      }
+    }
+    document.getElementById("saveAndStart").addEventListener("click", saveAndStart);
+    document.getElementById("firstSettingsForm").addEventListener("submit", function(event) {
+      event.preventDefault();
+      saveAndStart();
+    });
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
+  </script>
+</body>
+</html>
