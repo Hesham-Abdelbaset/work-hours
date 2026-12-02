@@ -34,15 +34,17 @@
       <h2>إعدادات الحساب</h2>
       <p class="setup-intro">أدخل القيم التي تريد استخدامها في حساب ساعات عملك. يمكنك تعديلها لاحقاً من داخل التطبيق.</p>
       <div class="setup-fields">
-        <label>سعر الساعة الافتراضي (درهم)
+        <label>سعر الساعة 
           <input id="setupRate" type="number" min="0" step="0.01" inputmode="decimal" value="1" required>
         </label>
         <label>عدد ساعات العمل العادية يومياً
           <input id="setupNormalHours" type="number" min="0.25" max="24" step="0.25" inputmode="decimal" value="8" required>
         </label>
         <label>معامل أجر الساعة الإضافية
-          <input id="setupOvertimeMultiplier" type="number" min="0.01" max="10" step="0.05" inputmode="decimal" value="1.5" required>
-          <small class="field-help">مثال: 1.5 يعني أن ساعة العمل الإضافية تُحسب مرة ونصف سعر الساعة.</small>
+          <input id="setupOvertimeMultiplier" type="number" min="0" max="10" step="0.5" value="1" required>
+          <small class="field-help">مثال: 1 يعني أن ساعة العمل الإضافية تُحسب بسعر الساعة.</small>
+          <small class="field-help">مثال: 1.5 يعني أن ساعة العمل الإضافية تُحسب بسعر ساعة ونصف.</small>
+          <small class="field-help">مثال: 2 يعني أن ساعة العمل الإضافية تُحسب بساعتين.</small>
         </label>
       </div>
       <div id="setupError" class="validation" role="alert"></div>

@@ -6,15 +6,29 @@
   <meta name="theme-color" content="#1264e8">
   <meta name="description" content="تطبيق شخصي لحساب ساعات العمل والأجر اليومي والشهري">
   <title>حساب ساعات العمل</title>
-  <script>
+  
+<script>
+  const params = new URLSearchParams(window.location.search);
+
+  // إذا لم يضغط المستخدم على زر بدء التطبيق،
+  // اعرض صفحة المقدمة أولاً.
+  if (params.get("from-intro") !== "1") {
+    window.location.replace("./welcome.html");
+  } else {
+    // بعد الضغط على بدء التطبيق،
+    // تحقق من إكمال الإعدادات.
     try {
-      if (localStorage.getItem("work-hours-setup-complete-v1") !== "true") {
+      if (
+        localStorage.getItem("work-hours-setup-complete-v1") !== "true"
+      ) {
         window.location.replace("./settings.html");
       }
-    } catch (_) {
+    } catch (error) {
       window.location.replace("./settings.html");
     }
-  </script>
+  }
+</script>
+
 
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -47,22 +61,55 @@
       <form id="workForm" class="panel">
         <input type="hidden" id="recordId">
         <div class="form-grid">
-          <label>تاريخ العمل
+             <label>
+  <span class="label-with-icon startTime">
+    <img src="icons/enter.png" alt="">
+    وقت الحضور
+  </span>
+  <input id="startTime" type="time" value="08:00" required>
+</label>
+         <label>
+  <span class="label-with-icon endTime ">
+    <img src="icons/exit.png" alt="">
+    وقت الانصراف
+  </span>
+  <input id="endTime" type="time" value="17:00" required>
+</label>
+          <label>
+             <span class="label-with-icon">
+                <img src="icons/calendar.png" alt="">
+                تاريخ العمل
+              </span>
             <input id="workDate" type="date" required>
+            
           </label>
-          <label>سعر الساعة
+          
+          <label>
+             <span class="label-with-icon">
+                <img src="icons/coins.png" alt="">
+            سعر الساعة
+           
+           </span>
+
             <div class="input-with-unit"><input id="hourlyRate" type="number" min="0" step="0.01" inputmode="decimal" required><span>درهم</span></div>
           </label>
-          <label>وقت الحضور
-            <input id="startTime" type="time" value="08:00" required>
-          </label>
-          <label>وقت الانصراف
-            <input id="endTime" type="time" value="17:00" required>
-          </label>
-          <label>مدة الاستراحة
+       
+          <label>
+                  <span class="label-with-icon">
+                <img src="icons/clock.png" alt="">
+            مدة الاستراحة
+                      </span>
+
+            
             <div class="input-with-unit"><input id="breakMinutes" type="number" min="0" step="5" value="60" inputmode="numeric"><span>دقيقة</span></div>
           </label>
-          <label>ملاحظات <span class="optional">اختياري</span>
+          <label> 
+
+                 <span class="label-with-icon">
+                <img src="icons/report.png" alt="">
+            ملاحظات (اختياري)  
+            
+          </span>
             <input id="notes" type="text" maxlength="100" placeholder="مثال: دوام إضافي">
           </label>
         </div>
@@ -116,15 +163,17 @@
     <section id="settings" class="page">
       <div class="section-heading"><h2>إعدادات الحساب</h2></div>
       <form id="settingsForm" class="panel">
-        <label>سعر الساعة الافتراضي (درهم)
+        <label>سعر الساعة
           <input id="defaultRate" type="number" min="0" step="0.01" required>
         </label>
         <label>عدد ساعات العمل العادية يوميًا
           <input id="normalHours" type="number" min="0" max="24" step="0.25" required>
         </label>
         <label>معامل أجر الساعة الإضافية
-          <input id="overtimeMultiplier" type="number" min="1" max="5" step="0.05" required>
-          <small class="field-help">مثال: 1.5 يعني أن ساعة الإضافي تساوي مرة ونصف سعر الساعة.</small>
+          <input id="overtimeMultiplier" type="number" min="1" max="5" step="0.5" required>
+          <small class="field-help">مثال: 1 يعني أن ساعة العمل الإضافية تُحسب بسعر الساعة.</small>
+          <small class="field-help">مثال: 1.5 يعني أن ساعة العمل الإضافية تُحسب بسعر ساعة ونصف.</small>
+          <small class="field-help">مثال: 2 يعني أن ساعة العمل الإضافية تُحسب بساعتين.</small>
         </label>
         <button class="primary-btn" type="submit">حفظ الإعدادات</button>
       </form>
