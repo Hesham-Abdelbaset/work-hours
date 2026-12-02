@@ -85,7 +85,7 @@
         if (localStorage.getItem(SETUP_KEY) !== "true") {
           throw new Error("تعذر التحقق من حفظ الإعدادات");
         }
-        window.location.href = new URL("index.html", window.location.href).href;
+        window.location.href = "index.html?from-intro=1";
       } catch (e) {
         error.textContent = "تعذر حفظ الإعدادات في هذا المتصفح. تأكد من السماح بتخزين بيانات المواقع ثم حاول مرة أخرى.";
       }
