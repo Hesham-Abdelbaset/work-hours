@@ -58,6 +58,6 @@ label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13px;
   vertical-align: middle;
 }
 
-.result-grid img {
+.result-grid .label-with-icon.result-icon {
   align-content: center;
 }
