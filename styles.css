@@ -80,10 +80,10 @@ input[type=time],input[type=date],input[type=month]{direction:ltr;text-align:rig
 }
 @media print{
   body{background:white}.hero,.tabs,.action-row,.print-btn,.record-actions,footer{display:none!important}
-  .label-with-icon.center{
-  justify-content: center !important;
-}
   .container{margin:0;padding:0}.page{display:none!important}#history{display:block!important}
   .panel,.record{box-shadow:none;break-inside:avoid}
 }
 #netHours{color:#2782f4}
+  .label-with-icon.center{
+  justify-content: center !important;
+}
