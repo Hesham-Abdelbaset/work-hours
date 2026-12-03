@@ -73,13 +73,18 @@
           </div>
 
           <div id="monthlyRateGroup" class="monthly-rate-panel hidden">
-            <label for="salaryMonth">شهر الراتب</label>
-            <select id="salaryMonth"></select>
+           <label for="salaryMonth">شهر الراتب
+              <select id="salaryMonth"></select>
+            </label>
+            
             <div class="month-days-info">عدد أيام الشهر: <strong id="salaryMonthDays">—</strong> يوم</div>
-            <label for="monthlySalary">الراتب الشهري</label>
-            <div class="input-with-unit"><input id="monthlySalary" type="number" min="0" step="0.01" inputmode="decimal" placeholder="مثال: 6000"><span>درهم</span></div>
-            <label for="calculatedRate">سعر الساعة المحسوب</label>
-            <div class="input-with-unit calculated-rate"><input id="calculatedRate" type="text" readonly value="—"><span>درهم</span></div>
+            <label for="monthlySalary">الراتب الشهري
+              <div class="input-with-unit"><input id="monthlySalary" type="number" min="0" step="0.01" inputmode="decimal" placeholder="مثال: 6000"><span>درهم</span></div>
+            </label>
+            
+            <label for="calculatedRate">سعر الساعة المحسوب
+              <div class="input-with-unit calculated-rate"><input id="calculatedRate" type="text" readonly value="—"><span>درهم</span></div>
+            </label>
             <small class="field-help">الحساب: الراتب الشهري ÷ (أيام الشهر × ساعات العمل اليومية).</small>
           </div>
 
