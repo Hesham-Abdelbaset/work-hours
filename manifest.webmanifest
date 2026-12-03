@@ -4,7 +4,7 @@
   "description": "تطبيق شخصي لحساب ساعات العمل والأجر",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./",
+  "start_url": "./welcome.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f3f6fc",
