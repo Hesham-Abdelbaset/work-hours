@@ -137,6 +137,7 @@ $("workForm").addEventListener("submit",e=>{
   if(oldIndex>=0)records[oldIndex]=item;else records.push(item);
   records.sort((a,b)=>b.date.localeCompare(a.date));persist();resetForm();renderMiniSummary();
   $("validation").textContent="تم حفظ سجل اليوم بنجاح.";$("validation").style.color="#16834b";
+  $("showHistoryBtn").style.display = "block";
 });
 function resetForm(){
   isEditingRecord=false;$("recordId").value="";$("notes").value="";$("workDate").value=todayISO();
@@ -205,3 +206,12 @@ $("clearData").addEventListener("click",()=>{if(confirm("سيتم حذف جمي�
 renderMiniSummary();fillSettings();
 
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+// زر عرض السجل بعد حفظ البيانات
+const historyBtn = document.getElementById("showHistoryBtn");
+
+if (historyBtn) {
+  historyBtn.addEventListener("click", function () {
+    showTab("history");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+}
