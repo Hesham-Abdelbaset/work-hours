@@ -6,28 +6,20 @@
   <meta name="theme-color" content="#1264e8">
   <meta name="description" content="تطبيق شخصي لحساب ساعات العمل والأجر اليومي والشهري">
   <title>حساب ساعات العمل</title>
-  
-<script>
-  const params = new URLSearchParams(window.location.search);
-
-  // إذا تم فتح الحاسبة مباشرة بدون المرور بصفحة الترحيب
-  if (params.get("from-intro") !== "1") {
-    window.location.replace("./welcome.html");
-  } else {
-    // التحقق من إكمال الإعدادات
-    try {
-      if (
-        localStorage.getItem("work-hours-setup-complete-v1") !== "true"
-      ) {
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("from-intro") !== "1") {
+      window.location.replace("./welcome.html");
+    } else {
+      try {
+        if (localStorage.getItem("work-hours-setup-complete-v1") !== "true") {
+          window.location.replace("./settings.html");
+        }
+      } catch (error) {
         window.location.replace("./settings.html");
       }
-    } catch (error) {
-      window.location.replace("./settings.html");
     }
-  }
-</script>
-
-
+  </script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
@@ -59,83 +51,67 @@
       <form id="workForm" class="panel">
         <input type="hidden" id="recordId">
         <div class="form-grid">
-             <label>
-  <span class="label-with-icon startTime">
-    <img src="icons/enter.png" alt="">
-    وقت الحضور
-  </span>
-  <input id="startTime" type="time" value="08:00" required>
-</label>
-         <label>
-  <span class="label-with-icon endTime ">
-    <img src="icons/exit.png" alt="">
-    وقت الانصراف
-  </span>
-  <input id="endTime" type="time" value="17:00" required>
-</label>
           <label>
-             <span class="label-with-icon">
-                <img src="icons/calendar.png" alt="">
-                تاريخ العمل
-              </span>
+            <span class="label-with-icon startTime"><img src="icons/enter.png" alt="">وقت الحضور</span>
+            <input id="startTime" type="time" value="08:00" required>
+          </label>
+          <label>
+            <span class="label-with-icon endTime"><img src="icons/exit.png" alt="">وقت الانصراف</span>
+            <input id="endTime" type="time" value="17:00" required>
+          </label>
+          <label>
+            <span class="label-with-icon"><img src="icons/calendar.png" alt="">تاريخ العمل</span>
             <input id="workDate" type="date" required>
-            
           </label>
-          
-          <label>
-             <span class="label-with-icon">
-                <img src="icons/coins.png" alt="">
-            سعر الساعة
-           
-           </span>
 
-            <div class="input-with-unit"><input id="hourlyRate" type="number" min="0" step="0.01" inputmode="decimal" required><span></span></div>
-          </label>
-       
-          <label>
-                  <span class="label-with-icon">
-                <img src="icons/clock.png" alt="">
-            مدة الاستراحة
-                      </span>
+          <div class="rate-section">
+            <label for="rateMode">طريقة تحديد سعر الساعة</label>
+            <select id="rateMode">
+              <option value="manual">إدخال سعر الساعة يدويًا</option>
+              <option value="monthly">حسابه من الراتب الشهري</option>
+            </select>
+          </div>
 
-            
+          <div id="manualRateGroup">
+            <label>
+              <span class="label-with-icon"><img src="icons/coins.png" alt="">سعر الساعة</span>
+              <div class="input-with-unit"><input id="hourlyRate" type="number" min="0" step="0.01" inputmode="decimal" required><span>درهم</span></div>
+            </label>
+          </div>
+
+          <div id="monthlyRateGroup" class="monthly-rate-panel hidden">
+            <label for="salaryMonth">شهر الراتب</label>
+            <select id="salaryMonth"></select>
+            <div class="month-days-info">عدد أيام الشهر: <strong id="salaryMonthDays">—</strong> يوم</div>
+            <label for="monthlySalary">الراتب الشهري</label>
+            <div class="input-with-unit"><input id="monthlySalary" type="number" min="0" step="0.01" inputmode="decimal" placeholder="مثال: 6000"><span>درهم</span></div>
+            <label for="calculatedRate">سعر الساعة المحسوب</label>
+            <div class="input-with-unit calculated-rate"><input id="calculatedRate" type="text" readonly value="—"><span>درهم</span></div>
+            <small class="field-help">الحساب: الراتب الشهري ÷ (أيام الشهر × ساعات العمل اليومية).</small>
+          </div>
+
+          <label>
+            <span class="label-with-icon"><img src="icons/clock.png" alt="">مدة الاستراحة</span>
             <div class="input-with-unit"><input id="breakMinutes" type="number" min="0" step="5" value="60" inputmode="numeric"><span>دقيقة</span></div>
           </label>
-          <label> 
-
-                 <span class="label-with-icon">
-                <img src="icons/report.png" alt="">
-            ملاحظات (اختياري)  
-            
-          </span>
+          <label>
+            <span class="label-with-icon"><img src="icons/report.png" alt="">ملاحظات (اختياري)</span>
             <input id="notes" type="text" maxlength="100" placeholder="مثال: دوام إضافي">
           </label>
         </div>
+
         <button type="button" id="calculateBtn" class="primary-btn">احسب ساعات العمل</button>
         <div id="validation" class="validation" role="alert"></div>
         <div id="result" class="result hidden" aria-live="polite">
           <div class="result-title"><span>✓</span> نتيجة اليوم</div>
           <div class="result-grid">
             <div>
-              
               <small>ساعات العمل الصافية</small>
-                                <span class="label-with-icon result-icon">
-                                    <img src="icons/clock.png" alt="">
-                                </span>
-
-                <strong id="netHours"> <span class="label-with-icon result-icon ">
-                                    <img src="icons/clock.png" alt="">
-                                </span>—</strong>
+              <strong id="netHours">—</strong>
             </div>
             <div>
-                 
               <small>الأجر المستحق</small>
-                  <span class="label-with-icon result-icon">
-                      <img src="icons/coins.png" alt="">
-                  </span>
-
-                   <strong id="dailyPay">—</strong><small></small>
-       
+              <strong id="dailyPay">—</strong>
             </div>
           </div>
           <div class="result-extra">
@@ -146,29 +122,19 @@
           <button type="submit" class="save-btn" id="saveBtn">حفظ سجل اليوم</button>
         </div>
       </form>
+
       <div class="tip">💡 تُحفظ بياناتك على هذا الجهاز فقط، ولا تتم مشاركتها مع مستخدمين آخرين.</div>
       <div class="mini-summary panel">
-        <div>
-          <small>أيام مسجلة </small>
-          <small>هذا الشهر</small>
-          <b id="monthDays">0</b></div>
-        <div>
-          <small>إجمالي ساعات</small>
-          <small>هذا الشهر</small>
-          <b id="monthHours">0:00</b></div>
-        <div>
-          <small>إجمالي الأجر</small>
-          <small>هذا الشهر</small>
-          <b id="monthPay">0.00</b></div>
+        <div><small>أيام مسجلة</small><small>هذا الشهر</small><b id="monthDays">0</b></div>
+        <div><small>إجمالي ساعات</small><small>هذا الشهر</small><b id="monthHours">0:00</b></div>
+        <div><small>إجمالي الأجر</small><small>هذا الشهر</small><b id="monthPay">0.00</b></div>
       </div>
     </section>
 
     <section id="history" class="page">
       <div class="section-heading"><h2>السجل والتقارير</h2></div>
       <div class="panel">
-        <label>الشهر
-          <input id="monthFilter" type="month">
-        </label>
+        <label>الشهر<input id="monthFilter" type="month"></label>
         <div class="summary-grid">
           <div><small>إجمالي الساعات</small><b id="totalHours">0:00</b></div>
           <div><small>إجمالي الأجر</small><b id="totalPay">0.00</b><small>درهم</small></div>
@@ -189,7 +155,7 @@
     <section id="settings" class="page">
       <div class="section-heading"><h2>إعدادات الحساب</h2></div>
       <form id="settingsForm" class="panel">
-        <label>سعر الساعة
+        <label>سعر الساعة الافتراضي (للوضع اليدوي)
           <input id="defaultRate" type="number" min="0" step="0.01" required>
         </label>
         <label>عدد ساعات العمل العادية يوميًا
@@ -208,7 +174,7 @@
         <p>السجلات محفوظة محليًا في متصفح هذا الجهاز. احفظ نسخة احتياطية قبل حذف بيانات المتصفح أو تغيير الهاتف.</p>
         <button class="danger-btn" id="clearData">حذف جميع السجلات</button>
       </div>
-      <p class="version">الإصدار التجريبي 1.0 · يعمل دون اتصال بعد تحميله أول مرة</p>
+      <p class="version">الإصدار التجريبي 1.1 · يعمل دون اتصال بعد تحميله أول مرة</p>
     </section>
   </main>
 
