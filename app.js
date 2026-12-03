@@ -129,15 +129,39 @@ function calculate(){
   $("result").classList.remove("hidden");return currentCalc;
 }
 $("calculateBtn").addEventListener("click",calculate);
-$("workForm").addEventListener("submit",e=>{
-  e.preventDefault();const c=calculate();if(!c)return;
-  const id=$("recordId").value||crypto.randomUUID?.()||String(Date.now());
-  const oldIndex=records.findIndex(r=>r.id===id);
-  const item={...c,id};
-  if(oldIndex>=0)records[oldIndex]=item;else records.push(item);
-  records.sort((a,b)=>b.date.localeCompare(a.date));persist();resetForm();renderMiniSummary();
-  $("validation").textContent="تم حفظ سجل اليوم بنجاح.";$("validation").style.color="#16834b";
+
+$("workForm").addEventListener("submit", e => {
+  e.preventDefault();
+
+  const c = calculate();
+  if (!c) return;
+
+  const savedDate = c.date;
+  const id = $("recordId").value || crypto.randomUUID?.() || String(Date.now());
+  const oldIndex = records.findIndex(r => r.id === id);
+  const item = { ...c, id };
+
+  if (oldIndex >= 0) {
+    records[oldIndex] = item;
+  } else {
+    records.push(item);
+  }
+
+  records.sort((a, b) => b.date.localeCompare(a.date));
+  persist();
+  resetForm();
+  renderMiniSummary();
+
+  $("validation").textContent = "تم حفظ سجل اليوم بنجاح.";
+  $("validation").style.color = "#16834b";
+
+  // إظهار زر عرض السجل بعد نجاح الحفظ
+  $("showHistoryBtn").classList.remove("hidden");
+
+  // تحديد شهر السجل المحفوظ
+  $("showHistoryBtn").dataset.month = savedDate.slice(0, 7);
 });
+
 function resetForm(){
   isEditingRecord=false;$("recordId").value="";$("notes").value="";$("workDate").value=todayISO();
   $("result").classList.add("hidden");$("saveBtn").textContent="حفظ سجل اليوم";
