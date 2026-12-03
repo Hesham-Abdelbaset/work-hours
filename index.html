@@ -7,19 +7,12 @@
   <meta name="description" content="تطبيق شخصي لحساب ساعات العمل والأجر اليومي والشهري">
   <title>حساب ساعات العمل</title>
   <script>
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("from-intro") !== "1") {
-      window.location.replace("./welcome.html");
-    } else {
-      try {
-        if (localStorage.getItem("work-hours-setup-complete-v1") !== "true") {
-          window.location.replace("./settings.html");
-        }
-      } catch (error) {
-        window.location.replace("./settings.html");
-      }
-    }
-  </script>
+  const params = new URLSearchParams(window.location.search);
+
+  if (params.get("from-intro") !== "1") {
+    window.location.replace("./welcome.html");
+  }
+</script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
