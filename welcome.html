@@ -1,133 +1,451 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#172B4D">
-
+  <meta name="theme-color" content="#173c7a">
   <title>مرحباً بك | تطبيق حساب ساعات العمل</title>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
   <style>
-    * {
-      box-sizing: border-box;
+    * { box-sizing: border-box; }
+
+    :root {
+      --blue: #2563eb;
+      --navy: #173c7a;
+      --ink: #18345f;
+      --muted: #8190a9;
     }
 
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: Tahoma, Arial, sans-serif;
-      background: linear-gradient(145deg, #172B4D, #2563EB);
-      color: white;
+      padding: 24px;
       display: flex;
-      justify-content: center;
       align-items: center;
-      padding: 20px;
+      justify-content: center;
+      font-family: 'Cairo', Tahoma, Arial, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(135deg, #eaf1ff 0%, #d9e7ff 100%);
     }
 
-    .welcome-card {
+    .app-shell {
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
+      min-height: 760px;
+      position: relative;
+      overflow: hidden;
+      border-radius: 30px;
+      background: #f7f9fe;
+      box-shadow: 0 24px 70px rgba(22, 55, 112, .20);
+      border: 1px solid rgba(255,255,255,.85);
+      animation: enter .65s ease both;
+    }
+
+    @keyframes enter {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 25px 23px 68px;
+      color: #fff;
+      background: linear-gradient(145deg, #142f60 0%, #1e4e9c 55%, #2871ed 100%);
+    }
+
+    .hero::before, .hero::after {
+      content: "";
+      position: absolute;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .hero::before {
+      width: 250px; height: 250px;
+      top: -145px; left: -85px;
+    }
+
+    .hero::after {
+      width: 190px; height: 190px;
+      bottom: -125px; right: -65px;
+      background: rgba(255,255,255,.035);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .brand-mark {
+      width: 39px; height: 39px;
+      display: grid; place-items: center;
+      border-radius: 13px;
+      background: rgba(255,255,255,.15);
+      border: 1px solid rgba(255,255,255,.19);
+    }
+
+    .version {
+      padding: 5px 11px;
+      border-radius: 30px;
+      font-size: 10px;
+      color: #e7f0ff;
+      background: rgba(255,255,255,.13);
+      border: 1px solid rgba(255,255,255,.12);
+    }
+
+    .profile {
+      position: relative;
+      z-index: 1;
+      margin-top: 27px;
       text-align: center;
-      padding: 35px 25px;
-      border-radius: 28px;
-      background: rgba(255, 255, 255, 0.10);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.20);
     }
 
     .profile-image {
-      width: 125px;
-      height: 125px;
+      display: block;
+      width: 104px; height: 104px;
+      margin: 0 auto 10px;
       object-fit: cover;
       border-radius: 50%;
-      border: 4px solid white;
-      margin-bottom: 15px;
+      border: 4px solid #fff;
       background: #dbeafe;
+      box-shadow: 0 8px 25px rgba(0,0,0,.22);
     }
 
     .creator-name {
-      font-size: 26px;
-      margin: 8px 0;
+      margin: 7px 0 0;
+      font-size: 22px;
+      font-weight: 800;
     }
 
     .creator-title {
-      color: #dbeafe;
-      font-size: 15px;
-      margin-bottom: 30px;
+      margin: 2px 0 0;
+      color: #d7e6ff;
+      font-size: 12px;
     }
 
-    .app-title {
-      font-size: 25px;
+    .main-content {
+      position: relative;
+      z-index: 2;
+      padding: 0 21px 105px;
+      margin-top: -36px;
+    }
+
+    .welcome-panel {
+      padding: 20px 17px;
+      text-align: center;
+      background: #fff;
+      border: 1px solid #edf1f8;
+      border-radius: 22px;
+      box-shadow: 0 10px 30px rgba(30, 69, 133, .10);
+    }
+
+    .welcome-panel h1 {
+      margin: 0;
+      color: #183b78;
+      font-size: 21px;
       line-height: 1.6;
-      margin-bottom: 12px;
+      font-weight: 800;
     }
 
-    .app-description {
-      color: #e5edff;
-      font-size: 16px;
+    .welcome-panel p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 12px;
       line-height: 1.9;
-      margin-bottom: 30px;
     }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 23px 2px 12px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      color: #20395f;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .section-heading span {
+      color: #8b98ad;
+      font-size: 10px;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+    }
+
+    .feature {
+      min-height: 120px;
+      padding: 15px 10px 13px;
+      text-align: center;
+      background: #fff;
+      border: 1px solid #eaf0f8;
+      border-radius: 18px;
+      box-shadow: 0 4px 13px rgba(30, 69, 133, .035);
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+
+    .feature:hover {
+      transform: translateY(-4px);
+      border-color: #c8dcff;
+      box-shadow: 0 10px 23px rgba(37,99,235,.11);
+    }
+
+    .feature-icon {
+      width: 46px; height: 46px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 8px;
+      border-radius: 15px;
+    }
+
+    .feature h3 {
+      margin: 0;
+      color: #243b60;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .feature p {
+      margin: 3px 0 0;
+      color: #8b98ad;
+      font-size: 10px;
+      line-height: 1.6;
+    }
+
+    .blue { color: #2563eb; background: #eaf2ff; }
+    .green { color: #0e9f6e; background: #e5f8f0; }
+    .orange { color: #e8892e; background: #fff2e5; }
+    .purple { color: #8657df; background: #f0eaff; }
 
     .start-button {
-      display: block;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 9px;
       width: 100%;
-      padding: 15px;
-      border: none;
-      border-radius: 14px;
-      background: white;
-      color: #172B4D;
-      font-size: 18px;
-      font-weight: bold;
+      margin-top: 17px;
+      padding: 14px 16px;
+      border: 0;
+      border-radius: 15px;
+      color: #fff;
+      background: linear-gradient(135deg, #2873f0, #1749a5);
+      box-shadow: 0 8px 19px rgba(37,99,235,.24);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
       text-decoration: none;
       cursor: pointer;
+      transition: transform .2s ease, box-shadow .2s ease;
     }
 
-    .start-button:active {
-      transform: scale(0.98);
+    .start-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(37,99,235,.30);
     }
+
+    .start-button:active { transform: scale(.985); }
 
     .footer {
-      margin-top: 25px;
-      font-size: 12px;
-      color: #cbdaf5;
+      margin: 13px 0 0;
+      text-align: center;
+      color: #9aa7ba;
+      font-size: 10px;
+    }
+
+    .bottom-nav {
+      position: absolute;
+      right: 0; bottom: 0;
+      z-index: 4;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      width: 100%;
+      padding: 11px 8px 13px;
+      background: rgba(255,255,255,.96);
+      border-top: 1px solid #edf1f7;
+      backdrop-filter: blur(14px);
+    }
+
+    .nav-item {
+      display: flex;
+      min-width: 62px;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: #9aa7ba;
+      font-size: 9px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: color .2s ease;
+    }
+
+    .nav-item svg { width: 21px; height: 21px; }
+    .nav-item.active { color: #2563eb; font-weight: 800; }
+
+    @media (max-width: 480px) {
+      body { padding: 0; background: #f7f9fe; }
+      .app-shell {
+        min-height: 100vh;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .hero { padding-top: max(24px, env(safe-area-inset-top)); }
+      .bottom-nav { padding-bottom: max(13px, env(safe-area-inset-bottom)); }
+    }
+
+    @media (max-height: 760px) and (min-width: 481px) {
+      body { align-items: flex-start; }
+      .app-shell { min-height: 700px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
     }
   </style>
 </head>
 
 <body>
-  <main class="welcome-card">
+  <div class="app-shell">
+    <header class="hero">
+      <div class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 7v5l3 2"></path>
+            </svg>
+          </div>
+          <span>إدارة ساعات العمل</span>
+        </div>
+        <span class="version">الإصدار 2027</span>
+      </div>
 
-    <img
-      src="my-photo.jpg"
-      alt="صانع التطبيق"
-      class="profile-image"
-    >
+      <div class="profile">
+        <img src="my-photo.jpg" alt="صانع التطبيق" class="profile-image">
+        <h2 class="creator-name">أحمد عبدالباسط</h2>
+        <p class="creator-title">صانع ومطور التطبيق</p>
+      </div>
+    </header>
 
-    <h1 class="creator-name">أحمد عبدالباسط</h1>
+    <main class="main-content">
+      <section class="welcome-panel">
+        <h1>أهلاً بك في تطبيقك!</h1>
+        <p>احسب ساعات عملك وأجرك الإضافي، ونظّم سجلات دوامك بسهولة واحترافية.</p>
+      </section>
 
-    <p class="creator-title">
-      صانع ومطور التطبيق
-    </p>
+      <div class="section-heading">
+        <h2>مميزات التطبيق</h2>
+        <span>كل أدواتك في مكان واحد</span>
+      </div>
 
-    <h2 class="app-title">
-      تطبيق حساب ساعات العمل
-    </h2>
+      <section class="features" aria-label="مميزات التطبيق">
+        <article class="feature">
+          <div class="feature-icon blue">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>
+            </svg>
+          </div>
+          <h3>ساعات العمل</h3>
+          <p>متابعة ساعات دوامك</p>
+        </article>
 
-    <p class="app-description">
-      ومعرفة الأجر والإضافي،
-      وتنظيم سجلات دوامك بسهولة.
-    </p>
+        <article class="feature">
+          <div class="feature-icon green">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="2.5" y="5" width="19" height="14" rx="3"></rect>
+              <circle cx="12" cy="12" r="3"></circle><path d="M6 9h.01M18 15h.01"></path>
+            </svg>
+          </div>
+          <h3>حساب الأجر</h3>
+          <p>معرفة الراتب المستحق</p>
+        </article>
 
-    <a class="start-button" href="index.html?from-intro=1">
-      ابدأ استخدام التطبيق
-    </a>
+        <article class="feature">
+          <div class="feature-icon orange">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path>
+            </svg>
+          </div>
+          <h3>الوقت الإضافي</h3>
+          <p>حساب الساعات الإضافية</p>
+        </article>
 
-    <p class="footer">
-      تصميم وتطوير: احمد عبدالباسط © 2027
-    </p>
+        <article class="feature">
+          <div class="feature-icon purple">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M4 19V5M4 19h17"></path><path d="M8 15v-4M13 15V7M18 15V3"></path>
+            </svg>
+          </div>
+          <h3>التقارير</h3>
+          <p>مراجعة السجلات والنتائج</p>
+        </article>
+      </section>
 
-  </main>
+      <a class="start-button" href="index.html?from-intro=1">
+        <span>ابدأ استخدام التطبيق</span>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 12h14M13 6l6 6-6 6"></path>
+        </svg>
+      </a>
+
+      <p class="footer">تصميم وتطوير: احمد عبدالباسط © 2027</p>
+    </main>
+
+    <nav class="bottom-nav" aria-label="التنقل">
+      <a class="nav-item active" href="#" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"></path>
+        </svg>
+        <span>الرئيسية</span>
+      </a>
+      <a class="nav-item" href="index.html?from-intro=1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="4" width="18" height="17" rx="2"></rect>
+          <path d="M16 2v4M8 2v4M3 10h18"></path>
+        </svg>
+        <span>السجلات</span>
+      </a>
+      <a class="nav-item" href="index.html?from-intro=1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M3 3v18h18"></path><path d="m7 14 4-4 4 3 6-7"></path>
+        </svg>
+        <span>التقارير</span>
+      </a>
+      <a class="nav-item" href="index.html?from-intro=1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.1h-2.6v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1-1.8-1.8.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H6v-2.6h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1L9 6.6l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.1h2.6v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.8 1.8-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.1V14h-.1a1.7 1.7 0 0 0-1.1 1z"></path>
+        </svg>
+        <span>الإعدادات</span>
+      </a>
+    </nav>
+  </div>
 </body>
 </html>
