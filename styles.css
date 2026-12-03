@@ -6,7 +6,7 @@ button,input,select{font:inherit}
 button{cursor:pointer}
 .hero{background:linear-gradient(135deg,#0b55d2,#2583f5);color:white;padding:28px 18px 34px;border-radius:0 0 28px 28px;box-shadow:0 8px 24px #1264e82b}
 .hero-top{max-width:760px;margin:auto;display:flex;align-items:center;gap:14px}
-.brand-icon{width:60px;height:60px;border-radius:19px;background:#ffffff24;border:1px solid #ffffff55;display:grid;place-items:center;font-size:42px}
+.brand-icon{width:60px;height:60px;border-radius:19px;background:#ffffff24;border:1px solid #ffffff55;display:grid;place-items:center;font-size:42px;align-content:center;}
 .hero h1{font-size:23px;margin:0;font-weight:800}
 .hero p{margin:3px 0 0;color:#e4efff;font-size:13px}
 .icon-btn{margin-right:auto;border:0;background:#ffffff20;color:white;border-radius:12px;width:42px;height:42px;font-size:22px}
