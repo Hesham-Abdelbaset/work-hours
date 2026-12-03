@@ -161,7 +161,16 @@ $("workForm").addEventListener("submit", e => {
   // تحديد شهر السجل المحفوظ
   $("showHistoryBtn").dataset.month = savedDate.slice(0, 7);
 });
+$("showHistoryBtn").addEventListener("click", () => {
+  const month = $("showHistoryBtn").dataset.month;
 
+  if (month) {
+    $("monthFilter").value = month;
+  }
+
+  showTab("history");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
 function resetForm(){
   isEditingRecord=false;$("recordId").value="";$("notes").value="";$("workDate").value=todayISO();
   $("result").classList.add("hidden");$("saveBtn").textContent="حفظ سجل اليوم";
