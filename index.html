@@ -10,18 +10,20 @@
 <script>
   const params = new URLSearchParams(window.location.search);
 
-  // التحقق من إكمال الإعدادات أولاً
-  try {
-    if (
-      localStorage.getItem("work-hours-setup-complete-v1") !== "true"
-    ) {
+  // إذا تم فتح الحاسبة مباشرة بدون المرور بصفحة الترحيب
+  if (params.get("from-intro") !== "1") {
+    window.location.replace("./welcome.html");
+  } else {
+    // التحقق من إكمال الإعدادات
+    try {
+      if (
+        localStorage.getItem("work-hours-setup-complete-v1") !== "true"
+      ) {
+        window.location.replace("./settings.html");
+      }
+    } catch (error) {
       window.location.replace("./settings.html");
-    } else if (params.get("from-intro") !== "1") {
-      // عرض صفحة الترحيب عند فتح التطبيق بالطريقة المعتادة
-      window.location.replace("./welcome.html");
     }
-  } catch (error) {
-    window.location.replace("./settings.html");
   }
 </script>
 
