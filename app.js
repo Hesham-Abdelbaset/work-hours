@@ -130,6 +130,7 @@ function calculate(){
 }
 $("calculateBtn").addEventListener("click",calculate);
 
+
 $("workForm").addEventListener("submit", e => {
   e.preventDefault();
 
@@ -139,6 +140,7 @@ $("workForm").addEventListener("submit", e => {
   const savedDate = c.date;
   const id = $("recordId").value || crypto.randomUUID?.() || String(Date.now());
   const oldIndex = records.findIndex(r => r.id === id);
+
   const item = { ...c, id };
 
   if (oldIndex >= 0) {
@@ -155,18 +157,16 @@ $("workForm").addEventListener("submit", e => {
   $("validation").textContent = "تم حفظ سجل اليوم بنجاح.";
   $("validation").style.color = "#16834b";
 
-  // إظهار زر عرض السجل بعد نجاح الحفظ
-  $("showHistoryBtn").classList.remove("hidden");
-
-  // تحديد شهر السجل المحفوظ
-  $("showHistoryBtn").dataset.month = savedDate.slice(0, 7);
+  const historyButton = $("showHistoryBtn");
+  historyButton.dataset.month = savedDate.slice(0, 7);
+  historyButton.classList.remove("hidden");
 });
-$("showHistoryBtn").addEventListener("click", () => {
-  const month = $("showHistoryBtn").dataset.month;
 
-  if (month) {
-    $("monthFilter").value = month;
-  }
+$("showHistoryBtn").addEventListener("click", () => {
+  $("monthFilter").value = $("showHistoryBtn").dataset.month;
+  showTab("history");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
 
   showTab("history");
   window.scrollTo({ top: 0, behavior: "smooth" });
