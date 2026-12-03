@@ -129,47 +129,14 @@ function calculate(){
   $("result").classList.remove("hidden");return currentCalc;
 }
 $("calculateBtn").addEventListener("click",calculate);
-
-
-$("workForm").addEventListener("submit", e => {
-  e.preventDefault();
-
-  const c = calculate();
-  if (!c) return;
-
-  const savedDate = c.date;
-  const id = $("recordId").value || crypto.randomUUID?.() || String(Date.now());
-  const oldIndex = records.findIndex(r => r.id === id);
-
-  const item = { ...c, id };
-
-  if (oldIndex >= 0) {
-    records[oldIndex] = item;
-  } else {
-    records.push(item);
-  }
-
-  records.sort((a, b) => b.date.localeCompare(a.date));
-  persist();
-  resetForm();
-  renderMiniSummary();
-
-  $("validation").textContent = "تم حفظ سجل اليوم بنجاح.";
-  $("validation").style.color = "#16834b";
-
-  const historyButton = $("showHistoryBtn");
-  historyButton.dataset.month = savedDate.slice(0, 7);
-  historyButton.classList.remove("hidden");
-});
-
-$("showHistoryBtn").addEventListener("click", () => {
-  $("monthFilter").value = $("showHistoryBtn").dataset.month;
-  showTab("history");
-  window.scrollTo({ top: 0, behavior: "smooth" });
-});
-
-  showTab("history");
-  window.scrollTo({ top: 0, behavior: "smooth" });
+$("workForm").addEventListener("submit",e=>{
+  e.preventDefault();const c=calculate();if(!c)return;
+  const id=$("recordId").value||crypto.randomUUID?.()||String(Date.now());
+  const oldIndex=records.findIndex(r=>r.id===id);
+  const item={...c,id};
+  if(oldIndex>=0)records[oldIndex]=item;else records.push(item);
+  records.sort((a,b)=>b.date.localeCompare(a.date));persist();resetForm();renderMiniSummary();
+  $("validation").textContent="تم حفظ سجل اليوم بنجاح.";$("validation").style.color="#16834b";
 });
 function resetForm(){
   isEditingRecord=false;$("recordId").value="";$("notes").value="";$("workDate").value=todayISO();
