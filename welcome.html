@@ -96,7 +96,26 @@
 
   </style>
 </head>
+<script>
+  const startButton = document.getElementById("startApp");
 
+  startButton.addEventListener("click", function (event) {
+    event.preventDefault();
+
+    try {
+      const setupComplete =
+        localStorage.getItem("work-hours-setup-complete-v1") === "true";
+
+      if (setupComplete) {
+        window.location.href = "index.html?from-intro=1";
+      } else {
+        window.location.href = "settings.html";
+      }
+    } catch (error) {
+      window.location.href = "settings.html";
+    }
+  });
+</script>
 <body>
 
   <main class="welcome-card">
@@ -122,7 +141,7 @@
       وتنظيم سجلات دوامك بسهولة.
     </p>
 
-    <a class="start-button" href="settings.html">
+    <a class="start-button" id="startApp" href="settings.html">
       ابدأ استخدام التطبيق
     </a>
 
