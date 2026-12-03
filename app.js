@@ -136,8 +136,13 @@ $("workForm").addEventListener("submit",e=>{
   const item={...c,id};
   if(oldIndex>=0)records[oldIndex]=item;else records.push(item);
   records.sort((a,b)=>b.date.localeCompare(a.date));persist();resetForm();renderMiniSummary();
-  $("validation").textContent="تم حفظ سجل اليوم بنجاح.";$("validation").style.color="#16834b";
-  $("showHistoryBtn").style.display = "block";
+  $("validation").textContent="تم حفظ سجل اليوم بنجاح.";
+$("validation").style.color="#16834b";
+
+const historyBtn = document.getElementById("showHistoryBtn");
+if (historyBtn) {
+  historyBtn.style.display = "block";
+}
 });
 function resetForm(){
   isEditingRecord=false;$("recordId").value="";$("notes").value="";$("workDate").value=todayISO();
