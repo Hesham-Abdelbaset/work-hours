@@ -1,6 +1,12 @@
-name = "work-hours-license"
+name = "work-hours"
+main = "worker.js"
 compatibility_date = "2026-12-04"
-pages_build_output_dir = "."
+workers_dev = true
+
+[assets]
+directory = "."
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
 
 [[d1_databases]]
 binding = "DB"
