@@ -193,7 +193,7 @@ $("recordsList").addEventListener("click",e=>{
     $("notes").value=r.notes||"";$("saveBtn").textContent="حفظ التعديلات";calculate();
     window.scrollTo({top:0,behavior:"smooth"});
   }
-  if(del&&!requireWriteAccess())return;\n  if(del&&!requireWriteAccess())return;
+  if(del&&!requireWriteAccess())return;
   if(del&&confirm("هل تريد حذف هذا السجل؟")){records=records.filter(r=>r.id!==del);persist();renderHistory();renderMiniSummary();}
 });
 $("monthFilter").addEventListener("change",renderHistory);
