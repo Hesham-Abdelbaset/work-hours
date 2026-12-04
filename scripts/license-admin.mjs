@@ -5,7 +5,7 @@ const command = process.argv[2];
 
 if (command === "keygen") {
   const { publicKey, privateKey } = generateKeyPairSync("ed25519");
-  console.log("Add this as Cloudflare Pages secret LICENSE_PRIVATE_KEY_PKCS8:");
+  console.log("Add this as Cloudflare Worker secret LICENSE_PRIVATE_KEY_PKCS8:");
   console.log(privateKey.export({ type: "pkcs8", format: "der" }).toString("base64"));
   console.log("\nSet this value in license-client.js as PUBLIC_KEY_SPKI_BASE64:");
   console.log(publicKey.export({ type: "spki", format: "der" }).toString("base64"));
