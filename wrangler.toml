@@ -13,3 +13,11 @@ binding = "DB"
 database_name = "work-hours-licenses"
 database_id = "5c6d2120-8e94-439c-ac0c-6d2d61763f03"
 migrations_dir = "migrations"
+
+[previews]
+
+[[previews.d1_databases]]
+binding = "DB"
+database_name = "work-hours-licenses-preview"
+database_id = "f8fbb851-7f12-4e56-a6f2-ae76af8594b8"
+migrations_dir = "migrations"
