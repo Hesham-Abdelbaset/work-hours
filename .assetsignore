@@ -5,3 +5,4 @@ worker.js
 wrangler.toml
 LICENSE-SYSTEM-AR.md
 README.md
+wrangler.preview.toml
