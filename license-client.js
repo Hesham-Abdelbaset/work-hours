@@ -3,8 +3,8 @@
   const DEVICE_KEY = "work-hours-license-device-v1";
   const CACHE_KEY = "work-hours-license-entitlement-v1";
   const API = "./api/license";
-  // Replace with the Base64 SPKI public key generated for this product.
-  const PUBLIC_KEY_SPKI_BASE64 = "REPLACE_WITH_ED25519_PUBLIC_KEY_SPKI_BASE64";
+  // Public Ed25519 SPKI key; the matching private key stays in Cloudflare Secrets.
+  const PUBLIC_KEY_SPKI_BASE64 = "MCowBQYDK2VwAyEA2Ttl2IiRfd9sPQN6FQzbQG6Kx+sXMX+aawcOlGUQAFw=";
   let state = "pending";
   let detail = null;
 
