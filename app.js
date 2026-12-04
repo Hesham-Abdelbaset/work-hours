@@ -8,6 +8,18 @@ settings.monthlyRates = settings.monthlyRates || {};
 let currentCalc = null;
 let isEditingRecord = false;
 
+function licenseCanWrite(){
+  return window.WorkHoursLicense ? window.WorkHoursLicense.canWrite() : true;
+}
+function requireWriteAccess(){
+  if (licenseCanWrite()) return true;
+  const state = window.WorkHoursLicense?.getState?.();
+  $("validation").textContent = state === "pending"
+    ? "جارٍ التحقق من الترخيص. حاول مرة أخرى بعد لحظات."
+    : "انتهت التجربة أو صلاحية العمل دون اتصال. يمكنك عرض سجلاتك وتصديرها، لكن الإضافة والتعديل والحذف تتطلب ترخيصًا.";
+  $("validation").style.color = "#b45309";
+  return false;
+}
 function load(key, fallback){try{return JSON.parse(localStorage.getItem(key)) ?? fallback}catch{return fallback}}
 function persist(){localStorage.setItem(STORAGE_KEY, JSON.stringify(records))}
 function saveSettings(){localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))}
@@ -179,7 +191,7 @@ $("recordsList").addEventListener("click",e=>{
     $("notes").value=r.notes||"";$("saveBtn").textContent="حفظ التعديلات";calculate();
     window.scrollTo({top:0,behavior:"smooth"});
   }
-  if(del&&confirm("هل تريد حذف هذا السجل؟")){records=records.filter(r=>r.id!==del);persist();renderHistory();renderMiniSummary();}
+  if(del&&!requireWriteAccess())return;\n  if(del&&confirm("هل تريد حذف هذا السجل؟")){records=records.filter(r=>r.id!==del);persist();renderHistory();renderMiniSummary();}
 });
 $("monthFilter").addEventListener("change",renderHistory);
 function renderMiniSummary(){
@@ -207,7 +219,7 @@ $("restoreFile").addEventListener("change",async e=>{
   e.target.value="";
 });
 $("printReport").addEventListener("click",()=>window.print());
-$("clearData").addEventListener("click",()=>{if(confirm("سيتم حذف جميع السجلات من هذا الجهاز. هل أنت متأكد؟")){records=[];persist();renderHistory();renderMiniSummary();}});
+$("clearData").addEventListener("click",()=>{if(!requireWriteAccess())return;if(confirm("سيتم حذف جميع السجلات من هذا الجهاز. هل أنت متأكد؟")){records=[];persist();renderHistory();renderMiniSummary();}});
 renderMiniSummary();fillSettings();
 
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
