@@ -23,6 +23,11 @@
     }
     return id;
   }
+  async function hashDeviceId(id) {
+    const bytes = new TextEncoder().encode("work-hours-device-v1:" + id);
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    return [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, "0")).join("");
+  }
   async function verify(envelope) {
     if (!envelope?.payload || !envelope?.signature || PUBLIC_KEY_SPKI_BASE64.startsWith("REPLACE_")) return false;
     try {
@@ -37,7 +42,7 @@
   async function useEnvelope(envelope) {
     if (!await verify(envelope)) return false;
     const p = envelope.payload;
-    if (p.deviceHash == null || p.expiresAt <= Date.now()) return false;
+    if (p.deviceHash !== await hashDeviceId(deviceId()) || p.expiresAt <= Date.now()) return false;
     state = p.kind === "lifetime" ? "licensed" : "trial";
     detail = p;
     saveEnvelope(envelope);
