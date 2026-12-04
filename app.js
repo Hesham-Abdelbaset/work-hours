@@ -10,7 +10,7 @@ let currentCalc = null;
 let isEditingRecord = false;
 
 function licenseCanWrite(){
-  return window.WorkHoursLicense ? window.WorkHoursLicense.canWrite() : true;
+  return Boolean(window.WorkHoursLicense && window.WorkHoursLicense.canWrite());
 }
 function requireWriteAccess(){
   if (licenseCanWrite()) return true;
@@ -101,6 +101,7 @@ function setRateMode(mode){
   if(monthly)updateSalaryMonthInfo();
 }
 $("rateMode").addEventListener("change",()=>{
+  if(!requireWriteAccess())return;
   settings.rateMode=$("rateMode").value;saveSettings();
   if(isEditingRecord && $("recordId").value){$("validation").textContent="تم تحميل السجل بوضع سعر الساعة اليدوي للحفاظ على سعره الأصلي.";}
   $("validation").style.color="";setRateMode($("rateMode").value);
