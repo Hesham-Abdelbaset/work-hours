@@ -1,0 +1,17 @@
+# Separate test Worker. This config must never target the production Worker or database.
+name = "work-hours-preview"
+main = "worker.js"
+compatibility_date = "2026-12-04"
+workers_dev = true
+preview_urls = true
+
+[assets]
+directory = "."
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "work-hours-licenses-preview"
+database_id = "f8fbb851-7f12-4e56-a6f2-ae76af8594b8"
+migrations_dir = "migrations"
