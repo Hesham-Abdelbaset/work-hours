@@ -66,6 +66,7 @@ function updateCalculatedRate(){
   return rate;
 }
 function storeMonthlySalary(){
+  if(!requireWriteAccess())return;
   const key=$("salaryMonth").value;
   const raw=$("monthlySalary").value;
   if(!key || raw==="" || !Number.isFinite(Number(raw)) || Number(raw)<0)return;
@@ -142,7 +143,7 @@ function calculate(){
 }
 $("calculateBtn").addEventListener("click",calculate);
 $("workForm").addEventListener("submit",e=>{
-  e.preventDefault();const c=calculate();if(!c)return;
+  e.preventDefault();if(!requireWriteAccess())return;const c=calculate();if(!c)return;
   const id=$("recordId").value||crypto.randomUUID?.()||String(Date.now());
   const oldIndex=records.findIndex(r=>r.id===id);
   const item={...c,id};
@@ -166,7 +167,7 @@ function fillSettings(){
   $("defaultRate").value=settings.defaultRate;$("normalHours").value=settings.normalHours;$("overtimeMultiplier").value=settings.overtimeMultiplier;
 }
 $("settingsForm").addEventListener("submit",e=>{
-  e.preventDefault();
+  e.preventDefault();if(!requireWriteAccess())return;
   settings={...settings,defaultRate:Number($("defaultRate").value),normalHours:Number($("normalHours").value),overtimeMultiplier:Number($("overtimeMultiplier").value)};
   saveSettings();
   if($("rateMode").value==="monthly")updateCalculatedRate();
@@ -184,6 +185,7 @@ function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;",
 $("recordsList").addEventListener("click",e=>{
   const edit=e.target.dataset.edit,del=e.target.dataset.delete;
   if(edit){
+    if(!requireWriteAccess())return;
     const r=records.find(x=>x.id===edit);if(!r)return;
     showTab("home");isEditingRecord=true;$("recordId").value=r.id;$("workDate").value=r.date;
     $("startTime").value=r.start;$("endTime").value=r.end;$("breakMinutes").value=r.breakMinutes;
@@ -191,7 +193,8 @@ $("recordsList").addEventListener("click",e=>{
     $("notes").value=r.notes||"";$("saveBtn").textContent="حفظ التعديلات";calculate();
     window.scrollTo({top:0,behavior:"smooth"});
   }
-  if(del&&!requireWriteAccess())return;\n  if(del&&confirm("هل تريد حذف هذا السجل؟")){records=records.filter(r=>r.id!==del);persist();renderHistory();renderMiniSummary();}
+  if(del&&!requireWriteAccess())return;\n  if(del&&!requireWriteAccess())return;
+  if(del&&confirm("هل تريد حذف هذا السجل؟")){records=records.filter(r=>r.id!==del);persist();renderHistory();renderMiniSummary();}
 });
 $("monthFilter").addEventListener("change",renderHistory);
 function renderMiniSummary(){
@@ -209,6 +212,7 @@ $("exportCsv").addEventListener("click",()=>{
 });
 $("backupBtn").addEventListener("click",()=>download("work-hours-backup.json",JSON.stringify({records,settings},null,2),"application/json"));
 $("restoreFile").addEventListener("change",async e=>{
+  if(!requireWriteAccess()){e.target.value="";return;}
   const f=e.target.files[0];if(!f)return;
   try{
     const data=JSON.parse(await f.text());if(!Array.isArray(data.records))throw Error();
