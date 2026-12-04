@@ -7,7 +7,8 @@ const ASSETS = [
   "./index.html",
   "./settings.html",
   "./styles.css",
-  "./app.js",\n  "./license-client.js",
+  "./app.js",
+  "./license-client.js",
   "./manifest.webmanifest",
   "./icon.svg"
 ];
