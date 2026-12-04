@@ -326,9 +326,30 @@
         <label>الشهر<input id="monthFilter" type="month"></label>
         <div class="summary-grid">
           <div><small>إجمالي الساعات</small><b id="totalHours">0:00</b></div>
-          <div><small>إجمالي الأجر</small><b id="totalPay">0.00</b><small>درهم</small></div>
+          <div><small>إجمالي الأجر بعد التسوية</small><b id="totalPay">0.00</b><small>درهم</small></div>
           <div><small>أيام العمل</small><b id="totalDays">0</b></div>
         </div>
+      </div>
+      <div class="panel overtime-settlement">
+        <h3>تسوية الأوفر تايم</h3>
+        <p class="field-help">تُطبق هذه التسوية على الشهر المحدد فقط، ولا تغيّر سجلات أيام العمل الأصلية.</p>
+        <div class="settlement-fields">
+          <label>أوفر تايم مرحّل من الشهر السابق (ساعات)
+            <input id="carryInHours" type="number" min="0" step="0.25" value="0" inputmode="decimal">
+          </label>
+          <label>أوفر تايم مرحّل إلى الشهر القادم (ساعات)
+            <input id="carryOutHours" type="number" min="0" step="0.25" value="0" inputmode="decimal">
+          </label>
+        </div>
+        <div class="settlement-breakdown">
+          <div><span>أوفر تايم الشهر الحالي</span><b id="earnedOvertime">0:00</b></div>
+          <div><span>إجمالي المتاح مع المرحّل</span><b id="availableOvertime">0:00</b></div>
+          <div><span>المستحق للصرف</span><b id="payableOvertime">0:00</b></div>
+          <div><span>متوسط قيمة ساعة الأوفر تايم</span><b id="settlementRate">0.00</b></div>
+        </div>
+        <div id="settlementError" class="settlement-error hidden" role="alert"></div>
+        <button type="button" id="saveSettlement" class="primary-btn" data-license-action>حفظ تسوية الشهر</button>
+        <small id="settlementSaved" class="settlement-saved" role="status"></small>
       </div>
       <div class="history-heading"><h3>تفاصيل الأيام</h3><span id="recordsCount">0 سجل</span></div>
       <div id="recordsList" class="records-list"></div>
