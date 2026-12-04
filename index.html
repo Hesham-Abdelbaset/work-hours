@@ -184,6 +184,19 @@
   </header>
 
   <main class="container">
+    <section id="licensePanel" class="panel" aria-label="حالة الترخيص">
+      <strong>حالة الترخيص</strong>
+      <p id="licenseStatus" role="status" aria-live="polite">جارٍ التحقق من الترخيص…</p>
+      <form id="licenseForm">
+        <label for="licenseKey">مفتاح الترخيص</label>
+        <input id="licenseKey" type="text" autocomplete="off" placeholder="أدخل مفتاح الترخيص">
+        <label for="recoveryCode">رمز الاسترداد (عند نقل الترخيص إلى جهاز آخر)</label>
+        <input id="recoveryCode" type="text" autocomplete="off" placeholder="اختياري">
+        <button class="secondary-btn" type="submit">تفعيل الترخيص</button>
+      </form>
+      <p id="licenseMessage" role="status" aria-live="polite"></p>
+      <p id="recoveryCodeResult" hidden></p>
+    </section>
     <nav class="tabs app-tabs" aria-label="التنقل">
       <button class="tab active" data-tab="home">
         <!-- <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg> -->
