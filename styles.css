@@ -88,3 +88,15 @@ input[type=time],input[type=date],input[type=month]{direction:ltr;text-align:rig
   justify-content: center !important;
     padding-top:10px;
 }
+
+/* Monthly overtime settlement */
+.overtime-settlement h3{margin:0 0 5px;font-size:16px}
+.overtime-settlement>p{margin:0 0 13px;line-height:1.7}
+.settlement-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.settlement-breakdown{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
+.settlement-breakdown>div{display:flex;flex-direction:column;gap:4px;padding:9px;border-radius:10px;background:#f7faff}
+.settlement-breakdown span{font-size:11px;color:var(--muted)}
+.settlement-breakdown b{font-size:16px;color:var(--ink)}
+.settlement-error{margin-top:10px;color:var(--red);font-size:12px;font-weight:700}
+.settlement-saved{display:block;margin-top:8px;color:var(--green);font-size:12px}
+@media(max-width:430px){.settlement-fields,.settlement-breakdown{grid-template-columns:1fr}}
