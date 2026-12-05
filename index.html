@@ -185,7 +185,11 @@
 
   <main class="container">
     <section id="licensePanel" class="panel" aria-label="حالة الترخيص">
-      <strong>حالة الترخيص</strong>
+      <button type="button" id="licenseToggle" class="license-toggle" aria-expanded="false" aria-controls="licenseDetails">
+        <span>حالة الترخيص</span>
+        <span class="license-toggle-arrow" aria-hidden="true">⌄</span>
+      </button>
+      <div id="licenseDetails" hidden>
       <p id="licenseStatus" role="status" aria-live="polite">جارٍ التحقق من الترخيص…</p>
       <form id="licenseForm">
         <label for="licenseKey">مفتاح الترخيص</label>
@@ -205,6 +209,7 @@
         <span id="recoveryCodeResultText"></span>
         <button class="secondary-btn license-download-btn" id="downloadGeneratedRecoveryCode" type="button" hidden>تحميل رمز الاسترداد</button>
       </p>
+      </div>
     </section>
     <nav class="tabs app-tabs" aria-label="التنقل">
       <button class="tab active" data-tab="home">
@@ -393,9 +398,6 @@
     <section id="settings" class="page">
       <div class="section-heading"><h2>إعدادات الحساب</h2></div>
       <form id="settingsForm" class="panel">
-        <label>سعر الساعة الافتراضي (للوضع اليدوي)
-          <input id="defaultRate" type="number" min="0" step="0.01" required>
-        </label>
         <label>عدد ساعات العمل العادية يوميًا
           <input id="normalHours" type="number" min="0" max="24" step="0.25" required>
         </label>
