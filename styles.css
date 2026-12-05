@@ -100,3 +100,42 @@ input[type=time],input[type=date],input[type=month]{direction:ltr;text-align:rig
 .settlement-error{margin-top:10px;color:var(--red);font-size:12px;font-weight:700}
 .settlement-saved{display:block;margin-top:8px;color:var(--green);font-size:12px}
 @media(max-width:430px){.settlement-fields,.settlement-breakdown{grid-template-columns:1fr}}
+
+
+/* License code download controls */
+.license-code-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:8px;
+  margin-top:6px;
+}
+.license-code-row input{margin-top:0!important}
+.license-download-btn{
+  min-width:104px;
+  min-height:44px;
+  padding:10px 9px;
+  white-space:nowrap;
+}
+.license-download-btn:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+}
+.recovery-code-result{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px;
+  padding:12px;
+  border-radius:12px;
+  background:#f0fbf4;
+  color:var(--green);
+  line-height:1.8;
+  overflow-wrap:anywhere;
+}
+.recovery-code-result[hidden],
+.recovery-code-result [hidden]{display:none!important}
+@media(max-width:360px){
+  .license-code-row{grid-template-columns:1fr}
+  .license-download-btn{width:100%}
+}
