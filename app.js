@@ -162,7 +162,7 @@ if (historyBtn) {
 function resetForm(){
   isEditingRecord=false;$("recordId").value="";$("notes").value="";$("workDate").value=todayISO();
   $("result").classList.add("hidden");$("saveBtn").textContent="حفظ سجل اليوم";
-  $("hourlyRate").value=settings.defaultRate;$("rateMode").value=settings.rateMode==="monthly"?"monthly":"manual";
+  $("hourlyRate").value=settings.defaultRate;$("hourlyRate").step="0.01";$("rateMode").value=settings.rateMode==="monthly"?"monthly":"manual";
   $("monthlySalary").dataset.dirty="";syncSalaryMonthToWorkDate();setRateMode($("rateMode").value);currentCalc=null;
 }
 function fillSettings(){
@@ -260,7 +260,7 @@ $("recordsList").addEventListener("click",e=>{
     const r=records.find(x=>x.id===edit);if(!r)return;
     showTab("home");isEditingRecord=true;$("recordId").value=r.id;$("workDate").value=r.date;
     $("startTime").value=r.start;$("endTime").value=r.end;$("breakMinutes").value=r.breakMinutes;
-    $("hourlyRate").value=r.rate;$("rateMode").value="manual";setRateMode("manual");
+    $("hourlyRate").value=r.rate;$("hourlyRate").step="any";$("rateMode").value="manual";setRateMode("manual");
     $("notes").value=r.notes||"";$("saveBtn").textContent="حفظ التعديلات";calculate();
     window.scrollTo({top:0,behavior:"smooth"});
   }
