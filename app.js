@@ -152,7 +152,7 @@ function calculate(){
   $("regularHours").textContent=minutesToTime(regular);$("overtimeHours").textContent=minutesToTime(overtime);$("overtimePay").textContent=money(overtimePay);
   $("result").classList.remove("hidden");return currentCalc;
 }
-$("calculateBtn").addEventListener("click",calculate);
+$("calculateBtn").addEventListener("click",()=>{if(calculate()) $("result").scrollIntoView({behavior:"smooth",block:"center"});});
 $("workForm").addEventListener("submit",e=>{
   e.preventDefault();if(!requireWriteAccess())return;const c=calculate();if(!c)return;
   const id=$("recordId").value||crypto.randomUUID?.()||String(Date.now());
@@ -342,7 +342,7 @@ $("restoreFile").addEventListener("change",async e=>{
   e.target.value="";
 });
 $("printReport").addEventListener("click",()=>window.print());
-$("clearData").addEventListener("click",()=>{if(!requireWriteAccess())return;if(confirm("سيتم حذف جميع السجلات من هذا الجهاز. هل أنت متأكد؟")){records=[];persist();renderHistory();renderMiniSummary();}});
+$("clearData").addEventListener("click",()=>{if(!requireWriteAccess())return;if(confirm("سيتم حذف جميع السجلات من هذا الجهاز، ثم إعادة تحميل التطبيق. هل أنت متأكد؟")){records=[];persist();window.location.reload();}});
 renderMiniSummary();fillSettings();
 
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
