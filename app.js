@@ -1,9 +1,14 @@
 const $ = id => document.getElementById(id);
 const STORAGE_KEY = "work-hours-records-v1";
 const SETTINGS_KEY = "work-hours-settings-v1";
-const DEFAULT_SETTINGS = {defaultRate:1, normalHours:8, overtimeMultiplier:1.5, rateMode:"manual", monthlyRates:{}, monthlyOvertimeSettlements:{}};
+const DEFAULT_SETTINGS = {defaultRate:1, normalHours:8, overtimeMultiplier:1, rateMode:"manual", monthlyRates:{}, monthlyOvertimeSettlements:{}};
 let records = load(STORAGE_KEY, []);
-let settings = {...DEFAULT_SETTINGS, ...load(SETTINGS_KEY, {})};
+const savedSettings = load(SETTINGS_KEY, {});
+let settings = {...DEFAULT_SETTINGS, ...savedSettings};
+// Replace the former untouched default (1.5) with 1, while preserving custom values.
+if (savedSettings.overtimeMultiplier === undefined || savedSettings.overtimeMultiplier === 1.5) settings.overtimeMultiplier = 1;
+// The default hourly-rate preference was removed from Settings; keep the home-form fallback at 1.
+settings.defaultRate = 1;
 settings.monthlyRates = settings.monthlyRates || {};
 settings.monthlyOvertimeSettlements = settings.monthlyOvertimeSettlements || {};
 let currentCalc = null;
@@ -170,14 +175,13 @@ function resetForm(){
   $("monthlySalary").dataset.dirty="";syncSalaryMonthToWorkDate();setRateMode($("rateMode").value);currentCalc=null;
 }
 function fillSettings(){
-  $("defaultRate").value=settings.defaultRate;$("normalHours").value=settings.normalHours;$("overtimeMultiplier").value=settings.overtimeMultiplier;
+  $("normalHours").value=settings.normalHours;$("overtimeMultiplier").value=settings.overtimeMultiplier;
 }
 $("settingsForm").addEventListener("submit",e=>{
   e.preventDefault();if(!requireWriteAccess())return;
-  settings={...settings,defaultRate:Number($("defaultRate").value),normalHours:Number($("normalHours").value),overtimeMultiplier:Number($("overtimeMultiplier").value)};
+  settings={...settings,normalHours:Number($("normalHours").value),overtimeMultiplier:Number($("overtimeMultiplier").value)};
   saveSettings();
   if($("rateMode").value==="monthly")updateCalculatedRate();
-  else $("hourlyRate").value=settings.defaultRate;
   alert("تم حفظ الإعدادات.");renderMiniSummary();
 });
 function monthRecords(){
@@ -342,6 +346,17 @@ $("clearData").addEventListener("click",()=>{if(!requireWriteAccess())return;if(
 renderMiniSummary();fillSettings();
 
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+// Expand/collapse the license panel without occupying the app toolbar.
+const licenseToggle = $("licenseToggle");
+const licenseDetails = $("licenseDetails");
+if (licenseToggle && licenseDetails) {
+  licenseToggle.addEventListener("click", () => {
+    const expanded = licenseToggle.getAttribute("aria-expanded") !== "true";
+    licenseToggle.setAttribute("aria-expanded", String(expanded));
+    licenseDetails.hidden = !expanded;
+  });
+}
+
 // زر عرض السجل بعد حفظ البيانات
 const historyBtn = document.getElementById("showHistoryBtn");
 
