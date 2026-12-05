@@ -1,5 +1,5 @@
 
-const CACHE = "work-hours-cache-v8";
+const CACHE = "work-hours-cache-v13";
 
 const ASSETS = [
   "./",
@@ -8,6 +8,7 @@ const ASSETS = [
   "./settings.html",
   "./styles.css",
   "./app.js",
+  "./license-client.js",
   "./manifest.webmanifest",
   "./icon.svg"
 ];
@@ -45,7 +46,15 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
 
   // لا نتدخل في طلبات المواقع الخارجية
-  if (new URL(request.url).origin !== self.location.origin) {
+  const requestUrl = new URL(request.url);
+
+  if (requestUrl.origin !== self.location.origin) {
+    return;
+  }
+
+  // License status responses contain device-specific signed entitlements.
+  // Keep API traffic out of the generic static asset cache.
+  if (requestUrl.pathname.startsWith("/api/")) {
     return;
   }
 

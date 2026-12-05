@@ -88,3 +88,97 @@ input[type=time],input[type=date],input[type=month]{direction:ltr;text-align:rig
   justify-content: center !important;
     padding-top:10px;
 }
+
+/* Monthly overtime settlement */
+.overtime-settlement h3{margin:0 0 5px;font-size:16px}
+.overtime-settlement>p{margin:0 0 13px;line-height:1.7}
+.settlement-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.settlement-breakdown{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
+.settlement-breakdown>div{display:flex;flex-direction:column;gap:4px;padding:9px;border-radius:10px;background:#f7faff}
+.settlement-breakdown span{font-size:11px;color:var(--muted)}
+.settlement-breakdown b{font-size:16px;color:var(--ink)}
+.settlement-error{margin-top:10px;color:var(--red);font-size:12px;font-weight:700}
+.settlement-saved{display:block;margin-top:8px;color:var(--green);font-size:12px}
+@media(max-width:430px){.settlement-fields,.settlement-breakdown{grid-template-columns:1fr}}
+
+
+/* License code download controls */
+.license-code-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:8px;
+  margin-top:6px;
+}
+.license-code-row input{margin-top:0!important}
+.license-download-btn{
+  min-width:104px;
+  min-height:44px;
+  padding:10px 9px;
+  white-space:nowrap;
+}
+.license-download-btn:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+}
+.recovery-code-result{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px;
+  padding:12px;
+  border-radius:12px;
+  background:#f0fbf4;
+  color:var(--green);
+  line-height:1.8;
+  overflow-wrap:anywhere;
+}
+.recovery-code-result[hidden],
+.recovery-code-result [hidden]{display:none!important}
+@media(max-width:360px){
+  .license-code-row{grid-template-columns:1fr}
+  .license-download-btn{width:100%}
+}
+
+
+/* Custom history date range */
+.date-range-filter{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px 12px;
+  margin-top:10px;
+  align-items:end;
+}
+.date-range-filter .field-help{grid-column:1/-1}
+@media(max-width:430px){
+  .date-range-filter{grid-template-columns:1fr}
+  .date-range-filter .field-help{grid-column:auto}
+}
+
+
+/* Collapsible license status panel */
+#licensePanel{padding:0;overflow:hidden}
+.license-toggle{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  width:100%;
+  min-height:48px;
+  padding:12px 16px;
+  border:0;
+  background:transparent;
+  color:var(--ink);
+  font:inherit;
+  font-size:14px;
+  font-weight:800;
+  text-align:right;
+}
+.license-toggle-arrow{
+  color:var(--blue);
+  font-size:22px;
+  line-height:1;
+  transition:transform .2s ease;
+}
+.license-toggle[aria-expanded="true"] .license-toggle-arrow{transform:rotate(180deg)}
+#licenseDetails{padding:0 16px 16px}
+#licenseDetails[hidden]{display:none!important}

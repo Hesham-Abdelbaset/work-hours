@@ -167,6 +167,9 @@
     }
   </style>
 
+<style>
+#licensePanel [data-state="licensed"]{color:#16834b}#licensePanel [data-state="expired"],#licensePanel [data-state="error"]{color:#b45309}#licensePanel input{margin-top:6px}
+</style>
 </head>
 <body>
   <header class="hero">
@@ -181,6 +184,33 @@
   </header>
 
   <main class="container">
+    <section id="licensePanel" class="panel" aria-label="حالة الترخيص">
+      <button type="button" id="licenseToggle" class="license-toggle" aria-expanded="false" aria-controls="licenseDetails">
+        <span>حالة الترخيص</span>
+        <span class="license-toggle-arrow" aria-hidden="true">⌄</span>
+      </button>
+      <div id="licenseDetails" hidden>
+      <p id="licenseStatus" role="status" aria-live="polite">جارٍ التحقق من الترخيص…</p>
+      <form id="licenseForm">
+        <label for="licenseKey">مفتاح الترخيص</label>
+        <div class="license-code-row">
+          <input id="licenseKey" type="text" autocomplete="off" placeholder="أدخل مفتاح الترخيص">
+          <button class="secondary-btn license-download-btn" type="button" data-download-input="licenseKey" data-download-name="work-hours-license-key" disabled>تحميل الرمز</button>
+        </div>
+        <label for="recoveryCode">رمز الاسترداد (عند نقل الترخيص إلى جهاز آخر)</label>
+        <div class="license-code-row">
+          <input id="recoveryCode" type="text" autocomplete="off" placeholder="اختياري">
+          <button class="secondary-btn license-download-btn" type="button" data-download-input="recoveryCode" data-download-name="work-hours-recovery-code" disabled>تحميل الرمز</button>
+        </div>
+        <button class="secondary-btn" type="submit">تفعيل الترخيص</button>
+      </form>
+      <p id="licenseMessage" role="status" aria-live="polite"></p>
+      <p id="recoveryCodeResult" class="recovery-code-result" hidden>
+        <span id="recoveryCodeResultText"></span>
+        <button class="secondary-btn license-download-btn" id="downloadGeneratedRecoveryCode" type="button" hidden>تحميل رمز الاسترداد</button>
+      </p>
+      </div>
+    </section>
     <nav class="tabs app-tabs" aria-label="التنقل">
       <button class="tab active" data-tab="home">
         <!-- <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg> -->
@@ -291,7 +321,7 @@
             <span>الساعات الإضافية: <b id="overtimeHours">—</b></span>
             <span>أجر الإضافي: <b id="overtimePay">—</b> $</span>
           </div>
-          <button type="submit" class="save-btn" id="saveBtn">حفظ سجل اليوم</button>
+          <button type="submit" class="save-btn" id="saveBtn" data-license-action>حفظ سجل اليوم</button>
          
         </div>
       </form>
@@ -307,16 +337,56 @@
     <section id="history" class="page">
       <div class="section-heading"><h2>السجل والتقارير</h2></div>
       <div class="panel">
-        <label>الشهر<input id="monthFilter" type="month"></label>
+        <label for="historyFilterMode">طريقة تحديد الفترة</label>
+        <select id="historyFilterMode">
+          <option value="month">عرض شهر كامل</option>
+          <option value="range">تحديد فترة زمنية</option>
+        </select>
+        <div id="monthFilterGroup">
+          <label for="monthFilter">الشهر</label>
+          <input id="monthFilter" type="month">
+        </div>
+        <div id="dateRangeFilter" class="date-range-filter hidden">
+          <label for="historyStartDate">من تاريخ</label>
+          <input id="historyStartDate" type="date">
+          <label for="historyEndDate">إلى تاريخ</label>
+          <input id="historyEndDate" type="date">
+          <small class="field-help">سيتم عرض سجلات يوم البداية ويوم النهاية أيضًا.</small>
+        </div>
+        <p id="historyFilterError" class="settlement-error hidden" role="alert"></p>
         <div class="summary-grid">
           <div><small>إجمالي الساعات</small><b id="totalHours">0:00</b></div>
-          <div><small>إجمالي الأجر</small><b id="totalPay">0.00</b><small>درهم</small></div>
+          <div><small>إجمالي الأجر بعد التسوية</small><b id="totalPay">0.00</b><small>درهم</small></div>
           <div><small>أيام العمل</small><b id="totalDays">0</b></div>
+        </div>
+      </div>
+      <div class="panel overtime-settlement">
+        <h3>تسوية الأوفر تايم</h3>
+        <p class="field-help">تُطبق هذه التسوية على الشهر المحدد فقط، ولا تغيّر سجلات أيام العمل الأصلية.</p>
+        <p id="settlementRangeNotice" class="field-help hidden">تسوية الأوفر تايم متاحة عند اختيار «عرض شهر كامل». حوّل طريقة تحديد الفترة إلى عرض شهر كامل لاستخدامها.</p>
+        <div id="settlementControls">
+        <div class="settlement-fields">
+          <label>أوفر تايم مرحّل من الشهر السابق (ساعات)
+            <input id="carryInHours" type="number" min="0" step="0.25" value="0" inputmode="decimal">
+          </label>
+          <label>أوفر تايم مرحّل إلى الشهر القادم (ساعات)
+            <input id="carryOutHours" type="number" min="0" step="0.25" value="0" inputmode="decimal">
+          </label>
+        </div>
+        <div class="settlement-breakdown">
+          <div><span>أوفر تايم الشهر الحالي</span><b id="earnedOvertime">0:00</b></div>
+          <div><span>إجمالي المتاح مع المرحّل</span><b id="availableOvertime">0:00</b></div>
+          <div><span>المستحق للصرف</span><b id="payableOvertime">0:00</b></div>
+          <div><span>متوسط قيمة ساعة الأوفر تايم</span><b id="settlementRate">0.00</b></div>
+        </div>
+        <div id="settlementError" class="settlement-error hidden" role="alert"></div>
+        <button type="button" id="saveSettlement" class="primary-btn" data-license-action>حفظ تسوية الشهر</button>
+        <small id="settlementSaved" class="settlement-saved" role="status"></small>
         </div>
       </div>
       <div class="history-heading"><h3>تفاصيل الأيام</h3><span id="recordsCount">0 سجل</span></div>
       <div id="recordsList" class="records-list"></div>
-      <div id="emptyState" class="empty-state">لا توجد سجلات لهذا الشهر بعد.</div>
+      <div id="emptyState" class="empty-state">لا توجد سجلات في الفترة المحددة.</div>
       <div class="action-row">
         <button class="secondary-btn" id="exportCsv">تصدير Excel (CSV)</button>
         <button class="secondary-btn" id="backupBtn">نسخ احتياطي</button>
@@ -328,9 +398,6 @@
     <section id="settings" class="page">
       <div class="section-heading"><h2>إعدادات الحساب</h2></div>
       <form id="settingsForm" class="panel">
-        <label>سعر الساعة الافتراضي (للوضع اليدوي)
-          <input id="defaultRate" type="number" min="0" step="0.01" required>
-        </label>
         <label>عدد ساعات العمل العادية يوميًا
           <input id="normalHours" type="number" min="0" max="24" step="0.25" required>
         </label>
@@ -340,7 +407,7 @@
           <small class="field-help">مثال: 1.5 يعني أن ساعة العمل الإضافية تُحسب بسعر ساعة ونصف.</small>
           <small class="field-help">مثال: 2 يعني أن ساعة العمل الإضافية تُحسب بساعتين.</small>
         </label>
-        <button class="primary-btn" type="submit">حفظ الإعدادات</button>
+        <button class="primary-btn" type="submit" data-license-action>حفظ الإعدادات</button>
       </form>
       <div class="panel privacy">
         <h3>الخصوصية والبيانات</h3>
@@ -404,6 +471,7 @@
   </main>
 
   <footer>حساب ساعات العمل · بياناتك تبقى على جهازك</footer>
+  <script src="license-client.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
