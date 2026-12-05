@@ -1,5 +1,5 @@
 
-const CACHE = "work-hours-cache-v17";
+const CACHE = "work-hours-cache-v18";
 
 const ASSETS = [
   "./",
