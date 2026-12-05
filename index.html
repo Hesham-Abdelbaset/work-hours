@@ -332,7 +332,23 @@
     <section id="history" class="page">
       <div class="section-heading"><h2>السجل والتقارير</h2></div>
       <div class="panel">
-        <label>الشهر<input id="monthFilter" type="month"></label>
+        <label for="historyFilterMode">طريقة تحديد الفترة</label>
+        <select id="historyFilterMode">
+          <option value="month">عرض شهر كامل</option>
+          <option value="range">تحديد فترة زمنية</option>
+        </select>
+        <div id="monthFilterGroup">
+          <label for="monthFilter">الشهر</label>
+          <input id="monthFilter" type="month">
+        </div>
+        <div id="dateRangeFilter" class="date-range-filter hidden">
+          <label for="historyStartDate">من تاريخ</label>
+          <input id="historyStartDate" type="date">
+          <label for="historyEndDate">إلى تاريخ</label>
+          <input id="historyEndDate" type="date">
+          <small class="field-help">سيتم عرض سجلات يوم البداية ويوم النهاية أيضًا.</small>
+        </div>
+        <p id="historyFilterError" class="settlement-error hidden" role="alert"></p>
         <div class="summary-grid">
           <div><small>إجمالي الساعات</small><b id="totalHours">0:00</b></div>
           <div><small>إجمالي الأجر بعد التسوية</small><b id="totalPay">0.00</b><small>درهم</small></div>
@@ -362,7 +378,7 @@
       </div>
       <div class="history-heading"><h3>تفاصيل الأيام</h3><span id="recordsCount">0 سجل</span></div>
       <div id="recordsList" class="records-list"></div>
-      <div id="emptyState" class="empty-state">لا توجد سجلات لهذا الشهر بعد.</div>
+      <div id="emptyState" class="empty-state">لا توجد سجلات في الفترة المحددة.</div>
       <div class="action-row">
         <button class="secondary-btn" id="exportCsv">تصدير Excel (CSV)</button>
         <button class="secondary-btn" id="backupBtn">نسخ احتياطي</button>
