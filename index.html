@@ -237,6 +237,39 @@
       </div>
       <form id="workForm" class="panel">
         <input type="hidden" id="recordId">
+        <section class="rate-settings-panel" aria-label="احتساب سعر الساعة">
+          <div class="rate-section">
+            <label for="rateMode">
+              <span class="label-with-icon startTime"><img src="icons/select.png" alt="">تحديد سعر الساعة</span>
+            </label>
+            <select id="rateMode" style="padding-top:6px">
+              <option value="manual">إدخال سعر الساعة يدويًا</option>
+              <option value="monthly">حسابه من الراتب الشهري</option>
+            </select>
+          </div>
+
+          <div id="manualRateGroup">
+            <label>
+              <span class="label-with-icon"><img src="icons/coins.png" alt="">سعر الساعة</span>
+              <div class="input-with-unit"><input id="hourlyRate" type="number" min="0" step="0.01" inputmode="decimal" required><span>درهم</span></div>
+            </label>
+          </div>
+
+          <div id="monthlyRateGroup" class="monthly-rate-panel hidden">
+            <label for="salaryMonth">شهر الراتب
+              <select id="salaryMonth"></select>
+            </label>
+            <div class="month-days-info">عدد أيام الشهر: <strong id="salaryMonthDays">—</strong> يوم</div>
+            <label for="monthlySalary">الراتب الشهري
+              <div class="input-with-unit"><input id="monthlySalary" type="number" min="0" step="0.01" inputmode="decimal" placeholder="مثال: 6000"><span>درهم</span></div>
+            </label>
+            <label for="calculatedRate">سعر الساعة المحسوب
+              <div class="input-with-unit calculated-rate"><input id="calculatedRate" type="text" readonly value="—"><span>درهم</span></div>
+            </label>
+            <small class="field-help">الحساب: الراتب الشهري ÷ (أيام الشهر × ساعات العمل اليومية).</small>
+          </div>
+        </section>
+
         <div class="form-grid">
           <label>
             <span class="label-with-icon startTime"><img src="icons/enter.png" alt="">وقت الحضور</span>
@@ -250,41 +283,6 @@
             <span class="label-with-icon"><img src="icons/calendar.png" alt="">تاريخ العمل</span>
             <input id="workDate" type="date" required>
           </label>
-<br>
-          <div class="rate-section">
-            <label for="rateMode">
-              <span class="label-with-icon startTime"><img src="icons/select.png" alt="">تحديد سعر الساعة </span>
-              
-            </label>
-            <select id="rateMode" style="padding-top:6px">
-              <option value="manual">إدخال سعر الساعة يدويًا</option>
-              <option value="monthly">حسابه من الراتب الشهري</option>
-            </select>
-          </div>
-
-          <div id="manualRateGroup">
-            <label>
-              <span class="label-with-icon"><img src="icons/coins.png" alt="">سعر الساعة</span>
-              <div class="input-with-unit"><input id="hourlyRate" type="number" min="0" step="0.01" inputmode="decimal" required><span>$</span></div>
-            </label>
-          </div>
-
-          <div id="monthlyRateGroup" class="monthly-rate-panel hidden">
-           <label for="salaryMonth">شهر الراتب
-              <select id="salaryMonth"></select>
-            </label>
-            
-            <div class="month-days-info">عدد أيام الشهر: <strong id="salaryMonthDays">—</strong> يوم</div>
-            <label for="monthlySalary">الراتب الشهري
-              <div class="input-with-unit"><input id="monthlySalary" type="number" min="0" step="0.01" inputmode="decimal" placeholder="مثال: 6000"><span>درهم</span></div>
-            </label>
-            
-            <label for="calculatedRate">سعر الساعة المحسوب
-              <div class="input-with-unit calculated-rate"><input id="calculatedRate" type="text" readonly value="—"><span>درهم</span></div>
-            </label>
-            <small class="field-help">الحساب: الراتب الشهري ÷ (أيام الشهر × ساعات العمل اليومية).</small>
-          </div>
-
           <label>
             <span class="label-with-icon"><img src="icons/clock.png" alt="">مدة الاستراحة</span>
             <div class="input-with-unit"><input id="breakMinutes" type="number" min="0" step="5" value="60" inputmode="numeric"><span>دقيقة</span></div>
