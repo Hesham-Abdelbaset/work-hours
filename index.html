@@ -358,6 +358,8 @@
       <div class="panel overtime-settlement">
         <h3>تسوية الأوفر تايم</h3>
         <p class="field-help">تُطبق هذه التسوية على الشهر المحدد فقط، ولا تغيّر سجلات أيام العمل الأصلية.</p>
+        <p id="settlementRangeNotice" class="field-help hidden">تسوية الأوفر تايم متاحة عند اختيار «عرض شهر كامل». حوّل طريقة تحديد الفترة إلى عرض شهر كامل لاستخدامها.</p>
+        <div id="settlementControls">
         <div class="settlement-fields">
           <label>أوفر تايم مرحّل من الشهر السابق (ساعات)
             <input id="carryInHours" type="number" min="0" step="0.25" value="0" inputmode="decimal">
@@ -375,6 +377,7 @@
         <div id="settlementError" class="settlement-error hidden" role="alert"></div>
         <button type="button" id="saveSettlement" class="primary-btn" data-license-action>حفظ تسوية الشهر</button>
         <small id="settlementSaved" class="settlement-saved" role="status"></small>
+        </div>
       </div>
       <div class="history-heading"><h3>تفاصيل الأيام</h3><span id="recordsCount">0 سجل</span></div>
       <div id="recordsList" class="records-list"></div>
