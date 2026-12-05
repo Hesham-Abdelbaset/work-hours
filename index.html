@@ -189,13 +189,22 @@
       <p id="licenseStatus" role="status" aria-live="polite">جارٍ التحقق من الترخيص…</p>
       <form id="licenseForm">
         <label for="licenseKey">مفتاح الترخيص</label>
-        <input id="licenseKey" type="text" autocomplete="off" placeholder="أدخل مفتاح الترخيص">
+        <div class="license-code-row">
+          <input id="licenseKey" type="text" autocomplete="off" placeholder="أدخل مفتاح الترخيص">
+          <button class="secondary-btn license-download-btn" type="button" data-download-input="licenseKey" data-download-name="work-hours-license-key" disabled>تحميل الرمز</button>
+        </div>
         <label for="recoveryCode">رمز الاسترداد (عند نقل الترخيص إلى جهاز آخر)</label>
-        <input id="recoveryCode" type="text" autocomplete="off" placeholder="اختياري">
+        <div class="license-code-row">
+          <input id="recoveryCode" type="text" autocomplete="off" placeholder="اختياري">
+          <button class="secondary-btn license-download-btn" type="button" data-download-input="recoveryCode" data-download-name="work-hours-recovery-code" disabled>تحميل الرمز</button>
+        </div>
         <button class="secondary-btn" type="submit">تفعيل الترخيص</button>
       </form>
       <p id="licenseMessage" role="status" aria-live="polite"></p>
-      <p id="recoveryCodeResult" hidden></p>
+      <p id="recoveryCodeResult" class="recovery-code-result" hidden>
+        <span id="recoveryCodeResultText"></span>
+        <button class="secondary-btn license-download-btn" id="downloadGeneratedRecoveryCode" type="button" hidden>تحميل رمز الاسترداد</button>
+      </p>
     </section>
     <nav class="tabs app-tabs" aria-label="التنقل">
       <button class="tab active" data-tab="home">
