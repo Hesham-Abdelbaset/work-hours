@@ -53,7 +53,7 @@
   function downloadTextFile(value, fileName) {
     const code = String(value || "").trim();
     if (!code) return;
-    const blob = new Blob([code + "\\n"], { type: "text/plain;charset=utf-8" });
+    const blob = new Blob([code + "\n"], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
