@@ -182,3 +182,20 @@ input[type=time],input[type=date],input[type=month]{direction:ltr;text-align:rig
 .license-toggle[aria-expanded="true"] .license-toggle-arrow{transform:rotate(180deg)}
 #licenseDetails{padding:0 16px 16px}
 #licenseDetails[hidden]{display:none!important}
+
+
+/* Hourly-rate calculator is placed before attendance fields. */
+.rate-settings-panel{
+  display:grid;
+  gap:12px;
+  margin-bottom:14px;
+  padding:14px;
+  border:1px solid #dce8fb;
+  border-radius:14px;
+  background:#f7faff;
+}
+.rate-settings-panel #manualRateGroup{max-width:100%}
+.rate-settings-panel .monthly-rate-panel{margin-top:2px}
+@media(max-width:430px){
+  .rate-settings-panel{padding:12px;gap:10px}
+}
