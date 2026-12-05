@@ -124,6 +124,8 @@ $("hourlyRate").addEventListener("input",()=>{if(isEditingRecord)editingOriginal
 $("workDate").value=todayISO();
 $("hourlyRate").value=settings.defaultRate;
 $("monthFilter").value=todayISO().slice(0,7);
+$("historyStartDate").value=todayISO().slice(0,8)+"01";
+$("historyEndDate").value=todayISO();
 populateSalaryMonths(monthKey(todayISO()));
 $("rateMode").value=settings.rateMode==="monthly"?"monthly":"manual";
 setRateMode($("rateMode").value);
@@ -178,7 +180,15 @@ $("settingsForm").addEventListener("submit",e=>{
   else $("hourlyRate").value=settings.defaultRate;
   alert("تم حفظ الإعدادات.");renderMiniSummary();
 });
-function monthRecords(){const month=$("monthFilter").value;return records.filter(r=>!month||r.date.startsWith(month))}
+function monthRecords(){
+  if($("historyFilterMode").value==="range"){
+    const start=$("historyStartDate").value,end=$("historyEndDate").value;
+    if(!start||!end||start>end)return [];
+    return records.filter(r=>r.date>=start&&r.date<=end);
+  }
+  const month=$("monthFilter").value;
+  return records.filter(r=>!month||r.date.startsWith(month));
+}
 function getMonthFinancials(key,list,override){
   const saved=override||settings.monthlyOvertimeSettlements[key]||{};
   const basePay=list.reduce((sum,r)=>sum+Number(r.pay||0),0);
@@ -204,9 +214,17 @@ function getMonthFinancials(key,list,override){
   return {basePay,baseOvertimeMinutes,baseOvertimePay,carryInMinutes,carryOutMinutes,availableMinutes,payableMinutes,overtimeValuePerHour,adjustedPay,valid};
 }
 function renderSettlementPreview(){
+  const list=monthRecords();
+  if($("historyFilterMode").value==="range"){
+    $("totalPay").textContent=money(list.reduce((sum,r)=>sum+Number(r.pay||0),0));
+    return;
+  }
   const key=$("monthFilter").value;
-  if(!key)return;
-  const summary=getMonthFinancials(key,monthRecords(),{carryInHours:$("carryInHours").value,carryOutHours:$("carryOutHours").value});
+  if(!key){
+    $("totalPay").textContent=money(list.reduce((sum,r)=>sum+Number(r.pay||0),0));
+    return;
+  }
+  const summary=getMonthFinancials(key,list,{carryInHours:$("carryInHours").value,carryOutHours:$("carryOutHours").value});
   $("earnedOvertime").textContent=minutesToTime(summary.baseOvertimeMinutes);
   $("availableOvertime").textContent=minutesToTime(summary.availableMinutes);
   $("payableOvertime").textContent=minutesToTime(summary.payableMinutes);
@@ -216,10 +234,20 @@ function renderSettlementPreview(){
   $("totalPay").textContent=money(summary.adjustedPay);
 }
 function renderHistory(){
+  const isRange=$("historyFilterMode").value==="range";
   const key=$("monthFilter").value,list=monthRecords(),mins=list.reduce((s,r)=>s+r.netMinutes,0);
-  const settlement=settings.monthlyOvertimeSettlements[key]||{carryInHours:0,carryOutHours:0};
-  $("carryInHours").value=settlement.carryInHours??0;
-  $("carryOutHours").value=settlement.carryOutHours??0;
+  $("monthFilterGroup").classList.toggle("hidden",isRange);
+  $("dateRangeFilter").classList.toggle("hidden",!isRange);
+  $("historyFilterError").textContent=isRange&&$("historyStartDate").value&&$("historyEndDate").value&&$("historyStartDate").value>$("historyEndDate").value
+    ?"تاريخ البداية يجب أن يكون قبل تاريخ النهاية أو مساويًا له.":"";
+  $("historyFilterError").classList.toggle("hidden",!$("historyFilterError").textContent);
+  if(!isRange){
+    const settlement=settings.monthlyOvertimeSettlements[key]||{carryInHours:0,carryOutHours:0};
+    $("carryInHours").value=settlement.carryInHours??0;
+    $("carryOutHours").value=settlement.carryOutHours??0;
+  }
+  document.querySelector(".overtime-settlement").classList.toggle("hidden",isRange);
+  $("emptyState").textContent=isRange?"لا توجد سجلات ضمن الفترة المحددة.":"لا توجد سجلات لهذا الشهر بعد.";
   $("totalHours").textContent=minutesToTime(mins);$("totalDays").textContent=list.length;$("recordsCount").textContent=list.length+" سجل";
   $("recordsList").innerHTML=list.map(r=>{
     const note=r.notes?'<div class="record-meta">'+escapeHtml(r.notes)+'</div>':'';
@@ -270,6 +298,9 @@ $("recordsList").addEventListener("click",e=>{
   if(del&&confirm("هل تريد حذف هذا السجل؟")){records=records.filter(r=>r.id!==del);persist();renderHistory();renderMiniSummary();}
 });
 $("monthFilter").addEventListener("change",renderHistory);
+$("historyFilterMode").addEventListener("change",renderHistory);
+$("historyStartDate").addEventListener("change",renderHistory);
+$("historyEndDate").addEventListener("change",renderHistory);
 function renderMiniSummary(){
   const month=todayISO().slice(0,7),list=records.filter(r=>r.date.startsWith(month));
   const financials=getMonthFinancials(month,list);
@@ -280,11 +311,14 @@ function download(name,content,type){
   a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 $("exportCsv").addEventListener("click",()=>{
-  const selectedMonth=$("monthFilter").value;
-  const summary=getMonthFinancials(selectedMonth,monthRecords());
-  const rows=[["التاريخ","الحضور","الانصراف","الاستراحة بالدقائق","ساعات العمل بالدقائق","الساعات العادية بالدقائق","الإضافي بالدقائق","سعر الساعة","الأجر اليومي","ملاحظات"],...monthRecords().map(r=>[r.date,r.start,r.end,r.breakMinutes,r.netMinutes,r.regularMinutes,r.overtimeMinutes,r.rate,r.pay,r.notes||""]),[],["ملخص تسوية الأوفر تايم","ساعات"],["أوفر تايم الشهر",minutesToTime(summary.baseOvertimeMinutes)],["مرحل من الشهر السابق",minutesToTime(summary.carryInMinutes)],["إجمالي المتاح",minutesToTime(summary.availableMinutes)],["مرحل إلى الشهر القادم",minutesToTime(summary.carryOutMinutes)],["المستحق للصرف",minutesToTime(summary.payableMinutes)],["متوسط قيمة ساعة الأوفر تايم",money(summary.overtimeValuePerHour)],["إجمالي الأجر بعد التسوية",money(summary.adjustedPay)]];
+  const selectedRecords=monthRecords();
+  const rows=[["التاريخ","الحضور","الانصراف","الاستراحة بالدقائق","ساعات العمل بالدقائق","الساعات العادية بالدقائق","الإضافي بالدقائق","سعر الساعة","الأجر اليومي","ملاحظات"],...selectedRecords.map(r=>[r.date,r.start,r.end,r.breakMinutes,r.netMinutes,r.regularMinutes,r.overtimeMinutes,r.rate,r.pay,r.notes||""])];
+  if($("historyFilterMode").value!=="range"){
+    const summary=getMonthFinancials($("monthFilter").value,selectedRecords);
+    rows.push([],["ملخص تسوية الأوفر تايم","ساعات"],["أوفر تايم الشهر",minutesToTime(summary.baseOvertimeMinutes)],["مرحل من الشهر السابق",minutesToTime(summary.carryInMinutes)],["إجمالي المتاح",minutesToTime(summary.availableMinutes)],["مرحل إلى الشهر القادم",minutesToTime(summary.carryOutMinutes)],["المستحق للصرف",minutesToTime(summary.payableMinutes)],["متوسط قيمة ساعة الأوفر تايم",money(summary.overtimeValuePerHour)],["إجمالي الأجر بعد التسوية",money(summary.adjustedPay)]);
+  }
   const csv="\uFEFF"+rows.map(row=>row.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n");
-  download("work-hours.csv",csv,"text/csv;charset=utf-8");
+  download("work-hours-report.csv",csv,"text/csv;charset=utf-8");
 });
 $("backupBtn").addEventListener("click",()=>download("work-hours-backup.json",JSON.stringify({records,settings},null,2),"application/json"));
 $("restoreFile").addEventListener("change",async e=>{
