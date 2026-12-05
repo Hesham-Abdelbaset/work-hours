@@ -7,6 +7,7 @@
   const PUBLIC_KEY_SPKI_BASE64 = "MCowBQYDK2VwAyEA2Ttl2IiRfd9sPQN6FQzbQG6Kx+sXMX+aawcOlGUQAFw=";
   let state = "pending";
   let detail = null;
+  let generatedRecoveryCode = "";
 
   function base64Bytes(value) {
     const raw = atob(value);
@@ -48,6 +49,38 @@
     saveEnvelope(envelope);
     render();
     return true;
+  }
+  function downloadTextFile(value, fileName) {
+    const code = String(value || "").trim();
+    if (!code) return;
+    const blob = new Blob([code + "\\n"], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = fileName + ".txt";
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function setupCodeDownloads() {
+    document.querySelectorAll("[data-download-input]").forEach(button => {
+      const input = document.getElementById(button.dataset.downloadInput);
+      if (!input) return;
+      const sync = () => { button.disabled = !input.value.trim(); };
+      input.addEventListener("input", sync);
+      sync();
+      button.addEventListener("click", () => {
+        downloadTextFile(input.value, button.dataset.downloadName || "work-hours-code");
+      });
+    });
+    const generatedButton = document.getElementById("downloadGeneratedRecoveryCode");
+    if (generatedButton) {
+      generatedButton.addEventListener("click", () => {
+        downloadTextFile(generatedRecoveryCode, "work-hours-recovery-code");
+      });
+    }
   }
   function render() {
     const el = document.getElementById("licenseStatus");
@@ -96,8 +129,15 @@
     const data = await request("activate", {licenseKey, recoveryCode});
     if (!await useEnvelope(data.entitlement)) throw new Error("تعذر التحقق من تصريح الترخيص الموقع.");
     if (data.recoveryCode) {
+      generatedRecoveryCode = data.recoveryCode;
       const box = document.getElementById("recoveryCodeResult");
-      if (box) { box.textContent = "احفظ رمز الاسترداد الآن في مكان آمن: " + data.recoveryCode; box.hidden = false; }
+      const message = document.getElementById("recoveryCodeResultText");
+      const downloadButton = document.getElementById("downloadGeneratedRecoveryCode");
+      if (box && message) {
+        message.textContent = "احفظ رمز الاسترداد الآن في مكان آمن: " + data.recoveryCode;
+        box.hidden = false;
+      }
+      if (downloadButton) downloadButton.hidden = false;
     }
     return data;
   }
@@ -109,6 +149,7 @@
   };
   document.addEventListener("DOMContentLoaded", () => {
     render();
+    setupCodeDownloads();
     const form = document.getElementById("licenseForm");
     if (form) form.addEventListener("submit", async event => {
       event.preventDefault();
