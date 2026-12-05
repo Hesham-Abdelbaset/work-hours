@@ -123,10 +123,19 @@ $("monthlySalary").addEventListener("input",()=>{
   updateCalculatedRate();
 });
 $("monthlySalary").addEventListener("change",storeMonthlySalary);
-$("workDate").addEventListener("change",()=>{if(!isEditingRecord)syncSalaryMonthToWorkDate();});
+function updateWorkDateDisplay(){
+  const value=$("workDate").value;
+  const display=$("workDateDisplay");
+  if(!display)return;
+  if(!value){display.textContent="اختر التاريخ";return;}
+  const [year,month,day]=value.split("-");
+  display.textContent=`${day}/${month}/${year}`;
+}
+$("workDate").addEventListener("change",()=>{updateWorkDateDisplay();if(!isEditingRecord)syncSalaryMonthToWorkDate();});
 $("hourlyRate").addEventListener("input",()=>{if(isEditingRecord)editingOriginalRate=null;});
 
 $("workDate").value=todayISO();
+updateWorkDateDisplay();
 $("hourlyRate").value=settings.defaultRate;
 $("monthFilter").value=todayISO().slice(0,7);
 $("historyStartDate").value=todayISO().slice(0,8)+"01";
@@ -169,7 +178,7 @@ if (historyBtn) {
 }
 });
 function resetForm(){
-  isEditingRecord=false;editingOriginalRate=null;$("recordId").value="";$("notes").value="";$("workDate").value=todayISO();
+  isEditingRecord=false;editingOriginalRate=null;$("recordId").value="";$("notes").value="";$("workDate").value=todayISO();updateWorkDateDisplay();
   $("result").classList.add("hidden");$("saveBtn").textContent="حفظ سجل اليوم";
   $("hourlyRate").value=settings.defaultRate;$("hourlyRate").step="0.01";$("rateMode").value=settings.rateMode==="monthly"?"monthly":"manual";
   $("monthlySalary").dataset.dirty="";syncSalaryMonthToWorkDate();setRateMode($("rateMode").value);currentCalc=null;
@@ -297,7 +306,7 @@ $("recordsList").addEventListener("click",e=>{
   if(edit){
     if(!requireWriteAccess())return;
     const r=records.find(x=>x.id===edit);if(!r)return;
-    showTab("home");isEditingRecord=true;$("recordId").value=r.id;$("workDate").value=r.date;
+    showTab("home");isEditingRecord=true;$("recordId").value=r.id;$("workDate").value=r.date;updateWorkDateDisplay();
     $("startTime").value=r.start;$("endTime").value=r.end;$("breakMinutes").value=r.breakMinutes;
     editingOriginalRate=Number(r.rate);$("hourlyRate").value=Number(r.rate).toFixed(1);$("hourlyRate").step="any";$("rateMode").value="manual";setRateMode("manual");
     $("notes").value=r.notes||"";$("saveBtn").textContent="حفظ التعديلات";calculate();
