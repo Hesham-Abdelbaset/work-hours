@@ -6,3 +6,7 @@ wrangler.toml
 LICENSE-SYSTEM-AR.md
 README.md
 wrangler.preview.toml
+
+# Exclude development metadata from public assets
+/.git/
+/.wrangler/
