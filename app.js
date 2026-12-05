@@ -8,6 +8,7 @@ settings.monthlyRates = settings.monthlyRates || {};
 settings.monthlyOvertimeSettlements = settings.monthlyOvertimeSettlements || {};
 let currentCalc = null;
 let isEditingRecord = false;
+let editingOriginalRate = null;
 
 function licenseCanWrite(){
   return Boolean(window.WorkHoursLicense && window.WorkHoursLicense.canWrite());
@@ -118,6 +119,7 @@ $("monthlySalary").addEventListener("input",()=>{
 });
 $("monthlySalary").addEventListener("change",storeMonthlySalary);
 $("workDate").addEventListener("change",()=>{if(!isEditingRecord)syncSalaryMonthToWorkDate();});
+$("hourlyRate").addEventListener("input",()=>{if(isEditingRecord)editingOriginalRate=null;});
 
 $("workDate").value=todayISO();
 $("hourlyRate").value=settings.defaultRate;
@@ -129,7 +131,7 @@ setRateMode($("rateMode").value);
 function calculate(){
   $("validation").textContent="";$("validation").style.color="";
   const start=timeToMinutes($("startTime").value),end0=timeToMinutes($("endTime").value);
-  const rate=getEffectiveRate(),breakM=Number($("breakMinutes").value||0);
+  const rate=isEditingRecord && editingOriginalRate!==null ? editingOriginalRate : getEffectiveRate(),breakM=Number($("breakMinutes").value||0);
   if(!Number.isFinite(start)||!Number.isFinite(end0)){$("validation").textContent="يرجى إدخال وقت حضور وانصراف صحيح.";return null;}
   let end=end0;if(end<=start)end+=1440;
   const gross=end-start;
@@ -160,7 +162,7 @@ if (historyBtn) {
 }
 });
 function resetForm(){
-  isEditingRecord=false;$("recordId").value="";$("notes").value="";$("workDate").value=todayISO();
+  isEditingRecord=false;editingOriginalRate=null;$("recordId").value="";$("notes").value="";$("workDate").value=todayISO();
   $("result").classList.add("hidden");$("saveBtn").textContent="حفظ سجل اليوم";
   $("hourlyRate").value=settings.defaultRate;$("hourlyRate").step="0.01";$("rateMode").value=settings.rateMode==="monthly"?"monthly":"manual";
   $("monthlySalary").dataset.dirty="";syncSalaryMonthToWorkDate();setRateMode($("rateMode").value);currentCalc=null;
@@ -260,7 +262,7 @@ $("recordsList").addEventListener("click",e=>{
     const r=records.find(x=>x.id===edit);if(!r)return;
     showTab("home");isEditingRecord=true;$("recordId").value=r.id;$("workDate").value=r.date;
     $("startTime").value=r.start;$("endTime").value=r.end;$("breakMinutes").value=r.breakMinutes;
-    $("hourlyRate").value=r.rate;$("hourlyRate").step="any";$("rateMode").value="manual";setRateMode("manual");
+    editingOriginalRate=Number(r.rate);$("hourlyRate").value=Number(r.rate).toFixed(1);$("hourlyRate").step="any";$("rateMode").value="manual";setRateMode("manual");
     $("notes").value=r.notes||"";$("saveBtn").textContent="حفظ التعديلات";calculate();
     window.scrollTo({top:0,behavior:"smooth"});
   }
