@@ -246,7 +246,12 @@ function renderHistory(){
     $("carryInHours").value=settlement.carryInHours??0;
     $("carryOutHours").value=settlement.carryOutHours??0;
   }
-  document.querySelector(".overtime-settlement").classList.toggle("hidden",isRange);
+  // Keep the settlement panel visible in every entry path.
+  // Range reports do not support monthly settlement, so show an explanation
+  // and hide only the month-specific controls.
+  $("settlementRangeNotice").classList.toggle("hidden",!isRange);
+  $("settlementControls").classList.toggle("hidden",isRange);
+  $("settlementError").classList.add("hidden");
   $("emptyState").textContent=isRange?"لا توجد سجلات ضمن الفترة المحددة.":"لا توجد سجلات لهذا الشهر بعد.";
   $("totalHours").textContent=minutesToTime(mins);$("totalDays").textContent=list.length;$("recordsCount").textContent=list.length+" سجل";
   $("recordsList").innerHTML=list.map(r=>{
