@@ -267,3 +267,51 @@ input[type="time"]::-webkit-clear-button,
 input[type="date"]::-webkit-clear-button{
   display:none;
 }
+
+
+/* Locale-independent date field; the native picker remains active. */
+.fixed-date-field{
+  position:relative;
+  display:flex;
+  align-items:center;
+  min-height:46px;
+  width:100%;
+  overflow:hidden;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:#fbfcff;
+}
+.fixed-date-display{
+  display:block;
+  width:100%;
+  padding:12px 14px;
+  color:var(--ink);
+  direction:ltr;
+  text-align:center;
+  font:inherit;
+  font-weight:600;
+  pointer-events:none;
+}
+.fixed-date-arrow{
+  position:absolute;
+  left:13px;
+  top:50%;
+  transform:translateY(-58%);
+  color:#1264e8;
+  font-size:23px;
+  line-height:1;
+  pointer-events:none;
+}
+.fixed-date-field input[type="date"]{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  margin:0;
+  opacity:0;
+  cursor:pointer;
+}
+.fixed-date-field:focus-within{
+  border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(18,100,232,.12);
+}
