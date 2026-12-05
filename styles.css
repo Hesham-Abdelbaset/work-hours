@@ -202,3 +202,44 @@ input[type=time],input[type=date],input[type=month]{direction:ltr;text-align:rig
 
 /* Let the notes field use the full calculator row. */
 .form-grid>.notes-field{grid-column:1/-1;width:100%}
+
+/* Clear, consistent dropdown arrows across the app */
+select{
+  -webkit-appearance:none;
+  appearance:none;
+  cursor:pointer;
+  padding-left:42px;
+  background-color:#fbfcff;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%231264e8' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:left 13px center;
+  background-size:19px 19px;
+}
+select:focus{
+  background-color:#fff;
+}
+select:disabled{
+  cursor:not-allowed;
+  opacity:.65;
+}
+
+/* Give the hourly-rate section a distinct, easy-to-scan surface */
+.rate-settings-panel{
+  padding:16px;
+  border:1px solid #cbdcf8;
+  border-right:4px solid var(--blue);
+  border-radius:16px;
+  background:linear-gradient(145deg,#f0f6ff 0%,#f8fbff 100%);
+  box-shadow:inset 0 1px 0 #fff,0 3px 12px rgba(24,79,160,.06);
+}
+.rate-settings-panel input,
+.rate-settings-panel select{
+  background-color:#fff;
+}
+.rate-settings-panel .monthly-rate-panel{
+  border-color:#d5e3fa;
+  background:#fff;
+}
+@media(max-width:430px){
+  .rate-settings-panel{padding:13px}
+}
