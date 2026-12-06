@@ -5,6 +5,9 @@ compatibility_date = "2026-12-04"
 workers_dev = true
 preview_urls = true
 
+[vars]
+PADDLE_PRICE_ID = "pri_01m95gas6p6ctd1cxmgde9knpk"
+
 [assets]
 directory = "."
 binding = "ASSETS"
