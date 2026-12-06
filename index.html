@@ -192,6 +192,35 @@
     #settings .setup-heading-icon{width:34px;height:34px;display:grid;place-items:center;flex:0 0 34px;border-radius:11px;background:#eaf2ff;color:var(--blue)}
     #settings .settings-privacy-card p{margin:0 0 12px}
     #settings .settings-privacy-card .danger-btn{min-height:44px}
+    /* Collapsible privacy and app information sections. */
+    #settings .settings-info-section{padding:0;overflow:hidden;border:1px solid #dce7f7;border-radius:16px;background:linear-gradient(145deg,#f8faff,#fff)}
+    #settings .settings-info-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;cursor:pointer;list-style:none}
+    #settings .settings-info-summary::-webkit-details-marker{display:none}
+    #settings .settings-info-summary .settings-privacy-heading{margin:0;display:flex;align-items:center;gap:10px;color:#263b5b;font-weight:800}
+    #settings .settings-info-chevron{width:20px;height:20px;flex:0 0 20px;fill:none;stroke:#55749f;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease}
+    #settings .settings-info-section[open] .settings-info-chevron{transform:rotate(180deg)}
+    #settings .settings-info-content{padding:0 15px 16px}
+    #settings .settings-info-content>p{margin:0 0 13px;line-height:1.9}
+    #settings .settings-data-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    #settings .settings-data-actions .secondary-btn{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:9px;font-size:12px}
+    #settings .settings-data-actions svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    #settings .settings-data-actions input[type=file]{display:none}
+    #settings .settings-delete-area{margin-top:15px;padding-top:13px;border-top:1px solid #e7edf6}
+    #settings .settings-delete-area p{margin:0 0 10px;font-size:12px;line-height:1.8;color:var(--muted)}
+    #settings .settings-delete-area .danger-btn{width:100%;min-height:44px}
+    #settings .settings-about-list{display:grid;gap:10px}
+    #settings .settings-about-item{display:flex;align-items:center;gap:11px;padding:11px;border:1px solid #e8eef8;border-radius:12px;background:#fff}
+    #settings .settings-about-icon{width:36px;height:36px;display:grid;place-items:center;flex:0 0 36px;border-radius:11px;background:#eaf2ff;color:var(--blue)}
+    #settings .settings-about-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    #settings .settings-about-item>div{display:grid;gap:3px;min-width:0}
+    #settings .settings-about-item strong,#settings .settings-about-group h4{font-size:13px;color:#263b5b}
+    #settings .settings-about-item small{font-size:12px;line-height:1.7;color:var(--muted)}
+    #settings .settings-about-group{margin-top:15px;padding-top:13px;border-top:1px solid #e7edf6}
+    #settings .settings-about-group h4{margin:0 0 7px}
+    #settings .settings-about-group p,#settings .settings-about-group li{font-size:12px;line-height:1.9;color:var(--muted)}
+    #settings .settings-about-group p{margin:0}
+    #settings .settings-about-group ul{margin:0;padding-right:20px}
+    @media(max-width:430px){#settings .settings-info-summary{padding:13px}#settings .settings-info-content{padding:0 13px 14px}#settings .settings-data-actions{grid-template-columns:1fr}}
     @media(max-width:430px){
       #settings .settings-page-form{padding:14px}
       #settings .setup-field-card{padding:12px}
@@ -446,8 +475,6 @@
       <div id="emptyState" class="empty-state">لا توجد سجلات في الفترة المحددة.</div>
       <div class="action-row">
         <button class="secondary-btn" id="exportCsv">تصدير Excel (CSV)</button>
-        <button class="secondary-btn" id="backupBtn">نسخ احتياطي</button>
-        <label class="secondary-btn file-label">استعادة نسخة<input id="restoreFile" type="file" accept="application/json"></label>
       </div>
       <button class="print-btn" id="printReport">طباعة التقرير / حفظ PDF</button>
     </section>
@@ -485,15 +512,74 @@
           حفظ الإعدادات
         </button>
       </form>
-      <div class="panel privacy settings-privacy-card">
-        <div class="settings-privacy-heading">
-          <span class="setup-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
-          <h3>الخصوصية والبيانات</h3>
+      <details class="panel settings-info-section settings-privacy-card" open>
+        <summary class="settings-info-summary">
+          <span class="settings-privacy-heading">
+            <span class="setup-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <span>البيانات والخصوصية</span>
+          </span>
+          <svg class="settings-info-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="settings-info-content">
+          <p>سجلات العمل وإعداداتك محفوظة محليًا على هذا الجهاز، ولا تُرسل إلى الخادم. يمكنك إنشاء نسخة احتياطية للاحتفاظ ببياناتك أو نقلها إلى جهاز آخر.</p>
+          <div class="settings-data-actions">
+            <button class="secondary-btn" id="backupBtn" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg>
+              إنشاء نسخة احتياطية
+            </button>
+            <label class="secondary-btn file-label" for="restoreFile">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 17v3h16v-3"/></svg>
+              استعادة نسخة احتياطية
+              <input id="restoreFile" type="file" accept="application/json">
+            </label>
+          </div>
+          <div class="settings-delete-area">
+            <p>يمكنك حذف جميع سجلات العمل المحفوظة على هذا الجهاز. لن يؤثر ذلك على إعدادات التطبيق.</p>
+            <button class="danger-btn" id="clearData">حذف جميع السجلات</button>
+          </div>
         </div>
-        <p>السجلات محفوظة محليًا في متصفح هذا الجهاز. احفظ نسخة احتياطية قبل حذف بيانات المتصفح أو تغيير الهاتف.</p>
-        <button class="danger-btn" id="clearData">حذف جميع السجلات</button>
-      </div>
-      <p class="version">الإصدار التجريبي 1.1 · يعمل دون اتصال بعد تحميله أول مرة</p>
+      </details>
+      <details class="panel settings-info-section settings-about-card">
+        <summary class="settings-info-summary">
+          <span class="settings-privacy-heading">
+            <span class="setup-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9h.01"/></svg></span>
+            <span>حول التطبيق</span>
+          </span>
+          <svg class="settings-info-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="settings-info-content">
+          <div class="settings-about-list">
+            <div class="settings-about-item">
+              <span class="settings-about-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+              <div><strong>اسم التطبيق</strong><small>حساب ساعات العمل</small></div>
+            </div>
+            <div class="settings-about-item">
+              <span class="settings-about-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.4 8 8 9 4.6-1 8-4 8-9V7z"/><path d="M9 12h6"/></svg></span>
+              <div><strong>رقم الإصدار</strong><small>الإصدار التجريبي 1.1</small></div>
+            </div>
+            <div class="settings-about-item">
+              <span class="settings-about-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4M7 9h10M7 13h6"/></svg></span>
+              <div><strong>نوع التطبيق</strong><small>تطبيق ويب يمكن تثبيته على الهاتف والكمبيوتر.</small></div>
+            </div>
+          </div>
+          <div class="settings-about-group">
+            <h4>كيف يعمل التطبيق؟</h4>
+            <ul>
+              <li>حساب ساعات العمل اليومية والأجر المستحق.</li>
+              <li>حساب الساعات الإضافية وفق المعامل الذي تحدده.</li>
+              <li>متابعة السجلات والتقارير الشهرية والفترات المخصصة.</li>
+            </ul>
+          </div>
+          <div class="settings-about-group">
+            <h4>الخصوصية والعمل دون اتصال</h4>
+            <p>تبقى سجلات العمل على جهازك، ويمكن استخدام التطبيق دون اتصال بالإنترنت بعد تحميله أول مرة.</p>
+          </div>
+          <div class="settings-about-group">
+            <h4>الترخيص</h4>
+            <p>يوفر التطبيق تجربة مجانية لمدة 7 أيام وترخيصًا مدى الحياة مرتبطًا بجهاز واحد، مع إمكانية نقل الترخيص إلى جهاز آخر باستخدام رمز الاسترداد.</p>
+          </div>
+        </div>
+      </details>
     </section>
 
     <section id="contact" class="page">
