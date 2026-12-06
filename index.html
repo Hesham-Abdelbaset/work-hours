@@ -170,6 +170,34 @@
 <style>
 #licensePanel [data-state="licensed"]{color:#16834b}#licensePanel [data-state="expired"],#licensePanel [data-state="error"]{color:#b45309}#licensePanel input{margin-top:6px}
 </style>
+<style>
+    /* Internal settings page: match the first-run settings visual design. */
+    #settings .settings-page-form{display:grid;gap:14px;padding:18px}
+    #settings .settings-page-intro{color:var(--muted);font-size:13px;line-height:1.9;margin:0 0 2px}
+    #settings .settings-page-fields{display:grid;gap:13px}
+    #settings .setup-field-card{padding:14px;border:1px solid #dce7f7;border-right:4px solid var(--blue);border-radius:15px;background:linear-gradient(145deg,#f3f7ff,#fbfdff);gap:9px}
+    #settings .setup-field-title{display:flex;align-items:center;gap:9px;color:#263b5b;font-weight:800}
+    #settings .setup-field-icon{width:34px;height:34px;display:grid;place-items:center;flex:0 0 34px;border-radius:11px;background:#e4eeff;color:var(--blue)}
+    #settings .setup-field-icon svg,#settings .setup-heading-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    #settings .setup-field-card input{min-height:48px;background:#fff;font-size:17px;font-weight:700}
+    #settings .setup-field-card .field-help{display:block;line-height:1.7}
+    #settings .setup-presets{display:flex;flex-wrap:wrap;gap:7px;margin-top:3px}
+    #settings .setup-preset{flex:1;min-width:78px;min-height:39px;padding:7px 9px;border:1px solid #cbdcf8;border-radius:10px;background:#fff;color:#28599e;font-size:12px;font-weight:800}
+    #settings .setup-preset[aria-pressed="true"]{border-color:var(--blue);background:#e8f1ff;color:#124fae;box-shadow:0 0 0 2px #1264e815}
+    #settings .setup-save-btn{display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;margin-top:4px}
+    #settings .setup-save-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    #settings .settings-privacy-card{padding:17px;border:1px solid #dce7f7;border-right:4px solid #8aa6cf;border-radius:16px;background:linear-gradient(145deg,#f8faff,#fff)}
+    #settings .settings-privacy-heading{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+    #settings .settings-privacy-heading h3{margin:0;font-size:16px;color:#263b5b}
+    #settings .setup-heading-icon{width:34px;height:34px;display:grid;place-items:center;flex:0 0 34px;border-radius:11px;background:#eaf2ff;color:var(--blue)}
+    #settings .settings-privacy-card p{margin:0 0 12px}
+    #settings .settings-privacy-card .danger-btn{min-height:44px}
+    @media(max-width:430px){
+      #settings .settings-page-form{padding:14px}
+      #settings .setup-field-card{padding:12px}
+      #settings .settings-privacy-card{padding:14px}
+    }
+  </style>
 </head>
 <body>
   <header class="hero">
@@ -426,20 +454,42 @@
 
     <section id="settings" class="page">
       <div class="section-heading"><h2>إعدادات الحساب</h2></div>
-      <form id="settingsForm" class="panel">
-        <label>عدد ساعات العمل العادية يوميًا
-          <input id="normalHours" type="number" min="0" max="24" step="0.25" required>
-        </label>
-        <label>معامل أجر الساعة الإضافية
-          <input id="overtimeMultiplier" type="number" min="1" max="5" step="0.5" required>
-          <small class="field-help">مثال: 1 يعني أن ساعة العمل الإضافية تُحسب بسعر الساعة.</small>
-          <small class="field-help">مثال: 1.5 يعني أن ساعة العمل الإضافية تُحسب بسعر ساعة ونصف.</small>
-          <small class="field-help">مثال: 2 يعني أن ساعة العمل الإضافية تُحسب بساعتين.</small>
-        </label>
-        <button class="primary-btn" type="submit" data-license-action>حفظ الإعدادات</button>
+      <form id="settingsForm" class="panel settings-page-form">
+        <div class="settings-page-intro">يمكنك تعديل ساعات العمل الأساسية ومعامل احتساب أجر الساعات الإضافية في أي وقت.</div>
+        <div class="settings-page-fields">
+          <label class="setup-field-card">
+            <span class="setup-field-title">
+              <span class="setup-field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+              عدد ساعات العمل الأساسية يوميًا
+            </span>
+            <input id="normalHours" type="number" min="0" max="24" step="0.25" required>
+            <small class="field-help">عدد الساعات اليومية قبل احتساب الوقت الإضافي.</small>
+          </label>
+          <label class="setup-field-card">
+            <span class="setup-field-title">
+              <span class="setup-field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h18M5 7V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2"/><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M12 11v6m-3-3h6"/></svg></span>
+              معامل أجر الساعة الإضافية
+            </span>
+            <input id="overtimeMultiplier" type="number" min="1" max="5" step="0.5" required>
+            <small class="field-help">اختر معاملًا سريعًا أو أدخل قيمة أخرى:</small>
+            <div class="setup-presets" role="group" aria-label="اختيار معامل الأجر الإضافي">
+              <button class="setup-preset" type="button" data-settings-multiplier="1" aria-pressed="false">1× عادي</button>
+              <button class="setup-preset" type="button" data-settings-multiplier="1.5" aria-pressed="false">1.5×</button>
+              <button class="setup-preset" type="button" data-settings-multiplier="2" aria-pressed="false">2× مضاعف</button>
+            </div>
+            <small class="field-help">1 = أجر الساعة العادي · 1.5 = بسعر ساعة ونصف · 2 = بسعر ساعتين.</small>
+          </label>
+        </div>
+        <button class="primary-btn setup-save-btn" type="submit" data-license-action>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+          حفظ الإعدادات
+        </button>
       </form>
-      <div class="panel privacy">
-        <h3>الخصوصية والبيانات</h3>
+      <div class="panel privacy settings-privacy-card">
+        <div class="settings-privacy-heading">
+          <span class="setup-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <h3>الخصوصية والبيانات</h3>
+        </div>
         <p>السجلات محفوظة محليًا في متصفح هذا الجهاز. احفظ نسخة احتياطية قبل حذف بيانات المتصفح أو تغيير الهاتف.</p>
         <button class="danger-btn" id="clearData">حذف جميع السجلات</button>
       </div>
@@ -502,5 +552,22 @@
   <footer>حساب ساعات العمل · بياناتك تبقى على جهازك</footer>
   <script src="license-client.js"></script>
   <script src="app.js"></script>
+  <script>
+  // Quick multiplier presets for the internal settings page.
+  (() => {
+    const input = document.getElementById("overtimeMultiplier");
+    const buttons = [...document.querySelectorAll("[data-settings-multiplier]")];
+    if (!input || !buttons.length) return;
+    const sync = () => buttons.forEach(button => {
+      button.setAttribute("aria-pressed", String(Number(button.dataset.settingsMultiplier) === Number(input.value)));
+    });
+    buttons.forEach(button => button.addEventListener("click", () => {
+      input.value = button.dataset.settingsMultiplier;
+      sync();
+    }));
+    input.addEventListener("input", sync);
+    sync();
+  })();
+  </script>
 </body>
 </html>
