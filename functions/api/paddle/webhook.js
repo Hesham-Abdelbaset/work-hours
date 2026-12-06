@@ -45,6 +45,69 @@ async function verifyPaddleSignature(rawBody, header, secret) {
   return signatures.some(signature => safeEqual(digest, signature.toLowerCase()));
 }
 
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
+async function sendTestLicenseEmail(env, transactionId, licenseKey) {
+  // Test-only delivery: Resend's shared test sender can only be used for the
+  // account owner's verified address. Never send a buyer's key to this address
+  // in place of a real customer delivery flow.
+  if (!env.RESEND_API_KEY || !env.RESEND_TEST_TO) {
+    return { sent: false, pending: true };
+  }
+
+  const recipient = String(env.RESEND_TEST_TO).trim();
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(recipient)) {
+    return { sent: false, pending: true };
+  }
+
+  const safeTransactionId = escapeHtml(transactionId);
+  const safeLicenseKey = escapeHtml(licenseKey);
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      "authorization": "Bearer " + env.RESEND_API_KEY,
+      "content-type": "application/json",
+      "Idempotency-Key": "work-hours-license-test-" + transactionId
+    },
+    body: JSON.stringify({
+      from: "Work Hours <onboarding@resend.dev>",
+      to: [recipient],
+      subject: "Work Hours license delivery test",
+      text: [
+        "This is a test delivery from Work Hours.",
+        "",
+        "License key: " + licenseKey,
+        "Transaction: " + transactionId,
+        "",
+        "This message was sent to the configured test address, not to a buyer."
+      ].join("\\n"),
+      html: [
+        "<div style=\\"font-family:Arial,sans-serif;line-height:1.6;color:#222;max-width:560px;margin:auto\\">",
+        "<h2>Work Hours — License delivery test</h2>",
+        "<p>This is a test email confirming that Work Hours can deliver a license.</p>",
+        "<p><strong>Test license key</strong></p>",
+        "<p style=\\"font-family:monospace;font-size:16px;padding:14px;background:#f3f4f6;border-radius:8px;overflow-wrap:anywhere\\">" + safeLicenseKey + "</p>",
+        "<p><strong>Transaction:</strong> " + safeTransactionId + "</p>",
+        "<p style=\\"color:#666;font-size:13px\\">This message was sent to the configured test address, not to a buyer.</p>",
+        "</div>"
+      ].join("")
+    })
+  });
+
+  if (!response.ok) {
+    return { sent: false, pending: true };
+  }
+  return { sent: true, pending: false };
+}
+
 async function deriveLicenseKey(secret, transactionId) {
   // Deterministic per transaction: Paddle retries cannot generate multiple customer keys.
   // Keep LICENSE_ISSUANCE_SECRET private and stable; it is required to recover the key for delivery.
@@ -165,5 +228,22 @@ export async function onRequest({ request, env }) {
     return json({ error: "Unable to record completed transaction and issue its license." }, 500);
   }
 
-  return json({ received: true, recorded: true, licenseIssued: true });
+  // Send only to the explicitly configured test inbox for now. Customer
+  // delivery is intentionally disabled until a verified sender domain and a
+  // trusted Paddle customer-email lookup are configured.
+  let emailTest = { sent: false, pending: true };
+  try {
+    emailTest = await sendTestLicenseEmail(env, transaction.id, licenseKey);
+  } catch {
+    // Email testing must not undo a successfully recorded payment/license.
+    emailTest = { sent: false, pending: true };
+  }
+
+  return json({
+    received: true,
+    recorded: true,
+    licenseIssued: true,
+    emailTestSent: emailTest.sent,
+    emailTestPending: emailTest.pending
+  });
 }
