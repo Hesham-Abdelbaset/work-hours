@@ -408,7 +408,7 @@
         </article>
       </section>
 
-      <a class="start-button" href="index.html?from-intro=1">
+      <a class="start-button" id="startAppButton" href="index.html?from-intro=1">
         <span>ابدأ استخدام التطبيق</span>
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M5 12h14M13 6l6 6-6 6"></path>
@@ -420,5 +420,21 @@
 
   
   </div>
+  <script>
+    // المستخدم الجديد يمر بالإعدادات الأولية مرة واحدة فقط.
+    // وجود إعدادات محفوظة يعني أن المستخدم سبق له إعداد التطبيق.
+    (function () {
+      const SETTINGS_KEY = "work-hours-settings-v1";
+      const startButton = document.getElementById("startAppButton");
+      try {
+        const savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
+        startButton.href = savedSettings && typeof savedSettings === "object"
+          ? "index.html?from-intro=1"
+          : "settings.html";
+      } catch (_) {
+        startButton.href = "settings.html";
+      }
+    })();
+  </script>
 </body>
 </html>
