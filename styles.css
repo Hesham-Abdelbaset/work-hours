@@ -339,8 +339,7 @@ input[type="date"]::-webkit-clear-button{
   z-index:1;
 }
 .time-picker-field input[type="time"]::-webkit-calendar-picker-indicator{
-  opacity:0;
-  width:34px;
-  height:100%;
-  cursor:pointer;
+  display:none !important;
+  -webkit-appearance:none;
+  appearance:none;
 }
