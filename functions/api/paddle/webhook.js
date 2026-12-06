@@ -108,6 +108,54 @@ async function sendTestLicenseEmail(env, transactionId, licenseKey) {
   return { sent: true, pending: false };
 }
 
+async function fetchPaddleCustomerEmail(env, customerId) {
+  if (!env.PADDLE_API_KEY || !customerId) return null;
+  if (!/^ctm_[a-z0-9]{26}$/.test(customerId)) return null;
+
+  let apiOrigin;
+  try {
+    const apiUrl = new URL(env.PADDLE_API_BASE_URL || "https://sandbox-api.paddle.com");
+    if (
+      apiUrl.protocol !== "https:" ||
+      !["sandbox-api.paddle.com", "api.paddle.com"].includes(apiUrl.hostname) ||
+      apiUrl.pathname !== "/" ||
+      apiUrl.search ||
+      apiUrl.hash
+    ) {
+      return null;
+    }
+    apiOrigin = apiUrl.origin;
+  } catch {
+    return null;
+  }
+
+  try {
+    const response = await fetch(apiOrigin + "/customers/" + encodeURIComponent(customerId), {
+      method: "GET",
+      headers: {
+        "authorization": "Bearer " + env.PADDLE_API_KEY,
+        "accept": "application/json"
+      }
+    });
+    if (!response.ok) return null;
+
+    const payload = await response.json();
+    const customer = payload?.data;
+    if (customer?.id !== customerId || typeof customer.email !== "string") return null;
+
+    const email = customer.email.trim().toLowerCase();
+    if (
+      email.length > 320 ||
+      !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)
+    ) {
+      return null;
+    }
+    return email;
+  } catch {
+    return null;
+  }
+}
+
 async function deriveLicenseKey(secret, transactionId) {
   // Deterministic per transaction: Paddle retries cannot generate multiple customer keys.
   // Keep LICENSE_ISSUANCE_SECRET private and stable; it is required to recover the key for delivery.
@@ -200,6 +248,10 @@ export async function onRequest({ request, env }) {
     return json({ error: "Unable to generate the license." }, 500);
   }
 
+  // Paddle transaction webhooks include customer_id, not the customer's email.
+  // Resolve the email through Paddle's authenticated Customers API.
+  const customerEmail = await fetchPaddleCustomerEmail(env, transaction.customer_id);
+
   const now = Date.now();
   try {
     // The same transaction always derives the same key, making retries and concurrent
@@ -209,10 +261,11 @@ export async function onRequest({ request, env }) {
         "INSERT OR IGNORE INTO licenses (license_hash, status, max_devices, created_at, note) VALUES (?, 'active', 1, ?, ?)"
       ).bind(licenseHash, now, "Paddle transaction " + transaction.id),
       env.DB.prepare(
-        "INSERT INTO paddle_orders (transaction_id, paddle_customer_id, price_id, currency_code, total_amount, payment_status, purchased_at, license_status, email_status, license_hash, created_at) VALUES (?, ?, ?, ?, ?, 'completed', ?, 'issued', 'pending', ?, ?) ON CONFLICT(transaction_id) DO UPDATE SET license_hash = COALESCE(paddle_orders.license_hash, excluded.license_hash), license_status = CASE WHEN paddle_orders.license_hash IS NULL THEN 'issued' ELSE paddle_orders.license_status END"
+        "INSERT INTO paddle_orders (transaction_id, paddle_customer_id, customer_email, price_id, currency_code, total_amount, payment_status, purchased_at, license_status, email_status, license_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, 'completed', ?, 'issued', 'pending', ?, ?) ON CONFLICT(transaction_id) DO UPDATE SET customer_email = COALESCE(excluded.customer_email, paddle_orders.customer_email), license_hash = COALESCE(paddle_orders.license_hash, excluded.license_hash), license_status = CASE WHEN paddle_orders.license_hash IS NULL THEN 'issued' ELSE paddle_orders.license_status END"
       ).bind(
         transaction.id,
         transaction.customer_id || null,
+        customerEmail,
         priceId,
         currencyCode,
         totalAmount,
@@ -244,6 +297,8 @@ export async function onRequest({ request, env }) {
     received: true,
     recorded: true,
     licenseIssued: true,
+    customerEmailCaptured: Boolean(customerEmail),
+    customerEmailPending: !customerEmail,
     emailTestSent: emailTest.sent,
     emailTestPending: emailTest.pending
   });
