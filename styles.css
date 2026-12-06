@@ -296,11 +296,22 @@ input[type="date"]::-webkit-clear-button{
   position:absolute;
   left:13px;
   top:50%;
-  transform:translateY(-58%);
-  color:#1264e8;
-  font-size:23px;
-  line-height:1;
+  transform:translateY(-50%);
+  width:20px;
+  height:20px;
+  display:grid;
+  place-items:center;
   pointer-events:none;
+}
+.fixed-date-arrow svg{
+  display:block;
+  width:20px;
+  height:20px;
+  fill:none;
+  stroke:#1264e8;
+  stroke-width:2.6;
+  stroke-linecap:round;
+  stroke-linejoin:round;
 }
 .fixed-date-field input[type="date"]{
   position:absolute;
@@ -348,12 +359,23 @@ input[type="date"]::-webkit-clear-button{
   position:absolute;
   left:13px;
   top:50%;
-  transform:translateY(-58%);
-  color:#1264e8;
-  font-size:23px;
-  line-height:1;
+  transform:translateY(-50%);
+  width:20px;
+  height:20px;
+  display:grid;
+  place-items:center;
   pointer-events:none;
   z-index:1;
+}
+.time-picker-arrow svg{
+  display:block;
+  width:20px;
+  height:20px;
+  fill:none;
+  stroke:#1264e8;
+  stroke-width:2.6;
+  stroke-linecap:round;
+  stroke-linejoin:round;
 }
 .time-picker-field input[type="time"]::-webkit-calendar-picker-indicator{
   display:none !important;
