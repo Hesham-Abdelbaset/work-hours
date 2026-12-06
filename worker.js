@@ -1,8 +1,14 @@
 import { onRequest as handleLicenseRequest } from "./functions/api/license/[[path]].js";
+import { onRequest as handlePaddleWebhook } from "./functions/api/paddle/webhook.js";
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+
+    // Paddle webhook endpoint is isolated from the license API.
+    if (url.pathname === "/api/paddle/webhook") {
+      return handlePaddleWebhook({ request, env, waitUntil: promise => ctx.waitUntil(promise) });
+    }
 
     // Run the license API through the existing Pages Function handler.
     // This keeps the trial, activation, and signature logic in one place.
