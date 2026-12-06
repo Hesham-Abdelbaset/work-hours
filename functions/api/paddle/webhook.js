@@ -191,9 +191,10 @@ export async function onRequest({ request, env }) {
     return json({ error: "Transaction totals are incomplete." }, 400);
   }
 
+  let licenseKey;
   let licenseHash;
   try {
-    const licenseKey = await deriveLicenseKey(env.LICENSE_ISSUANCE_SECRET, transaction.id);
+    licenseKey = await deriveLicenseKey(env.LICENSE_ISSUANCE_SECRET, transaction.id);
     licenseHash = await sha256(licenseKey);
   } catch {
     return json({ error: "Unable to generate the license." }, 500);
