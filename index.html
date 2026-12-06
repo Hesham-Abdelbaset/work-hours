@@ -186,23 +186,23 @@
   <main class="container">
     <section id="licensePanel" class="panel" aria-label="حالة الترخيص">
       <button type="button" id="licenseToggle" class="license-toggle" aria-expanded="false" aria-controls="licenseDetails">
-        <span>حالة الترخيص</span>
+        <span class="license-toggle-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg>حالة الترخيص</span>
         <span class="license-toggle-arrow" aria-hidden="true">⌄</span>
       </button>
       <div id="licenseDetails" hidden>
       <p id="licenseStatus" role="status" aria-live="polite">جارٍ التحقق من الترخيص…</p>
       <form id="licenseForm">
-        <label for="licenseKey">مفتاح الترخيص</label>
+        <label for="licenseKey" class="license-field-label license-key-label">مفتاح الترخيص</label>
         <div class="license-code-row">
           <input id="licenseKey" type="text" autocomplete="off" placeholder="أدخل مفتاح الترخيص">
           <button class="secondary-btn license-download-btn" type="button" data-download-input="licenseKey" data-download-name="work-hours-license-key" disabled>تحميل الرمز</button>
         </div>
-        <label for="recoveryCode">رمز الاسترداد (عند نقل الترخيص إلى جهاز آخر)</label>
+        <label for="recoveryCode" class="license-field-label recovery-key-label">رمز الاسترداد (عند نقل الترخيص إلى جهاز آخر)</label>
         <div class="license-code-row">
           <input id="recoveryCode" type="text" autocomplete="off" placeholder="اختياري">
           <button class="secondary-btn license-download-btn" type="button" data-download-input="recoveryCode" data-download-name="work-hours-recovery-code" disabled>تحميل الرمز</button>
         </div>
-        <button class="secondary-btn" type="submit">تفعيل الترخيص</button>
+        <button class="secondary-btn license-activate-btn" type="submit">تفعيل الترخيص</button>
       </form>
       <p id="licenseMessage" role="status" aria-live="polite"></p>
       <p id="recoveryCodeResult" class="recovery-code-result" hidden>
