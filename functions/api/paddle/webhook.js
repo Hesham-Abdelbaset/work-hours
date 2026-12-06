@@ -64,7 +64,7 @@ async function sendTestLicenseEmail(env, transactionId, licenseKey) {
   }
 
   const recipient = String(env.RESEND_TEST_TO).trim();
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(recipient)) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) {
     return { sent: false, pending: true };
   }
 
@@ -88,15 +88,15 @@ async function sendTestLicenseEmail(env, transactionId, licenseKey) {
         "Transaction: " + transactionId,
         "",
         "This message was sent to the configured test address, not to a buyer."
-      ].join("\\n"),
+      ].join("\n"),
       html: [
-        "<div style=\\"font-family:Arial,sans-serif;line-height:1.6;color:#222;max-width:560px;margin:auto\\">",
+        "<div style=\"font-family:Arial,sans-serif;line-height:1.6;color:#222;max-width:560px;margin:auto\">",
         "<h2>Work Hours — License delivery test</h2>",
         "<p>This is a test email confirming that Work Hours can deliver a license.</p>",
         "<p><strong>Test license key</strong></p>",
-        "<p style=\\"font-family:monospace;font-size:16px;padding:14px;background:#f3f4f6;border-radius:8px;overflow-wrap:anywhere\\">" + safeLicenseKey + "</p>",
+        "<p style=\"font-family:monospace;font-size:16px;padding:14px;background:#f3f4f6;border-radius:8px;overflow-wrap:anywhere\">" + safeLicenseKey + "</p>",
         "<p><strong>Transaction:</strong> " + safeTransactionId + "</p>",
-        "<p style=\\"color:#666;font-size:13px\\">This message was sent to the configured test address, not to a buyer.</p>",
+        "<p style=\"color:#666;font-size:13px\">This message was sent to the configured test address, not to a buyer.</p>",
         "</div>"
       ].join("")
     })
