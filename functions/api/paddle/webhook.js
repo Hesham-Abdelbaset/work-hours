@@ -146,7 +146,7 @@ async function fetchPaddleCustomerEmail(env, customerId) {
     const email = customer.email.trim().toLowerCase();
     if (
       email.length > 320 ||
-      !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
     ) {
       return null;
     }
