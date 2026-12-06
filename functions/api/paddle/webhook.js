@@ -26,7 +26,7 @@ async function verifyPaddleSignature(rawBody, header, secret) {
   const timestamp = parts.find(([key]) => key === "ts")?.[1];
   const signatures = parts.filter(([key]) => key === "h1").map(([, value]) => value);
 
-  if (!timestamp || !/^\\d+$/.test(timestamp) || signatures.length === 0) return false;
+  if (!timestamp || !/^\d+$/.test(timestamp) || signatures.length === 0) return false;
 
   // Paddle's SDKs use a five-second timestamp tolerance to reduce replay risk.
   const timestampMs = Number(timestamp) * 1000;
