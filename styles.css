@@ -391,12 +391,23 @@ input[type="date"]::-webkit-clear-button{
   position:absolute;
   left:13px;
   top:50%;
-  transform:translateY(-58%);
-  color:#1264e8;
-  font-size:23px;
-  line-height:1;
+  transform:translateY(-50%);
+  width:20px;
+  height:20px;
+  display:grid;
+  place-items:center;
   pointer-events:none;
   z-index:1;
+}
+.month-picker-arrow svg{
+  display:block;
+  width:20px;
+  height:20px;
+  fill:none;
+  stroke:#1264e8;
+  stroke-width:2.6;
+  stroke-linecap:round;
+  stroke-linejoin:round;
 }
 .month-picker-field input[type="month"]::-webkit-calendar-picker-indicator{
   display:none !important;
@@ -405,28 +416,40 @@ input[type="date"]::-webkit-clear-button{
 }
 .summary-grid .summary-item{
   display:flex;
+  flex-direction:column;
   align-items:center;
-  justify-content:center;
-  gap:8px;
+  justify-content:flex-start;
+  gap:3px;
   min-width:0;
-  padding:7px 4px;
-}
-.summary-item-copy{
-  min-width:0;
+  padding:9px 4px;
   text-align:center;
 }
+.summary-item-copy{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  min-width:0;
+  width:100%;
+  text-align:center;
+  gap:1px;
+}
 .summary-grid .summary-item small{
-  line-height:1.6;
+  display:block;
+  line-height:1.5;
+  white-space:normal;
 }
 .summary-grid .summary-item b{
-  margin-top:4px;
+  display:block;
+  margin-top:3px;
   direction:ltr;
   unicode-bidi:plaintext;
 }
 .summary-item-icon{
+  display:block;
   width:25px;
   height:25px;
   flex:0 0 25px;
+  margin-top:3px;
   fill:none;
   stroke:#1264e8;
   stroke-width:1.8;
@@ -434,7 +457,7 @@ input[type="date"]::-webkit-clear-button{
   stroke-linejoin:round;
 }
 @media(max-width:430px){
-  .summary-grid .summary-item{gap:5px;padding:6px 2px}
-  .summary-item-icon{width:21px;height:21px;flex-basis:21px}
+  .summary-grid .summary-item{gap:3px;padding:7px 2px}
+  .summary-item-icon{width:22px;height:22px;flex-basis:22px}
   .summary-grid .summary-item small{font-size:10px}
 }
