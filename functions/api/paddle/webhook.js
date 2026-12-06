@@ -26,7 +26,7 @@ async function verifyPaddleSignature(rawBody, header, secret) {
   const timestamp = parts.find(([key]) => key === "ts")?.[1];
   const signatures = parts.filter(([key]) => key === "h1").map(([, value]) => value);
 
-  if (!timestamp || !/^\d+$/.test(timestamp) || signatures.length === 0) return false;
+  if (!timestamp || !/^\\d+$/.test(timestamp) || signatures.length === 0) return false;
 
   // Paddle's SDKs use a five-second timestamp tolerance to reduce replay risk.
   const timestampMs = Number(timestamp) * 1000;
@@ -45,13 +45,36 @@ async function verifyPaddleSignature(rawBody, header, secret) {
   return signatures.some(signature => safeEqual(digest, signature.toLowerCase()));
 }
 
+async function deriveLicenseKey(secret, transactionId) {
+  // Deterministic per transaction: Paddle retries cannot generate multiple customer keys.
+  // Keep LICENSE_ISSUANCE_SECRET private and stable; it is required to recover the key for delivery.
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const message = new TextEncoder().encode("work-hours-lifetime-license-v1:" + transactionId);
+  const digest = await crypto.subtle.sign("HMAC", key, message);
+  return hex(digest).toUpperCase();
+}
+
+async function sha256(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return hex(digest);
+}
+
 export async function onRequest({ request, env }) {
   if (request.method !== "POST") {
     return json({ error: "Method not allowed." }, 405);
   }
 
-  if (!env.DB || !env.PADDLE_WEBHOOK_SECRET || !env.PADDLE_PRICE_ID) {
-    return json({ error: "Paddle webhook is not fully configured." }, 503);
+  if (!env.DB || !env.PADDLE_WEBHOOK_SECRET || !env.PADDLE_PRICE_ID || !env.LICENSE_ISSUANCE_SECRET) {
+    return json({ error: "Paddle webhook or automatic license issuance is not fully configured." }, 503);
+  }
+  if (env.LICENSE_ISSUANCE_SECRET.length < 32) {
+    return json({ error: "License issuance secret must be at least 32 characters." }, 503);
   }
 
   const contentLength = Number(request.headers.get("content-length") || 0);
@@ -105,15 +128,24 @@ export async function onRequest({ request, env }) {
     return json({ error: "Transaction totals are incomplete." }, 400);
   }
 
+  let licenseHash;
+  try {
+    const licenseKey = await deriveLicenseKey(env.LICENSE_ISSUANCE_SECRET, transaction.id);
+    licenseHash = await sha256(licenseKey);
+  } catch {
+    return json({ error: "Unable to generate the license." }, 500);
+  }
+
   const now = Date.now();
   try {
-    // Both writes are atomic. Unique event and transaction IDs make retries idempotent.
+    // The same transaction always derives the same key, making retries and concurrent
+    // deliveries idempotent. Only the SHA-256 hash is stored in the licenses table.
     await env.DB.batch([
       env.DB.prepare(
-        "INSERT OR IGNORE INTO paddle_events (event_id, event_type, transaction_id, received_at) VALUES (?, ?, ?, ?)"
-      ).bind(event.event_id, event.event_type, transaction.id, now),
+        "INSERT OR IGNORE INTO licenses (license_hash, status, max_devices, created_at, note) VALUES (?, 'active', 1, ?, ?)"
+      ).bind(licenseHash, now, "Paddle transaction " + transaction.id),
       env.DB.prepare(
-        "INSERT OR IGNORE INTO paddle_orders (transaction_id, paddle_customer_id, price_id, currency_code, total_amount, payment_status, purchased_at, created_at) VALUES (?, ?, ?, ?, ?, 'completed', ?, ?)"
+        "INSERT INTO paddle_orders (transaction_id, paddle_customer_id, price_id, currency_code, total_amount, payment_status, purchased_at, license_status, email_status, license_hash, created_at) VALUES (?, ?, ?, ?, ?, 'completed', ?, 'issued', 'pending', ?, ?) ON CONFLICT(transaction_id) DO UPDATE SET license_hash = COALESCE(paddle_orders.license_hash, excluded.license_hash), license_status = CASE WHEN paddle_orders.license_hash IS NULL THEN 'issued' ELSE paddle_orders.license_status END"
       ).bind(
         transaction.id,
         transaction.customer_id || null,
@@ -121,13 +153,17 @@ export async function onRequest({ request, env }) {
         currencyCode,
         totalAmount,
         event.occurred_at || null,
+        licenseHash,
         now
-      )
+      ),
+      env.DB.prepare(
+        "INSERT OR IGNORE INTO paddle_events (event_id, event_type, transaction_id, received_at) VALUES (?, ?, ?, ?)"
+      ).bind(event.event_id, event.event_type, transaction.id, now)
     ]);
   } catch {
     // Return a failure so Paddle can retry rather than silently losing a paid order.
-    return json({ error: "Unable to record completed transaction." }, 500);
+    return json({ error: "Unable to record completed transaction and issue its license." }, 500);
   }
 
-  return json({ received: true, recorded: true });
+  return json({ received: true, recorded: true, licenseIssued: true });
 }
