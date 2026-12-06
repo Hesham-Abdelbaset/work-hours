@@ -360,3 +360,81 @@ input[type="date"]::-webkit-clear-button{
   -webkit-appearance:none;
   appearance:none;
 }
+
+
+/* Custom month picker arrow and compact report summary icons. */
+.month-picker-field{
+  position:relative;
+  width:100%;
+}
+.month-picker-field input[type="month"]{
+  width:100%;
+  padding-left:42px;
+  padding-right:46px;
+  direction:ltr;
+  text-align:center;
+  color-scheme:light;
+}
+.month-picker-field::after{
+  content:"";
+  position:absolute;
+  top:2px;
+  right:2px;
+  bottom:2px;
+  width:38px;
+  border-radius:0 10px 10px 0;
+  background:#fbfcff;
+  pointer-events:none;
+  z-index:2;
+}
+.month-picker-arrow{
+  position:absolute;
+  left:13px;
+  top:50%;
+  transform:translateY(-58%);
+  color:#1264e8;
+  font-size:23px;
+  line-height:1;
+  pointer-events:none;
+  z-index:1;
+}
+.month-picker-field input[type="month"]::-webkit-calendar-picker-indicator{
+  display:none !important;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.summary-grid .summary-item{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-width:0;
+  padding:7px 4px;
+}
+.summary-item-copy{
+  min-width:0;
+  text-align:center;
+}
+.summary-grid .summary-item small{
+  line-height:1.6;
+}
+.summary-grid .summary-item b{
+  margin-top:4px;
+  direction:ltr;
+  unicode-bidi:plaintext;
+}
+.summary-item-icon{
+  width:25px;
+  height:25px;
+  flex:0 0 25px;
+  fill:none;
+  stroke:#1264e8;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+@media(max-width:430px){
+  .summary-grid .summary-item{gap:5px;padding:6px 2px}
+  .summary-item-icon{width:21px;height:21px;flex-basis:21px}
+  .summary-grid .summary-item small{font-size:10px}
+}
