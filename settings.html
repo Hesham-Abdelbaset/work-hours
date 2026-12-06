@@ -34,17 +34,14 @@
       <h2>إعدادات الحساب</h2>
       <p class="setup-intro">أدخل القيم التي تريد استخدامها في حساب ساعات عملك. يمكنك تعديلها لاحقاً من داخل التطبيق.</p>
       <div class="setup-fields">
-        <label>سعر الساعة 
-          <input id="setupRate" type="number" min="0" step="0.01" inputmode="decimal" value="1" required>
-        </label>
-        <label>عدد ساعات العمل العادية يومياً
+        <label>عدد ساعات العمل الأساسية يوميًا
           <input id="setupNormalHours" type="number" min="0.25" max="24" step="0.25" inputmode="decimal" value="8" required>
         </label>
         <label>معامل أجر الساعة الإضافية
-          <input id="setupOvertimeMultiplier" type="number" min="0" max="10" step="0.5" value="1" required>
-          <small class="field-help">مثال: 1 يعني أن ساعة العمل الإضافية تُحسب بسعر الساعة.</small>
-          <small class="field-help">مثال: 1.5 يعني أن ساعة العمل الإضافية تُحسب بسعر ساعة ونصف.</small>
-          <small class="field-help">مثال: 2 يعني أن ساعة العمل الإضافية تُحسب بساعتين.</small>
+          <input id="setupOvertimeMultiplier" type="number" min="0.5" max="10" step="0.5" value="1" inputmode="decimal" required>
+          <small class="field-help">1 يعني أن الساعة الإضافية تُحسب بسعر الساعة الأساسي.</small>
+          <small class="field-help">1.5 يعني أن الساعة الإضافية تُحسب بسعر ساعة ونصف.</small>
+          <small class="field-help">2 يعني أن الساعة الإضافية تُحسب بسعر ساعتين.</small>
         </label>
       </div>
       <div id="setupError" class="validation" role="alert"></div>
@@ -55,33 +52,44 @@
   <script>
     const SETTINGS_KEY = "work-hours-settings-v1";
     const SETUP_KEY = "work-hours-setup-complete-v1";
+
     try {
       const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
       if (saved) {
-        document.getElementById("setupRate").value = saved.defaultRate ?? 1;
         document.getElementById("setupNormalHours").value = saved.normalHours ?? 8;
-        document.getElementById("setupOvertimeMultiplier").value = saved.overtimeMultiplier ?? 1.5;
+        document.getElementById("setupOvertimeMultiplier").value = saved.overtimeMultiplier ?? 1;
       }
     } catch (_) {}
+
     function saveAndStart() {
-      const defaultRate = Number(document.getElementById("setupRate").value);
-      const normalHours = Number(document.getElementById("setupNormalHours").value);
-      const overtimeMultiplier = Number(document.getElementById("setupOvertimeMultiplier").value);
+      const normalHoursInput = document.getElementById("setupNormalHours");
+      const overtimeInput = document.getElementById("setupOvertimeMultiplier");
+      const normalHours = Number(normalHoursInput.value);
+      const overtimeMultiplier = Number(overtimeInput.value);
       const error = document.getElementById("setupError");
       error.textContent = "";
-      if (![defaultRate, normalHours, overtimeMultiplier].every(Number.isFinite) ||
-          document.getElementById("setupRate").value.trim() === "" ||
-          document.getElementById("setupNormalHours").value.trim() === "" ||
-          document.getElementById("setupOvertimeMultiplier").value.trim() === "" ||
-          defaultRate < 0 || normalHours <= 0 || normalHours > 24 ||
-          overtimeMultiplier <= 0 || overtimeMultiplier > 10) {
-        error.textContent = "يرجى إدخال قيم صحيحة في الخانات الثلاث. ساعات العمل يجب أن تكون أكبر من صفر ولا تتجاوز 24 ساعة.";
+
+      if (
+        normalHoursInput.value.trim() === "" ||
+        overtimeInput.value.trim() === "" ||
+        !Number.isFinite(normalHours) ||
+        !Number.isFinite(overtimeMultiplier) ||
+        normalHours <= 0 ||
+        normalHours > 24 ||
+        overtimeMultiplier < 0.5 ||
+        overtimeMultiplier > 10
+      ) {
+        error.textContent = "يرجى إدخال عدد ساعات أساسي أكبر من صفر ولا يتجاوز 24، ومعامل إضافي صحيح بين 0.5 و10.";
         return;
       }
+
       try {
-        localStorage.setItem(SETTINGS_KEY, JSON.stringify({defaultRate, normalHours, overtimeMultiplier}));
+        // دمج القيم الجديدة مع الإعدادات الموجودة للحفاظ على الرواتب الشهرية والتسويات وباقي البيانات.
+        const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+        const updated = { ...saved, normalHours, overtimeMultiplier };
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(updated));
         localStorage.setItem(SETUP_KEY, "true");
-        // تأكد من أن الحفظ تم قبل الانتقال.
+
         if (localStorage.getItem(SETUP_KEY) !== "true") {
           throw new Error("تعذر التحقق من حفظ الإعدادات");
         }
@@ -90,11 +98,13 @@
         error.textContent = "تعذر حفظ الإعدادات في هذا المتصفح. تأكد من السماح بتخزين بيانات المواقع ثم حاول مرة أخرى.";
       }
     }
+
     document.getElementById("saveAndStart").addEventListener("click", saveAndStart);
     document.getElementById("firstSettingsForm").addEventListener("submit", function(event) {
       event.preventDefault();
       saveAndStart();
     });
+
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
     }
