@@ -281,6 +281,9 @@ input[type="date"]::-webkit-clear-button{
   border-radius:10px;
   background:#fbfcff;
 }
+.work-date-label > .label-with-icon{
+  font-weight:700;
+}
 .fixed-date-display{
   display:block;
   width:100%;
@@ -289,7 +292,7 @@ input[type="date"]::-webkit-clear-button{
   direction:ltr;
   text-align:center;
   font:inherit;
-  font-weight:600;
+  font-weight:700;
   pointer-events:none;
 }
 .fixed-date-arrow{
