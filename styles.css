@@ -315,3 +315,32 @@ input[type="date"]::-webkit-clear-button{
   border-color:var(--blue);
   box-shadow:0 0 0 3px rgba(18,100,232,.12);
 }
+
+
+/* Use the same custom blue arrow for attendance time fields. */
+.time-picker-field{
+  position:relative;
+  width:100%;
+}
+.time-picker-field input[type="time"]{
+  width:100%;
+  padding-left:42px;
+  color-scheme:light;
+}
+.time-picker-arrow{
+  position:absolute;
+  left:13px;
+  top:50%;
+  transform:translateY(-58%);
+  color:#1264e8;
+  font-size:23px;
+  line-height:1;
+  pointer-events:none;
+  z-index:1;
+}
+.time-picker-field input[type="time"]::-webkit-calendar-picker-indicator{
+  opacity:0;
+  width:34px;
+  height:100%;
+  cursor:pointer;
+}
