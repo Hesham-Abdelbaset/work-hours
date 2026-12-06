@@ -7,6 +7,7 @@ preview_urls = true
 
 [vars]
 PADDLE_PRICE_ID = "pri_01m95gas6p6ctd1cxmgde9knpk"
+PADDLE_API_BASE_URL = "https://sandbox-api.paddle.com"
 
 [assets]
 directory = "."
