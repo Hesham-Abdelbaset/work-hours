@@ -55,16 +55,16 @@ function escapeHtml(value) {
   })[character]);
 }
 
-async function sendTestLicenseEmail(env, transactionId, licenseKey) {
-  // Test-only delivery: Resend's shared test sender can only be used for the
-  // account owner's verified address. Never send a buyer's key to this address
-  // in place of a real customer delivery flow.
-  if (!env.RESEND_API_KEY || !env.RESEND_TEST_TO) {
+async function sendCustomerLicenseEmail(env, transactionId, customerEmail, licenseKey) {
+  if (!env.RESEND_API_KEY || !customerEmail) {
     return { sent: false, pending: true };
   }
 
-  const recipient = String(env.RESEND_TEST_TO).trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) {
+  const recipient = String(customerEmail).trim().toLowerCase();
+  if (
+    recipient.length > 320 ||
+    !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(recipient)
+  ) {
     return { sent: false, pending: true };
   }
 
@@ -75,28 +75,30 @@ async function sendTestLicenseEmail(env, transactionId, licenseKey) {
     headers: {
       "authorization": "Bearer " + env.RESEND_API_KEY,
       "content-type": "application/json",
-      "Idempotency-Key": "work-hours-license-test-" + transactionId
+      // Resend idempotency protects retries of the same paid transaction.
+      "Idempotency-Key": "work-hours-license-" + transactionId
     },
     body: JSON.stringify({
-      from: "Work Hours <onboarding@resend.dev>",
+      from: "Work Hours <licenses@itsheco.com>",
       to: [recipient],
-      subject: "Work Hours license delivery test",
+      subject: "Your Work Hours Lifetime License",
       text: [
-        "This is a test delivery from Work Hours.",
+        "Thank you for purchasing Work Hours.",
         "",
-        "License key: " + licenseKey,
+        "Your lifetime license key:",
+        licenseKey,
+        "",
         "Transaction: " + transactionId,
         "",
-        "This message was sent to the configured test address, not to a buyer."
-      ].join("\n"),
+        "Keep this key in a safe place."
+      ].join("\\n"),
       html: [
-        "<div style=\"font-family:Arial,sans-serif;line-height:1.6;color:#222;max-width:560px;margin:auto\">",
-        "<h2>Work Hours — License delivery test</h2>",
-        "<p>This is a test email confirming that Work Hours can deliver a license.</p>",
-        "<p><strong>Test license key</strong></p>",
-        "<p style=\"font-family:monospace;font-size:16px;padding:14px;background:#f3f4f6;border-radius:8px;overflow-wrap:anywhere\">" + safeLicenseKey + "</p>",
-        "<p><strong>Transaction:</strong> " + safeTransactionId + "</p>",
-        "<p style=\"color:#666;font-size:13px\">This message was sent to the configured test address, not to a buyer.</p>",
+        "<div style=\\"font-family:Arial,sans-serif;line-height:1.7;color:#222;max-width:560px;margin:auto\\">",
+        "<h2>Thank you for purchasing Work Hours!</h2>",
+        "<p>Your lifetime license key is:</p>",
+        "<p style=\\"font-family:monospace;font-size:16px;padding:14px;background:#f3f4f6;border-radius:8px;overflow-wrap:anywhere\\">" + safeLicenseKey + "</p>",
+        "<p>Keep this key in a safe place.</p>",
+        "<p style=\\"color:#666;font-size:13px\\">Transaction: " + safeTransactionId + "</p>",
         "</div>"
       ].join("")
     })
@@ -282,15 +284,35 @@ export async function onRequest({ request, env }) {
     return json({ error: "Unable to record completed transaction and issue its license." }, 500);
   }
 
-  // Send only to the explicitly configured test inbox for now. Customer
-  // delivery is intentionally disabled until a verified sender domain and a
-  // trusted Paddle customer-email lookup are configured.
-  let emailTest = { sent: false, pending: true };
-  try {
-    emailTest = await sendTestLicenseEmail(env, transaction.id, licenseKey);
-  } catch {
-    // Email testing must not undo a successfully recorded payment/license.
-    emailTest = { sent: false, pending: true };
+  // Deliver the license to the buyer's verified Paddle customer email.
+  // Resend's transaction-scoped idempotency key protects webhook retries.
+  let emailDelivery = { sent: false, pending: true };
+  if (customerEmail) {
+    try {
+      const existingOrder = await env.DB.prepare(
+        "SELECT email_status FROM paddle_orders WHERE transaction_id = ?"
+      ).bind(transaction.id).first();
+
+      if (existingOrder?.email_status === "sent") {
+        emailDelivery = { sent: true, pending: false };
+      } else {
+        emailDelivery = await sendCustomerLicenseEmail(
+          env,
+          transaction.id,
+          customerEmail,
+          licenseKey
+        );
+
+        if (emailDelivery.sent) {
+          await env.DB.prepare(
+            "UPDATE paddle_orders SET email_status = 'sent' WHERE transaction_id = ?"
+          ).bind(transaction.id).run();
+        }
+      }
+    } catch {
+      // Keep delivery pending so a later Paddle retry can attempt it again.
+      emailDelivery = { sent: false, pending: true };
+    }
   }
 
   return json({
@@ -299,7 +321,7 @@ export async function onRequest({ request, env }) {
     licenseIssued: true,
     customerEmailCaptured: Boolean(customerEmail),
     customerEmailPending: !customerEmail,
-    emailTestSent: emailTest.sent,
-    emailTestPending: emailTest.pending
+    emailSent: emailDelivery.sent,
+    emailPending: emailDelivery.pending
   });
 }
