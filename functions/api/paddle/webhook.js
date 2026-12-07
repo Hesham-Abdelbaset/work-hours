@@ -91,14 +91,14 @@ async function sendCustomerLicenseEmail(env, transactionId, customerEmail, licen
         "Transaction: " + transactionId,
         "",
         "Keep this key in a safe place."
-      ].join("\\n"),
+      ].join("\n"),
       html: [
-        "<div style=\\"font-family:Arial,sans-serif;line-height:1.7;color:#222;max-width:560px;margin:auto\\">",
+        "<div style=\"font-family:Arial,sans-serif;line-height:1.7;color:#222;max-width:560px;margin:auto\">",
         "<h2>Thank you for purchasing Work Hours!</h2>",
         "<p>Your lifetime license key is:</p>",
-        "<p style=\\"font-family:monospace;font-size:16px;padding:14px;background:#f3f4f6;border-radius:8px;overflow-wrap:anywhere\\">" + safeLicenseKey + "</p>",
+        "<p style=\"font-family:monospace;font-size:16px;padding:14px;background:#f3f4f6;border-radius:8px;overflow-wrap:anywhere\">" + safeLicenseKey + "</p>",
         "<p>Keep this key in a safe place.</p>",
-        "<p style=\\"color:#666;font-size:13px\\">Transaction: " + safeTransactionId + "</p>",
+        "<p style=\"color:#666;font-size:13px\">Transaction: " + safeTransactionId + "</p>",
         "</div>"
       ].join("")
     })
