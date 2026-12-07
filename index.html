@@ -256,13 +256,12 @@
         <label for="licenseKey" class="license-field-label license-key-label">مفتاح الترخيص</label>
         <div class="license-code-row">
           <input id="licenseKey" type="text" autocomplete="off" placeholder="أدخل مفتاح الترخيص">
-          <button class="secondary-btn license-download-btn" type="button" data-download-input="licenseKey" data-download-name="work-hours-license-key" disabled>تحميل الرمز</button>
         </div>
         <label for="recoveryCode" class="license-field-label recovery-key-label">رمز الاسترداد (عند نقل الترخيص إلى جهاز آخر)</label>
         <div class="license-code-row">
-          <input id="recoveryCode" type="text" autocomplete="off" placeholder="اختياري">
-          <button class="secondary-btn license-download-btn" type="button" data-download-input="recoveryCode" data-download-name="work-hours-recovery-code" disabled>تحميل الرمز</button>
+          <input id="recoveryCode" type="text" autocomplete="off" placeholder="أدخل رمز الاسترداد المحفوظ من الجهاز السابق">
         </div>
+        <p class="license-help-text">لا يمكن إنشاء رمز الاسترداد من هذه الخانة. يظهر الرمز بعد تفعيل الترخيص على الجهاز، ويجب حفظه حينها.</p>
         <button class="secondary-btn license-activate-btn" type="submit">تفعيل الترخيص</button>
       </form>
       <p id="licenseMessage" role="status" aria-live="polite"></p>
