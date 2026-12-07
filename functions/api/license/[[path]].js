@@ -112,11 +112,15 @@ async function handle(request, env) {
       ).bind(licenseHash).first();
       if ((count?.n || 0) >= license.max_devices) return json({ error: "تم الوصول إلى الحد الأقصى للأجهزة." }, 409);
       recoveryCode = newCode();
+    } else {
+      // Re-activating with the license key on its current device rotates the
+      // one-time recovery code, allowing the owner to safely generate a replacement.
+      recoveryCode = newCode();
     }
 
-    const recoveryHash = sameDevice ? sameDevice.recovery_hash : await sha256(recoveryCode);
+    const recoveryHash = await sha256(recoveryCode);
     await env.DB.prepare(
-      "INSERT INTO activations (license_hash, device_hash, activated_at, last_seen_at, recovery_hash) VALUES (?, ?, ?, ?, ?) ON CONFLICT(license_hash, device_hash) DO UPDATE SET last_seen_at = excluded.last_seen_at"
+      "INSERT INTO activations (license_hash, device_hash, activated_at, last_seen_at, recovery_hash) VALUES (?, ?, ?, ?, ?) ON CONFLICT(license_hash, device_hash) DO UPDATE SET last_seen_at = excluded.last_seen_at, recovery_hash = excluded.recovery_hash"
     ).bind(licenseHash, deviceHash, now, now, recoveryHash).run();
 
     const signed = await entitlement(env, "lifetime", deviceHash, now + OFFLINE_MS, licenseHash);
