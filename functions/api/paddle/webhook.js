@@ -63,7 +63,7 @@ async function sendCustomerLicenseEmail(env, transactionId, customerEmail, licen
   const recipient = String(customerEmail).trim().toLowerCase();
   if (
     recipient.length > 320 ||
-    !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(recipient)
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)
   ) {
     return { sent: false, pending: true };
   }
