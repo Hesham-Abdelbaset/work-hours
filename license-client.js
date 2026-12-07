@@ -8,6 +8,9 @@
   let state = "pending";
   let detail = null;
   let generatedRecoveryCode = "";
+  const PADDLE_CLIENT_TOKEN = "test_d6b84247682870bd158a20ecc18";
+  const PADDLE_PRICE_ID = "pri_01m95gas6p6ctd1cxmgde9knpk";
+  let paddleReady = false;
 
   function base64Bytes(value) {
     const raw = atob(value);
@@ -94,6 +97,8 @@
     };
     el.textContent = labels[state] || labels.error;
     el.dataset.state = state;
+    const purchaseButton = document.getElementById("licensePurchaseButton");
+    if (purchaseButton) purchaseButton.hidden = state === "licensed";
     document.querySelectorAll("[data-license-action]").forEach(node => {
       node.disabled = state !== "trial" && state !== "licensed";
     });
@@ -150,6 +155,46 @@
   document.addEventListener("DOMContentLoaded", () => {
     render();
     setupCodeDownloads();
+    const purchaseButton = document.getElementById("licensePurchaseButton");
+    const purchaseMessage = document.getElementById("licensePurchaseMessage");
+    if (purchaseButton) {
+      if (window.Paddle) {
+        try {
+          window.Paddle.Environment.set("sandbox");
+          window.Paddle.Initialize({
+            token: PADDLE_CLIENT_TOKEN,
+            eventCallback: event => {
+              if (event?.name === "checkout.completed" && purchaseMessage) {
+                purchaseMessage.textContent = "تم الدفع بنجاح. جارٍ تجهيز الترخيص وإرساله إلى بريدك الإلكتروني؛ يمكنك إدخال المفتاح هنا عند وصوله.";
+                window.setTimeout(initialize, 3000);
+              }
+              if (event?.name === "checkout.error" && purchaseMessage) {
+                purchaseMessage.textContent = "تعذر إكمال الدفع. يرجى المحاولة مرة أخرى أو التواصل معنا.";
+              }
+            }
+          });
+          paddleReady = true;
+        } catch (error) {
+          if (purchaseMessage) purchaseMessage.textContent = "تعذر تهيئة نافذة الدفع. يرجى تحديث الصفحة والمحاولة مرة أخرى.";
+        }
+      } else if (purchaseMessage) {
+        purchaseMessage.textContent = "تعذر تحميل خدمة الدفع. تحقق من اتصال الإنترنت ثم حدّث الصفحة.";
+      }
+      purchaseButton.addEventListener("click", () => {
+        if (!paddleReady || !window.Paddle) {
+          if (purchaseMessage) purchaseMessage.textContent = "نافذة الدفع غير جاهزة حاليًا. حدّث الصفحة وحاول مرة أخرى.";
+          return;
+        }
+        try {
+          window.Paddle.Checkout.open({
+            items: [{ priceId: PADDLE_PRICE_ID, quantity: 1 }],
+            settings: { displayMode: "overlay", theme: "light" }
+          });
+        } catch (error) {
+          if (purchaseMessage) purchaseMessage.textContent = "لم نتمكن من فتح نافذة الدفع. يرجى المحاولة مرة أخرى.";
+        }
+      });
+    }
     const form = document.getElementById("licenseForm");
     if (form) form.addEventListener("submit", async event => {
       event.preventDefault();
