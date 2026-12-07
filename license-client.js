@@ -68,16 +68,7 @@
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   function setupCodeDownloads() {
-    document.querySelectorAll("[data-download-input]").forEach(button => {
-      const input = document.getElementById(button.dataset.downloadInput);
-      if (!input) return;
-      const sync = () => { button.disabled = !input.value.trim(); };
-      input.addEventListener("input", sync);
-      sync();
-      button.addEventListener("click", () => {
-        downloadTextFile(input.value, button.dataset.downloadName || "work-hours-code");
-      });
-    });
+    // Only download a server-generated recovery code; never export arbitrary input text.
     const generatedButton = document.getElementById("downloadGeneratedRecoveryCode");
     if (generatedButton) {
       generatedButton.addEventListener("click", () => {
