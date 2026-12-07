@@ -16,6 +16,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
   <style>
     .app-tabs .tab {
       display: inline-flex;
@@ -169,6 +170,7 @@
 
 <style>
 #licensePanel [data-state="licensed"]{color:#16834b}#licensePanel [data-state="expired"],#licensePanel [data-state="error"]{color:#b45309}#licensePanel input{margin-top:6px}
+#licensePurchaseButton{width:100%;min-height:48px;margin:0 0 8px}#licensePurchaseButton[hidden]{display:none!important}#licensePurchaseMessage{margin:0 0 12px;color:#53647d;font-size:12px;line-height:1.8}
 </style>
 <style>
     /* Internal settings page: match the first-run settings visual design. */
@@ -248,6 +250,8 @@
       </button>
       <div id="licenseDetails" hidden>
       <p id="licenseStatus" role="status" aria-live="polite">جارٍ التحقق من الترخيص…</p>
+      <button type="button" id="licensePurchaseButton" class="primary-btn license-purchase-btn">شراء الترخيص مدى الحياة — $5.99</button>
+      <p id="licensePurchaseMessage" role="status" aria-live="polite"></p>
       <form id="licenseForm">
         <label for="licenseKey" class="license-field-label license-key-label">مفتاح الترخيص</label>
         <div class="license-code-row">
