@@ -311,7 +311,7 @@
           <div id="manualRateGroup">
             <label>
               <span class="label-with-icon"><img src="icons/coins.png" alt="">سعر الساعة</span>
-              <div class="input-with-unit"><input id="hourlyRate" type="number" min="0" step="0.01" inputmode="decimal" required><span>درهم</span></div>
+              <div class="input-with-unit"><input id="hourlyRate" type="number" min="0" step="0.01" inputmode="decimal" required><span data-currency-code>AED</span></div>
             </label>
           </div>
 
@@ -321,10 +321,10 @@
             </label>
             <div class="month-days-info">عدد أيام الشهر: <strong id="salaryMonthDays">—</strong> يوم</div>
             <label for="monthlySalary">الراتب الشهري
-              <div class="input-with-unit"><input id="monthlySalary" type="number" min="0" step="0.01" inputmode="decimal" placeholder="مثال: 6000"><span>درهم</span></div>
+              <div class="input-with-unit"><input id="monthlySalary" type="number" min="0" step="0.01" inputmode="decimal" placeholder="مثال: 6000"><span data-currency-code>AED</span></div>
             </label>
             <label for="calculatedRate">سعر الساعة المحسوب
-              <div class="input-with-unit calculated-rate"><input id="calculatedRate" type="text" readonly value="—"><span>درهم</span></div>
+              <div class="input-with-unit calculated-rate"><input id="calculatedRate" type="text" readonly value="—"><span data-currency-code>AED</span></div>
             </label>
             <small class="field-help">الحساب: الراتب الشهري ÷ (أيام الشهر × ساعات العمل اليومية).</small>
           </div>
@@ -387,7 +387,7 @@
           <div class="result-extra">
             <span>الساعات العادية: <b id="regularHours">—</b></span>
             <span>الساعات الإضافية: <b id="overtimeHours">—</b></span>
-            <span>أجر الإضافي: <b id="overtimePay">—</b> $</span>
+            <span>أجر الإضافي: <b id="overtimePay">—</b></span>
           </div>
           <button type="submit" class="save-btn" id="saveBtn" data-license-action>حفظ سجل اليوم</button>
          
@@ -493,6 +493,54 @@
       <form id="settingsForm" class="panel settings-page-form">
         <div class="settings-page-intro">يمكنك تعديل ساعات العمل الأساسية ومعامل احتساب أجر الساعات الإضافية في أي وقت.</div>
         <div class="settings-page-fields">
+          <label class="setup-field-card">
+            <span class="setup-field-title">العملة المستخدمة</span>
+            <select id="currency" required>
+              <option value="AED">الإمارات — درهم إماراتي (AED)</option>
+<option value="SAR">السعودية — ريال سعودي (SAR)</option>
+<option value="EGP">مصر — جنيه مصري (EGP)</option>
+<option value="USD">الولايات المتحدة — دولار أمريكي (USD)</option>
+<option value="EUR">الاتحاد الأوروبي — يورو (EUR)</option>
+<option value="GBP">المملكة المتحدة — جنيه إسترليني (GBP)</option>
+<option value="KWD">الكويت — دينار كويتي (KWD)</option>
+<option value="QAR">قطر — ريال قطري (QAR)</option>
+<option value="BHD">البحرين — دينار بحريني (BHD)</option>
+<option value="OMR">عُمان — ريال عُماني (OMR)</option>
+<option value="JOD">الأردن — دينار أردني (JOD)</option>
+<option value="IQD">العراق — دينار عراقي (IQD)</option>
+<option value="LBP">لبنان — ليرة لبنانية (LBP)</option>
+<option value="MAD">المغرب — درهم مغربي (MAD)</option>
+<option value="DZD">الجزائر — دينار جزائري (DZD)</option>
+<option value="TND">تونس — دينار تونسي (TND)</option>
+<option value="TRY">تركيا — ليرة تركية (TRY)</option>
+<option value="INR">الهند — روبية هندية (INR)</option>
+<option value="PKR">باكستان — روبية باكستانية (PKR)</option>
+<option value="BDT">بنغلاديش — تاكا (BDT)</option>
+<option value="PHP">الفلبين — بيزو فلبيني (PHP)</option>
+<option value="IDR">إندونيسيا — روبية إندونيسية (IDR)</option>
+<option value="MYR">ماليزيا — رينغيت (MYR)</option>
+<option value="SGD">سنغافورة — دولار سنغافوري (SGD)</option>
+<option value="THB">تايلاند — بات (THB)</option>
+<option value="CNY">الصين — يوان صيني (CNY)</option>
+<option value="JPY">اليابان — ين ياباني (JPY)</option>
+<option value="KRW">كوريا الجنوبية — وون (KRW)</option>
+<option value="AUD">أستراليا — دولار أسترالي (AUD)</option>
+<option value="NZD">نيوزيلندا — دولار نيوزيلندي (NZD)</option>
+<option value="CAD">كندا — دولار كندي (CAD)</option>
+<option value="CHF">سويسرا — فرنك سويسري (CHF)</option>
+<option value="SEK">السويد — كرونة سويدية (SEK)</option>
+<option value="NOK">النرويج — كرونة نرويجية (NOK)</option>
+<option value="DKK">الدنمارك — كرونة دنماركية (DKK)</option>
+<option value="ZAR">جنوب أفريقيا — راند (ZAR)</option>
+<option value="NGN">نيجيريا — نايرا (NGN)</option>
+<option value="KES">كينيا — شلن كيني (KES)</option>
+<option value="GHS">غانا — سيدي (GHS)</option>
+<option value="BRL">البرازيل — ريال برازيلي (BRL)</option>
+<option value="MXN">المكسيك — بيزو مكسيكي (MXN)</option>
+<option value="RUB">روسيا — روبل روسي (RUB)</option>
+            </select>
+            <small class="field-help">اختر عملة بلدك. سيستخدمها التطبيق في جميع المبالغ والتقارير.</small>
+          </label>
           <label class="setup-field-card">
             <span class="setup-field-title">
               <span class="setup-field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
