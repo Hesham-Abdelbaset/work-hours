@@ -665,3 +665,29 @@ input[type="date"]::-webkit-clear-button{
   #history .report-action-btn{min-height:50px;padding:9px 6px;gap:6px;font-size:11px}
   #history .report-action-btn svg{width:18px;height:18px;flex-basis:18px}
 }
+
+
+/* Stack currency labels under the three main calculator/report totals. */
+.money-currency{
+  display:block;
+  margin-top:2px;
+  color:#71819a;
+  font-size:10px;
+  font-weight:700;
+  line-height:1.35;
+  direction:ltr;
+  text-align:center;
+}
+.result-grid .money-currency{font-size:11px}
+.result-extra .money-currency{display:inline-block;margin:0 3px;font-size:10px}
+
+/* Give each report total icon its own soft color, matching the colorful calculator cues. */
+.summary-grid .summary-item:nth-child(1) .summary-item-icon{
+  color:#2563eb;stroke:#2563eb;background:#eaf2ff;border-radius:9px;padding:4px;
+}
+.summary-grid .summary-item:nth-child(2) .summary-item-icon{
+  color:#159b62;stroke:#159b62;background:#e6f8ef;border-radius:9px;padding:4px;
+}
+.summary-grid .summary-item:nth-child(3) .summary-item-icon{
+  color:#d97706;stroke:#d97706;background:#fff4df;border-radius:9px;padding:4px;
+}
