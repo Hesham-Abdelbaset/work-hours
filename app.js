@@ -168,7 +168,7 @@ $("workForm").addEventListener("submit",e=>{
   e.preventDefault();if(!requireWriteAccess())return;
   const existingId=$("recordId").value;
   const selectedDate=$("workDate").value;
-  const duplicate=records.find(r=>r.date===selectedDate&&r.id!==existingId);
+  const duplicate=records.find(r=>r.date===selectedDate&&String(r.id)!==String(existingId));
   if(duplicate){
     $("validation").textContent="هذا اليوم مسجل بالفعل. يمكنك تعديل بياناته من سجل الأيام في التقارير.";
     $("validation").style.color="#b45309";
@@ -176,7 +176,7 @@ $("workForm").addEventListener("submit",e=>{
   }
   const c=calculate();if(!c)return;
   const id=existingId||crypto.randomUUID?.()||String(Date.now());
-  const oldIndex=records.findIndex(r=>r.id===id);
+  const oldIndex=records.findIndex(r=>String(r.id)===String(id));
   const item={...c,id};
   if(oldIndex>=0)records[oldIndex]=item;else records.push(item);
   records.sort((a,b)=>b.date.localeCompare(a.date));persist();resetForm();renderMiniSummary();
