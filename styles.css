@@ -679,7 +679,7 @@ input[type="date"]::-webkit-clear-button{
   text-align:center;
 }
 .result-grid .money-currency{font-size:11px}
-.result-extra .money-currency{display:inline-block;margin:0 3px;font-size:10px}
+.result-extra .money-currency{display:block;margin:2px 0 0;font-size:10px}
 
 /* Give each report total icon its own soft color, matching the colorful calculator cues. */
 .summary-grid .summary-item:nth-child(1) .summary-item-icon{
