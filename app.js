@@ -19,6 +19,50 @@ let editingOriginalMultiplier = null;
 function licenseCanWrite(){
   return Boolean(window.WorkHoursLicense && window.WorkHoursLicense.canWrite());
 }
+
+function showToast(message,type){
+  const region=$("toastRegion");
+  if(!region){console.warn(message);return;}
+  const text=String(message||"");
+  const kind=type||(/تم|نجاح|بنجاح/i.test(text)?"success":/انتهت|يتطلب|غير صالح|خطأ|مسجل بالفعل|يجب|يرجى|أدخل|لا يحتوي/i.test(text)?"error":"warning");
+  const item=document.createElement("div");
+  item.className="app-toast app-toast-"+kind;
+  item.setAttribute("role",kind==="error"?"alert":"status");
+  const icon=document.createElement("span");
+  icon.className="app-toast-icon";
+  icon.setAttribute("aria-hidden","true");
+  icon.textContent=kind==="success"?"✓":kind==="error"?"!":"i";
+  const copy=document.createElement("span");
+  copy.className="app-toast-message";
+  copy.textContent=text;
+  const close=document.createElement("button");
+  close.type="button";close.className="app-toast-close";close.setAttribute("aria-label","إغلاق الإشعار");close.textContent="×";
+  close.addEventListener("click",()=>dismissToast(item));
+  item.append(icon,copy,close);region.appendChild(item);
+  requestAnimationFrame(()=>item.classList.add("is-visible"));
+  const duration=kind==="error"?5200:3600;
+  item._toastTimer=setTimeout(()=>dismissToast(item),duration);
+}
+function dismissToast(item){
+  if(!item||item.classList.contains("is-leaving"))return;
+  clearTimeout(item._toastTimer);item.classList.remove("is-visible");item.classList.add("is-leaving");
+  setTimeout(()=>item.remove(),240);
+}
+function watchValidationMessages(){
+  const node=$("validation");if(!node)return;
+  let last="";
+  const observer=new MutationObserver(()=>{
+    const message=node.textContent.trim();
+    if(!message){last="";return;}
+    if(message===last)return;
+    last=message;node.textContent="";
+    const kind=/تم|بنجاح/.test(message)?"success":/انتهت|يتطلب|غير صالح|خطأ|مسجل بالفعل|يجب|يرجى|أدخل/.test(message)?"error":"warning";
+    showToast(message,kind);
+  });
+  observer.observe(node,{childList:true,subtree:true,characterData:true});
+}
+watchValidationMessages();
+
 function requireWriteAccess(){
   if (licenseCanWrite()) return true;
   const state = window.WorkHoursLicense?.getState?.();
@@ -208,7 +252,7 @@ $("settingsForm").addEventListener("submit",e=>{
   updateCalculatedRate();
   if(currentCalc&&!$("result").classList.contains("hidden")){$("dailyPay").textContent=moneyAmount(currentCalc.pay);$("overtimePay").textContent=moneyAmount(currentCalc.overtimePay);}
   renderHistory();renderMiniSummary();
-  alert("تم حفظ الإعدادات.");
+  showToast("تم حفظ الإعدادات.");
 });
 function monthRecords(){
   if($("historyFilterMode").value==="range"){
@@ -338,12 +382,12 @@ $("recordsList").addEventListener("click",e=>{
   if(editMultiplier){
     if(!requireWriteAccess())return;
     const r=records.find(x=>x.id===editMultiplier);if(!r)return;
-    if((Number(r.overtimeMinutes)||0)<=0){alert("هذا اليوم لا يحتوي على ساعات إضافية، لذلك معامله 0× ولا يحتاج إلى تعديل.");return;}
+    if((Number(r.overtimeMinutes)||0)<=0){showToast("هذا اليوم لا يحتوي على ساعات إضافية، لذلك معامله 0× ولا يحتاج إلى تعديل.");return;}
     const current=recordOvertimeMultiplier(r);
     const entered=prompt(`معامل أجر الساعة الإضافية لهذا اليوم.\n1 = سعر ساعة\n1.5 = سعر ساعة ونصف\n2 = بسعر ساعتين`,String(current));
     if(entered===null)return;
     const multiplier=Number(entered);
-    if(!Number.isFinite(multiplier)||multiplier<1||multiplier>5){alert("أدخل معاملًا صحيحًا من 1 إلى 5.");return;}
+    if(!Number.isFinite(multiplier)||multiplier<1||multiplier>5){showToast("أدخل معاملًا صحيحًا من 1 إلى 5.");return;}
     const regularPay=(Number(r.regularMinutes)||0)/60*Number(r.rate||0);
     const overtimePay=(Number(r.overtimeMinutes)||0)/60*Number(r.rate||0)*multiplier;
     r.overtimeMultiplier=multiplier;r.overtimePay=overtimePay;r.pay=regularPay+overtimePay;
@@ -397,8 +441,8 @@ $("restoreFile").addEventListener("change",async e=>{
     const data=JSON.parse(await f.text());if(!Array.isArray(data.records))throw Error();
     if(!confirm("استعادة النسخة ستستبدل السجلات والإعدادات الحالية. هل تريد المتابعة؟"))return;
     records=data.records;settings={...DEFAULT_SETTINGS,...settings,...(data.settings||{}),rateMode:"monthly"};settings.monthlyRates=settings.monthlyRates||{};settings.monthlyOvertimeSettlements=settings.monthlyOvertimeSettlements||{};
-    persist();saveSettings();fillSettings();renderHistory();renderMiniSummary();alert("تمت استعادة النسخة بنجاح.");
-  }catch{alert("ملف النسخة الاحتياطية غير صالح.");}
+    persist();saveSettings();fillSettings();renderHistory();renderMiniSummary();showToast("تمت استعادة النسخة بنجاح.");
+  }catch{showToast("ملف النسخة الاحتياطية غير صالح.");}
   e.target.value="";
 });
 $("printReport").addEventListener("click",()=>window.print());
