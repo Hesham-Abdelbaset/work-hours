@@ -14,6 +14,7 @@ settings.monthlyOvertimeSettlements = settings.monthlyOvertimeSettlements || {};
 let currentCalc = null;
 let isEditingRecord = false;
 let editingOriginalRate = null;
+let editingOriginalMultiplier = null;
 
 function licenseCanWrite(){
   return Boolean(window.WorkHoursLicense && window.WorkHoursLicense.canWrite());
@@ -33,6 +34,19 @@ function saveSettings(){localStorage.setItem(SETTINGS_KEY, JSON.stringify(settin
 function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
 function minutesToTime(mins){const h=Math.floor(mins/60),m=mins%60;return `${h}:${String(m).padStart(2,"0")}`}
 function money(n){try{return new Intl.NumberFormat("en-US",{style:"currency",currency:settings.currency||"AED"}).format(Number(n||0))}catch{return Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}}
+function recordOvertimeMultiplier(record){
+  const saved=Number(record.overtimeMultiplier);
+  if(Number.isFinite(saved)&&saved>=1)return saved;
+  const minutes=Number(record.overtimeMinutes)||0,rate=Number(record.rate)||0,pay=Number(record.overtimePay)||0;
+  if(minutes>0&&rate>0&&pay>=0){const inferred=pay/((minutes/60)*rate);if(Number.isFinite(inferred)&&inferred>=1)return inferred;}
+  return Number(settings.overtimeMultiplier)||1;
+}
+function overtimeMultiplierLabel(value){
+  const n=Number(value)||1;
+  const formatted=Number.isInteger(n)?String(n):String(Number(n.toFixed(2)));
+  const meaning=Math.abs(n-1)<0.000001?"سعر ساعة":Math.abs(n-2)<0.000001?"بسعر ساعتين":`${formatted} من سعر الساعة`;
+  return `${formatted}× (${meaning})`;
+}
 function updateCurrencyLabels(){document.querySelectorAll("[data-currency-code]").forEach(el=>el.textContent=settings.currency||"AED")}
 function populateCurrencyOptions(){
   const select=$("currency");if(!select)return;
@@ -161,8 +175,9 @@ function calculate(){
   if(!Number.isFinite(rate)||rate<0){$("validation").textContent=$("rateMode").value==="monthly"?"أدخل الراتب الشهري وتأكد من عدد ساعات العمل اليومية في الإعدادات.":"يرجى إدخال سعر ساعة صحيح.";return null;}
   const net=gross-breakM,normal=Math.round(Number(settings.normalHours)*60);
   const regular=Math.min(net,normal),overtime=Math.max(0,net-normal);
-  const regularPay=regular/60*rate,overtimePay=overtime/60*rate*Number(settings.overtimeMultiplier);
-  currentCalc={date:$("workDate").value,start:$("startTime").value,end:$("endTime").value,breakMinutes:breakM,rate,rateMode:$("rateMode").value,rateMonth:$("rateMode").value==="monthly"?$("salaryMonth").value:null,monthlySalary:$("rateMode").value==="monthly"?Number($("monthlySalary").value):null,notes:$("notes").value.trim(),netMinutes:net,regularMinutes:regular,overtimeMinutes:overtime,pay:regularPay+overtimePay,overtimePay};
+  const overtimeMultiplier=isEditingRecord&&editingOriginalMultiplier!==null?editingOriginalMultiplier:Number(settings.overtimeMultiplier)||1;
+  const regularPay=regular/60*rate,overtimePay=overtime/60*rate*overtimeMultiplier;
+  currentCalc={overtimeMultiplier,date:$("workDate").value,start:$("startTime").value,end:$("endTime").value,breakMinutes:breakM,rate,rateMode:$("rateMode").value,rateMonth:$("rateMode").value==="monthly"?$("salaryMonth").value:null,monthlySalary:$("rateMode").value==="monthly"?Number($("monthlySalary").value):null,notes:$("notes").value.trim(),netMinutes:net,regularMinutes:regular,overtimeMinutes:overtime,pay:regularPay+overtimePay,overtimePay};
   $("netHours").textContent=minutesToTime(net);$("dailyPay").textContent=money(currentCalc.pay);
   $("regularHours").textContent=minutesToTime(regular);$("overtimeHours").textContent=minutesToTime(overtime);$("overtimePay").textContent=money(overtimePay);
   $("result").classList.remove("hidden");return currentCalc;
@@ -193,7 +208,7 @@ if (historyBtn) {
 }
 });
 function resetForm(){
-  isEditingRecord=false;editingOriginalRate=null;$("recordId").value="";$("notes").value="";$("workDate").value=todayISO();updateWorkDateDisplay();
+  isEditingRecord=false;editingOriginalRate=null;editingOriginalMultiplier=null;$("recordId").value="";$("notes").value="";$("workDate").value=todayISO();updateWorkDateDisplay();
   $("result").classList.add("hidden");$("saveBtn").textContent="حفظ سجل اليوم";
   $("hourlyRate").value=settings.defaultRate;$("hourlyRate").step="0.01";$("rateMode").value=settings.rateMode==="monthly"?"monthly":"manual";
   $("monthlySalary").dataset.dirty="";syncSalaryMonthToWorkDate();setRateMode($("rateMode").value);currentCalc=null;
@@ -291,7 +306,8 @@ function renderHistory(){
   $("recordsList").innerHTML=list.map(r=>{
     const note=r.notes?'<div class="record-meta">'+escapeHtml(r.notes)+'</div>':'';
     const weekday=new Intl.DateTimeFormat("ar",{weekday:"long"}).format(new Date(r.date+"T12:00:00"));
-    return '<article class="record"><div><div class="record-date">'+weekday+' · '+escapeHtml(r.date)+'</div><div class="record-meta">'+escapeHtml(r.start)+' – '+escapeHtml(r.end)+' · صافي '+minutesToTime(r.netMinutes)+' · استراحة '+(Number(r.breakMinutes)||0)+' د · سعر الساعة '+money(r.rate)+'</div>'+note+'</div><div class="record-pay">'+money(r.pay)+'</div><div class="record-actions"><button class="small-btn" data-edit="'+escapeHtml(r.id)+'">تعديل</button><button class="small-btn delete" data-delete="'+escapeHtml(r.id)+'">حذف</button></div></article>';
+    const multiplier=recordOvertimeMultiplier(r);
+    return '<article class="record"><div><div class="record-date">'+weekday+' · '+escapeHtml(r.date)+'</div><div class="record-meta">'+escapeHtml(r.start)+' – '+escapeHtml(r.end)+' · صافي '+minutesToTime(r.netMinutes)+' · استراحة '+(Number(r.breakMinutes)||0)+' د · سعر الساعة '+money(r.rate)+'</div><div class="record-meta">معامل أجر الساعة الإضافية: <strong>'+escapeHtml(overtimeMultiplierLabel(multiplier))+'</strong></div>'+note+'</div><div class="record-pay">'+money(r.pay)+'</div><div class="record-actions"><button class="small-btn" data-edit="'+escapeHtml(r.id)+'">تعديل</button><button class="small-btn" data-edit-multiplier="'+escapeHtml(r.id)+'">تعديل المعامل</button><button class="small-btn delete" data-delete="'+escapeHtml(r.id)+'">حذف</button></div></article>';
   }).join("");
   $("emptyState").style.display=list.length?"none":"block";
   renderSettlementPreview();
@@ -323,13 +339,27 @@ $("saveSettlement").addEventListener("click",()=>{
 });
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 $("recordsList").addEventListener("click",e=>{
-  const edit=e.target.dataset.edit,del=e.target.dataset.delete;
+  const edit=e.target.dataset.edit,editMultiplier=e.target.dataset.editMultiplier,del=e.target.dataset.delete;
+  if(editMultiplier){
+    if(!requireWriteAccess())return;
+    const r=records.find(x=>x.id===editMultiplier);if(!r)return;
+    const current=recordOvertimeMultiplier(r);
+    const entered=prompt(`معامل أجر الساعة الإضافية لهذا اليوم.\\n1 = سعر ساعة\\n1.5 = سعر ساعة ونصف\\n2 = بسعر ساعتين`,String(current));
+    if(entered===null)return;
+    const multiplier=Number(entered);
+    if(!Number.isFinite(multiplier)||multiplier<1||multiplier>5){alert("أدخل معاملًا صحيحًا من 1 إلى 5.");return;}
+    const regularPay=(Number(r.regularMinutes)||0)/60*Number(r.rate||0);
+    const overtimePay=(Number(r.overtimeMinutes)||0)/60*Number(r.rate||0)*multiplier;
+    r.overtimeMultiplier=multiplier;r.overtimePay=overtimePay;r.pay=regularPay+overtimePay;
+    persist();renderHistory();renderMiniSummary();
+    return;
+  }
   if(edit){
     if(!requireWriteAccess())return;
     const r=records.find(x=>x.id===edit);if(!r)return;
     showTab("home");isEditingRecord=true;$("recordId").value=r.id;$("workDate").value=r.date;updateWorkDateDisplay();
     $("startTime").value=r.start;$("endTime").value=r.end;$("breakMinutes").value=r.breakMinutes;
-    editingOriginalRate=Number(r.rate);$("hourlyRate").value=Number(r.rate).toFixed(1);$("hourlyRate").step="any";$("rateMode").value="manual";setRateMode("manual");
+    editingOriginalRate=Number(r.rate);editingOriginalMultiplier=recordOvertimeMultiplier(r);$("hourlyRate").value=Number(r.rate).toFixed(1);$("hourlyRate").step="any";$("rateMode").value="manual";setRateMode("manual");
     $("notes").value=r.notes||"";$("saveBtn").textContent="حفظ التعديلات";calculate();
     window.scrollTo({top:0,behavior:"smooth"});
   }
