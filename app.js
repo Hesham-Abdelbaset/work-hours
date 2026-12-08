@@ -1,14 +1,14 @@
 const $ = id => document.getElementById(id);
 const STORAGE_KEY = "work-hours-records-v1";
 const SETTINGS_KEY = "work-hours-settings-v1";
-const DEFAULT_SETTINGS = {defaultRate:1, normalHours:8, overtimeMultiplier:1, rateMode:"manual", currency:"AED", monthlyRates:{}, monthlyOvertimeSettlements:{}};
+const DEFAULT_SETTINGS = {normalHours:8, overtimeMultiplier:1, rateMode:"monthly", currency:"AED", monthlyRates:{}, monthlyOvertimeSettlements:{}};
 let records = load(STORAGE_KEY, []);
 const savedSettings = load(SETTINGS_KEY, {});
 let settings = {...DEFAULT_SETTINGS, ...savedSettings};
 // Replace the former untouched default (1.5) with 1, while preserving custom values.
 if (savedSettings.overtimeMultiplier === undefined || savedSettings.overtimeMultiplier === 1.5) settings.overtimeMultiplier = 1;
-// The default hourly-rate preference was removed from Settings; keep the home-form fallback at 1.
-settings.defaultRate = 1;
+// New calculations use monthly salary; existing records retain their saved hourly rate.
+settings.rateMode = "monthly";
 settings.monthlyRates = settings.monthlyRates || {};
 settings.monthlyOvertimeSettlements = settings.monthlyOvertimeSettlements || {};
 let currentCalc = null;
@@ -114,27 +114,10 @@ function syncSalaryMonthToWorkDate(){
   updateSalaryMonthInfo();
 }
 function getEffectiveRate(){
-  if($("rateMode").value==="monthly"){
-    const rate=updateCalculatedRate();
-    if(Number.isFinite(rate) && $("monthlySalary").value!=="")storeMonthlySalary();
-    return rate;
-  }
-  return Number($("hourlyRate").value);
+  const rate=updateCalculatedRate();
+  if(Number.isFinite(rate) && $("monthlySalary").value!=="")storeMonthlySalary();
+  return rate;
 }
-function setRateMode(mode){
-  const monthly=mode==="monthly";
-  $("manualRateGroup").classList.toggle("hidden",monthly);
-  $("monthlyRateGroup").classList.toggle("hidden",!monthly);
-  $("hourlyRate").required=!monthly;
-  $("monthlySalary").required=monthly;
-  if(monthly)updateSalaryMonthInfo();
-}
-$("rateMode").addEventListener("change",()=>{
-  if(!requireWriteAccess())return;
-  settings.rateMode=$("rateMode").value;saveSettings();
-  if(isEditingRecord && $("recordId").value){$("validation").textContent="تم تحميل السجل بوضع سعر الساعة اليدوي للحفاظ على سعره الأصلي.";}
-  $("validation").style.color="";setRateMode($("rateMode").value);
-});
 $("salaryMonth").addEventListener("change",()=>{
   $("monthlySalary").dataset.dirty="";
   const key=$("salaryMonth").value, saved=settings.monthlyRates[key];
@@ -155,17 +138,12 @@ function updateWorkDateDisplay(){
   display.textContent=`${day}/${month}/${year}`;
 }
 $("workDate").addEventListener("change",()=>{updateWorkDateDisplay();if(!isEditingRecord)syncSalaryMonthToWorkDate();});
-$("hourlyRate").addEventListener("input",()=>{if(isEditingRecord)editingOriginalRate=null;});
-
 $("workDate").value=todayISO();
 updateWorkDateDisplay();
-$("hourlyRate").value=settings.defaultRate;
 $("monthFilter").value=todayISO().slice(0,7);
 $("historyStartDate").value=todayISO().slice(0,8)+"01";
 $("historyEndDate").value=todayISO();
 populateSalaryMonths(monthKey(todayISO()));
-$("rateMode").value=settings.rateMode==="monthly"?"monthly":"manual";
-setRateMode($("rateMode").value);
 
 function calculate(){
   $("validation").textContent="";$("validation").style.color="";
@@ -175,12 +153,12 @@ function calculate(){
   let end=end0;if(end<=start)end+=1440;
   const gross=end-start;
   if(breakM<0||breakM>=gross){$("validation").textContent="مدة الاستراحة يجب أن تكون أقل من مدة الدوام.";return null;}
-  if(!Number.isFinite(rate)||rate<0){$("validation").textContent=$("rateMode").value==="monthly"?"أدخل الراتب الشهري وتأكد من عدد ساعات العمل اليومية في الإعدادات.":"يرجى إدخال سعر ساعة صحيح.";return null;}
+  if(!Number.isFinite(rate)||rate<0){$("validation").textContent="أدخل الراتب الشهري لهذا الشهر وتأكد من عدد ساعات العمل اليومية في الإعدادات.";return null;}
   const net=gross-breakM,normal=Math.round(Number(settings.normalHours)*60);
   const regular=Math.min(net,normal),overtime=Math.max(0,net-normal);
   const overtimeMultiplier=overtime<=0?0:(isEditingRecord&&Number(editingOriginalMultiplier)>=1?Number(editingOriginalMultiplier):(Number(settings.overtimeMultiplier)||1));
   const regularPay=regular/60*rate,overtimePay=overtime/60*rate*overtimeMultiplier;
-  currentCalc={overtimeMultiplier,date:$("workDate").value,start:$("startTime").value,end:$("endTime").value,breakMinutes:breakM,rate,rateMode:$("rateMode").value,rateMonth:$("rateMode").value==="monthly"?$("salaryMonth").value:null,monthlySalary:$("rateMode").value==="monthly"?Number($("monthlySalary").value):null,notes:$("notes").value.trim(),netMinutes:net,regularMinutes:regular,overtimeMinutes:overtime,pay:regularPay+overtimePay,overtimePay};
+  currentCalc={overtimeMultiplier,date:$("workDate").value,start:$("startTime").value,end:$("endTime").value,breakMinutes:breakM,rate,rateMode:"monthly",rateMonth:$("salaryMonth").value,monthlySalary:Number($("monthlySalary").value),notes:$("notes").value.trim(),netMinutes:net,regularMinutes:regular,overtimeMinutes:overtime,pay:regularPay+overtimePay,overtimePay};
   $("netHours").textContent=minutesToTime(net);$("dailyPay").textContent=money(currentCalc.pay);
   $("regularHours").textContent=minutesToTime(regular);$("overtimeHours").textContent=minutesToTime(overtime);$("overtimePay").textContent=money(overtimePay);
   $("result").classList.remove("hidden");return currentCalc;
@@ -213,8 +191,7 @@ if (historyBtn) {
 function resetForm(){
   isEditingRecord=false;editingOriginalRate=null;editingOriginalMultiplier=null;$("recordId").value="";$("notes").value="";$("workDate").value=todayISO();updateWorkDateDisplay();
   $("result").classList.add("hidden");$("saveBtn").textContent="حفظ سجل اليوم";
-  $("hourlyRate").value=settings.defaultRate;$("hourlyRate").step="0.01";$("rateMode").value=settings.rateMode==="monthly"?"monthly":"manual";
-  $("monthlySalary").dataset.dirty="";syncSalaryMonthToWorkDate();setRateMode($("rateMode").value);currentCalc=null;
+  $("monthlySalary").dataset.dirty="";syncSalaryMonthToWorkDate();currentCalc=null;
 }
 function fillSettings(){
   $("normalHours").value=settings.normalHours;$("overtimeMultiplier").value=settings.overtimeMultiplier;
@@ -227,7 +204,7 @@ $("settingsForm").addEventListener("submit",e=>{
   settings={...settings,normalHours:Number($("normalHours").value),overtimeMultiplier:Number($("overtimeMultiplier").value),currency:nextCurrency};
   updateCurrencyLabels();
   saveSettings();
-  if($("rateMode").value==="monthly")updateCalculatedRate();
+  updateCalculatedRate();
   if(currentCalc&&!$("result").classList.contains("hidden")){$("dailyPay").textContent=money(currentCalc.pay);$("overtimePay").textContent=money(currentCalc.overtimePay);}
   renderHistory();renderMiniSummary();
   alert("تم حفظ الإعدادات.");
@@ -377,7 +354,11 @@ $("recordsList").addEventListener("click",e=>{
     const r=records.find(x=>x.id===edit);if(!r)return;
     showTab("home");isEditingRecord=true;$("recordId").value=r.id;$("workDate").value=r.date;updateWorkDateDisplay();
     $("startTime").value=r.start;$("endTime").value=r.end;$("breakMinutes").value=r.breakMinutes;
-    editingOriginalRate=Number(r.rate);editingOriginalMultiplier=recordOvertimeMultiplier(r);$("hourlyRate").value=Number(r.rate).toFixed(1);$("hourlyRate").step="any";$("rateMode").value="manual";setRateMode("manual");
+    editingOriginalRate=Number(r.rate);editingOriginalMultiplier=recordOvertimeMultiplier(r);
+    const recordMonth=monthKey(r.date);
+    if(!$("salaryMonth").querySelector(`option[value="${recordMonth}"]`))populateSalaryMonths(recordMonth);
+    $("salaryMonth").value=recordMonth;$("monthlySalary").dataset.dirty="";$("monthlySalary").value=settings.monthlyRates[recordMonth]?.salary ?? "";
+    updateSalaryMonthInfo();
     $("notes").value=r.notes||"";$("saveBtn").textContent="حفظ التعديلات";calculate();
     window.scrollTo({top:0,behavior:"smooth"});
   }
@@ -414,7 +395,7 @@ $("restoreFile").addEventListener("change",async e=>{
   try{
     const data=JSON.parse(await f.text());if(!Array.isArray(data.records))throw Error();
     if(!confirm("استعادة النسخة ستستبدل السجلات والإعدادات الحالية. هل تريد المتابعة؟"))return;
-    records=data.records;settings={...DEFAULT_SETTINGS,...settings,...(data.settings||{})};settings.monthlyRates=settings.monthlyRates||{};settings.monthlyOvertimeSettlements=settings.monthlyOvertimeSettlements||{};
+    records=data.records;settings={...DEFAULT_SETTINGS,...settings,...(data.settings||{}),rateMode:"monthly"};settings.monthlyRates=settings.monthlyRates||{};settings.monthlyOvertimeSettlements=settings.monthlyOvertimeSettlements||{};
     persist();saveSettings();fillSettings();renderHistory();renderMiniSummary();alert("تمت استعادة النسخة بنجاح.");
   }catch{alert("ملف النسخة الاحتياطية غير صالح.");}
   e.target.value="";
