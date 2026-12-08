@@ -16,6 +16,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <script src="install.js" defer></script>
   <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
   <style>
     .app-tabs .tab {
@@ -228,6 +229,7 @@
       #settings .setup-field-card{padding:12px}
       #settings .settings-privacy-card{padding:14px}
     }
+    .hero-actions{display:flex;align-items:center;gap:8px}.download-app-btn{min-height:38px;padding:7px 12px;border:1px solid #ffffff55;border-radius:11px;background:#ffffff1c;color:#fff;font:700 11px Cairo,Tahoma,Arial,sans-serif;cursor:pointer}.download-app-btn[hidden]{display:none}
   </style>
 </head>
 <body>
@@ -238,7 +240,7 @@
         <h1>حساب ساعات العمل</h1>
         <p>سجّل ساعاتك واحسب أجرك بسهولة</p>
       </div>
-      <button class="icon-btn" id="settingsShortcut" aria-label="الإعدادات">⚙</button>
+      <div class="hero-actions"><button type="button" class="download-app-btn" id="installAppButton">تحميل التطبيق</button><button class="icon-btn" id="settingsShortcut" aria-label="الإعدادات">⚙</button></div>
     </div>
   </header>
 
@@ -297,25 +299,12 @@
       </div>
       <form id="workForm" class="panel">
         <input type="hidden" id="recordId">
-        <section class="rate-settings-panel" aria-label="احتساب سعر الساعة">
+        <section class="rate-settings-panel" aria-label="احتساب سعر الساعة من الراتب الشهري">
           <div class="rate-section">
-            <label for="rateMode">
-              <span class="label-with-icon startTime"><img src="icons/select.png" alt="">تحديد سعر الساعة</span>
-            </label>
-            <select id="rateMode" style="padding-top:6px">
-              <option value="manual">إدخال سعر الساعة يدويًا</option>
-              <option value="monthly">حسابه من الراتب الشهري</option>
-            </select>
+            <span class="label-with-icon startTime"><img src="icons/select.png" alt="">احتساب الأجر من الراتب الشهري</span>
           </div>
 
-          <div id="manualRateGroup">
-            <label>
-              <span class="label-with-icon"><img src="icons/coins.png" alt="">سعر الساعة</span>
-              <div class="input-with-unit"><input id="hourlyRate" type="number" min="0" step="0.01" inputmode="decimal" required><span data-currency-code>AED</span></div>
-            </label>
-          </div>
-
-          <div id="monthlyRateGroup" class="monthly-rate-panel hidden">
+          <div id="monthlyRateGroup" class="monthly-rate-panel">
             <label for="salaryMonth">شهر الراتب
               <select id="salaryMonth"></select>
             </label>
