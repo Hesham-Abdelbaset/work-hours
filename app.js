@@ -44,7 +44,7 @@ function recordOvertimeMultiplier(record){
 function overtimeMultiplierLabel(value){
   const n=Number(value)||1;
   const formatted=Number.isInteger(n)?String(n):String(Number(n.toFixed(2)));
-  const meaning=Math.abs(n-1)<0.000001?"سعر ساعة":Math.abs(n-2)<0.000001?"بسعر ساعتين":`${formatted} من سعر الساعة`;
+  const meaning=Math.abs(n-1)<0.000001?"سعر ساعة":Math.abs(n-1.5)<0.000001?"بسعر ساعة ونصف":Math.abs(n-2)<0.000001?"بسعر ساعتين":`مضاعف ${formatted} من سعر الساعة`;
   return `${formatted}× (${meaning})`;
 }
 function updateCurrencyLabels(){document.querySelectorAll("[data-currency-code]").forEach(el=>el.textContent=settings.currency||"AED")}
@@ -344,7 +344,7 @@ $("recordsList").addEventListener("click",e=>{
     if(!requireWriteAccess())return;
     const r=records.find(x=>x.id===editMultiplier);if(!r)return;
     const current=recordOvertimeMultiplier(r);
-    const entered=prompt(`معامل أجر الساعة الإضافية لهذا اليوم.\\n1 = سعر ساعة\\n1.5 = سعر ساعة ونصف\\n2 = بسعر ساعتين`,String(current));
+    const entered=prompt(`معامل أجر الساعة الإضافية لهذا اليوم.\n1 = سعر ساعة\n1.5 = سعر ساعة ونصف\n2 = بسعر ساعتين`,String(current));
     if(entered===null)return;
     const multiplier=Number(entered);
     if(!Number.isFinite(multiplier)||multiplier<1||multiplier>5){alert("أدخل معاملًا صحيحًا من 1 إلى 5.");return;}
