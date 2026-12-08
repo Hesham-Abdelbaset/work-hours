@@ -52,6 +52,54 @@
       <p class="setup-intro">أدخل القيم الأساسية لحساب ساعات عملك وأجرك الإضافي. يمكنك تعديلها لاحقًا من داخل التطبيق.</p>
       <div class="setup-fields">
         <label class="setup-field-card">
+          <span class="setup-field-title">العملة المستخدمة</span>
+          <select id="setupCurrency" required>
+            <option value="AED">الإمارات — درهم إماراتي (AED)</option>
+<option value="SAR">السعودية — ريال سعودي (SAR)</option>
+<option value="EGP">مصر — جنيه مصري (EGP)</option>
+<option value="USD">الولايات المتحدة — دولار أمريكي (USD)</option>
+<option value="EUR">الاتحاد الأوروبي — يورو (EUR)</option>
+<option value="GBP">المملكة المتحدة — جنيه إسترليني (GBP)</option>
+<option value="KWD">الكويت — دينار كويتي (KWD)</option>
+<option value="QAR">قطر — ريال قطري (QAR)</option>
+<option value="BHD">البحرين — دينار بحريني (BHD)</option>
+<option value="OMR">عُمان — ريال عُماني (OMR)</option>
+<option value="JOD">الأردن — دينار أردني (JOD)</option>
+<option value="IQD">العراق — دينار عراقي (IQD)</option>
+<option value="LBP">لبنان — ليرة لبنانية (LBP)</option>
+<option value="MAD">المغرب — درهم مغربي (MAD)</option>
+<option value="DZD">الجزائر — دينار جزائري (DZD)</option>
+<option value="TND">تونس — دينار تونسي (TND)</option>
+<option value="TRY">تركيا — ليرة تركية (TRY)</option>
+<option value="INR">الهند — روبية هندية (INR)</option>
+<option value="PKR">باكستان — روبية باكستانية (PKR)</option>
+<option value="BDT">بنغلاديش — تاكا (BDT)</option>
+<option value="PHP">الفلبين — بيزو فلبيني (PHP)</option>
+<option value="IDR">إندونيسيا — روبية إندونيسية (IDR)</option>
+<option value="MYR">ماليزيا — رينغيت (MYR)</option>
+<option value="SGD">سنغافورة — دولار سنغافوري (SGD)</option>
+<option value="THB">تايلاند — بات (THB)</option>
+<option value="CNY">الصين — يوان صيني (CNY)</option>
+<option value="JPY">اليابان — ين ياباني (JPY)</option>
+<option value="KRW">كوريا الجنوبية — وون (KRW)</option>
+<option value="AUD">أستراليا — دولار أسترالي (AUD)</option>
+<option value="NZD">نيوزيلندا — دولار نيوزيلندي (NZD)</option>
+<option value="CAD">كندا — دولار كندي (CAD)</option>
+<option value="CHF">سويسرا — فرنك سويسري (CHF)</option>
+<option value="SEK">السويد — كرونة سويدية (SEK)</option>
+<option value="NOK">النرويج — كرونة نرويجية (NOK)</option>
+<option value="DKK">الدنمارك — كرونة دنماركية (DKK)</option>
+<option value="ZAR">جنوب أفريقيا — راند (ZAR)</option>
+<option value="NGN">نيجيريا — نايرا (NGN)</option>
+<option value="KES">كينيا — شلن كيني (KES)</option>
+<option value="GHS">غانا — سيدي (GHS)</option>
+<option value="BRL">البرازيل — ريال برازيلي (BRL)</option>
+<option value="MXN">المكسيك — بيزو مكسيكي (MXN)</option>
+<option value="RUB">روسيا — روبل روسي (RUB)</option>
+          </select>
+          <small class="field-help">اختر عملة بلدك لعرض جميع الأجور والمبالغ بها.</small>
+        </label>
+        <label class="setup-field-card">
           <span class="setup-field-title">
             <span class="setup-field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
             عدد ساعات العمل الأساسية يوميًا
@@ -91,6 +139,7 @@
       if (saved) {
         document.getElementById("setupNormalHours").value = saved.normalHours ?? 8;
         document.getElementById("setupOvertimeMultiplier").value = saved.overtimeMultiplier ?? 1;
+        document.getElementById("setupCurrency").value = saved.currency ?? "AED";
       }
     } catch (_) {}
 
@@ -99,6 +148,7 @@
       const overtimeInput = document.getElementById("setupOvertimeMultiplier");
       const normalHours = Number(normalHoursInput.value);
       const overtimeMultiplier = Number(overtimeInput.value);
+      const currency = document.getElementById("setupCurrency").value || "AED";
       const error = document.getElementById("setupError");
       error.textContent = "";
 
@@ -119,7 +169,7 @@
       try {
         // دمج القيم الجديدة مع الإعدادات الموجودة للحفاظ على الرواتب الشهرية والتسويات وباقي البيانات.
         const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
-        const updated = { ...saved, normalHours, overtimeMultiplier };
+        const updated = { ...saved, normalHours, overtimeMultiplier, currency };
         localStorage.setItem(SETTINGS_KEY, JSON.stringify(updated));
         localStorage.setItem(SETUP_KEY, "true");
 
