@@ -394,7 +394,7 @@ function download(name,content,type){
 }
 $("exportCsv").addEventListener("click",()=>{
   const selectedRecords=monthRecords();
-  const rows=[["العملة",settings.currency||"AED"],["التاريخ","الحضور","الانصراف","الاستراحة بالدقائق","ساعات العمل بالدقائق","الساعات العادية بالدقائق","الإضافي بالدقائق","سعر الساعة","الأجر اليومي","ملاحظات"],...selectedRecords.map(r=>[r.date,r.start,r.end,r.breakMinutes,r.netMinutes,r.regularMinutes,r.overtimeMinutes,r.rate,r.pay,r.notes||""])];
+  const rows=[["العملة",settings.currency||"AED"],["التاريخ","الحضور","الانصراف","الاستراحة بالدقائق","ساعات العمل بالدقائق","الساعات العادية بالدقائق","الإضافي بالدقائق","معامل أجر الساعة الإضافية","أجر الساعات الإضافية","سعر الساعة","الأجر اليومي","ملاحظات"],...selectedRecords.map(r=>[r.date,r.start,r.end,r.breakMinutes,r.netMinutes,r.regularMinutes,r.overtimeMinutes,recordOvertimeMultiplier(r),r.overtimePay,r.rate,r.pay,r.notes||""])];
   if($("historyFilterMode").value!=="range"){
     const summary=getMonthFinancials($("monthFilter").value,selectedRecords);
     rows.push([],["ملخص تسوية الأوفر تايم","ساعات"],["أوفر تايم الشهر",minutesToTime(summary.baseOvertimeMinutes)],["مرحل من الشهر السابق",minutesToTime(summary.carryInMinutes)],["إجمالي المتاح",minutesToTime(summary.availableMinutes)],["مرحل إلى الشهر القادم",minutesToTime(summary.carryOutMinutes)],["المستحق للصرف",minutesToTime(summary.payableMinutes)],["متوسط قيمة ساعة الأوفر تايم",money(summary.overtimeValuePerHour)],["إجمالي الأجر بعد التسوية",money(summary.adjustedPay)]);
