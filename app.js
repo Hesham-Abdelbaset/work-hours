@@ -256,18 +256,18 @@ function getMonthFinancials(key,list,override){
   if(!Number.isFinite(carryInValue)||carryInValue<0){
     if(Math.abs(previousCarryHours-(carryInMinutes/60))<0.0001&&Number.isFinite(Number(previousSettlement.carryOutValue))){
       carryInValue=Number(previousSettlement.carryOutValue);
+    }else if(carryInMinutes>0&&baseOvertimeMinutes>0){
+      carryInValue=(carryInMinutes/60)*(baseOvertimePay/(baseOvertimeMinutes/60));
     }else{
       carryInValue=0;
     }
   }
-  const overtimeValuePerHour=baseOvertimeMinutes>0
-    ? baseOvertimePay/(baseOvertimeMinutes/60)
-    : (carryInMinutes>0&&carryInValue>0?carryInValue/(carryInMinutes/60):0);
   const availableMinutes=baseOvertimeMinutes+carryInMinutes;
   const valid=carryOutMinutes<=availableMinutes;
   const appliedCarryOut=Math.min(carryOutMinutes,availableMinutes);
   const payableMinutes=Math.max(0,availableMinutes-appliedCarryOut);
   const totalAvailableValue=baseOvertimePay+carryInValue;
+  const overtimeValuePerHour=availableMinutes>0?totalAvailableValue/(availableMinutes/60):0;
   const carryOutValue=availableMinutes>0?(appliedCarryOut/availableMinutes)*totalAvailableValue:0;
   const adjustedPay=basePay+carryInValue-carryOutValue;
   return {basePay,baseOvertimeMinutes,baseOvertimePay,carryInMinutes,carryInValue,carryOutMinutes,carryOutValue,availableMinutes,payableMinutes,overtimeValuePerHour,adjustedPay,valid};
