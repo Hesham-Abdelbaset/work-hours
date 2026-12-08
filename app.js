@@ -34,6 +34,11 @@ function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.get
 function minutesToTime(mins){const h=Math.floor(mins/60),m=mins%60;return `${h}:${String(m).padStart(2,"0")}`}
 function money(n){try{return new Intl.NumberFormat("en-US",{style:"currency",currency:settings.currency||"AED"}).format(Number(n||0))}catch{return Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}}
 function updateCurrencyLabels(){document.querySelectorAll("[data-currency-code]").forEach(el=>el.textContent=settings.currency||"AED")}
+function populateCurrencyOptions(){
+  const select=$("currency");if(!select)return;
+  try{Intl.supportedValuesOf("currency").forEach(code=>{if(![...select.options].some(option=>option.value===code)){const option=document.createElement("option");option.value=code;option.textContent=code;select.appendChild(option);}})}catch{}
+  const saved=settings.currency||"AED";if(saved&&! [...select.options].some(option=>option.value===saved)){const option=document.createElement("option");option.value=saved;option.textContent=saved;select.appendChild(option);}
+}
 function timeToMinutes(v){if(!v || !/^\d{2}:\d{2}$/.test(v))return NaN;const [h,m]=v.split(":").map(Number);return h*60+m}
 function monthKey(date){return String(date).slice(0,7)}
 function daysInMonth(key){const [year,month]=key.split("-").map(Number);return new Date(year,month,0).getDate()}
@@ -186,7 +191,7 @@ function resetForm(){
 }
 function fillSettings(){
   $("normalHours").value=settings.normalHours;$("overtimeMultiplier").value=settings.overtimeMultiplier;
-  $("currency").value=settings.currency||"AED";updateCurrencyLabels();
+  populateCurrencyOptions();$("currency").value=settings.currency||"AED";updateCurrencyLabels();
 }
 $("settingsForm").addEventListener("submit",e=>{
   e.preventDefault();if(!requireWriteAccess())return;
@@ -196,7 +201,9 @@ $("settingsForm").addEventListener("submit",e=>{
   updateCurrencyLabels();
   saveSettings();
   if($("rateMode").value==="monthly")updateCalculatedRate();
-  alert("تم حفظ الإعدادات.");renderMiniSummary();
+  if(currentCalc&&!$("result").classList.contains("hidden")){$("dailyPay").textContent=money(currentCalc.pay);$("overtimePay").textContent=money(currentCalc.overtimePay);}
+  renderHistory();renderMiniSummary();
+  alert("تم حفظ الإعدادات.");
 });
 function monthRecords(){
   if($("historyFilterMode").value==="range"){
