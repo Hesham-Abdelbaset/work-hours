@@ -21,7 +21,7 @@
     .setup-field-card{padding:14px;border:1px solid #dce7f7;border-right:4px solid var(--blue);border-radius:15px;background:linear-gradient(145deg,#f3f7ff,#fbfdff);gap:9px}
     .setup-field-title{display:flex;align-items:center;gap:9px;color:#263b5b;font-weight:800}
     .setup-field-icon{width:34px;height:34px;display:grid;place-items:center;flex:0 0 34px;border-radius:11px;background:#e4eeff;color:var(--blue)}
-    .setup-field-card input{min-height:48px;background:#fff;font-size:17px;font-weight:700}
+    .setup-field-card input,.setup-field-card select{min-height:48px;background:#fff;font-size:17px;font-weight:700}
     .setup-field-card .field-help{display:block;line-height:1.7}
     .setup-presets{display:flex;flex-wrap:wrap;gap:7px;margin-top:3px}
     .setup-preset{flex:1;min-width:78px;min-height:39px;padding:7px 9px;border:1px solid #cbdcf8;border-radius:10px;background:#fff;color:#28599e;font-size:12px;font-weight:800}
@@ -134,12 +134,31 @@
     const SETTINGS_KEY = "work-hours-settings-v1";
     const SETUP_KEY = "work-hours-setup-complete-v1";
 
+    function populateCurrencyOptions() {
+      const select = document.getElementById("setupCurrency");
+      try {
+        Intl.supportedValuesOf("currency").forEach(code => {
+          if (![...select.options].some(option => option.value === code)) {
+            const option = document.createElement("option");
+            option.value = code;
+            option.textContent = code;
+            select.appendChild(option);
+          }
+        });
+      } catch (_) {}
+    }
+    populateCurrencyOptions();
+
     try {
       const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
       if (saved) {
         document.getElementById("setupNormalHours").value = saved.normalHours ?? 8;
         document.getElementById("setupOvertimeMultiplier").value = saved.overtimeMultiplier ?? 1;
         document.getElementById("setupCurrency").value = saved.currency ?? "AED";
+        if (saved.currency && !document.getElementById("setupCurrency").value) {
+          const option = document.createElement("option"); option.value = saved.currency; option.textContent = saved.currency;
+          document.getElementById("setupCurrency").appendChild(option); document.getElementById("setupCurrency").value = saved.currency;
+        }
       }
     } catch (_) {}
 
