@@ -54,6 +54,7 @@
         <label class="setup-field-card">
           <span class="setup-field-title">العملة المستخدمة</span>
           <select id="setupCurrency" required>
+            <option value="" disabled selected>اختر العملة</option>
             <option value="AED">الإمارات — درهم إماراتي (AED)</option>
 <option value="SAR">السعودية — ريال سعودي (SAR)</option>
 <option value="EGP">مصر — جنيه مصري (EGP)</option>
@@ -167,7 +168,7 @@
       const overtimeInput = document.getElementById("setupOvertimeMultiplier");
       const normalHours = Number(normalHoursInput.value);
       const overtimeMultiplier = Number(overtimeInput.value);
-      const currency = document.getElementById("setupCurrency").value || "AED";
+      const currency = document.getElementById("setupCurrency").value;
       const error = document.getElementById("setupError");
       error.textContent = "";
 
@@ -179,9 +180,10 @@
         normalHours <= 0 ||
         normalHours > 24 ||
         overtimeMultiplier < 0.5 ||
-        overtimeMultiplier > 10
+        overtimeMultiplier > 10 ||
+        !currency
       ) {
-        error.textContent = "يرجى إدخال عدد ساعات أساسي أكبر من صفر ولا يتجاوز 24، ومعامل إضافي صحيح بين 0.5 و10.";
+        error.textContent = "يرجى إدخال عدد ساعات صحيح، ومعامل إضافي بين 0.5 و10، واختيار العملة.";
         return;
       }
 
