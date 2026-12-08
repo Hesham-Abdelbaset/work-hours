@@ -256,8 +256,13 @@ function getMonthFinancials(key,list,override){
   if(!Number.isFinite(carryInValue)||carryInValue<0){
     if(Math.abs(previousCarryHours-(carryInMinutes/60))<0.0001&&Number.isFinite(Number(previousSettlement.carryOutValue))){
       carryInValue=Number(previousSettlement.carryOutValue);
-    }else if(carryInMinutes>0&&baseOvertimeMinutes>0){
-      carryInValue=(carryInMinutes/60)*(baseOvertimePay/(baseOvertimeMinutes/60));
+    }else if(Math.abs(previousCarryHours-(carryInMinutes/60))<0.0001&&carryInMinutes>0){
+      const previousRecords=records.filter(r=>String(r.date||"").startsWith(previousKey));
+      const previousOvertimeMinutes=previousRecords.reduce((sum,r)=>sum+Number(r.overtimeMinutes||0),0);
+      const previousOvertimePay=previousRecords.reduce((sum,r)=>sum+Number(r.overtimePay||0),0);
+      carryInValue=previousOvertimeMinutes>0
+        ? (carryInMinutes/60)*(previousOvertimePay/(previousOvertimeMinutes/60))
+        : 0;
     }else{
       carryInValue=0;
     }
