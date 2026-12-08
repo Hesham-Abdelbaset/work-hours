@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const STORAGE_KEY = "work-hours-records-v1";
 const SETTINGS_KEY = "work-hours-settings-v1";
-const DEFAULT_SETTINGS = {defaultRate:1, normalHours:8, overtimeMultiplier:1, rateMode:"manual", monthlyRates:{}, monthlyOvertimeSettlements:{}};
+const DEFAULT_SETTINGS = {defaultRate:1, normalHours:8, overtimeMultiplier:1, rateMode:"manual", currency:"AED", monthlyRates:{}, monthlyOvertimeSettlements:{}};
 let records = load(STORAGE_KEY, []);
 const savedSettings = load(SETTINGS_KEY, {});
 let settings = {...DEFAULT_SETTINGS, ...savedSettings};
@@ -32,7 +32,8 @@ function persist(){localStorage.setItem(STORAGE_KEY, JSON.stringify(records))}
 function saveSettings(){localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))}
 function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
 function minutesToTime(mins){const h=Math.floor(mins/60),m=mins%60;return `${h}:${String(m).padStart(2,"0")}`}
-function money(n){return Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function money(n){try{return new Intl.NumberFormat("en-US",{style:"currency",currency:settings.currency||"AED"}).format(Number(n||0))}catch{return Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}}
+function updateCurrencyLabels(){document.querySelectorAll("[data-currency-code]").forEach(el=>el.textContent=settings.currency||"AED")}
 function timeToMinutes(v){if(!v || !/^\d{2}:\d{2}$/.test(v))return NaN;const [h,m]=v.split(":").map(Number);return h*60+m}
 function monthKey(date){return String(date).slice(0,7)}
 function daysInMonth(key){const [year,month]=key.split("-").map(Number);return new Date(year,month,0).getDate()}
@@ -185,10 +186,14 @@ function resetForm(){
 }
 function fillSettings(){
   $("normalHours").value=settings.normalHours;$("overtimeMultiplier").value=settings.overtimeMultiplier;
+  $("currency").value=settings.currency||"AED";updateCurrencyLabels();
 }
 $("settingsForm").addEventListener("submit",e=>{
   e.preventDefault();if(!requireWriteAccess())return;
-  settings={...settings,normalHours:Number($("normalHours").value),overtimeMultiplier:Number($("overtimeMultiplier").value)};
+  const nextCurrency=$("currency").value||"AED";
+  if(records.length&&nextCurrency!==(settings.currency||"AED")&&!confirm("تغيير العملة سيغيّر رمز العملة المعروض لجميع سجلاتك السابقة أيضًا، دون تحويل قيمها. هل تريد المتابعة؟")){$("currency").value=settings.currency||"AED";return;}
+  settings={...settings,normalHours:Number($("normalHours").value),overtimeMultiplier:Number($("overtimeMultiplier").value),currency:nextCurrency};
+  updateCurrencyLabels();
   saveSettings();
   if($("rateMode").value==="monthly")updateCalculatedRate();
   alert("تم حفظ الإعدادات.");renderMiniSummary();
@@ -270,7 +275,7 @@ function renderHistory(){
   $("recordsList").innerHTML=list.map(r=>{
     const note=r.notes?'<div class="record-meta">'+escapeHtml(r.notes)+'</div>':'';
     const weekday=new Intl.DateTimeFormat("ar",{weekday:"long"}).format(new Date(r.date+"T12:00:00"));
-    return '<article class="record"><div><div class="record-date">'+weekday+' · '+escapeHtml(r.date)+'</div><div class="record-meta">'+escapeHtml(r.start)+' – '+escapeHtml(r.end)+' · صافي '+minutesToTime(r.netMinutes)+' · استراحة '+(Number(r.breakMinutes)||0)+' د · سعر الساعة '+money(r.rate)+'</div>'+note+'</div><div class="record-pay">'+money(r.pay)+'<small> درهم</small></div><div class="record-actions"><button class="small-btn" data-edit="'+escapeHtml(r.id)+'">تعديل</button><button class="small-btn delete" data-delete="'+escapeHtml(r.id)+'">حذف</button></div></article>';
+    return '<article class="record"><div><div class="record-date">'+weekday+' · '+escapeHtml(r.date)+'</div><div class="record-meta">'+escapeHtml(r.start)+' – '+escapeHtml(r.end)+' · صافي '+minutesToTime(r.netMinutes)+' · استراحة '+(Number(r.breakMinutes)||0)+' د · سعر الساعة '+money(r.rate)+'</div>'+note+'</div><div class="record-pay">'+money(r.pay)+'</div><div class="record-actions"><button class="small-btn" data-edit="'+escapeHtml(r.id)+'">تعديل</button><button class="small-btn delete" data-delete="'+escapeHtml(r.id)+'">حذف</button></div></article>';
   }).join("");
   $("emptyState").style.display=list.length?"none":"block";
   renderSettlementPreview();
@@ -330,7 +335,7 @@ function download(name,content,type){
 }
 $("exportCsv").addEventListener("click",()=>{
   const selectedRecords=monthRecords();
-  const rows=[["التاريخ","الحضور","الانصراف","الاستراحة بالدقائق","ساعات العمل بالدقائق","الساعات العادية بالدقائق","الإضافي بالدقائق","سعر الساعة","الأجر اليومي","ملاحظات"],...selectedRecords.map(r=>[r.date,r.start,r.end,r.breakMinutes,r.netMinutes,r.regularMinutes,r.overtimeMinutes,r.rate,r.pay,r.notes||""])];
+  const rows=[["العملة",settings.currency||"AED"],["التاريخ","الحضور","الانصراف","الاستراحة بالدقائق","ساعات العمل بالدقائق","الساعات العادية بالدقائق","الإضافي بالدقائق","سعر الساعة","الأجر اليومي","ملاحظات"],...selectedRecords.map(r=>[r.date,r.start,r.end,r.breakMinutes,r.netMinutes,r.regularMinutes,r.overtimeMinutes,r.rate,r.pay,r.notes||""])];
   if($("historyFilterMode").value!=="range"){
     const summary=getMonthFinancials($("monthFilter").value,selectedRecords);
     rows.push([],["ملخص تسوية الأوفر تايم","ساعات"],["أوفر تايم الشهر",minutesToTime(summary.baseOvertimeMinutes)],["مرحل من الشهر السابق",minutesToTime(summary.carryInMinutes)],["إجمالي المتاح",minutesToTime(summary.availableMinutes)],["مرحل إلى الشهر القادم",minutesToTime(summary.carryOutMinutes)],["المستحق للصرف",minutesToTime(summary.payableMinutes)],["متوسط قيمة ساعة الأوفر تايم",money(summary.overtimeValuePerHour)],["إجمالي الأجر بعد التسوية",money(summary.adjustedPay)]);
