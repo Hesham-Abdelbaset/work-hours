@@ -169,8 +169,17 @@ function calculate(){
 }
 $("calculateBtn").addEventListener("click",()=>{if(calculate()) $("result").scrollIntoView({behavior:"smooth",block:"center"});});
 $("workForm").addEventListener("submit",e=>{
-  e.preventDefault();if(!requireWriteAccess())return;const c=calculate();if(!c)return;
-  const id=$("recordId").value||crypto.randomUUID?.()||String(Date.now());
+  e.preventDefault();if(!requireWriteAccess())return;
+  const existingId=$("recordId").value;
+  const selectedDate=$("workDate").value;
+  const duplicate=records.find(r=>r.date===selectedDate&&r.id!==existingId);
+  if(duplicate){
+    $("validation").textContent="هذا اليوم مسجل بالفعل. يمكنك تعديل بياناته من سجل الأيام في التقارير.";
+    $("validation").style.color="#b45309";
+    return;
+  }
+  const c=calculate();if(!c)return;
+  const id=existingId||crypto.randomUUID?.()||String(Date.now());
   const oldIndex=records.findIndex(r=>r.id===id);
   const item={...c,id};
   if(oldIndex>=0)records[oldIndex]=item;else records.push(item);
