@@ -35,14 +35,17 @@ function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.get
 function minutesToTime(mins){const h=Math.floor(mins/60),m=mins%60;return `${h}:${String(m).padStart(2,"0")}`}
 function money(n){try{return new Intl.NumberFormat("en-US",{style:"currency",currency:settings.currency||"AED"}).format(Number(n||0))}catch{return Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}}
 function recordOvertimeMultiplier(record){
+  const minutes=Number(record.overtimeMinutes)||0;
+  if(minutes<=0)return 0;
   const saved=Number(record.overtimeMultiplier);
   if(Number.isFinite(saved)&&saved>=1)return saved;
-  const minutes=Number(record.overtimeMinutes)||0,rate=Number(record.rate)||0,pay=Number(record.overtimePay)||0;
-  if(minutes>0&&rate>0&&pay>=0){const inferred=pay/((minutes/60)*rate);if(Number.isFinite(inferred)&&inferred>=1)return inferred;}
+  const rate=Number(record.rate)||0,pay=Number(record.overtimePay)||0;
+  if(rate>0&&pay>=0){const inferred=pay/((minutes/60)*rate);if(Number.isFinite(inferred)&&inferred>=1)return inferred;}
   return Number(settings.overtimeMultiplier)||1;
 }
 function overtimeMultiplierLabel(value){
-  const n=Number(value)||1;
+  const n=Number(value)||0;
+  if(n<=0)return "0× (لا توجد ساعات إضافية)";
   const formatted=Number.isInteger(n)?String(n):String(Number(n.toFixed(2)));
   const meaning=Math.abs(n-1)<0.000001?"سعر ساعة":Math.abs(n-1.5)<0.000001?"بسعر ساعة ونصف":Math.abs(n-2)<0.000001?"بسعر ساعتين":`مضاعف ${formatted} من سعر الساعة`;
   return `${formatted}× (${meaning})`;
@@ -175,7 +178,7 @@ function calculate(){
   if(!Number.isFinite(rate)||rate<0){$("validation").textContent=$("rateMode").value==="monthly"?"أدخل الراتب الشهري وتأكد من عدد ساعات العمل اليومية في الإعدادات.":"يرجى إدخال سعر ساعة صحيح.";return null;}
   const net=gross-breakM,normal=Math.round(Number(settings.normalHours)*60);
   const regular=Math.min(net,normal),overtime=Math.max(0,net-normal);
-  const overtimeMultiplier=isEditingRecord&&editingOriginalMultiplier!==null?editingOriginalMultiplier:Number(settings.overtimeMultiplier)||1;
+  const overtimeMultiplier=overtime<=0?0:(isEditingRecord&&Number(editingOriginalMultiplier)>=1?Number(editingOriginalMultiplier):(Number(settings.overtimeMultiplier)||1));
   const regularPay=regular/60*rate,overtimePay=overtime/60*rate*overtimeMultiplier;
   currentCalc={overtimeMultiplier,date:$("workDate").value,start:$("startTime").value,end:$("endTime").value,breakMinutes:breakM,rate,rateMode:$("rateMode").value,rateMonth:$("rateMode").value==="monthly"?$("salaryMonth").value:null,monthlySalary:$("rateMode").value==="monthly"?Number($("monthlySalary").value):null,notes:$("notes").value.trim(),netMinutes:net,regularMinutes:regular,overtimeMinutes:overtime,pay:regularPay+overtimePay,overtimePay};
   $("netHours").textContent=minutesToTime(net);$("dailyPay").textContent=money(currentCalc.pay);
@@ -243,24 +246,31 @@ function getMonthFinancials(key,list,override){
   const basePay=list.reduce((sum,r)=>sum+Number(r.pay||0),0);
   const baseOvertimeMinutes=list.reduce((sum,r)=>sum+Number(r.overtimeMinutes||0),0);
   const baseOvertimePay=list.reduce((sum,r)=>sum+Number(r.overtimePay||0),0);
-  const totalNetMinutes=list.reduce((sum,r)=>sum+Number(r.netMinutes||0),0);
   const carryInMinutes=Math.round(Math.max(0,Number(saved.carryInHours)||0)*60);
   const carryOutMinutes=Math.round(Math.max(0,Number(saved.carryOutHours)||0)*60);
-  let overtimeValuePerHour;
-  if(baseOvertimeMinutes>0){
-    overtimeValuePerHour=baseOvertimePay/(baseOvertimeMinutes/60);
-  }else{
-    const weightedRate=totalNetMinutes>0
-      ? list.reduce((sum,r)=>sum+Number(r.rate||0)*Number(r.netMinutes||0),0)/totalNetMinutes
-      : Number(settings.monthlyRates[key]?.hourlyRate ?? settings.defaultRate ?? 0);
-    overtimeValuePerHour=weightedRate*Number(settings.overtimeMultiplier||1);
+  const previousDate=new Date(Number(key.slice(0,4)),Number(key.slice(5,7))-2,1);
+  const previousKey=`${previousDate.getFullYear()}-${String(previousDate.getMonth()+1).padStart(2,"0")}`;
+  const previousSettlement=settings.monthlyOvertimeSettlements[previousKey]||{};
+  const previousCarryHours=Number(previousSettlement.carryOutHours)||0;
+  let carryInValue=Number(saved.carryInValue);
+  if(!Number.isFinite(carryInValue)||carryInValue<0){
+    if(Math.abs(previousCarryHours-(carryInMinutes/60))<0.0001&&Number.isFinite(Number(previousSettlement.carryOutValue))){
+      carryInValue=Number(previousSettlement.carryOutValue);
+    }else{
+      carryInValue=0;
+    }
   }
+  const overtimeValuePerHour=baseOvertimeMinutes>0
+    ? baseOvertimePay/(baseOvertimeMinutes/60)
+    : (carryInMinutes>0&&carryInValue>0?carryInValue/(carryInMinutes/60):0);
   const availableMinutes=baseOvertimeMinutes+carryInMinutes;
   const valid=carryOutMinutes<=availableMinutes;
   const appliedCarryOut=Math.min(carryOutMinutes,availableMinutes);
   const payableMinutes=Math.max(0,availableMinutes-appliedCarryOut);
-  const adjustedPay=basePay+((carryInMinutes-appliedCarryOut)/60)*overtimeValuePerHour;
-  return {basePay,baseOvertimeMinutes,baseOvertimePay,carryInMinutes,carryOutMinutes,availableMinutes,payableMinutes,overtimeValuePerHour,adjustedPay,valid};
+  const totalAvailableValue=baseOvertimePay+carryInValue;
+  const carryOutValue=availableMinutes>0?(appliedCarryOut/availableMinutes)*totalAvailableValue:0;
+  const adjustedPay=basePay+carryInValue-carryOutValue;
+  return {basePay,baseOvertimeMinutes,baseOvertimePay,carryInMinutes,carryInValue,carryOutMinutes,carryOutValue,availableMinutes,payableMinutes,overtimeValuePerHour,adjustedPay,valid};
 }
 function renderSettlementPreview(){
   const list=monthRecords();
@@ -330,6 +340,8 @@ $("saveSettlement").addEventListener("click",()=>{
     $("settlementError").classList.remove("hidden");
     return;
   }
+  settlement.carryInValue=summary.carryInValue;
+  settlement.carryOutValue=summary.carryOutValue;
   settings.monthlyOvertimeSettlements[key]=settlement;
   saveSettings();
   renderHistory();
@@ -343,6 +355,7 @@ $("recordsList").addEventListener("click",e=>{
   if(editMultiplier){
     if(!requireWriteAccess())return;
     const r=records.find(x=>x.id===editMultiplier);if(!r)return;
+    if((Number(r.overtimeMinutes)||0)<=0){alert("هذا اليوم لا يحتوي على ساعات إضافية، لذلك معامله 0× ولا يحتاج إلى تعديل.");return;}
     const current=recordOvertimeMultiplier(r);
     const entered=prompt(`معامل أجر الساعة الإضافية لهذا اليوم.\n1 = سعر ساعة\n1.5 = سعر ساعة ونصف\n2 = بسعر ساعتين`,String(current));
     if(entered===null)return;
