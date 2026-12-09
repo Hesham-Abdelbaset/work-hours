@@ -109,7 +109,7 @@ function monthLabel(key){const [year,month]=key.split("-").map(Number);return ne
 const REMINDER_LAST_KEY = "work-hours-reminder-last-notified-v1";
 function getReminderSettings(){
   const saved=settings.reminder||{};
-  return {enabled:Boolean(saved.enabled),time:/^([01]\\d|2[0-3]):[0-5]\\d$/.test(saved.time||"")?saved.time:"18:00",days:Array.isArray(saved.days)?saved.days.map(Number).filter(day=>Number.isInteger(day)&&day>=0&&day<=6):[0,1,2,3,4,5,6]};
+  return {enabled:Boolean(saved.enabled),time:(typeof saved.time==="string"&&saved.time.length===5&&saved.time.charAt(2)===":")?saved.time:"18:00",days:Array.isArray(saved.days)?saved.days.map(Number).filter(day=>Number.isInteger(day)&&day>=0&&day<=6):[0,1,2,3,4,5,6]};
 }
 function fillReminderSettings(){
   const reminder=getReminderSettings();
