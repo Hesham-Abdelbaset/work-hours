@@ -804,3 +804,26 @@ input[type="date"]::-webkit-clear-button{
   #history .summary-grid .summary-item-icon{width:42px;height:42px;flex-basis:42px}
   #history .summary-grid .summary-item-copy b{font-size:19px}
 }
+
+
+/* Keep currency beside amounts in the calculator result. */
+.result-grid .money-inline,
+.result-extra .money-inline{
+  display:inline-flex;
+  align-items:baseline;
+  justify-content:center;
+  gap:5px;
+  direction:ltr;
+  vertical-align:baseline;
+  white-space:nowrap;
+}
+.result-grid .money-inline .money-currency,
+.result-extra .money-inline .money-currency{
+  display:inline;
+  margin:0;
+  font-size:11px;
+  line-height:1;
+}
+.result-grid .money-inline strong{display:inline;line-height:1.5}
+.result-extra .money-inline b{display:inline}
+.result-extra>span{display:inline-flex;align-items:baseline;gap:4px;flex-wrap:wrap}
