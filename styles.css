@@ -985,3 +985,22 @@ input[type="date"]::-webkit-clear-button{
 .reminder-note,.reminder-feedback{font-size:11px;line-height:1.8;margin:10px 2px 0;color:var(--muted)}
 .reminder-feedback{color:var(--green);font-weight:700}
 @media(max-width:430px){.reminder-settings-card{padding:14px}.reminder-days-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.reminder-notification-row{align-items:flex-start;flex-direction:column}.reminder-notification-row .secondary-btn{width:100%}}
+
+
+/* Expandable guidance for reminder notification requirements. */
+.reminder-help{margin-top:13px;border:1px solid #dce7f5;border-radius:13px;background:#f7faff;overflow:hidden}
+.reminder-help>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:11px 13px;cursor:pointer;list-style:none}
+.reminder-help>summary::-webkit-details-marker{display:none}
+.reminder-help-title{display:flex;align-items:center;gap:8px;color:#29466e;font-size:12px;font-weight:800}
+.reminder-help-title svg{width:19px;height:19px;flex:0 0 19px;fill:none;stroke:#3976c8;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.reminder-help-chevron{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:#71819a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.reminder-help[open] .reminder-help-chevron{transform:rotate(180deg)}
+.reminder-help-content{display:grid;gap:0;padding:0 13px 9px}
+.reminder-help-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid #e5edf8}
+.reminder-help-icon{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:9px;background:#e7f0ff;color:#2463b8;font-size:17px;font-weight:900}
+.reminder-help-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.reminder-help-icon.apple{background:#edf0f5;color:#39465b}
+.reminder-help-icon.network{background:#fff3df;color:#b9780b}
+.reminder-help-item p{display:grid;gap:3px;min-width:0;margin:0;color:#61718a;font-size:11px;line-height:1.75}
+.reminder-help-item strong{color:#2c405d;font-size:12px}
+.reminder-note{padding:9px 11px;border-right:3px solid #d99a32;border-radius:8px;background:#fff9ed;color:#805b20}
