@@ -8,6 +8,8 @@ preview_urls = true
 [vars]
 PADDLE_PRICE_ID = "pri_01m95gas6p6ctd1cxmgde9knpk"
 PADDLE_API_BASE_URL = "https://sandbox-api.paddle.com"
+VAPID_PUBLIC_KEY = ""
+VAPID_SUBJECT = "mailto:itsheco3@gmail.com"
 
 [assets]
 directory = "."
@@ -19,3 +21,6 @@ binding = "DB"
 database_name = "work-hours-licenses-preview"
 database_id = "f8fbb851-7f12-4e56-a6f2-ae76af8594b8"
 migrations_dir = "migrations"
+
+[triggers]
+crons = ["* * * * *"]
