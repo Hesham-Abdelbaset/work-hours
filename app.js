@@ -162,7 +162,9 @@ function checkWorkReminder(){
   try{localStorage.setItem(REMINDER_LAST_KEY,today);}catch{}
   showToast("لا تنسَ تسجيل ساعات عملك اليوم.", "warning");
   if("Notification" in window&&Notification.permission==="granted"){
-    try{new Notification("Work Hours — تذكير ساعات العمل",{body:"لم تسجل ساعات عملك اليوم. افتح التطبيق لتسجيلها.",icon:"./icon.svg",tag:"work-hours-daily-reminder"});}catch{}
+    const options={body:"لم تسجل ساعات عملك اليوم. افتح التطبيق لتسجيلها.",icon:"./icon.svg",tag:"work-hours-daily-reminder"};
+    if("serviceWorker" in navigator){navigator.serviceWorker.ready.then(registration=>registration.showNotification("Work Hours — تذكير ساعات العمل",options)).catch(()=>{});}
+    else{try{new Notification("Work Hours — تذكير ساعات العمل",options);}catch{}}
   }
 }
 let reminderCheckTimer=null;
