@@ -559,11 +559,15 @@
           حفظ الإعدادات
         </button>
       </form>
-      <section class="panel reminder-settings-card" aria-labelledby="reminderHeading">
-        <div class="reminder-heading">
-          <span class="setup-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span>
-          <div><h3 id="reminderHeading">تذكير تسجيل ساعات العمل</h3><p>اختر موعدًا يناسبك حتى لا تنسى تسجيل ساعاتك.</p></div>
-        </div>
+      <details class="panel settings-info-section reminder-settings-card">
+        <summary class="settings-info-summary reminder-settings-summary">
+          <span class="settings-privacy-heading">
+            <span class="setup-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span>
+            <span class="reminder-summary-copy"><strong id="reminderHeading">تذكير تسجيل ساعات العمل</strong><small>اختر موعدًا يناسبك حتى لا تنسى تسجيل ساعاتك.</small></span>
+          </span>
+          <svg class="settings-info-chevron reminder-summary-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="settings-info-content reminder-settings-content">
         <label class="reminder-enable-row" for="reminderEnabled">
           <span><strong>تفعيل التذكير</strong><small>سيظهر التنبيه في الأيام والأوقات التي تختارها.</small></span>
           <input id="reminderEnabled" type="checkbox" class="reminder-switch">
@@ -615,7 +619,8 @@
         </details>
         <p class="reminder-note">لإيصال التذكير والتطبيق مغلق، اسمح بإشعارات الهاتف واربط هذا الجهاز مرة واحدة. يحتاج الهاتف إلى الإنترنت لاستقبال التذكير.</p>
         <p id="reminderFeedback" class="reminder-feedback" role="status" aria-live="polite"></p>
-      </section>
+        </div>
+      </details>
       <details class="panel settings-info-section settings-privacy-card" open>
         <summary class="settings-info-summary">
           <span class="settings-privacy-heading">
