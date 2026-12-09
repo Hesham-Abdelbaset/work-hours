@@ -239,9 +239,14 @@ async function initializeReminderPush(){
   try{
     const registration=await getPushRegistration();
     const subscription=await registration.pushManager.getSubscription();
-    if(subscription&&localStorage.getItem(REMINDER_TOKEN_KEY)){
-      await reminderApi("settings",reminderPayload(),localStorage.getItem(REMINDER_TOKEN_KEY));
-      await syncReminderCompletion();
+    if(subscription){
+      const token=localStorage.getItem(REMINDER_TOKEN_KEY);
+      if(token){
+        await reminderApi("settings",reminderPayload(),token);
+        await syncReminderCompletion();
+      }else{
+        await syncPushSubscription(subscription);
+      }
     }
   }catch(error){console.warn("Reminder push initialization:",error);}
   updateReminderPermissionStatus();
