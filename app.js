@@ -421,7 +421,7 @@ $("historyEndDate").addEventListener("change",renderHistory);
 function renderMiniSummary(){
   const month=todayISO().slice(0,7),list=records.filter(r=>r.date.startsWith(month));
   const financials=getMonthFinancials(month,list);
-  $("monthDays").textContent=list.length;$("monthHours").textContent=minutesToTime(list.reduce((s,r)=>s+r.netMinutes,0));$("monthPay").textContent=money(financials.adjustedPay);
+  $("monthDays").textContent=list.length;$("monthHours").textContent=minutesToTime(list.reduce((s,r)=>s+r.netMinutes,0));$("monthPay").textContent=moneyAmount(financials.adjustedPay);
 }
 function download(name,content,type){
   const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");
