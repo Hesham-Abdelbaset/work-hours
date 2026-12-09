@@ -827,3 +827,41 @@ input[type="date"]::-webkit-clear-button{
 .result-grid .money-inline strong{display:inline;line-height:1.5}
 .result-extra .money-inline b{display:inline}
 .result-extra>span{display:inline-flex;align-items:baseline;gap:4px;flex-wrap:wrap}
+
+
+/* Match the home monthly totals to the report cards: icon beside its value. */
+.mini-summary .mini-summary-item{
+  flex-direction:row;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  text-align:right;
+}
+.mini-summary .mini-summary-copy{
+  width:auto;
+  flex:1;
+  align-items:flex-start;
+  text-align:right;
+  gap:3px;
+}
+.mini-summary .mini-summary-copy b{
+  margin-top:2px;
+  font-size:20px;
+}
+.mini-summary .mini-summary-icon{
+  width:42px;
+  height:42px;
+  flex:0 0 42px;
+  margin:0;
+  object-fit:contain;
+}
+@media(max-width:600px){
+  .mini-summary{grid-template-columns:1fr;gap:9px}
+  .mini-summary .mini-summary-item{
+    min-height:76px;
+    justify-content:flex-start;
+    padding:10px 13px;
+    gap:13px;
+  }
+  .mini-summary .mini-summary-icon{width:42px;height:42px;flex-basis:42px}
+}
