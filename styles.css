@@ -1019,17 +1019,19 @@ input[type="date"]::-webkit-clear-button{
 }
 
 
-/* Keep the app-install action compact so it does not crowd the mobile header. */
+/* A clear, colorful install action replaces the redundant settings shortcut. */
 .hero-actions{flex:0 0 auto}
-.download-app-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
-.download-app-btn svg{width:17px;height:17px;flex:0 0 17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.download-app-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:7px 12px;border:1px solid #36d7b0;border-radius:12px;background:linear-gradient(135deg,#16b98b 0%,#0878d8 100%);color:#fff;font:700 11px Cairo,Tahoma,Arial,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 4px 12px #0878d833}
+.download-app-btn svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.download-app-btn:focus-visible{outline:3px solid #72e8c5;outline-offset:3px}
 @media(max-width:520px){
   .hero{padding-right:14px;padding-left:14px}
   .hero-top{gap:9px}
   .hero-actions{gap:6px}
-  .download-app-btn{width:38px;min-width:38px;height:38px;min-height:38px;padding:0;border-radius:11px}
-  .download-app-btn span{display:none}
-  .download-app-btn svg{width:20px;height:20px;flex-basis:20px}
+  .download-app-btn{min-width:78px;height:38px;min-height:38px;padding:0 9px;border-radius:11px;font-size:10px}
+  .download-app-btn span{display:inline}
+  .download-app-btn svg{width:17px;height:17px;flex-basis:17px}
+  .download-app-btn span{font-size:10px}
   .brand-icon{width:48px;height:48px;flex:0 0 48px;border-radius:15px;font-size:34px}
   .hero h1{font-size:18px}
   .hero p{font-size:11px}
