@@ -559,6 +559,40 @@
           حفظ الإعدادات
         </button>
       </form>
+      <section class="panel reminder-settings-card" aria-labelledby="reminderHeading">
+        <div class="reminder-heading">
+          <span class="setup-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span>
+          <div><h3 id="reminderHeading">تذكير تسجيل ساعات العمل</h3><p>اختر موعدًا يناسبك حتى لا تنسى تسجيل ساعاتك.</p></div>
+        </div>
+        <label class="reminder-enable-row" for="reminderEnabled">
+          <span><strong>تفعيل التذكير</strong><small>سيظهر التنبيه في الأيام والأوقات التي تختارها.</small></span>
+          <input id="reminderEnabled" type="checkbox" class="reminder-switch">
+        </label>
+        <div id="reminderOptions" class="reminder-options">
+          <label class="reminder-time-field">وقت التذكير
+            <input id="reminderTime" type="time" value="18:00">
+          </label>
+          <fieldset class="reminder-days">
+            <legend>أيام التذكير</legend>
+            <div class="reminder-days-grid">
+              <label><input type="checkbox" value="6" data-reminder-day><span>السبت</span></label>
+              <label><input type="checkbox" value="0" data-reminder-day><span>الأحد</span></label>
+              <label><input type="checkbox" value="1" data-reminder-day><span>الإثنين</span></label>
+              <label><input type="checkbox" value="2" data-reminder-day><span>الثلاثاء</span></label>
+              <label><input type="checkbox" value="3" data-reminder-day><span>الأربعاء</span></label>
+              <label><input type="checkbox" value="4" data-reminder-day><span>الخميس</span></label>
+              <label><input type="checkbox" value="5" data-reminder-day><span>الجمعة</span></label>
+            </div>
+          </fieldset>
+          <div class="reminder-notification-row">
+            <div><strong>إشعار الهاتف</strong><small id="reminderPermissionStatus">لم يتم السماح بإشعارات المتصفح بعد.</small></div>
+            <button id="enableReminderNotifications" class="secondary-btn" type="button">السماح بالإشعارات</button>
+          </div>
+        </div>
+        <button id="saveReminderSettings" class="primary-btn reminder-save-btn" type="button">حفظ إعدادات التذكير</button>
+        <p class="reminder-note">يعمل التنبيه داخل التطبيق وإشعار المتصفح أثناء تشغيل التطبيق. سنضيف الإشعارات التي تصل حتى عند إغلاق التطبيق في تحديث لاحق.</p>
+        <p id="reminderFeedback" class="reminder-feedback" role="status" aria-live="polite"></p>
+      </section>
       <details class="panel settings-info-section settings-privacy-card" open>
         <summary class="settings-info-summary">
           <span class="settings-privacy-heading">
