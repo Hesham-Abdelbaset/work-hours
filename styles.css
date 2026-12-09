@@ -1004,3 +1004,16 @@ input[type="date"]::-webkit-clear-button{
 .reminder-help-item p{display:grid;gap:3px;min-width:0;margin:0;color:#61718a;font-size:11px;line-height:1.75}
 .reminder-help-item strong{color:#2c405d;font-size:12px}
 .reminder-note{padding:9px 11px;border-right:3px solid #d99a32;border-radius:8px;background:#fff9ed;color:#805b20}
+
+
+/* Collapsible reminder settings: keep only the heading visible until opened. */
+.reminder-settings-card{padding:0;overflow:hidden}
+.reminder-settings-summary{min-height:70px}
+.reminder-summary-copy{display:grid;gap:3px;min-width:0}
+.reminder-summary-copy strong{color:#263b5b;font-size:15px;font-weight:800}
+.reminder-summary-copy small{color:var(--muted);font-size:11px;font-weight:400;line-height:1.7}
+.reminder-settings-content{padding:0 18px 18px}
+@media(max-width:430px){
+  .reminder-settings-card{padding:0}
+  .reminder-settings-content{padding:0 13px 14px}
+}
