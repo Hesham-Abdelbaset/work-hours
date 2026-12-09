@@ -73,7 +73,7 @@ function requireWriteAccess(){
   return false;
 }
 function load(key, fallback){try{return JSON.parse(localStorage.getItem(key)) ?? fallback}catch{return fallback}}
-function persist(){localStorage.setItem(STORAGE_KEY, JSON.stringify(records))}
+function persist(){localStorage.setItem(STORAGE_KEY, JSON.stringify(records));syncReminderCompletion();}
 function saveSettings(){localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))}
 function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
 function minutesToTime(mins){const h=Math.floor(mins/60),m=mins%60;return `${h}:${String(m).padStart(2,"0")}`}
@@ -106,10 +106,10 @@ function monthKey(date){return String(date).slice(0,7)}
 function daysInMonth(key){const [year,month]=key.split("-").map(Number);return new Date(year,month,0).getDate()}
 function monthLabel(key){const [year,month]=key.split("-").map(Number);return new Intl.DateTimeFormat("ar",{month:"long",year:"numeric"}).format(new Date(year,month-1,1))}
 
-const REMINDER_LAST_KEY = "work-hours-reminder-last-notified-v1";
+const REMINDER_TOKEN_KEY = "work-hours-reminder-device-token-v1";
 function getReminderSettings(){
   const saved=settings.reminder||{};
-  return {enabled:Boolean(saved.enabled),time:(typeof saved.time==="string"&&saved.time.length===5&&saved.time.charAt(2)===":")?saved.time:"18:00",days:Array.isArray(saved.days)?saved.days.map(Number).filter(day=>Number.isInteger(day)&&day>=0&&day<=6):[0,1,2,3,4,5,6]};
+  return {enabled:Boolean(saved.enabled),time:(typeof saved.time==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(saved.time))?saved.time:"18:00",days:Array.isArray(saved.days)?[...new Set(saved.days.map(Number).filter(day=>Number.isInteger(day)&&day>=0&&day<=6))]:[0,1,2,3,4,5,6]};
 }
 function fillReminderSettings(){
   const reminder=getReminderSettings();
@@ -119,63 +119,134 @@ function fillReminderSettings(){
   $("reminderOptions").classList.toggle("is-disabled",!reminder.enabled);
   updateReminderPermissionStatus();
 }
-function updateReminderPermissionStatus(){
-  const status=$("reminderPermissionStatus");
-  const button=$("enableReminderNotifications");
+function reminderTimezone(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";}catch{return "UTC";}}
+function getReminderToken(){
+  let token=localStorage.getItem(REMINDER_TOKEN_KEY);
+  if(!token){const bytes=crypto.getRandomValues(new Uint8Array(32));token=Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");localStorage.setItem(REMINDER_TOKEN_KEY,token);}
+  return token;
+}
+function reminderPayload(){
+  const reminder=getReminderSettings();
+  return {...reminder,timezone:reminderTimezone()};
+}
+async function reminderApi(action,body,token){
+  const response=await fetch("/api/reminders/"+action,{
+    method:action==="config"?"GET":"POST",
+    headers:action==="config"?{}:{"Content-Type":"application/json","Authorization":"Bearer "+(token||getReminderToken())},
+    body:action==="config"?undefined:JSON.stringify(body||{}),
+    cache:"no-store"
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||"تعذر الاتصال بخدمة التذكير.");
+  return result;
+}
+function base64UrlToBytes(value){
+  const normalized=value.replace(/-/g,"+").replace(/_/g,"/");
+  const raw=atob(normalized+"=".repeat((4-normalized.length%4)%4));
+  return Uint8Array.from(raw,char=>char.charCodeAt(0));
+}
+async function getPushRegistration(){
+  if(!("serviceWorker" in navigator)||!("PushManager" in window))throw new Error("هذا المتصفح لا يدعم إشعارات الويب في الخلفية.");
+  await navigator.serviceWorker.register("./sw.js");
+  return navigator.serviceWorker.ready;
+}
+async function syncPushSubscription(subscription){
+  const token=getReminderToken();
+  const payload=reminderPayload();
+  const result=await reminderApi("subscribe",{
+    token,subscription:subscription.toJSON(),...payload,
+    completedToday:records.some(record=>record.date===todayISO())
+  },token);
+  return result;
+}
+async function updateReminderPermissionStatus(){
+  const status=$("reminderPermissionStatus"),button=$("enableReminderNotifications");
   if(!status||!button)return;
   if(!("Notification" in window)){status.textContent="هذا المتصفح لا يدعم إشعارات الهاتف.";button.disabled=true;button.textContent="غير مدعوم";return;}
-  if(Notification.permission==="granted"){status.textContent="إشعارات المتصفح مسموح بها على هذا الجهاز.";button.textContent="الإشعارات مسموح بها";button.disabled=true;return;}
-  if(Notification.permission==="denied"){status.textContent="تم حظر الإشعارات من إعدادات المتصفح. يمكنك السماح بها من إعدادات الموقع.";button.textContent="الإشعارات محظورة";button.disabled=true;return;}
-  status.textContent="لم يتم السماح بإشعارات المتصفح بعد.";button.textContent="السماح بالإشعارات";button.disabled=false;
+  if(Notification.permission==="denied"){status.textContent="الإشعارات محظورة. اسمح بها من إعدادات الموقع في المتصفح.";button.disabled=true;button.textContent="الإشعارات محظورة";return;}
+  if(Notification.permission!=="granted"){status.textContent="اسمح بالإشعارات لربط هاتفك بخدمة التذكير.";button.disabled=false;button.textContent="السماح بالإشعارات";return;}
+  try{
+    const registration=await getPushRegistration();
+    const subscription=await registration.pushManager.getSubscription();
+    if(subscription){
+      status.textContent="إشعارات الهاتف مفعّلة لهذا الجهاز.";
+      button.disabled=true;button.textContent="الإشعارات مفعّلة";
+    }else{
+      status.textContent="تم السماح بالإشعارات. اضغط لربط هذا الجهاز بخدمة التذكير.";
+      button.disabled=false;button.textContent="إكمال تفعيل التذكير";
+    }
+  }catch(error){
+    status.textContent=error.message||"تعذر التحقق من دعم الإشعارات.";
+    button.disabled=true;button.textContent="غير متاح";
+  }
 }
 $("reminderEnabled").addEventListener("change",()=>{
   $("reminderOptions").classList.toggle("is-disabled",!$("reminderEnabled").checked);
 });
 $("enableReminderNotifications").addEventListener("click",async()=>{
-  if(!("Notification" in window)){updateReminderPermissionStatus();return;}
-  try{await Notification.requestPermission();}catch{}
-  updateReminderPermissionStatus();
-  if(Notification.permission==="granted")$("reminderFeedback").textContent="تم السماح بإشعارات المتصفح على هذا الجهاز.";
+  const button=$("enableReminderNotifications"),feedback=$("reminderFeedback");
+  button.disabled=true;feedback.textContent="جارٍ إعداد إشعارات الهاتف...";
+  try{
+    if(!("Notification" in window))throw new Error("هذا المتصفح لا يدعم إشعارات الهاتف.");
+    const permission=Notification.permission==="granted"?"granted":await Notification.requestPermission();
+    if(permission!=="granted")throw new Error("لم يتم السماح بالإشعارات. تحقق من إعدادات المتصفح.");
+    const config=await reminderApi("config");
+    if(!config.publicKey||!config.configured)throw new Error("خدمة الإشعارات على الخادم تحتاج إلى إكمال إعداد مفاتيح الحماية أولًا.");
+    const registration=await getPushRegistration();
+    let subscription=await registration.pushManager.getSubscription();
+    if(!subscription){
+      subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64UrlToBytes(config.publicKey)});
+    }
+    await syncPushSubscription(subscription);
+    feedback.textContent="تم ربط هذا الجهاز بخدمة التذكير. ستصل الإشعارات في الموعد حتى عند إغلاق التطبيق.";
+  }catch(error){feedback.textContent=error.message||"تعذر تفعيل الإشعارات.";}
+  await updateReminderPermissionStatus();
 });
-$("saveReminderSettings").addEventListener("click",()=>{
+$("saveReminderSettings").addEventListener("click",async()=>{
   const enabled=$("reminderEnabled").checked;
   const time=$("reminderTime").value;
   const days=[...document.querySelectorAll("[data-reminder-day]:checked")].map(input=>Number(input.value));
-  if(enabled&&(!time||!days.length)){
-    $("reminderFeedback").textContent="اختر وقت التذكير ويومًا واحدًا على الأقل.";
-    return;
-  }
+  if(enabled&&(!time||!days.length)){$("reminderFeedback").textContent="اختر وقت التذكير ويومًا واحدًا على الأقل.";return;}
   settings={...settings,reminder:{enabled,time:time||"18:00",days}};
   saveSettings();
   $("reminderOptions").classList.toggle("is-disabled",!enabled);
-  $("reminderFeedback").textContent=enabled?"تم حفظ إعدادات التذكير.":"تم حفظ الإعدادات وإيقاف التذكير.";
-  checkWorkReminder();
+  try{
+    const token=localStorage.getItem(REMINDER_TOKEN_KEY);
+    if(token&&"serviceWorker" in navigator){
+      const registration=await getPushRegistration();
+      const subscription=await registration.pushManager.getSubscription();
+      if(subscription)await reminderApi("settings",reminderPayload(),token);
+      else if(enabled)throw new Error("احفظ الإعدادات أولًا، ثم اضغط «السماح بالإشعارات» لربط الهاتف.");
+    }else if(enabled){
+      throw new Error("اضغط «السماح بالإشعارات» لربط الهاتف أولًا.");
+    }
+    $("reminderFeedback").textContent=enabled?"تم حفظ إعدادات التذكير على الخادم.":"تم حفظ الإعدادات وإيقاف التذكير.";
+  }catch(error){$("reminderFeedback").textContent=error.message||"تم حفظ الإعدادات محليًا، لكن تعذر تحديث الخادم.";}
+  updateReminderPermissionStatus();
 });
-function checkWorkReminder(){
-  const reminder=getReminderSettings();
-  if(!reminder.enabled||!reminder.days.includes(new Date().getDay()))return;
-  const now=new Date(),today=todayISO();
-  const [hour,minute]=reminder.time.split(":").map(Number);
-  if(now.getHours()*60+now.getMinutes()<hour*60+minute)return;
-  if(records.some(record=>record.date===today))return;
-  try{if(localStorage.getItem(REMINDER_LAST_KEY)===today)return;}catch{}
-  try{localStorage.setItem(REMINDER_LAST_KEY,today);}catch{}
-  showToast("لا تنسَ تسجيل ساعات عملك اليوم.", "warning");
-  if("Notification" in window&&Notification.permission==="granted"){
-    const options={body:"لم تسجل ساعات عملك اليوم. افتح التطبيق لتسجيلها.",icon:"./icon.svg",tag:"work-hours-daily-reminder"};
-    if("serviceWorker" in navigator){navigator.serviceWorker.ready.then(registration=>registration.showNotification("Work Hours — تذكير ساعات العمل",options)).catch(()=>{});}
-    else{try{new Notification("Work Hours — تذكير ساعات العمل",options);}catch{}}
-  }
+async function syncReminderCompletion(){
+  const token=localStorage.getItem(REMINDER_TOKEN_KEY);
+  if(!token)return;
+  try{
+    const registration=await getPushRegistration();
+    if(!await registration.pushManager.getSubscription())return;
+    const date=todayISO(),completed=records.some(record=>record.date===date);
+    await reminderApi(completed?"complete":"incomplete",{date},token);
+  }catch(error){console.warn("Could not sync today's reminder completion:",error);}
 }
-let reminderCheckTimer=null;
-function startWorkReminderChecks(){
-  if(reminderCheckTimer)clearInterval(reminderCheckTimer);
-  checkWorkReminder();
-  reminderCheckTimer=setInterval(checkWorkReminder,30000);
+async function initializeReminderPush(){
+  if(Notification.permission!=="granted")return;
+  try{
+    const registration=await getPushRegistration();
+    const subscription=await registration.pushManager.getSubscription();
+    if(subscription&&localStorage.getItem(REMINDER_TOKEN_KEY)){
+      await reminderApi("settings",reminderPayload(),localStorage.getItem(REMINDER_TOKEN_KEY));
+      await syncReminderCompletion();
+    }
+  }catch(error){console.warn("Reminder push initialization:",error);}
+  updateReminderPermissionStatus();
 }
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkWorkReminder();});
-window.addEventListener("focus",checkWorkReminder);
-startWorkReminderChecks();
+if("Notification" in window)initializeReminderPush();
 
 function showTab(tab){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===tab));if(tab==="history")renderHistory();if(tab==="settings")fillSettings()}
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",event=>{if(event.data?.type==="OPEN_WORK_HOURS_HOME")showTab("home");});
