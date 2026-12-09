@@ -2,442 +2,285 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#173c7a">
+  <meta name="description" content="تعرّف على تطبيق حساب ساعات العمل">
   <title>مرحباً بك | تطبيق حساب ساعات العمل</title>
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <script src="install.js" defer></script>
-
   <style>
-    * { box-sizing: border-box; }
-
-    :root {
-      --blue: #2563eb;
-      --navy: #173c7a;
-      --ink: #18345f;
-      --muted: #8190a9;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      padding: 24px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Cairo', Tahoma, Arial, sans-serif;
-      color: var(--ink);
-      background: linear-gradient(135deg, #eaf1ff 0%, #d9e7ff 100%);
-    }
-
-    .app-shell {
-      width: 100%;
-      max-width: 440px;
-      min-height: 760px;
-      position: relative;
-      overflow: hidden;
-      border-radius: 30px;
-      background: #f7f9fe;
-      box-shadow: 0 24px 70px rgba(22, 55, 112, .20);
-      border: 1px solid rgba(255,255,255,.85);
-      animation: enter .65s ease both;
-    }
-
-    @keyframes enter {
-      from { opacity: 0; transform: translateY(18px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .hero {
-      position: relative;
-      overflow: hidden;
-      padding: 25px 23px 68px;
-      color: #fff;
-      background: linear-gradient(145deg, #142f60 0%, #1e4e9c 55%, #2871ed 100%);
-    }
-
-    .hero::before, .hero::after {
-      content: "";
-      position: absolute;
-      border: 1px solid rgba(255,255,255,.12);
-      border-radius: 50%;
-      pointer-events: none;
-    }
-
-    .hero::before {
-      width: 250px; height: 250px;
-      top: -145px; left: -85px;
-    }
-
-    .hero::after {
-      width: 190px; height: 190px;
-      bottom: -125px; right: -65px;
-      background: rgba(255,255,255,.035);
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: relative;
-      z-index: 1;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 14px;
-      font-weight: 800;
-    }
-
-    .brand-mark {
-      width: 39px; height: 39px;
-      display: grid; place-items: center;
-      border-radius: 13px;
-      background: rgba(255,255,255,.15);
-      border: 1px solid rgba(255,255,255,.19);
-    }
-
-    .version {
-      padding: 5px 11px;
-      border-radius: 30px;
-      font-size: 10px;
-      color: #e7f0ff;
-      background: rgba(255,255,255,.13);
-      border: 1px solid rgba(255,255,255,.12);
-    }
-
-    .profile {
-      position: relative;
-      z-index: 1;
-      margin-top: 27px;
-      text-align: center;
-    }
-
-    .profile-image {
-      display: block;
-      width: 104px; height: 104px;
-      margin: 0 auto 10px;
-      object-fit: cover;
-      border-radius: 50%;
-      border: 4px solid #fff;
-      background: #dbeafe;
-      box-shadow: 0 8px 25px rgba(0,0,0,.22);
-    }
-
-    .creator-name {
-      margin: 7px 0 0;
-      font-size: 22px;
-      font-weight: 800;
-    }
-
-    .creator-title {
-      margin: 2px 0 0;
-      color: #d7e6ff;
-      font-size: 12px;
-    }
-
-    .main-content {
-      position: relative;
-      z-index: 2;
-      padding: 0 21px 105px;
-      margin-top: -36px;
-    }
-
-    .welcome-panel {
-      padding: 20px 17px;
-      text-align: center;
-      background: #fff;
-      border: 1px solid #edf1f8;
-      border-radius: 22px;
-      box-shadow: 0 10px 30px rgba(30, 69, 133, .10);
-    }
-
-    .welcome-panel h1 {
-      margin: 0;
-      color: #183b78;
-      font-size: 21px;
-      line-height: 1.6;
-      font-weight: 800;
-    }
-
-    .welcome-panel p {
-      margin: 7px 0 0;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.9;
-    }
-
-    .section-heading {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin: 23px 2px 12px;
-    }
-
-    .section-heading h2 {
-      margin: 0;
-      color: #20395f;
-      font-size: 15px;
-      font-weight: 800;
-    }
-
-    .section-heading span {
-      color: #8b98ad;
-      font-size: 10px;
-    }
-
-    .features {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 11px;
-    }
-
-    .feature {
-      min-height: 120px;
-      padding: 15px 10px 13px;
-      text-align: center;
-      background: #fff;
-      border: 1px solid #eaf0f8;
-      border-radius: 18px;
-      box-shadow: 0 4px 13px rgba(30, 69, 133, .035);
-      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
-    }
-
-    .feature:hover {
-      transform: translateY(-4px);
-      border-color: #c8dcff;
-      box-shadow: 0 10px 23px rgba(37,99,235,.11);
-    }
-
-    .feature-icon {
-      width: 46px; height: 46px;
-      display: grid;
-      place-items: center;
-      margin: 0 auto 8px;
-      border-radius: 15px;
-    }
-
-    .feature h3 {
-      margin: 0;
-      color: #243b60;
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    .feature p {
-      margin: 3px 0 0;
-      color: #8b98ad;
-      font-size: 10px;
-      line-height: 1.6;
-    }
-
-    .blue { color: #2563eb; background: #eaf2ff; }
-    .green { color: #0e9f6e; background: #e5f8f0; }
-    .orange { color: #e8892e; background: #fff2e5; }
-    .purple { color: #8657df; background: #f0eaff; }
-
-    .start-button {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 9px;
-      width: 100%;
-      margin-top: 17px;
-      padding: 14px 16px;
-      border: 0;
-      border-radius: 15px;
-      color: #fff;
-      background: linear-gradient(135deg, #2873f0, #1749a5);
-      box-shadow: 0 8px 19px rgba(37,99,235,.24);
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 800;
-      text-decoration: none;
-      cursor: pointer;
-      transition: transform .2s ease, box-shadow .2s ease;
-    }
-
-    .start-button:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 24px rgba(37,99,235,.30);
-    }
-
-    .start-button:active { transform: scale(.985); }
-
-    .footer {
-      margin: 13px 0 0;
-      text-align: center;
-      color: #9aa7ba;
-      font-size: 10px;
-    }
-
-    .bottom-nav {
-      position: absolute;
-      right: 0; bottom: 0;
-      z-index: 4;
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      width: 100%;
-      padding: 11px 8px 13px;
-      background: rgba(255,255,255,.96);
-      border-top: 1px solid #edf1f7;
-      backdrop-filter: blur(14px);
-    }
-
-    .nav-item {
-      display: flex;
-      min-width: 62px;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      color: #9aa7ba;
-      font-size: 9px;
-      font-weight: 600;
-      text-decoration: none;
-      transition: color .2s ease;
-    }
-
-    .nav-item svg { width: 21px; height: 21px; }
-    .nav-item.active { color: #2563eb; font-weight: 800; }
-
-    @media (max-width: 480px) {
-      body { padding: 0; background: #f7f9fe; }
-      .app-shell {
-        min-height: 100vh;
-        border: 0;
-        border-radius: 0;
-        box-shadow: none;
-      }
-      .hero { padding-top: max(24px, env(safe-area-inset-top)); }
-      .bottom-nav { padding-bottom: max(13px, env(safe-area-inset-bottom)); }
-    }
-
-    @media (max-height: 760px) and (min-width: 481px) {
-      body { align-items: flex-start; }
-      .app-shell { min-height: 700px; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: .01ms !important;
-        transition-duration: .01ms !important;
-      }
-    }
+    *{box-sizing:border-box}
+    :root{--blue:#2563eb;--navy:#173c7a;--ink:#18345f;--muted:#8190a9;--green:#0e9f6e}
+    body{margin:0;min-height:100vh;padding:22px;display:flex;align-items:center;justify-content:center;font-family:'Cairo',Tahoma,Arial,sans-serif;color:var(--ink);background:radial-gradient(circle at 12% 8%,#fff 0,transparent 28%),linear-gradient(135deg,#eaf1ff,#d9e7ff)}
+    button,a{font:inherit}
+    .app-shell{width:100%;max-width:460px;min-height:min(790px,calc(100vh - 44px));position:relative;overflow:hidden;border-radius:30px;background:#f7f9fe;box-shadow:0 24px 70px rgba(22,55,112,.2);border:1px solid rgba(255,255,255,.85);animation:enter .55s ease both}
+    @keyframes enter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    .topbar{height:72px;padding:15px 22px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2}
+    .brand{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:900;color:#244574}
+    .brand-mark{width:40px;height:40px;display:grid;place-items:center;border-radius:14px;color:#fff;background:linear-gradient(145deg,#2563eb,#173c7a);box-shadow:0 6px 15px #2563eb35}
+    .brand-mark svg{width:23px;height:23px}
+    .skip-button{border:0;background:#eaf1ff;color:#28599e;border-radius:12px;padding:8px 13px;font-size:11px;font-weight:800;cursor:pointer}
+    .slides{position:relative;min-height:600px;padding:0 21px 22px}
+    .slide{display:none;min-height:590px;flex-direction:column;animation:slideIn .35s ease both}
+    .slide.active{display:flex}
+    @keyframes slideIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:translateX(0)}}
+    .visual{height:245px;position:relative;display:grid;place-items:center;margin:0 -21px 18px;overflow:hidden;background:linear-gradient(145deg,#142f60,#1e4e9c 58%,#2871ed);border-radius:0 0 34px 34px}
+    .visual:before,.visual:after{content:"";position:absolute;border:1px solid #ffffff25;border-radius:50%}
+    .visual:before{width:270px;height:270px;top:-160px;left:-85px}
+    .visual:after{width:210px;height:210px;bottom:-145px;right:-55px;background:#ffffff09}
+    .visual-art{width:190px;height:170px;position:relative;z-index:1;display:grid;place-items:center}
+    .visual-art svg{width:100%;height:100%;filter:drop-shadow(0 12px 15px #071e4b35)}
+    .visual-tag{position:absolute;z-index:2;bottom:18px;right:22px;padding:6px 11px;border:1px solid #ffffff35;border-radius:30px;background:#ffffff18;color:#eaf2ff;font-size:10px;font-weight:800}
+    .copy{padding:0 4px;text-align:center}
+    .eyebrow{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:30px;background:#eaf2ff;color:#2862bd;font-size:10px;font-weight:900}
+    .eyebrow i{width:6px;height:6px;border-radius:50%;background:#20b77b}
+    .copy h1{margin:12px 0 5px;color:#183b78;font-size:23px;line-height:1.55;font-weight:900}
+    .copy p{max-width:340px;margin:0 auto;color:#74839b;font-size:13px;line-height:2}
+    .benefit-list{display:grid;gap:9px;margin:20px 0 0}
+    .benefit{display:flex;align-items:center;gap:11px;padding:11px 13px;text-align:right;background:#fff;border:1px solid #eaf0f8;border-radius:15px;box-shadow:0 4px 13px #1e458508}
+    .benefit-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;background:#eaf2ff;color:#2563eb}
+    .benefit-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .benefit strong{display:block;color:#294263;font-size:12px}
+    .benefit small{display:block;margin-top:1px;color:#8996aa;font-size:10px;line-height:1.6}
+    .spacer{flex:1;min-height:18px}
+    .creator-slide{padding-top:5px}
+    .creator-hero{position:relative;overflow:hidden;margin:0 -21px 20px;padding:27px 20px 52px;text-align:center;color:#fff;background:linear-gradient(145deg,#142f60,#1e4e9c 58%,#2871ed);border-radius:0 0 34px 34px}
+    .creator-hero:before{content:"";position:absolute;width:250px;height:250px;top:-145px;left:-85px;border:1px solid #ffffff25;border-radius:50%}
+    .profile-image{position:relative;z-index:1;display:block;width:112px;height:112px;margin:0 auto 10px;object-fit:cover;border-radius:50%;border:4px solid #fff;background:#dbeafe;box-shadow:0 8px 25px #0004}
+    .creator-name{position:relative;z-index:1;margin:7px 0 0;font-size:23px;font-weight:900}
+    .creator-title{position:relative;z-index:1;margin:2px 0 0;color:#d7e6ff;font-size:13px}
+    .creator-copy{padding:0 5px;text-align:center}
+    .creator-copy h1{margin:0;color:#183b78;font-size:22px;font-weight:900}
+    .creator-copy p{margin:7px auto 0;max-width:340px;color:#74839b;font-size:12px;line-height:1.9}
+    .creator-credit{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px 0;padding:12px;border:1px solid #dce9fb;border-radius:14px;background:#eff5ff;color:#315b96;font-size:11px;font-weight:800}
+    .creator-credit svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .actions{display:grid;gap:9px;margin-top:18px}
+    .start-button,.download-button{width:100%;min-height:52px;display:flex;justify-content:center;align-items:center;gap:9px;padding:12px 15px;border-radius:15px;font-size:13px;font-weight:900;text-decoration:none;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
+    .start-button{border:0;color:#fff;background:linear-gradient(135deg,#2873f0,#1749a5);box-shadow:0 8px 19px #2563eb3d}
+    .download-button{border:1px solid #cbdcf8;color:#2457a5;background:#fff}
+    .start-button svg,.download-button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .start-button:active,.download-button:active{transform:scale(.985)}
+    .download-button[hidden]{display:none!important}
+    .footer{margin:13px 0 0;text-align:center;color:#9aa7ba;font-size:10px}
+    .navigation{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:12px;margin:12px -21px -22px;padding:14px 21px max(15px,env(safe-area-inset-bottom));background:#ffffffed;border-top:1px solid #edf1f7;backdrop-filter:blur(14px)}
+    .progress{display:flex;align-items:center;justify-content:center;gap:6px;flex:1}
+    .progress-dot{width:7px;height:7px;border:0;border-radius:20px;padding:0;background:#d4deed;transition:width .25s ease,background .25s ease}
+    .progress-dot.active{width:22px;background:#2563eb}
+    .nav-button{min-width:105px;min-height:42px;padding:8px 13px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-size:11px;font-weight:900;cursor:pointer}
+    .nav-button.back{background:#edf3ff;color:#315b96}
+    .navigation.creator-mode{display:none}
+    @media(max-width:520px){body{padding:0;background:#f7f9fe}.app-shell{min-height:100vh;min-height:100dvh;border:0;border-radius:0;box-shadow:none}.topbar{padding-top:max(15px,env(safe-area-inset-top))}.slides{min-height:calc(100dvh - 72px);padding-bottom:18px}.slide{min-height:calc(100dvh - 95px)}.visual{height:clamp(205px,30vh,245px)}.creator-hero{padding-top:24px}.navigation{margin-bottom:-18px}}
+    @media(max-height:700px){.visual{height:190px}.visual-art{height:140px}.slide{min-height:550px}.slides{min-height:560px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
   </style>
 </head>
-
 <body>
   <div class="app-shell">
-    <header class="hero">
-      <div class="topbar">
-        <div class="brand">
-          <div class="brand-mark" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="9"></circle>
-              <path d="M12 7v5l3 2"></path>
-            </svg>
-          </div>
-          <span>إدارة ساعات العمل</span>
-        </div>
-        <span class="version">الإصدار 2027</span>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <span>حساب ساعات العمل</span>
       </div>
-
-      <div class="profile">
-        <img src="my-photo.jpg" alt="صانع التطبيق" class="profile-image">
-        <h2 class="creator-name">أحمد عبدالباسط</h2>
-        <p class="creator-title">صانع ومطور التطبيق</p>
-      </div>
+      <button type="button" class="skip-button" id="skipIntro">تخطي</button>
     </header>
 
-    <main class="main-content">
-      <section class="welcome-panel">
-        <h1>أهلاً بك في تطبيقك!</h1>
-        <p>احسب ساعات عملك وأجرك الإضافي، ونظّم سجلات دوامك بسهولة واحترافية.</p>
+    <main class="slides" id="introSlides">
+      <section class="slide active" data-slide="0" aria-label="الترحيب">
+        <div class="visual">
+          <div class="visual-art" aria-hidden="true">
+            <svg viewBox="0 0 220 190" fill="none">
+              <circle cx="110" cy="91" r="70" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-opacity=".8" stroke-width="3"/>
+              <circle cx="110" cy="91" r="54" fill="#fff"/>
+              <path d="M110 51v41l28 17" stroke="#2563eb" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M42 145h136" stroke="#fff" stroke-opacity=".6" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="48" cy="42" r="8" fill="#55ddb0"/><circle cx="177" cy="48" r="6" fill="#ffd27a"/>
+              <path d="m171 133 7 7 15-17" stroke="#55ddb0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="visual-tag">وقتك يستحق الاهتمام</span>
+        </div>
+        <div class="copy">
+          <span class="eyebrow"><i></i> أهلاً بك</span>
+          <h1>وقتك يستحق أن تعرف قيمته</h1>
+          <p>تابع ساعات عملك، واحسب أجرك، واعرف مستحقاتك بسهولة وفي مكان واحد.</p>
+        </div>
+        <div class="spacer"></div>
       </section>
 
-      <div class="section-heading">
-        <h2>مميزات التطبيق</h2>
-        <span>كل أدواتك في مكان واحد</span>
-      </div>
-
-      <section class="features" aria-label="مميزات التطبيق">
-        <article class="feature">
-          <div class="feature-icon blue">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>
+      <section class="slide" data-slide="1" aria-label="تسجيل ساعات العمل">
+        <div class="visual">
+          <div class="visual-art" aria-hidden="true">
+            <svg viewBox="0 0 220 190" fill="none">
+              <rect x="42" y="25" width="136" height="142" rx="20" fill="#fff"/>
+              <rect x="42" y="25" width="136" height="39" rx="18" fill="#55ddb0"/>
+              <path d="M76 17v22M144 17v22" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+              <g fill="#dce9ff"><rect x="61" y="82" width="22" height="19" rx="5"/><rect x="99" y="82" width="22" height="19" rx="5"/><rect x="137" y="82" width="22" height="19" rx="5"/><rect x="61" y="116" width="22" height="19" rx="5"/><rect x="99" y="116" width="22" height="19" rx="5"/></g>
+              <rect x="137" y="114" width="25" height="23" rx="6" fill="#2563eb"/>
+              <path d="m143 125 5 5 10-12" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </div>
-          <h3>ساعات العمل</h3>
-          <p>متابعة ساعات دوامك</p>
-        </article>
-
-        <article class="feature">
-          <div class="feature-icon green">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <rect x="2.5" y="5" width="19" height="14" rx="3"></rect>
-              <circle cx="12" cy="12" r="3"></circle><path d="M6 9h.01M18 15h.01"></path>
-            </svg>
-          </div>
-          <h3>حساب الأجر</h3>
-          <p>معرفة الراتب المستحق</p>
-        </article>
-
-        <article class="feature">
-          <div class="feature-icon orange">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path>
-            </svg>
-          </div>
-          <h3>الوقت الإضافي</h3>
-          <p>حساب الساعات الإضافية</p>
-        </article>
-
-        <article class="feature">
-          <div class="feature-icon purple">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M4 19V5M4 19h17"></path><path d="M8 15v-4M13 15V7M18 15V3"></path>
-            </svg>
-          </div>
-          <h3>التقارير</h3>
-          <p>مراجعة السجلات والنتائج</p>
-        </article>
+          <span class="visual-tag">سجلاتك منظمة دائماً</span>
+        </div>
+        <div class="copy">
+          <span class="eyebrow"><i></i> الخطوة 1</span>
+          <h1>سجّل ساعات عملك</h1>
+          <p>دوّن وقت الحضور والانصراف والاستراحة لكل يوم، واحتفظ بسجل واضح لأيام عملك.</p>
+        </div>
+        <div class="benefit-list">
+          <div class="benefit"><span class="benefit-icon"><svg viewBox="0 0 24 24"><path d="M8 3v3m8-3v3M4 9h16"/><rect x="4" y="5" width="16" height="16" rx="2"/><path d="m8 14 2 2 5-5"/></svg></span><div><strong>تسجيل يومي بسيط</strong><small>كل تفاصيل يوم العمل في خطوات قليلة.</small></div></div>
+          <div class="benefit"><span class="benefit-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg></span><div><strong>سجلات مرتبة</strong><small>ارجع إلى بياناتك وقتما تحتاج إليها.</small></div></div>
+        </div>
+        <div class="spacer"></div>
       </section>
 
-      <a class="start-button" id="startAppButton" href="index.html?from-intro=1">
-        <span>ابدأ استخدام التطبيق</span>
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M5 12h14M13 6l6 6-6 6"></path>
-        </svg>
-      </a>
+      <section class="slide" data-slide="2" aria-label="حساب الأجر">
+        <div class="visual">
+          <div class="visual-art" aria-hidden="true">
+            <svg viewBox="0 0 220 190" fill="none">
+              <rect x="43" y="23" width="134" height="145" rx="20" fill="#fff"/>
+              <rect x="60" y="40" width="100" height="34" rx="9" fill="#eaf2ff"/>
+              <path d="M75 57h70" stroke="#2563eb" stroke-width="5" stroke-linecap="round"/>
+              <g fill="#dce9ff"><rect x="60" y="88" width="27" height="24" rx="7"/><rect x="97" y="88" width="27" height="24" rx="7"/><rect x="134" y="88" width="27" height="24" rx="7"/><rect x="60" y="122" width="27" height="24" rx="7"/><rect x="97" y="122" width="27" height="24" rx="7"/></g>
+              <rect x="134" y="122" width="27" height="24" rx="7" fill="#55ddb0"/>
+              <path d="M147 127v14m-5-7h10" stroke="#12634c" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="173" cy="42" r="23" fill="#ffd27a"/><path d="M173 31v22m-7-17h11a5 5 0 0 1 0 10h-9" stroke="#8a5711" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="visual-tag">أرقام واضحة بلا تعقيد</span>
+        </div>
+        <div class="copy">
+          <span class="eyebrow"><i></i> الخطوة 2</span>
+          <h1>احسب أجرك والإضافي</h1>
+          <p>اعرف ساعاتك العادية والإضافية، وشاهد قيمة الأجر المستحق بناءً على بياناتك.</p>
+        </div>
+        <div class="benefit-list">
+          <div class="benefit"><span class="benefit-icon"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 6H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/></svg></span><div><strong>حساب الأجر تلقائياً</strong><small>احسب أجر ساعات العمل بسهولة.</small></div></div>
+          <div class="benefit"><span class="benefit-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><strong>متابعة الوقت الإضافي</strong><small>تعرف على الساعات الإضافية وقيمتها.</small></div></div>
+        </div>
+        <div class="spacer"></div>
+      </section>
 
-      <button type="button" id="installAppButton" style="display:flex;justify-content:center;align-items:center;width:100%;min-height:46px;margin-top:9px;padding:11px 15px;border:1px solid #cbdcf8;border-radius:14px;background:#fff;color:#2457a5;font:800 13px Cairo,Tahoma,Arial,sans-serif;cursor:pointer">تحميل التطبيق</button>
-      <p class="footer">تصميم وتطوير: احمد عبدالباسط © 2027</p>
+      <section class="slide" data-slide="3" aria-label="التقارير">
+        <div class="visual">
+          <div class="visual-art" aria-hidden="true">
+            <svg viewBox="0 0 220 190" fill="none">
+              <rect x="34" y="22" width="152" height="145" rx="19" fill="#fff"/>
+              <path d="M56 53h108" stroke="#dce9ff" stroke-width="8" stroke-linecap="round"/>
+              <path d="M58 139V119h19v20M91 139V96h19v43M124 139V77h19v62M157 139V61h12v78" fill="#55ddb0"/>
+              <path d="M53 151h116" stroke="#9eb9e8" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="159" cy="49" r="22" fill="#2563eb"/><path d="m149 49 7 7 14-16" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="visual-tag">صورتك الكاملة في تقرير واحد</span>
+        </div>
+        <div class="copy">
+          <span class="eyebrow"><i></i> الخطوة 3</span>
+          <h1>تابع تقاريرك ومستحقاتك</h1>
+          <p>راجع ملخص ساعاتك وأجرك، واختر الشهر أو الفترة الزمنية التي تريدها.</p>
+        </div>
+        <div class="benefit-list">
+          <div class="benefit"><span class="benefit-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h17M8 15v-4m5 4V7m5 8V3"/></svg></span><div><strong>ملخص واضح</strong><small>ساعات العمل والأيام وإجمالي الأجر.</small></div></div>
+          <div class="benefit"><span class="benefit-icon"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h4"/></svg></span><div><strong>تقارير حسب الفترة</strong><small>اختر المدة التي تريد مراجعتها.</small></div></div>
+        </div>
+        <div class="spacer"></div>
+      </section>
+
+      <section class="slide creator-slide" data-slide="4" aria-label="صانع التطبيق">
+        <div class="creator-hero">
+          <img src="my-photo.jpg" alt="صانع التطبيق" class="profile-image">
+          <h2 class="creator-name">أحمد عبدالباسط</h2>
+          <p class="creator-title">صانع ومطور التطبيق</p>
+        </div>
+        <div class="creator-copy">
+          <span class="eyebrow"><i></i> شكراً لثقتك</span>
+          <h1>يسعدني أن يكون التطبيق جزءاً من يومك</h1>
+          <p>تم تطوير هذا التطبيق لمساعدتك على متابعة ساعات عملك وحساب أجرك بطريقة بسيطة ومنظمة.</p>
+        </div>
+        <div class="creator-credit">
+          <svg viewBox="0 0 24 24"><path d="M12 3 14.8 8.7 21 9.6l-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg>
+          <span>تصميم وتطوير: أحمد عبدالباسط © 2027</span>
+        </div>
+        <div class="actions">
+          <a class="start-button" id="startAppButton" href="settings.html">
+            <span>ابدأ استخدام التطبيق</span>
+            <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <button type="button" class="download-button" id="installAppButton">
+            <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg>
+            <span>تحميل التطبيق</span>
+          </button>
+        </div>
+        <p class="footer">جميع حقوق التطبيق محفوظة لصانعه.</p>
+        <div class="spacer"></div>
+      </section>
+
+      <nav class="navigation" id="introNavigation" aria-label="التنقل بين صفحات التعريف">
+        <button type="button" class="nav-button back" id="previousSlide" hidden>السابق</button>
+        <div class="progress" id="slideProgress" aria-label="تقدم صفحات التعريف">
+          <button type="button" class="progress-dot active" data-go="0" aria-label="الصفحة 1"></button>
+          <button type="button" class="progress-dot" data-go="1" aria-label="الصفحة 2"></button>
+          <button type="button" class="progress-dot" data-go="2" aria-label="الصفحة 3"></button>
+          <button type="button" class="progress-dot" data-go="3" aria-label="الصفحة 4"></button>
+          <button type="button" class="progress-dot" data-go="4" aria-label="صفحة صانع التطبيق"></button>
+        </div>
+        <button type="button" class="nav-button" id="nextSlide">التالي</button>
+      </nav>
     </main>
-
-  
   </div>
+
   <script>
-    // المستخدم الجديد يمر بالإعدادات الأولية مرة واحدة فقط.
-    // وجود إعدادات محفوظة يعني أن المستخدم سبق له إعداد التطبيق.
-    (function () {
+    (() => {
       const SETTINGS_KEY = "work-hours-settings-v1";
+      const slides = [...document.querySelectorAll(".slide")];
+      const dots = [...document.querySelectorAll(".progress-dot")];
+      const previous = document.getElementById("previousSlide");
+      const next = document.getElementById("nextSlide");
+      const skip = document.getElementById("skipIntro");
+      const navigation = document.getElementById("introNavigation");
       const startButton = document.getElementById("startAppButton");
-      try {
-        const savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
-        startButton.href = savedSettings && typeof savedSettings === "object"
-          ? "index.html?from-intro=1"
-          : "settings.html";
-      } catch (_) {
-        startButton.href = "settings.html";
+      const installButton = document.getElementById("installAppButton");
+      let current = 0;
+      const creatorIndex = slides.length - 1;
+
+      function startUrl() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
+          return saved && typeof saved === "object" ? "index.html?from-intro=1" : "settings.html";
+        } catch (_) {
+          return "settings.html";
+        }
       }
+      startButton.href = startUrl();
+
+      function showSlide(index) {
+        current = Math.max(0, Math.min(creatorIndex, index));
+        slides.forEach((slide, i) => {
+          const active = i === current;
+          slide.classList.toggle("active", active);
+          slide.setAttribute("aria-hidden", String(!active));
+        });
+        dots.forEach((dot, i) => {
+          dot.classList.toggle("active", i === current);
+          dot.setAttribute("aria-current", i === current ? "step" : "false");
+        });
+        previous.hidden = current === 0;
+        next.hidden = current === creatorIndex;
+        next.textContent = current === creatorIndex - 1 ? "عرض صانع التطبيق" : "التالي";
+        skip.hidden = current === creatorIndex;
+        navigation.classList.toggle("creator-mode", current === creatorIndex);
+        installButton.hidden = false;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      next.addEventListener("click", () => showSlide(current + 1));
+      previous.addEventListener("click", () => showSlide(current - 1));
+      skip.addEventListener("click", () => showSlide(creatorIndex));
+      dots.forEach(dot => dot.addEventListener("click", () => showSlide(Number(dot.dataset.go))));
+      showSlide(0);
     })();
   </script>
 </body>
