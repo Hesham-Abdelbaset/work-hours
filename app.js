@@ -357,14 +357,16 @@ $("saveSettlement").addEventListener("click",()=>{
   if(!key)return;
   const settlement={carryInHours:Number($("carryInHours").value||0),carryOutHours:Number($("carryOutHours").value||0)};
   if(!Number.isFinite(settlement.carryInHours)||!Number.isFinite(settlement.carryOutHours)||settlement.carryInHours<0||settlement.carryOutHours<0){
-    $("settlementError").textContent="أدخل عدد ساعات صحيحًا لا يقل عن صفر.";
-    $("settlementError").classList.remove("hidden");
+    $("settlementError").textContent="";
+    $("settlementError").classList.add("hidden");
+    showToast("أدخل عدد ساعات صحيحًا لا يقل عن صفر.","error");
     return;
   }
   const summary=getMonthFinancials(key,monthRecords(),settlement);
   if(!summary.valid){
-    $("settlementError").textContent="ساعات الترحيل للقادم لا يمكن أن تتجاوز إجمالي الأوفر تايم المتاح.";
-    $("settlementError").classList.remove("hidden");
+    $("settlementError").textContent="";
+    $("settlementError").classList.add("hidden");
+    showToast("ساعات الترحيل للقادم لا يمكن أن تتجاوز إجمالي الأوفر تايم المتاح.","error");
     return;
   }
   settlement.carryInValue=summary.carryInValue;
@@ -373,8 +375,10 @@ $("saveSettlement").addEventListener("click",()=>{
   saveSettings();
   renderHistory();
   renderMiniSummary();
-  $("settlementSaved").textContent="تم حفظ تسوية هذا الشهر.";
-  setTimeout(()=>$("settlementSaved").textContent="",2500);
+  $("settlementSaved").textContent="";
+  $("settlementError").textContent="";
+  $("settlementError").classList.add("hidden");
+  showToast("تم حفظ تسوية هذا الشهر.","success");
 });
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 $("recordsList").addEventListener("click",e=>{
