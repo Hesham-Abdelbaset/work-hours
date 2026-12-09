@@ -344,7 +344,7 @@ function renderHistory(){
     const note=r.notes?'<div class="record-meta">'+escapeHtml(r.notes)+'</div>':'';
     const weekday=new Intl.DateTimeFormat("ar",{weekday:"long"}).format(new Date(r.date+"T12:00:00"));
     const multiplier=recordOvertimeMultiplier(r);
-    return '<article class="record"><div><div class="record-date">'+weekday+' · '+escapeHtml(r.date)+'</div><div class="record-meta">'+escapeHtml(r.start)+' – '+escapeHtml(r.end)+' · صافي '+minutesToTime(r.netMinutes)+' · استراحة '+(Number(r.breakMinutes)||0)+' د · سعر الساعة '+money(r.rate)+'</div><div class="record-meta">معامل أجر الساعة الإضافية: <strong>'+escapeHtml(overtimeMultiplierLabel(multiplier))+'</strong></div>'+note+'</div><div class="record-pay">'+money(r.pay)+'</div><div class="record-actions"><button class="small-btn" data-edit="'+escapeHtml(r.id)+'">تعديل</button><button class="small-btn" data-edit-multiplier="'+escapeHtml(r.id)+'">تعديل المعامل</button><button class="small-btn delete" data-delete="'+escapeHtml(r.id)+'">حذف</button></div></article>';
+    return '<article class="record"><div><div class="record-date">'+weekday+' · '+escapeHtml(r.date)+'</div><div class="record-meta">'+escapeHtml(r.start)+' – '+escapeHtml(r.end)+' · صافي '+minutesToTime(r.netMinutes)+' · استراحة '+(Number(r.breakMinutes)||0)+' د · سعر الساعة '+money(r.rate)+'</div><div class="record-meta">سعر أجر الساعة الإضافية: <strong>'+escapeHtml(overtimeMultiplierLabel(multiplier))+'</strong></div>'+note+'</div><div class="record-pay">'+money(r.pay)+'</div><div class="record-actions"><button class="small-btn" data-edit="'+escapeHtml(r.id)+'">تعديل</button><button class="small-btn" data-edit-multiplier="'+escapeHtml(r.id)+'">تعديل السعر</button><button class="small-btn delete" data-delete="'+escapeHtml(r.id)+'">حذف</button></div></article>';
   }).join("");
   $("emptyState").style.display=list.length?"none":"block";
   renderSettlementPreview();
@@ -384,7 +384,7 @@ $("recordsList").addEventListener("click",e=>{
     const r=records.find(x=>x.id===editMultiplier);if(!r)return;
     if((Number(r.overtimeMinutes)||0)<=0){showToast("هذا اليوم لا يحتوي على ساعات إضافية، لذلك معامله 0× ولا يحتاج إلى تعديل.");return;}
     const current=recordOvertimeMultiplier(r);
-    const entered=prompt(`معامل أجر الساعة الإضافية لهذا اليوم.\n1 = سعر ساعة\n1.5 = سعر ساعة ونصف\n2 = بسعر ساعتين`,String(current));
+    const entered=prompt(`سعر أجر الساعة الإضافية لهذا اليوم.\n1 = سعر ساعة\n1.5 = سعر ساعة ونصف\n2 = بسعر ساعتين`,String(current));
     if(entered===null)return;
     const multiplier=Number(entered);
     if(!Number.isFinite(multiplier)||multiplier<1||multiplier>5){showToast("أدخل معاملًا صحيحًا من 1 إلى 5.");return;}
@@ -425,7 +425,7 @@ function download(name,content,type){
 }
 $("exportCsv").addEventListener("click",()=>{
   const selectedRecords=monthRecords();
-  const rows=[["العملة",settings.currency||"AED"],["التاريخ","الحضور","الانصراف","الاستراحة بالدقائق","ساعات العمل بالدقائق","الساعات العادية بالدقائق","الإضافي بالدقائق","معامل أجر الساعة الإضافية","أجر الساعات الإضافية","سعر الساعة","الأجر اليومي","ملاحظات"],...selectedRecords.map(r=>[r.date,r.start,r.end,r.breakMinutes,r.netMinutes,r.regularMinutes,r.overtimeMinutes,recordOvertimeMultiplier(r),r.overtimePay,r.rate,r.pay,r.notes||""])];
+  const rows=[["العملة",settings.currency||"AED"],["التاريخ","الحضور","الانصراف","الاستراحة بالدقائق","ساعات العمل بالدقائق","الساعات العادية بالدقائق","الإضافي بالدقائق","سعر أجر الساعة الإضافية","أجر الساعات الإضافية","سعر الساعة","الأجر اليومي","ملاحظات"],...selectedRecords.map(r=>[r.date,r.start,r.end,r.breakMinutes,r.netMinutes,r.regularMinutes,r.overtimeMinutes,recordOvertimeMultiplier(r),r.overtimePay,r.rate,r.pay,r.notes||""])];
   if($("historyFilterMode").value!=="range"){
     const summary=getMonthFinancials($("monthFilter").value,selectedRecords);
     rows.push([],["ملخص تسوية الأوفر تايم","ساعات"],["أوفر تايم الشهر",minutesToTime(summary.baseOvertimeMinutes)],["مرحل من الشهر السابق",minutesToTime(summary.carryInMinutes)],["إجمالي المتاح",minutesToTime(summary.availableMinutes)],["مرحل إلى الشهر القادم",minutesToTime(summary.carryOutMinutes)],["المستحق للصرف",minutesToTime(summary.payableMinutes)],["متوسط قيمة ساعة الأوفر تايم",money(summary.overtimeValuePerHour)],["إجمالي الأجر بعد التسوية",money(summary.adjustedPay)]);
