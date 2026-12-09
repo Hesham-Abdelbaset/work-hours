@@ -189,7 +189,8 @@
     #settings .setup-preset[aria-pressed="true"]{border-color:var(--blue);background:#e8f1ff;color:#124fae;box-shadow:0 0 0 2px #1264e815}
     #settings .setup-save-btn{display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;margin-top:4px}
     #settings .setup-save-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-    #settings .settings-privacy-card{padding:17px;border:1px solid #dce7f7;border-right:4px solid #8aa6cf;border-radius:16px;background:linear-gradient(145deg,#f8faff,#fff)}
+    /* The privacy section uses the same outer spacing and border as the other collapsible settings cards. */
+    #settings .settings-privacy-card{padding:0;border:1px solid #dce7f7;border-radius:16px;background:linear-gradient(145deg,#f8faff,#fff)}
     #settings .settings-privacy-heading{display:flex;align-items:center;gap:10px;margin-bottom:7px}
     #settings .settings-privacy-heading h3{margin:0;font-size:16px;color:#263b5b}
     #settings .setup-heading-icon{width:34px;height:34px;display:grid;place-items:center;flex:0 0 34px;border-radius:11px;background:#eaf2ff;color:var(--blue)}
