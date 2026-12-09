@@ -189,22 +189,112 @@
     #settings .setup-preset[aria-pressed="true"]{border-color:var(--blue);background:#e8f1ff;color:#124fae;box-shadow:0 0 0 2px #1264e815}
     #settings .setup-save-btn{display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;margin-top:4px}
     #settings .setup-save-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-    /* The privacy section uses the same outer spacing and border as the other collapsible settings cards. */
-    #settings .settings-privacy-card{padding:0;border:1px solid #dce7f7;border-radius:16px;background:linear-gradient(145deg,#f8faff,#fff)}
-    #settings .settings-privacy-heading{display:flex;align-items:center;gap:10px;margin-bottom:7px}
-    #settings .settings-privacy-heading h3{margin:0;font-size:16px;color:#263b5b}
-    #settings .setup-heading-icon{width:34px;height:34px;display:grid;place-items:center;flex:0 0 34px;border-radius:11px;background:#eaf2ff;color:var(--blue)}
-    #settings .settings-privacy-card p{margin:0 0 12px}
-    #settings .settings-privacy-card .danger-btn{min-height:44px}
-    /* Collapsible privacy and app information sections. */
-    #settings .settings-info-section{padding:0;overflow:hidden;border:1px solid #dce7f7;border-radius:16px;background:linear-gradient(145deg,#f8faff,#fff)}
-    #settings .settings-info-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;cursor:pointer;list-style:none}
-    #settings .settings-info-summary::-webkit-details-marker{display:none}
-    #settings .settings-info-summary .settings-privacy-heading{margin:0;display:flex;align-items:center;gap:10px;color:#263b5b;font-weight:800}
-    #settings .settings-info-chevron{width:20px;height:20px;flex:0 0 20px;fill:none;stroke:#55749f;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease}
-    #settings .settings-info-section[open] .settings-info-chevron{transform:rotate(180deg)}
-    #settings .settings-info-content{padding:0 15px 16px}
-    #settings .settings-info-content>p{margin:0 0 13px;line-height:1.9}
+    /* One shared accordion design for all three settings sections. */
+    #settings .settings-foldout{
+      display:block;
+      width:100%;
+      box-sizing:border-box;
+      margin:0 0 12px;
+      padding:0 !important;
+      overflow:hidden;
+      border:1px solid #dce7f7;
+      border-radius:16px;
+      background:linear-gradient(145deg,#f8faff,#fff);
+      box-shadow:0 4px 14px rgba(35,73,125,.045);
+    }
+    #settings .settings-foldout-summary{
+      appearance:none;
+      -webkit-appearance:none;
+      display:grid !important;
+      grid-template-columns:minmax(0,1fr) 24px;
+      align-items:center;
+      column-gap:12px;
+      width:100%;
+      min-height:76px;
+      box-sizing:border-box;
+      margin:0;
+      padding:14px 16px !important;
+      border:0;
+      background:transparent;
+      cursor:pointer;
+      list-style:none;
+      direction:rtl;
+      text-align:right;
+    }
+    #settings .settings-foldout-summary::-webkit-details-marker,
+    #settings .settings-foldout-summary::marker{display:none;content:""}
+    #settings .settings-foldout-heading{
+      display:flex;
+      align-items:center;
+      gap:11px;
+      min-width:0;
+      margin:0;
+    }
+    #settings .settings-foldout-icon{
+      display:grid;
+      place-items:center;
+      width:40px;
+      height:40px;
+      flex:0 0 40px;
+      border-radius:12px;
+      background:#eaf2ff;
+      color:var(--blue);
+    }
+    #settings .settings-foldout-icon svg{
+      display:block;
+      width:22px;
+      height:22px;
+      fill:none;
+      stroke:currentColor;
+      stroke-width:1.8;
+      stroke-linecap:round;
+      stroke-linejoin:round;
+    }
+    #settings .settings-foldout-copy{
+      display:grid;
+      gap:3px;
+      min-width:0;
+    }
+    #settings .settings-foldout-copy strong{
+      display:block;
+      margin:0;
+      color:#263b5b;
+      font-size:14px;
+      font-weight:800;
+      line-height:1.5;
+    }
+    #settings .settings-foldout-copy small{
+      display:block;
+      color:var(--muted);
+      font-size:11px;
+      font-weight:400;
+      line-height:1.65;
+    }
+    #settings .settings-foldout-chevron{
+      display:block;
+      width:22px;
+      height:22px;
+      flex:0 0 22px;
+      justify-self:center;
+      margin:0;
+      fill:none;
+      stroke:#55749f;
+      stroke-width:2;
+      stroke-linecap:round;
+      stroke-linejoin:round;
+      transform:rotate(0deg);
+      transition:transform .2s ease;
+    }
+    #settings .settings-foldout[open] > .settings-foldout-summary .settings-foldout-chevron{
+      transform:rotate(180deg);
+    }
+    #settings .settings-foldout-content{
+      display:block;
+      box-sizing:border-box;
+      padding:0 16px 16px;
+      border-top:1px solid #e8eef8;
+    }
+    #settings .settings-foldout-content>p{margin:12px 0;line-height:1.9}
     #settings .settings-data-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
     #settings .settings-data-actions .secondary-btn{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:9px;font-size:12px}
     #settings .settings-data-actions svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -224,7 +314,12 @@
     #settings .settings-about-group p,#settings .settings-about-group li{font-size:12px;line-height:1.9;color:var(--muted)}
     #settings .settings-about-group p{margin:0}
     #settings .settings-about-group ul{margin:0;padding-right:20px}
-    @media(max-width:430px){#settings .settings-info-summary{padding:13px}#settings .settings-info-content{padding:0 13px 14px}#settings .settings-data-actions{grid-template-columns:1fr}}
+    @media(max-width:430px){
+      #settings .settings-foldout-summary{min-height:70px;padding:12px 13px !important;grid-template-columns:minmax(0,1fr) 22px}
+      #settings .settings-foldout-icon{width:36px;height:36px;flex-basis:36px}
+      #settings .settings-foldout-content{padding:0 13px 14px}
+      #settings .settings-data-actions{grid-template-columns:1fr}
+    }
     @media(max-width:430px){
       #settings .settings-page-form{padding:14px}
       #settings .setup-field-card{padding:12px}
@@ -560,15 +655,15 @@
           حفظ الإعدادات
         </button>
       </form>
-      <details class="panel settings-info-section reminder-settings-card">
-        <summary class="settings-info-summary reminder-settings-summary">
-          <span class="settings-privacy-heading">
-            <span class="setup-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span>
-            <span class="reminder-summary-copy"><strong id="reminderHeading">تذكير تسجيل ساعات العمل</strong><small>اختر موعدًا يناسبك حتى لا تنسى تسجيل ساعاتك.</small></span>
+      <details class="panel settings-foldout reminder-settings-card">
+        <summary class="settings-foldout-summary">
+          <span class="settings-foldout-heading">
+            <span class="settings-foldout-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span>
+            <span class="settings-foldout-copy"><strong id="reminderHeading">تذكير تسجيل ساعات العمل</strong><small>اختر موعدًا يناسبك حتى لا تنسى تسجيل ساعاتك.</small></span>
           </span>
-          <svg class="settings-info-chevron reminder-summary-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          <svg class="settings-foldout-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
-        <div class="settings-info-content reminder-settings-content">
+        <div class="settings-foldout-content reminder-settings-content">
         <label class="reminder-enable-row" for="reminderEnabled">
           <span><strong>تفعيل التذكير</strong><small>سيظهر التنبيه في الأيام والأوقات التي تختارها.</small></span>
           <input id="reminderEnabled" type="checkbox" class="reminder-switch">
@@ -622,15 +717,15 @@
         <p id="reminderFeedback" class="reminder-feedback" role="status" aria-live="polite"></p>
         </div>
       </details>
-      <details class="panel settings-info-section settings-privacy-card">
-        <summary class="settings-info-summary">
-          <span class="settings-privacy-heading">
-            <span class="setup-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
-            <span>البيانات والخصوصية</span>
+      <details class="panel settings-foldout settings-privacy-card">
+        <summary class="settings-foldout-summary">
+          <span class="settings-foldout-heading">
+            <span class="settings-foldout-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <span class="settings-foldout-copy"><strong>البيانات والخصوصية</strong><small>النسخ الاحتياطي واستعادة البيانات وإدارتها.</small></span>
           </span>
-          <svg class="settings-info-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          <svg class="settings-foldout-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
-        <div class="settings-info-content">
+        <div class="settings-foldout-content">
           <p>سجلات العمل وإعداداتك محفوظة محليًا على هذا الجهاز، ولا تُرسل إلى الخادم. يمكنك إنشاء نسخة احتياطية للاحتفاظ ببياناتك أو نقلها إلى جهاز آخر.</p>
           <div class="settings-data-actions">
             <button class="secondary-btn" id="backupBtn" type="button">
@@ -649,15 +744,15 @@
           </div>
         </div>
       </details>
-      <details class="panel settings-info-section settings-about-card">
-        <summary class="settings-info-summary">
-          <span class="settings-privacy-heading">
-            <span class="setup-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9h.01"/></svg></span>
-            <span>حول التطبيق</span>
+      <details class="panel settings-foldout settings-about-card">
+        <summary class="settings-foldout-summary">
+          <span class="settings-foldout-heading">
+            <span class="settings-foldout-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9h.01"/></svg></span>
+            <span class="settings-foldout-copy"><strong>حول التطبيق</strong><small>معلومات التطبيق ومميزاته وطريقة عمله.</small></span>
           </span>
-          <svg class="settings-info-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          <svg class="settings-foldout-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
-        <div class="settings-info-content">
+        <div class="settings-foldout-content">
           <div class="settings-about-list">
             <div class="settings-about-item">
               <span class="settings-about-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
