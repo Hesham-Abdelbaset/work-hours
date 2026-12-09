@@ -178,6 +178,7 @@ window.addEventListener("focus",checkWorkReminder);
 startWorkReminderChecks();
 
 function showTab(tab){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===tab));if(tab==="history")renderHistory();if(tab==="settings")fillSettings()}
+if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",event=>{if(event.data?.type==="OPEN_WORK_HOURS_HOME")showTab("home");});
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
 $("settingsShortcut").addEventListener("click",()=>showTab("settings"));
 $("todayLabel").textContent=new Intl.DateTimeFormat("ar",{dateStyle:"full"}).format(new Date());
