@@ -235,7 +235,7 @@ async function syncReminderCompletion(){
   }catch(error){console.warn("Could not sync today's reminder completion:",error);}
 }
 async function initializeReminderPush(){
-  if(Notification.permission!=="granted")return;
+  if(!("Notification" in window)||Notification.permission!=="granted")return;
   try{
     const registration=await getPushRegistration();
     const subscription=await registration.pushManager.getSubscription();
