@@ -76,6 +76,27 @@
       });
     }
   }
+  async function updateLocalizedPurchasePrice() {
+    const button = document.getElementById("licensePurchaseButton");
+    const message = document.getElementById("licensePurchaseMessage");
+    if (!button || !window.Paddle || typeof window.Paddle.PricePreview !== "function") return;
+    try {
+      const preview = await window.Paddle.PricePreview({
+        items: [{ priceId: PADDLE_PRICE_ID, quantity: 1 }]
+      });
+      const items = preview?.data?.details?.lineItems || [];
+      const lineItem = items.find(item => item?.price?.id === PADDLE_PRICE_ID) || items[0];
+      const localizedTotal = lineItem?.formattedTotals?.total;
+      if (typeof localizedTotal !== "string" || !localizedTotal.trim()) {
+        throw new Error("Localized price is unavailable");
+      }
+      button.textContent = "شراء الترخيص مدى الحياة — " + localizedTotal;
+      if (message) message.textContent = "السعر حسب بلدك، وقد يتغير إذا اختلف بلد الفوترة عند الدفع.";
+    } catch (_) {
+      button.textContent = "شراء الترخيص مدى الحياة — عرض السعر عند الدفع";
+      if (message) message.textContent = "تعذر تحديد السعر المحلي الآن؛ سيظهر السعر النهائي داخل نافذة الدفع.";
+    }
+  }
   function render() {
     const el = document.getElementById("licenseStatus");
     if (!el) return;
@@ -165,6 +186,7 @@
             }
           });
           paddleReady = true;
+          updateLocalizedPurchasePrice();
         } catch (error) {
           if (purchaseMessage) purchaseMessage.textContent = "تعذر تهيئة نافذة الدفع. يرجى تحديث الصفحة والمحاولة مرة أخرى.";
         }
