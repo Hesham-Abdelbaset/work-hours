@@ -77,6 +77,58 @@
     @media(max-height:700px){.visual{height:190px}.visual-art{height:140px}.slide{min-height:550px}.slides{min-height:560px}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
   </style>
+
+  <style>
+    /* Keep onboarding navigation inside the mobile viewport. */
+    @media (max-width: 520px) {
+      html, body {
+        width: 100%;
+        height: 100%;
+        min-height: 100%;
+        overflow: hidden;
+      }
+      body {
+        min-height: 100dvh;
+        height: 100dvh;
+        align-items: stretch;
+        justify-content: stretch;
+      }
+      .app-shell {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100dvh;
+        min-height: 100dvh;
+      }
+      .topbar {
+        flex: 0 0 72px;
+      }
+      .slides {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-height: 0;
+        height: auto;
+        overflow: hidden;
+        padding-bottom: 0;
+      }
+      .slide {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding-bottom: 12px;
+      }
+      .navigation {
+        position: relative;
+        inset: auto;
+        flex: 0 0 auto;
+        margin: 0 -21px 0;
+        padding-bottom: max(15px, env(safe-area-inset-bottom));
+      }
+    }
+  </style>
+
 </head>
 <body>
   <div class="app-shell">
