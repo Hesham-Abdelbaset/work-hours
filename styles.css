@@ -1017,3 +1017,20 @@ input[type="date"]::-webkit-clear-button{
   .reminder-settings-card{padding:0}
   .reminder-settings-content{padding:0 13px 14px}
 }
+
+
+/* Keep the app-install action compact so it does not crowd the mobile header. */
+.hero-actions{flex:0 0 auto}
+.download-app-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.download-app-btn svg{width:17px;height:17px;flex:0 0 17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:520px){
+  .hero{padding-right:14px;padding-left:14px}
+  .hero-top{gap:9px}
+  .hero-actions{gap:6px}
+  .download-app-btn{width:38px;min-width:38px;height:38px;min-height:38px;padding:0;border-radius:11px}
+  .download-app-btn span{display:none}
+  .download-app-btn svg{width:20px;height:20px;flex-basis:20px}
+  .brand-icon{width:48px;height:48px;flex:0 0 48px;border-radius:15px;font-size:34px}
+  .hero h1{font-size:18px}
+  .hero p{font-size:11px}
+}
