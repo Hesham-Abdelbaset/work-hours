@@ -590,7 +590,30 @@
           </div>
         </div>
         <button id="saveReminderSettings" class="primary-btn reminder-save-btn" type="button">حفظ إعدادات التذكير</button>
-        <p class="reminder-note">يعمل التنبيه داخل التطبيق وإشعار المتصفح أثناء تشغيل التطبيق. سنضيف الإشعارات التي تصل حتى عند إغلاق التطبيق في تحديث لاحق.</p>
+        <details class="reminder-help" open>
+          <summary>
+            <span class="reminder-help-title">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9h.01"/></svg>
+              ملاحظات مهمة قبل تفعيل التذكير
+            </span>
+            <svg class="reminder-help-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="reminder-help-content">
+            <div class="reminder-help-item">
+              <span class="reminder-help-icon android" aria-hidden="true">A</span>
+              <p><strong>هواتف Android</strong><span>اختبر الإشعارات باستخدام متصفح Chrome بعد السماح للتطبيق بإرسال الإشعارات.</span></p>
+            </div>
+            <div class="reminder-help-item">
+              <span class="reminder-help-icon apple" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16.5 12.5c0-2 1.6-3 1.7-3.1-1-1.4-2.5-1.6-3-1.6-1.3-.1-2.5.8-3.2.8-.7 0-1.7-.8-2.8-.8-1.4 0-2.7.8-3.4 2.1-1.5 2.6-.4 6.5 1.1 8.6.7 1 1.5 2.1 2.5 2.1 1 0 1.4-.7 2.7-.7s1.7.7 2.8.7c1.1 0 1.8-1 2.5-2 .8-1.1 1.1-2.2 1.1-2.3-.1 0-2-.8-2-3.8ZM14.4 6.4c.6-.7 1-1.7.9-2.7-.9 0-2 .6-2.6 1.3-.6.6-1 1.6-.9 2.5 1 .1 2-.5 2.6-1.1Z"/></svg></span>
+              <p><strong>هواتف iPhone</strong><span>أضف التطبيق إلى الشاشة الرئيسية، واستخدم إصدار iOS يدعم إشعارات الويب (iOS 16.4 أو أحدث).</span></p>
+            </div>
+            <div class="reminder-help-item">
+              <span class="reminder-help-icon network" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 8.8a15 15 0 0 1 20 0M5 12a10.5 10.5 0 0 1 14 0m-11 3.2a5.5 5.5 0 0 1 8 0M12 19h.01"/></svg></span>
+              <p><strong>اتصال الإنترنت</strong><span>يحتاج الهاتف إلى اتصال بالإنترنت لاستقبال التذكير. وقد يتأخر وصول الإشعار عند انقطاع الشبكة أو إغلاق الهاتف تمامًا.</span></p>
+            </div>
+          </div>
+        </details>
+        <p class="reminder-note">ملاحظة: وصول التذكير والهاتف مغلق التطبيق يتطلب تفعيل خدمة الإشعارات في الخلفية. هذه الخدمة لم تُفعّل بعد في هذه النسخة.</p>
         <p id="reminderFeedback" class="reminder-feedback" role="status" aria-live="polite"></p>
       </section>
       <details class="panel settings-info-section settings-privacy-card" open>
