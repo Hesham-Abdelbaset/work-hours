@@ -104,9 +104,13 @@ async function handleReminderApi(request, env) {
       "INSERT INTO reminder_subscriptions (id, token_hash, endpoint, p256dh, auth, enabled, reminder_time, days_json, timezone, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(endpoint) DO UPDATE SET token_hash = excluded.token_hash, p256dh = excluded.p256dh, auth = excluded.auth, enabled = excluded.enabled, reminder_time = excluded.reminder_time, days_json = excluded.days_json, timezone = excluded.timezone, updated_at = excluded.updated_at"
     ).bind(id, tokenHash, endpoint.href, subscription.keys.p256dh, subscription.keys.auth, enabled, time, JSON.stringify(days), timezone, now, now).run();
     const row = await env.DB.prepare("SELECT id FROM reminder_subscriptions WHERE token_hash = ?").bind(tokenHash).first();
-    if (row && data.completedToday === true) {
+    if (row) {
       const today = localParts(new Date(), timezone).date;
-      await env.DB.prepare("INSERT OR REPLACE INTO reminder_completions (subscription_id, work_date, completed_at) VALUES (?, ?, ?)").bind(row.id, today, now).run();
+      if (data.completedToday === true) {
+        await env.DB.prepare("INSERT OR REPLACE INTO reminder_completions (subscription_id, work_date, completed_at) VALUES (?, ?, ?)").bind(row.id, today, now).run();
+      } else {
+        await env.DB.prepare("DELETE FROM reminder_completions WHERE subscription_id = ? AND work_date = ?").bind(row.id, today).run();
+      }
     }
     return json({ ok: true, enabled: Boolean(enabled) });
   }
@@ -128,6 +132,7 @@ async function handleReminderApi(request, env) {
     return json({ ok: true });
   }
   if (action === "unsubscribe") {
+    await env.DB.prepare("DELETE FROM reminder_completions WHERE subscription_id = ?").bind(owned.id).run();
     await env.DB.prepare("DELETE FROM reminder_subscriptions WHERE id = ?").bind(owned.id).run();
     return json({ ok: true });
   }
@@ -159,8 +164,8 @@ async function encryptPush(subscription, payload) {
   const inputKey = await hkdfExpand(authPrk, keyInfo, 32);
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const prk = await hmac(salt, inputKey);
-  const cek = await hkdfExpand(prk, encoder.encode("Content-Encoding: aes128gcm"), 16);
-  const nonce = await hkdfExpand(prk, encoder.encode("Content-Encoding: nonce"), 12);
+  const cek = await hkdfExpand(prk, encoder.encode("Content-Encoding: aes128gcm\0"), 16);
+  const nonce = await hkdfExpand(prk, encoder.encode("Content-Encoding: nonce\0"), 12);
   const plaintext = concat(encoder.encode(JSON.stringify(payload)), Uint8Array.of(2));
   const aesKey = await crypto.subtle.importKey("raw", cek, { name: "AES-GCM" }, false, ["encrypt"]);
   const ciphertext = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce, tagLength: 128 }, aesKey, plaintext));
