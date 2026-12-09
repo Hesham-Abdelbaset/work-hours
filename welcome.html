@@ -321,7 +321,7 @@
         });
         previous.hidden = current === 0;
         next.hidden = current === creatorIndex;
-        next.textContent = current === creatorIndex - 1 ? "عرض صانع التطبيق" : "التالي";
+        next.textContent = "التالي";
         skip.hidden = current === creatorIndex;
         navigation.classList.toggle("creator-mode", current === creatorIndex);
         installButton.hidden = false;
