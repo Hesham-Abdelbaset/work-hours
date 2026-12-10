@@ -201,7 +201,9 @@ $("reminderEnabled").addEventListener("change",()=>{
 });
 $("enableReminderNotifications").addEventListener("click",async()=>{
   const button=$("enableReminderNotifications"),feedback=$("reminderFeedback");
-  button.disabled=true;feedback.textContent="جارٍ إعداد إشعارات الهاتف...";
+  button.disabled=true;
+  feedback.textContent="";
+  showToast("جارٍ إعداد إشعارات الهاتف...","warning");
   try{
     if(!("Notification" in window))throw new Error("هذا المتصفح لا يدعم إشعارات الهاتف.");
     const permission=Notification.permission==="granted"?"granted":await Notification.requestPermission();
@@ -213,9 +215,15 @@ $("enableReminderNotifications").addEventListener("click",async()=>{
     if(!subscription){
       subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64UrlToBytes(config.publicKey)});
     }
-    await syncPushSubscription(subscription);
+    const result=await syncPushSubscription(subscription);
+    if(!result?.ok)throw new Error("لم يؤكد الخادم حفظ اشتراك هذا الهاتف.");
     feedback.textContent="تم ربط هذا الجهاز بخدمة التذكير. ستصل الإشعارات في الموعد حتى عند إغلاق التطبيق.";
-  }catch(error){feedback.textContent=error.message||"تعذر تفعيل الإشعارات.";}
+    showToast("تم ربط هذا الهاتف بخدمة التذكير بنجاح.","success");
+  }catch(error){
+    const message=error.message||"تعذر تفعيل الإشعارات.";
+    feedback.textContent=message;
+    showToast(message,"error");
+  }
   await updateReminderPermissionStatus();
 });
 $("saveReminderSettings").addEventListener("click",async()=>{
