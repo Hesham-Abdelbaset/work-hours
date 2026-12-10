@@ -1065,3 +1065,7 @@ input[type="date"]::-webkit-clear-button{
 .daily-overtime-settlement select{width:100%;min-height:46px;background-color:#fff}
 .notes-field textarea{width:100%;min-height:76px;resize:vertical;padding:11px 13px;border:1px solid var(--line);border-radius:11px;background:#fbfcff;color:var(--ink);font:inherit;line-height:1.7}
 .notes-field textarea:focus{outline:2px solid #1264e833;border-color:var(--blue)}
+
+.daily-overtime-settlement .settlement-notes-field{display:block;margin:12px 0 6px;font-size:12px;font-weight:700;color:var(--ink)}
+.daily-overtime-settlement textarea{display:block;width:100%;min-height:72px;resize:vertical;padding:10px 12px;border:1px solid #d7e3f2;border-radius:10px;background:#fff;color:var(--ink);font:inherit;line-height:1.7}
+.daily-overtime-settlement textarea:focus{outline:2px solid #1264e833;border-color:var(--blue)}
