@@ -405,6 +405,12 @@ $("carryOvertimeHours").addEventListener("change",()=>{
   if($("result").classList.contains("hidden"))return;
   calculate();
 });
+$("carryOvertimeHours").addEventListener("focus",()=>{
+  if($("result").classList.contains("hidden"))return;
+  if(Number($("carryOvertimeHours").dataset.maxMinutes||0)<=0){
+    showToast("لا توجد ساعات إضافية لترحيلها في هذا اليوم. ستظهر خيارات الترحيل عند تسجيل ساعات إضافية.","warning");
+  }
+});
 $("workForm").addEventListener("submit",e=>{
   e.preventDefault();if(!requireWriteAccess())return;
   const existingId=$("recordId").value;
