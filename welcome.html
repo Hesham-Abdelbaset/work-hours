@@ -112,14 +112,17 @@
         flex-direction: column;
         min-height: 0;
         height: auto;
-        overflow: hidden;
+        overflow-x: hidden;
+        overflow-y: hidden;
         padding-bottom: 0;
       }
       .slide {
         flex: 1 1 auto;
         min-height: 0;
+        overflow-x: hidden;
         overflow-y: auto;
-        overscroll-behavior: contain;
+        overscroll-behavior-x: none;
+        overscroll-behavior-y: contain;
         padding-bottom: 12px;
       }
       .navigation {
