@@ -8,7 +8,7 @@ preview_urls = true
 [vars]
 PADDLE_PRICE_ID = "pri_01m95gas6p6ctd1cxmgde9knpk"
 PADDLE_API_BASE_URL = "https://sandbox-api.paddle.com"
-VAPID_PUBLIC_KEY = "BC3xgPmt2Z0bHeZUqgMsRKl82KGRo9Gp3YwHYzXh6yfS5bvfS6DTd8ud4w5BcmrRhI5bYXXBv5w_CRRekop5V4o"
+VAPID_PUBLIC_KEY = "BOvm6DzlUUnvtAecxi4VNRNRQo5XvkxcofUq3xJ7he86L-W1beglcPc_iLiQaYwGtqdfqRJkP-JK3SUjDUpD6a0"
 VAPID_SUBJECT = "mailto:itsheco3@gmail.com"
 
 [assets]
