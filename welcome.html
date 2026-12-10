@@ -78,6 +78,29 @@
     .navigation.creator-mode{display:none}
     @media(max-width:520px){body{padding:0;background:#f7f9fe}.app-shell{min-height:100vh;min-height:100dvh;border:0;border-radius:0;box-shadow:none}.topbar{padding-top:max(15px,env(safe-area-inset-top))}.slides{min-height:calc(100dvh - 72px);padding-bottom:18px}.slide{min-height:calc(100dvh - 95px)}.visual{height:clamp(205px,30vh,245px)}.creator-hero{padding-top:24px}.navigation{margin-bottom:-18px}}
     @media(max-height:700px){.visual{height:190px}.visual-art{height:140px}.slide{min-height:550px}.slides{min-height:560px}}
+    /* More noticeable premium motion and layered visual depth. */
+    .visual{background-size:180% 180%;animation:visualGradient 9s ease-in-out infinite alternate}
+    .visual:before{width:300px;height:300px;border:1px solid #ffffff35;box-shadow:0 0 0 18px #ffffff08,0 0 0 38px #ffffff05;animation:largeOrbit 8s ease-in-out infinite alternate}
+    .visual:after{width:230px;height:230px;background:radial-gradient(circle,#ffffff20,transparent 68%);animation:largeOrbit 7s ease-in-out infinite alternate-reverse}
+    .visual-art{filter:drop-shadow(0 16px 22px #071e4b55);animation:artFloat 3.6s ease-in-out infinite}
+    .visual-art svg{overflow:visible}
+    .visual-tag{bottom:16px;border-color:#ffffff55;background:#ffffff25;box-shadow:0 8px 25px #061b4538}
+    .visual-art:before,.visual-art:after{pointer-events:none}
+    .slide.active .copy h1{animation:headlinePop .65s .18s both}
+    .slide.active .copy p{animation:copyReveal .65s .3s both}
+    .slide.active .eyebrow{animation:eyebrowReveal .55s .1s both}
+    .slide.active .benefit{box-shadow:0 9px 25px #1e458510}
+    .slide.active .benefit:nth-child(1){animation-delay:.2s}
+    .slide.active .benefit:nth-child(2){animation-delay:.34s}
+    .creator-hero{background-size:180% 180%;animation:visualGradient 9s ease-in-out infinite alternate}
+    .profile-image{box-shadow:0 12px 34px #0005,0 0 0 8px #ffffff18}
+    .start-button{position:relative;overflow:hidden}
+    .start-button:after{content:"";position:absolute;top:-80%;bottom:-80%;left:-35%;width:24%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,#ffffff75,transparent);animation:buttonShine 4.5s 1s ease-in-out infinite}
+    @keyframes visualGradient{0%{background-position:0% 50%}100%{background-position:100% 50%}}
+    @keyframes largeOrbit{0%{transform:translate3d(-8px,5px,0) scale(.94)}100%{transform:translate3d(18px,-14px,0) scale(1.08)}}
+    @keyframes headlinePop{from{opacity:0;transform:translateY(18px) scale(.97);filter:blur(4px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+    @keyframes eyebrowReveal{from{opacity:0;transform:translateY(8px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes buttonShine{0%,65%{left:-35%}100%{left:125%}}
     /* Soft motion system: floating artwork, glass cards and staggered slide content. */
     .visual{isolation:isolate}
     .visual:before{animation:orbitDrift 12s ease-in-out infinite alternate}
