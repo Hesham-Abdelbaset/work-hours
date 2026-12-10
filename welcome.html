@@ -78,7 +78,44 @@
     .navigation.creator-mode{display:none}
     @media(max-width:520px){body{padding:0;background:#f7f9fe}.app-shell{min-height:100vh;min-height:100dvh;border:0;border-radius:0;box-shadow:none}.topbar{padding-top:max(15px,env(safe-area-inset-top))}.slides{min-height:calc(100dvh - 72px);padding-bottom:18px}.slide{min-height:calc(100dvh - 95px)}.visual{height:clamp(205px,30vh,245px)}.creator-hero{padding-top:24px}.navigation{margin-bottom:-18px}}
     @media(max-height:700px){.visual{height:190px}.visual-art{height:140px}.slide{min-height:550px}.slides{min-height:560px}}
-    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+    /* Soft motion system: floating artwork, glass cards and staggered slide content. */
+    .visual{isolation:isolate}
+    .visual:before{animation:orbitDrift 12s ease-in-out infinite alternate}
+    .visual:after{animation:orbitDrift 10s ease-in-out infinite alternate-reverse}
+    .visual-art{animation:artFloat 4.8s ease-in-out infinite;transform-origin:50% 55%}
+    .visual-art:after{content:"";position:absolute;width:13px;height:13px;top:22px;right:20px;border-radius:50%;background:#7ce8c4;box-shadow:0 0 0 7px #7ce8c426,0 0 24px #7ce8c477;animation:softPulse 2.8s ease-in-out infinite}
+    .visual-tag{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 5px 18px #071e4b22}
+    .slide.active .visual{animation:visualReveal .7s cubic-bezier(.2,.75,.25,1) both}
+    .slide.active .copy{animation:copyReveal .65s .12s cubic-bezier(.2,.75,.25,1) both}
+    .slide.active .benefit{animation:benefitReveal .55s cubic-bezier(.2,.75,.25,1) both}
+    .slide.active .benefit:nth-child(2){animation-delay:.12s}
+    .slide.active .creator-hero{animation:visualReveal .7s cubic-bezier(.2,.75,.25,1) both}
+    .slide.active .profile-image{animation:avatarFloat 4s .5s ease-in-out infinite}
+    .slide.active .creator-copy,.slide.active .creator-credit,.slide.active .actions,.slide.active .footer{animation:copyReveal .6s .2s cubic-bezier(.2,.75,.25,1) both}
+    .slide.active.enter-forward{animation:slideForward .48s cubic-bezier(.22,.75,.25,1) both}
+    .slide.active.enter-back{animation:slideBack .48s cubic-bezier(.22,.75,.25,1) both}
+    .benefit{background:linear-gradient(145deg,#ffffffed,#f8fbffdf);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+    .benefit:active{transform:scale(.985)}
+    .nav-button,.skip-button,.progress-dot{transition:transform .2s ease,background .25s ease,box-shadow .25s ease}
+    .nav-button:active,.skip-button:active{transform:scale(.96)}
+    .progress-dot.active{box-shadow:0 0 0 4px #2563eb18}
+    @keyframes artFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+    @keyframes orbitDrift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(13px,-9px,0) scale(1.06)}}
+    @keyframes softPulse{0%,100%{transform:scale(.88);opacity:.75}50%{transform:scale(1.12);opacity:1}}
+    @keyframes visualReveal{from{opacity:0;transform:translateY(16px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes copyReveal{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes benefitReveal{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes slideForward{from{opacity:.35;transform:translateX(24px)}to{opacity:1;transform:translateX(0)}}
+    @keyframes slideBack{from{opacity:.35;transform:translateX(-24px)}to{opacity:1;transform:translateX(0)}}
+    @keyframes avatarFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+    .creator-hero{isolation:isolate}
+    .creator-hero:after{content:"";position:absolute;z-index:0;width:190px;height:190px;right:-75px;bottom:-120px;border:1px solid #ffffff2b;border-radius:50%;box-shadow:0 0 0 22px #ffffff08,0 0 0 45px #ffffff05;animation:orbitDrift 11s ease-in-out infinite alternate}
+    @media(hover:hover){.benefit:hover{transform:translateY(-3px);border-color:#d6e5fb;box-shadow:0 10px 24px #1e458512}}
+    @media(prefers-reduced-motion:reduce){
+      .visual:before,.visual:after,.visual-art,.visual-art:after,.visual-tag,.slide.active .visual,.slide.active .copy,.slide.active .benefit,.slide.active .creator-hero,.slide.active .profile-image,.slide.active .creator-copy,.slide.active .creator-credit,.slide.active .actions,.slide.active .footer,.creator-hero:after{animation:none!important}
+      .benefit,.nav-button,.skip-button,.progress-dot{transition:none!important}
+    }
+
   </style>
 
   <style>
@@ -380,10 +417,17 @@
       startButton.href = startUrl();
 
       function showSlide(index) {
+        const previousIndex = current;
         current = Math.max(0, Math.min(creatorIndex, index));
+        const direction = current >= previousIndex ? "enter-forward" : "enter-back";
         slides.forEach((slide, i) => {
           const active = i === current;
+          slide.classList.remove("enter-forward", "enter-back");
           slide.classList.toggle("active", active);
+          if (active && current !== previousIndex) {
+            void slide.offsetWidth;
+            slide.classList.add(direction);
+          }
           slide.setAttribute("aria-hidden", String(!active));
         });
         dots.forEach((dot, i) => {
@@ -406,6 +450,10 @@
       previous.addEventListener("click", () => showSlide(current - 1));
       skip.addEventListener("click", () => showSlide(creatorIndex));
       dots.forEach(dot => dot.addEventListener("click", () => showSlide(Number(dot.dataset.go))));
+      document.addEventListener("keydown", event => {
+        if (event.key === "ArrowRight") showSlide(current + 1);
+        if (event.key === "ArrowLeft") showSlide(current - 1);
+      });
       showSlide(0);
     })();
   </script>
