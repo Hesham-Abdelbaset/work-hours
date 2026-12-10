@@ -472,8 +472,17 @@
           </div>
           <div class="result-extra">
             <span>الساعات العادية: <b id="regularHours">—</b></span>
-            <span>الساعات الإضافية: <b id="overtimeHours">—</b></span>
-            <span>أجر الإضافي: <span class="money-inline"><b id="overtimePay">—</b><small class="money-currency" data-currency-code>AED</small></span></span>
+            <span>إجمالي الساعات الإضافية: <b id="overtimeHours">—</b></span>
+            <span>أجر الإضافي المصروف: <span class="money-inline"><b id="overtimePay">—</b><small class="money-currency" data-currency-code>AED</small></span></span>
+          </div>
+          <div class="daily-overtime-settlement">
+            <div class="daily-settlement-heading"><strong>تسوية الأوفر تايم لهذا اليوم</strong><small>حدد الساعات التي تريد ترحيلها، وسيُحسب الباقي تلقائيًا للصرف.</small></div>
+            <label for="carryOvertimeHours">الساعات التي تريد ترحيلها (ساعات)</label>
+            <input id="carryOvertimeHours" type="number" min="0" step="0.25" value="0" inputmode="decimal">
+            <div class="daily-settlement-preview">
+              <div><span>ساعات تُرحّل</span><b id="carryOvertimeDisplay">0:00</b></div>
+              <div><span>ساعات تُصرف</span><b id="payableOvertimeDisplay">0:00</b></div>
+            </div>
           </div>
           <button type="submit" class="save-btn" id="saveBtn" data-license-action>حفظ سجل اليوم</button>
          
@@ -531,32 +540,8 @@
           </div>
           <div class="summary-item">
             <img class="summary-item-icon" src="icons/coins.png" alt="" aria-hidden="true">
-            <div class="summary-item-copy"><small>إجمالي الأجر بعد التسوية</small><b id="totalPay">0.00</b><small class="money-currency" data-currency-code>AED</small></div>
+            <div class="summary-item-copy"><small>إجمالي الأجر المستحق</small><b id="totalPay">0.00</b><small class="money-currency" data-currency-code>AED</small></div>
           </div>
-        </div>
-      </div>
-      <div class="panel overtime-settlement">
-        <h3>تسوية الأوفر تايم</h3>
-        <p class="field-help">تُطبق هذه التسوية على الشهر المحدد فقط، ولا تغيّر سجلات أيام العمل الأصلية.</p>
-        <p id="settlementRangeNotice" class="field-help hidden">تسوية الأوفر تايم متاحة عند اختيار «عرض شهر كامل». حوّل طريقة تحديد الفترة إلى عرض شهر كامل لاستخدامها.</p>
-        <div id="settlementControls">
-        <div class="settlement-fields">
-          <label>أوفر تايم مرحّل من الشهر السابق (ساعات)
-            <input id="carryInHours" type="number" min="0" step="0.25" value="0" inputmode="decimal">
-          </label>
-          <label>أوفر تايم مرحّل إلى الشهر القادم (ساعات)
-            <input id="carryOutHours" type="number" min="0" step="0.25" value="0" inputmode="decimal">
-          </label>
-        </div>
-        <div class="settlement-breakdown">
-          <div><span>أوفر تايم الشهر الحالي</span><b id="earnedOvertime">0:00</b></div>
-          <div><span>إجمالي المتاح مع المرحّل</span><b id="availableOvertime">0:00</b></div>
-          <div><span>المستحق للصرف</span><b id="payableOvertime">0:00</b></div>
-          <div><span>متوسط قيمة ساعة الأوفر تايم</span><b id="settlementRate">0.00</b></div>
-        </div>
-        <div id="settlementError" class="settlement-error hidden" role="alert"></div>
-        <button type="button" id="saveSettlement" class="primary-btn" data-license-action>حفظ تسوية الشهر</button>
-        <small id="settlementSaved" class="settlement-saved" role="status"></small>
         </div>
       </div>
       <div class="history-heading"><h3>تفاصيل الأيام</h3><span id="recordsCount">0 سجل</span></div>
