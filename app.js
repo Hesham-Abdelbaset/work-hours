@@ -185,11 +185,11 @@ async function updateReminderPermissionStatus(){
     const registration=await getPushRegistration();
     const subscription=await registration.pushManager.getSubscription();
     if(subscription){
-      status.textContent="إشعارات الهاتف مفعّلة لهذا الجهاز.";
-      button.disabled=true;button.textContent="الإشعارات مفعّلة";
+      status.textContent="إشعارات الهاتف مفعّلة لهذا الجهاز. يمكنك إيقافها في أي وقت.";
+      button.disabled=false;button.textContent="إيقاف إشعارات الهاتف";
     }else{
-      status.textContent="تم السماح بالإشعارات. اضغط لربط هذا الجهاز بخدمة التذكير.";
-      button.disabled=false;button.textContent="إكمال تفعيل التذكير";
+      status.textContent="تم السماح بالإشعارات، لكن هذا الجهاز غير مرتبط بخدمة التذكير.";
+      button.disabled=false;button.textContent="تفعيل إشعارات الهاتف";
     }
   }catch(error){
     status.textContent=error.message||"تعذر التحقق من دعم الإشعارات.";
@@ -203,24 +203,43 @@ $("enableReminderNotifications").addEventListener("click",async()=>{
   const button=$("enableReminderNotifications"),feedback=$("reminderFeedback");
   button.disabled=true;
   feedback.textContent="";
-  showToast("جارٍ إعداد إشعارات الهاتف...","warning");
   try{
     if(!("Notification" in window))throw new Error("هذا المتصفح لا يدعم إشعارات الهاتف.");
-    const permission=Notification.permission==="granted"?"granted":await Notification.requestPermission();
-    if(permission!=="granted")throw new Error("لم يتم السماح بالإشعارات. تحقق من إعدادات المتصفح.");
-    const config=await reminderApi("config");
-    if(!config.publicKey||!config.configured)throw new Error("خدمة الإشعارات على الخادم تحتاج إلى إكمال إعداد مفاتيح الحماية أولًا.");
     const registration=await getPushRegistration();
     let subscription=await registration.pushManager.getSubscription();
-    if(!subscription){
+
+    // An existing subscription means the button is acting as an OFF switch.
+    if(subscription){
+      showToast("جارٍ إيقاف إشعارات الهاتف...","warning");
+      let serverError=null;
+      try{
+        const result=await reminderApi("unsubscribe",{},localStorage.getItem(REMINDER_TOKEN_KEY));
+        if(!result?.ok)throw new Error("لم يؤكد الخادم إلغاء الاشتراك.");
+      }catch(error){serverError=error;}
+      const locallyUnsubscribed=await subscription.unsubscribe();
+      if(!locallyUnsubscribed)throw new Error("تعذر إلغاء اشتراك الإشعارات على هذا الهاتف.");
+      if(serverError){
+        const message="تم إيقاف الإشعارات على هذا الهاتف، لكن تعذر تأكيد حذف الاشتراك من الخادم. افتح التطبيق مع اتصال الإنترنت وحاول مرة أخرى.";
+        feedback.textContent=message;
+        showToast(message,"warning");
+      }else{
+        feedback.textContent="تم إيقاف إشعارات الهاتف وإلغاء اشتراك هذا الجهاز.";
+        showToast("تم إيقاف إشعارات الهاتف بنجاح.","success");
+      }
+    }else{
+      showToast("جارٍ إعداد إشعارات الهاتف...","warning");
+      const permission=Notification.permission==="granted"?"granted":await Notification.requestPermission();
+      if(permission!=="granted")throw new Error("لم يتم السماح بالإشعارات. تحقق من إعدادات المتصفح.");
+      const config=await reminderApi("config");
+      if(!config.publicKey||!config.configured)throw new Error("خدمة الإشعارات على الخادم تحتاج إلى إكمال إعداد مفاتيح الحماية أولًا.");
       subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64UrlToBytes(config.publicKey)});
+      const result=await syncPushSubscription(subscription);
+      if(!result?.ok)throw new Error("لم يؤكد الخادم حفظ اشتراك هذا الهاتف.");
+      feedback.textContent="تم ربط هذا الجهاز بخدمة التذكير. ستصل الإشعارات في الموعد حتى عند إغلاق التطبيق.";
+      showToast("تم ربط هذا الهاتف بخدمة التذكير بنجاح.","success");
     }
-    const result=await syncPushSubscription(subscription);
-    if(!result?.ok)throw new Error("لم يؤكد الخادم حفظ اشتراك هذا الهاتف.");
-    feedback.textContent="تم ربط هذا الجهاز بخدمة التذكير. ستصل الإشعارات في الموعد حتى عند إغلاق التطبيق.";
-    showToast("تم ربط هذا الهاتف بخدمة التذكير بنجاح.","success");
   }catch(error){
-    const message=error.message||"تعذر تفعيل الإشعارات.";
+    const message=error.message||"تعذر تحديث إعدادات الإشعارات.";
     feedback.textContent=message;
     showToast(message,"error");
   }
