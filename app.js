@@ -358,17 +358,20 @@ populateSalaryMonths(monthKey(todayISO()));
 function populateCarryOvertimeOptions(maxMinutes){
   const select=$("carryOvertimeHours");
   if(!select)return;
-  const max=Math.max(0,Math.floor(Number(maxMinutes)||0));
-  if(Number(select.dataset.maxMinutes)===max)return;
+  const parsedMax=Number(maxMinutes);
+  const max=Number.isFinite(parsedMax)?Math.max(0,Math.floor(parsedMax)):0;
   const previous=Math.max(0,Number(select.value)||0);
   const selected=Math.min(previous,max);
   const values=[0];
-  for(let minutes=15;minutes<max;minutes+=15)values.push(minutes);
+  for(let minutes=15;minutes<=max;minutes+=15)values.push(minutes);
   if(max>0&&values[values.length-1]!==max)values.push(max);
-  select.innerHTML=values.map(minutes=>
+  const options=values.map(minutes=>
     '<option value="'+minutes+'">'+minutesToTime(minutes)+'</option>'
   ).join("");
-  select.dataset.maxMinutes=String(max);
+  if(select.dataset.maxMinutes!==String(max)||select.innerHTML!==options){
+    select.innerHTML=options;
+    select.dataset.maxMinutes=String(max);
+  }
   select.value=String(selected);
   if(select.value==="")select.value="0";
 }
