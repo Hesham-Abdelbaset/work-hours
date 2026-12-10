@@ -213,21 +213,43 @@ export async function sendDueReminders(env) {
     return;
   }
   const result = await env.DB.prepare("SELECT * FROM reminder_subscriptions WHERE enabled = 1").all();
+  const subscriptions = result.results || [];
   const now = new Date();
-  for (const row of result.results || []) {
+  console.info("Reminder run started", { activeSubscriptions: subscriptions.length, checkedAt: now.toISOString() });
+  for (const row of subscriptions) {
+    const subscriptionRef = String(row.id || "").slice(0, 8);
     let local;
-    try { local = localParts(now, row.timezone); } catch { continue; }
-    if (local.time < row.reminder_time || row.last_sent_date === local.date) continue;
+    try {
+      local = localParts(now, row.timezone);
+    } catch (error) {
+      console.warn("Reminder skipped: invalid timezone", { subscriptionRef });
+      continue;
+    }
+    if (local.time < row.reminder_time) {
+      console.info("Reminder skipped: not due yet", { subscriptionRef, localTime: local.time, reminderTime: row.reminder_time });
+      continue;
+    }
+    if (row.last_sent_date === local.date) {
+      console.info("Reminder skipped: already sent today", { subscriptionRef, date: local.date });
+      continue;
+    }
     let days;
     try { days = JSON.parse(row.days_json); } catch { days = []; }
-    if (!Array.isArray(days) || !days.includes(local.weekday)) continue;
+    if (!Array.isArray(days) || !days.includes(local.weekday)) {
+      console.info("Reminder skipped: weekday not selected", { subscriptionRef, weekday: local.weekday });
+      continue;
+    }
     const completed = await env.DB.prepare("SELECT 1 AS done FROM reminder_completions WHERE subscription_id = ? AND work_date = ?").bind(row.id, local.date).first();
     if (completed) {
       await env.DB.prepare("UPDATE reminder_subscriptions SET last_sent_date = ?, updated_at = ? WHERE id = ?").bind(local.date, Date.now(), row.id).run();
+      console.info("Reminder skipped: work already recorded", { subscriptionRef, date: local.date });
       continue;
     }
     const claim = await env.DB.prepare("UPDATE reminder_subscriptions SET last_sent_date = ?, updated_at = ? WHERE id = ? AND (last_sent_date IS NULL OR last_sent_date != ?)").bind(local.date, Date.now(), row.id, local.date).run();
-    if (!(claim.meta?.changes > 0)) continue;
+    if (!(claim.meta?.changes > 0)) {
+      console.info("Reminder skipped: daily send already claimed", { subscriptionRef, date: local.date });
+      continue;
+    }
     try {
       const response = await sendWebPush(row, {
         title: "Work Hours — تذكير ساعات العمل",
@@ -237,13 +259,17 @@ export async function sendDueReminders(env) {
       }, env);
       if (response.status === 404 || response.status === 410) {
         await env.DB.prepare("DELETE FROM reminder_subscriptions WHERE id = ?").bind(row.id).run();
+        console.warn("Reminder subscription removed: push endpoint expired", { subscriptionRef, providerStatus: response.status });
       } else if (!response.ok) {
         await env.DB.prepare("UPDATE reminder_subscriptions SET last_sent_date = NULL WHERE id = ? AND last_sent_date = ?").bind(row.id, local.date).run();
-        console.error("Web Push provider rejected notification", response.status, await response.text());
+        console.error("Web Push provider rejected notification", { subscriptionRef, providerStatus: response.status, response: (await response.text()).slice(0, 300) });
+      } else {
+        console.info("Web Push accepted by provider", { subscriptionRef, providerStatus: response.status, date: local.date });
       }
     } catch (error) {
       await env.DB.prepare("UPDATE reminder_subscriptions SET last_sent_date = NULL WHERE id = ? AND last_sent_date = ?").bind(row.id, local.date).run();
-      console.error("Web Push delivery failed", error);
+      console.error("Web Push delivery failed", { subscriptionRef, message: String(error?.message || error) });
     }
   }
+  console.info("Reminder run finished", { activeSubscriptions: subscriptions.length });
 }
