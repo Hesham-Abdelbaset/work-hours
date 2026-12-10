@@ -1045,3 +1045,17 @@ input[type="date"]::-webkit-clear-button{
 .app-legal-footer .footer-links a:hover{color:var(--blue);text-decoration:underline}
 .app-legal-footer p{margin:0;color:var(--muted);font-size:11px}
 @media(max-width:520px){.app-legal-footer{padding:18px 8px 26px}.app-legal-footer .footer-links{gap:9px 13px}}
+
+
+/* Per-day overtime settlement in the calculator */
+.daily-overtime-settlement{margin-top:14px;padding:13px;border:1px solid #b9d9ff;border-radius:14px;background:linear-gradient(145deg,#f3f8ff,#f1fbf5)}
+.daily-settlement-heading{display:flex;flex-direction:column;gap:4px;margin-bottom:11px}
+.daily-settlement-heading strong{font-size:14px;color:var(--ink)}
+.daily-settlement-heading small{font-size:11px;line-height:1.6;color:var(--muted)}
+.daily-overtime-settlement>label{margin-bottom:6px}
+.daily-overtime-settlement input{background:#fff}
+.daily-settlement-preview{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.daily-settlement-preview>div{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:10px;background:#fff;border:1px solid #e1eaf5}
+.daily-settlement-preview span{font-size:11px;color:var(--muted)}
+.daily-settlement-preview b{font-size:17px;color:var(--green)}
+@media(max-width:360px){.daily-settlement-preview{grid-template-columns:1fr}}
