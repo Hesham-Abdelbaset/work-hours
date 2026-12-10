@@ -61,9 +61,36 @@ async function savePreferences(env, id, data) {
   const days = Array.isArray(data.days) ? [...new Set(data.days.map(Number))].filter(day => Number.isInteger(day) && day >= 0 && day <= 6) : [];
   const timezone = validTimezone(data.timezone) ? data.timezone : null;
   if (!time || !timezone || (enabled && !days.length)) return false;
-  await env.DB.prepare(
-    "UPDATE reminder_subscriptions SET enabled = ?, reminder_time = ?, days_json = ?, timezone = ?, updated_at = ? WHERE id = ?"
-  ).bind(enabled, time, JSON.stringify(days), timezone, Date.now(), id).run();
+
+  const previous = await env.DB.prepare(
+    "SELECT enabled, reminder_time, days_json, timezone FROM reminder_subscriptions WHERE id = ?"
+  ).bind(id).first();
+  if (!previous) return false;
+
+  const daysJson = JSON.stringify(days);
+  const scheduleChanged =
+    previous.reminder_time !== time ||
+    previous.days_json !== daysJson ||
+    previous.timezone !== timezone;
+  const newlyEnabled = Number(previous.enabled) !== 1 && enabled === 1;
+
+  // A genuinely changed schedule or re-enabled reminder gets a fresh chance today.
+  // Repeated autosave requests with unchanged settings do not reset the daily guard.
+  if (scheduleChanged || newlyEnabled) {
+    await env.DB.prepare(
+      "UPDATE reminder_subscriptions SET enabled = ?, reminder_time = ?, days_json = ?, timezone = ?, last_sent_date = NULL, updated_at = ? WHERE id = ?"
+    ).bind(enabled, time, daysJson, timezone, Date.now(), id).run();
+    console.info("Reminder schedule updated; today's reminder eligibility reset", {
+      scheduleChanged,
+      newlyEnabled,
+      reminderTime: time,
+      timezone
+    });
+  } else {
+    await env.DB.prepare(
+      "UPDATE reminder_subscriptions SET enabled = ?, reminder_time = ?, days_json = ?, timezone = ?, updated_at = ? WHERE id = ?"
+    ).bind(enabled, time, daysJson, timezone, Date.now(), id).run();
+  }
   return true;
 }
 async function handleReminderApi(request, env) {
