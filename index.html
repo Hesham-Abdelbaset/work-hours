@@ -444,8 +444,8 @@
             <div class="input-with-unit"><input id="breakMinutes" type="number" min="0" step="5" value="60" inputmode="numeric"><span>دقيقة</span></div>
           </label>
           <label class="notes-field">
-            <span class="label-with-icon"><img src="icons/report.png" alt="">ملاحظات (اختياري)</span>
-            <input id="notes" type="text" maxlength="100" placeholder="مثال: دوام إضافي">
+            <span class="label-with-icon"><img src="icons/report.png" alt="">ملاحظات اليوم (اختياري)</span>
+            <textarea id="notes" rows="2" maxlength="300" placeholder="اكتب أي ملاحظة تخص يوم العمل..."></textarea>
           </label>
         </div>
 
@@ -478,7 +478,7 @@
           <div class="daily-overtime-settlement">
             <div class="daily-settlement-heading"><strong>تسوية الأوفر تايم لهذا اليوم</strong><small>حدد الساعات التي تريد ترحيلها، وسيُحسب الباقي تلقائيًا للصرف.</small></div>
             <label for="carryOvertimeHours">الساعات التي تريد ترحيلها (ساعات)</label>
-            <input id="carryOvertimeHours" type="number" min="0" step="0.25" value="0" inputmode="decimal">
+            <select id="carryOvertimeHours" aria-label="اختر عدد الساعات التي تريد ترحيلها"><option value="0">0:00</option></select>
             <div class="daily-settlement-preview">
               <div><span>ساعات تُرحّل</span><b id="carryOvertimeDisplay">0:00</b></div>
               <div><span>ساعات تُصرف</span><b id="payableOvertimeDisplay">0:00</b></div>
