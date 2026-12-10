@@ -442,6 +442,7 @@ function resetForm(){
   $("monthlySalary").dataset.dirty="";syncSalaryMonthToWorkDate();currentCalc=null;
 }
 function fillSettings(){
+  $("workerName").value=settings.workerName||"";
   $("normalHours").value=settings.normalHours;$("overtimeMultiplier").value=settings.overtimeMultiplier;
   populateCurrencyOptions();$("currency").value=settings.currency||"AED";updateCurrencyLabels();
   fillReminderSettings();
@@ -450,7 +451,7 @@ $("settingsForm").addEventListener("submit",e=>{
   e.preventDefault();if(!requireWriteAccess())return;
   const nextCurrency=$("currency").value||"AED";
   if(records.length&&nextCurrency!==(settings.currency||"AED")&&!confirm("تغيير العملة سيغيّر رمز العملة المعروض لجميع سجلاتك السابقة أيضًا، دون تحويل قيمها. هل تريد المتابعة؟")){$("currency").value=settings.currency||"AED";return;}
-  settings={...settings,normalHours:Number($("normalHours").value),overtimeMultiplier:Number($("overtimeMultiplier").value),currency:nextCurrency};
+  settings={...settings,workerName:$("workerName").value.trim(),normalHours:Number($("normalHours").value),overtimeMultiplier:Number($("overtimeMultiplier").value),currency:nextCurrency};
   updateCurrencyLabels();
   saveSettings();
   updateCalculatedRate();
@@ -560,7 +561,11 @@ $("restoreFile").addEventListener("change",async e=>{
   }catch{showToast("ملف النسخة الاحتياطية غير صالح.");}
   e.target.value="";
 });
-$("printReport").addEventListener("click",()=>window.print());
+$("printReport").addEventListener("click",()=>{
+  const name=(settings.workerName||"").trim();
+  $("printWorkerHeader").textContent=name?"اسم العامل: "+name:"اسم العامل: غير محدد";
+  window.print();
+});
 $("clearData").addEventListener("click",()=>{if(!requireWriteAccess())return;if(confirm("سيتم حذف جميع السجلات من هذا الجهاز، ثم إعادة تحميل التطبيق. هل أنت متأكد؟")){records=[];persist();window.location.reload();}});
 renderMiniSummary();fillSettings();
 
