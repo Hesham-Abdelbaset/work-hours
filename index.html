@@ -479,13 +479,13 @@
             <div class="daily-settlement-heading"><strong>تسوية الأوفر تايم لهذا اليوم</strong><small>حدد الساعات التي تريد ترحيلها، وسيُحسب الباقي تلقائيًا للصرف.</small></div>
             <label for="carryOvertimeHours">الساعات التي تريد ترحيلها (ساعات)</label>
             <select id="carryOvertimeHours" aria-label="اختر عدد الساعات التي تريد ترحيلها"><option value="0">0:00</option></select>
-            <div class="settlement-notes-field">
-              <label for="settlementNotes">ملاحظات التسوية (اختياري)</label>
-              <textarea id="settlementNotes" rows="2" maxlength="300" placeholder="مثال: ترحيل الساعات لتعويض يوم آخر..."></textarea>
-            </div>
             <div class="daily-settlement-preview">
               <div><span>ساعات تُرحّل</span><b id="carryOvertimeDisplay">0:00</b></div>
               <div><span>ساعات تُصرف</span><b id="payableOvertimeDisplay">0:00</b></div>
+            </div>
+            <div class="settlement-notes-field">
+              <label for="settlementNotes">ملاحظات التسوية (اختياري)</label>
+              <textarea id="settlementNotes" rows="2" maxlength="300" placeholder="مثال: ترحيل الساعات لتعويض يوم آخر..."></textarea>
             </div>
           </div>
           <button type="submit" class="save-btn" id="saveBtn" data-license-action>حفظ سجل اليوم</button>
