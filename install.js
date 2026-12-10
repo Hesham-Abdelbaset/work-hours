@@ -9,8 +9,14 @@
     window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone === true;
 
-  button.hidden = isInstalled();
-  if (button.hidden) return;
+  const syncInstallButton = () => {
+    const installed = isInstalled();
+    button.dataset.installed = String(installed);
+    button.hidden = installed;
+    return installed;
+  };
+
+  if (syncInstallButton()) return;
 
   window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
@@ -19,6 +25,7 @@
 
   window.addEventListener("appinstalled", () => {
     deferredPrompt = null;
+    button.dataset.installed = "true";
     button.hidden = true;
   });
 
