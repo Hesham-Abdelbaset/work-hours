@@ -395,7 +395,10 @@
         next.textContent = "التالي";
         skip.hidden = current === creatorIndex;
         navigation.classList.toggle("creator-mode", current === creatorIndex);
-        installButton.hidden = false;
+        const installed = installButton.dataset.installed === "true" ||
+          window.matchMedia("(display-mode: standalone)").matches ||
+          window.navigator.standalone === true;
+        installButton.hidden = installed;
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
