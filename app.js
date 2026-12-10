@@ -355,6 +355,22 @@ $("historyStartDate").value=todayISO().slice(0,8)+"01";
 $("historyEndDate").value=todayISO();
 populateSalaryMonths(monthKey(todayISO()));
 
+function populateCarryOvertimeOptions(maxMinutes){
+  const select=$("carryOvertimeHours");
+  if(!select)return;
+  const max=Math.max(0,Math.floor(Number(maxMinutes)||0));
+  const previous=Math.max(0,Number(select.value)||0);
+  const selected=Math.min(previous,max)/60;
+  const values=[0];
+  for(let minutes=15;minutes<max;minutes+=15)values.push(minutes/60);
+  if(max>0&&!values.includes(max/60))values.push(max/60);
+  select.innerHTML=values.map(hours=>{
+    const minutes=Math.round(hours*60);
+    return '<option value="'+hours+'">'+minutesToTime(minutes)+'</option>';
+  }).join("");
+  select.value=String(selected);
+  if(select.value==="")select.value="0";
+}
 function calculate(){
   $("validation").textContent="";$("validation").style.color="";
   const start=timeToMinutes($("startTime").value),end0=timeToMinutes($("endTime").value);
@@ -368,11 +384,9 @@ function calculate(){
   const regular=Math.min(net,normal),overtime=Math.max(0,net-normal);
   const overtimeMultiplier=overtime<=0?0:(isEditingRecord&&Number(editingOriginalMultiplier)>=1?Number(editingOriginalMultiplier):(Number(settings.overtimeMultiplier)||1));
   const carryInput=$("carryOvertimeHours");
-  const carryRaw=carryInput?.value??"0";
-  const carryNumber=carryRaw===""?0:Number(carryRaw);
-  if(!Number.isFinite(carryNumber)||carryNumber<0){$("validation").textContent="أدخل عدد ساعات مرحّلة صحيحًا لا يقل عن صفر.";return null;}
+  populateCarryOvertimeOptions(overtime);
+  const carryNumber=Number(carryInput?.value)||0;
   const carryOvertimeMinutes=Math.round(carryNumber*60);
-  if(carryOvertimeMinutes>overtime){$("validation").textContent="الساعات المرحّلة لا يمكن أن تتجاوز ساعات الأوفر تايم لهذا اليوم.";return null;}
   const payableOvertimeMinutes=overtime-carryOvertimeMinutes;
   const regularPay=regular/60*rate,overtimePay=payableOvertimeMinutes/60*rate*overtimeMultiplier;
   currentCalc={overtimeMultiplier,date:$("workDate").value,start:$("startTime").value,end:$("endTime").value,breakMinutes:breakM,rate,rateMode:"monthly",rateMonth:$("salaryMonth").value,monthlySalary:Number($("monthlySalary").value),notes:$("notes").value.trim(),netMinutes:net,regularMinutes:regular,overtimeMinutes:overtime,carryOvertimeMinutes,payableOvertimeMinutes,pay:regularPay+overtimePay,overtimePay};
@@ -383,7 +397,7 @@ function calculate(){
   $("result").classList.remove("hidden");return currentCalc;
 }
 $("calculateBtn").addEventListener("click",()=>{if(calculate()) $("result").scrollIntoView({behavior:"smooth",block:"center"});});
-$("carryOvertimeHours").addEventListener("input",()=>{
+$("carryOvertimeHours").addEventListener("change",()=>{
   if($("result").classList.contains("hidden"))return;
   calculate();
 });
@@ -497,6 +511,7 @@ $("recordsList").addEventListener("click",e=>{
     $("salaryMonth").value=recordMonth;$("monthlySalary").dataset.dirty="";$("monthlySalary").value=settings.monthlyRates[recordMonth]?.salary ?? "";
     updateSalaryMonthInfo();
     $("notes").value=r.notes||"";
+    populateCarryOvertimeOptions(Number(r.overtimeMinutes)||0);
     $("carryOvertimeHours").value=((Number(r.carryOvertimeMinutes)||0)/60).toString();
     $("saveBtn").textContent="حفظ التعديلات";calculate();
     window.scrollTo({top:0,behavior:"smooth"});
