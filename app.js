@@ -222,7 +222,10 @@ $("saveReminderSettings").addEventListener("click",async()=>{
   const enabled=$("reminderEnabled").checked;
   const time=$("reminderTime").value;
   const days=[...document.querySelectorAll("[data-reminder-day]:checked")].map(input=>Number(input.value));
-  if(enabled&&(!time||!days.length)){$("reminderFeedback").textContent="اختر وقت التذكير ويومًا واحدًا على الأقل.";return;}
+  if(enabled&&(!time||!days.length)){
+    showToast("اختر وقت التذكير ويومًا واحدًا على الأقل.","error");
+    return;
+  }
   settings={...settings,reminder:{enabled,time:time||"18:00",days}};
   saveSettings();
   $("reminderOptions").classList.toggle("is-disabled",!enabled);
@@ -232,12 +235,15 @@ $("saveReminderSettings").addEventListener("click",async()=>{
       const registration=await getPushRegistration();
       const subscription=await registration.pushManager.getSubscription();
       if(subscription)await reminderApi("settings",reminderPayload(),token);
-      else if(enabled)throw new Error("احفظ الإعدادات أولًا، ثم اضغط «السماح بالإشعارات» لربط الهاتف.");
+      else if(enabled)throw new Error("تم حفظ الإعدادات على هذا الجهاز، لكن يجب ربط الهاتف عبر زر «السماح بالإشعارات» لتفعيل وصول التذكيرات.");
     }else if(enabled){
-      throw new Error("اضغط «السماح بالإشعارات» لربط الهاتف أولًا.");
+      throw new Error("تم حفظ الإعدادات على هذا الجهاز، لكن يجب الضغط على «السماح بالإشعارات» لربط الهاتف أولًا.");
     }
-    $("reminderFeedback").textContent=enabled?"تم حفظ إعدادات التذكير على الخادم.":"تم حفظ الإعدادات وإيقاف التذكير.";
-  }catch(error){$("reminderFeedback").textContent=error.message||"تم حفظ الإعدادات محليًا، لكن تعذر تحديث الخادم.";}
+    showToast(enabled?"تم حفظ إعدادات التذكير بنجاح.":"تم حفظ الإعدادات وإيقاف التذكير.","success");
+  }catch(error){
+    showToast(error.message||"تم حفظ الإعدادات محليًا، لكن تعذر تحديث الخادم.","warning");
+  }
+  $("reminderFeedback").textContent="";
   updateReminderPermissionStatus();
 });
 async function syncReminderCompletion(){
