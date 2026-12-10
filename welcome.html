@@ -424,6 +424,121 @@
     }
   </style>
 
+
+  <style>
+    /* Onboarding redesign: card-based composition with a balanced mobile viewport. */
+    .app-shell{
+      background:linear-gradient(160deg,#fbfdff 0%,#f1f6ff 100%);
+    }
+    .slides{padding:12px 22px 8px}
+    .slide{gap:0}
+    .visual{
+      flex:0 0 clamp(205px,29vh,245px);
+      width:100%;height:auto;margin:0 0 18px;
+      border-radius:26px;
+      box-shadow:0 16px 34px #173c7a20,inset 0 1px #ffffff45;
+    }
+    .visual-art{width:190px;height:166px}
+    .visual-tag{right:15px;bottom:14px}
+    .copy{
+      padding:18px 15px 17px;
+      border:1px solid #e6edf8;
+      border-radius:22px;
+      background:linear-gradient(145deg,#fff,#f9fbff);
+      box-shadow:0 10px 28px #173c7a0d,inset 0 1px #fff;
+    }
+    .copy h1{font-size:clamp(21px,5.3vw,25px);margin:10px 0 7px}
+    .copy p{font-size:13px;line-height:1.9}
+    .slide[data-slide="0"] .copy:after{
+      content:"تسجيل يومي  •  حساب تلقائي  •  تقارير واضحة";
+      display:block;margin:15px auto 0;padding:10px 9px;
+      border:1px solid #e1ebfa;border-radius:13px;
+      background:linear-gradient(100deg,#f0f6ff,#f1fbf7);
+      color:#3b6498;font-size:10px;font-weight:800;
+    }
+    .benefit-list{margin:15px 0 0;gap:9px}
+    .benefit{border-radius:16px}
+    .spacer{display:none}
+    .navigation{
+      position:relative;inset:auto;margin:0;
+      padding:13px 22px max(14px,env(safe-area-inset-bottom));
+      border-radius:19px 19px 0 0;
+      background:#ffffffed;
+    }
+    .creator-hero{
+      flex:0 0 auto;width:100%;margin:0 0 17px;
+      padding:23px 18px 27px;border-radius:25px;
+    }
+    .creator-copy{
+      padding:17px 14px;border:1px solid #e6edf8;
+      border-radius:21px;background:#fff;
+      box-shadow:0 9px 25px #173c7a0b;
+    }
+    .creator-credit{margin:13px 0}
+    .actions{margin-top:13px}
+    @media(max-width:600px){
+      body{
+        height:100dvh;min-height:100dvh;padding:0;
+        align-items:stretch;justify-content:stretch;
+        background:radial-gradient(ellipse at 10% 0%,#fff 0,transparent 38%),linear-gradient(145deg,#eaf1ff,#f6f9ff);
+      }
+      .app-shell{
+        display:flex;flex-direction:column;width:100%;height:100dvh;
+        min-height:100dvh;border:0;border-radius:0;box-shadow:none;
+      }
+      .topbar{height:68px;flex:0 0 68px;padding:10px 20px}
+      .slides{
+        display:flex;flex:1 1 auto;flex-direction:column;
+        min-height:0;height:auto;overflow:hidden;
+        padding:10px 18px 8px;
+      }
+      .slide{
+        flex:1 1 auto;min-height:0;overflow-y:auto;
+        padding:0 0 10px;overscroll-behavior:contain;
+      }
+      .visual{
+        flex:0 0 clamp(190px,27dvh,225px);
+        width:100%;max-width:100%;margin:0 0 15px;
+        border-radius:24px;
+      }
+      .visual-art{width:180px;height:155px}
+      .copy{padding:15px 12px 14px;border-radius:19px}
+      .copy h1{font-size:21px;line-height:1.5}
+      .copy p{font-size:12px}
+      .slide[data-slide="0"] .copy:after{margin-top:12px;font-size:9px}
+      .benefit-list{margin-top:12px}
+      .benefit{min-height:59px;padding:10px 11px}
+      .navigation{
+        flex:0 0 auto;width:100%;margin:0;padding:11px 18px max(12px,env(safe-area-inset-bottom));
+        border-radius:17px 17px 0 0;
+      }
+      .nav-button{min-width:91px;min-height:40px}
+      .creator-hero{width:100%;margin:0 0 13px;padding:19px 16px 22px;border-radius:23px}
+      .profile-image{width:96px;height:96px}
+      .creator-name{font-size:21px}
+      .creator-copy{padding:14px 12px}
+      .creator-copy h1{font-size:19px;line-height:1.55}
+      .creator-copy p{font-size:11px}
+      .creator-credit{padding:10px;margin:11px 0;font-size:10px}
+      .actions{gap:8px;margin-top:10px}
+      .start-button,.download-button{min-height:47px}
+      .footer{margin-top:9px}
+    }
+    @media(max-height:680px) and (max-width:600px){
+      .visual{flex-basis:175px}
+      .visual-art{height:140px}
+      .copy{padding-top:11px;padding-bottom:11px}
+      .copy h1{margin:7px 0 4px;font-size:19px}
+      .benefit{min-height:53px}
+      .creator-hero{padding:13px 14px 16px}
+      .profile-image{width:78px;height:78px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .visual,.visual-art,.visual:before,.visual:after,.visual-art:after,
+      .creator-hero,.creator-hero:after{animation:none!important}
+    }
+  </style>
+
 </head>
 <body>
   <div class="app-shell">
