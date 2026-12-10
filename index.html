@@ -512,6 +512,7 @@
 
     <section id="history" class="page">
       <div class="section-heading"><h2>السجل والتقارير</h2></div>
+      <div id="printWorkerHeader" class="print-worker-header" aria-hidden="true"></div>
       <div class="panel">
         <label for="historyFilterMode">طريقة تحديد الفترة</label>
         <select id="historyFilterMode">
@@ -568,6 +569,14 @@
       <form id="settingsForm" class="panel settings-page-form">
         <div class="settings-page-intro">يمكنك تعديل ساعات العمل الأساسية ومعامل احتساب أجر الساعات الإضافية في أي وقت.</div>
         <div class="settings-page-fields">
+          <label class="setup-field-card">
+            <span class="setup-field-title">
+              <span class="setup-field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+              اسم العامل
+            </span>
+            <input id="workerName" type="text" maxlength="80" autocomplete="name" placeholder="اكتب اسم العامل">
+            <small class="field-help">سيظهر هذا الاسم أعلى السجل عند الطباعة أو حفظ التقرير بصيغة PDF.</small>
+          </label>
           <label class="setup-field-card">
             <span class="setup-field-title">العملة المستخدمة</span>
             <select id="currency" required>
