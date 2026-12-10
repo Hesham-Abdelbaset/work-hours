@@ -1,5 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap');
-:root{color-scheme:light;--navy:#12356c;--blue:#1768e8;--blue2:#2b83f5;--ink:#1d2d46;--muted:#71819a;--line:#e5ecf6;--paper:#fff;--bg:#f3f7fd;--green:#14966a;--shadow:0 18px 48px rgba(25,62,119,.08)
+:root{color-scheme:light;--navy:#12356c;--blue:#1768e8;--blue2:#2b83f5;--ink:#1d2d46;--muted:#71819a;--line:#e5ecf6;--paper:#fff;--bg:#f3f7fd;--green:#14966a;--shadow:0 18px 48px rgba(25,62,119,.08)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:radial-gradient(ellipse at 10% 0%,#e8f1ff 0,transparent 34%),var(--bg);color:var(--ink);font-family:'Cairo',Tahoma,Arial,sans-serif;font-size:15px;line-height:1.9}
