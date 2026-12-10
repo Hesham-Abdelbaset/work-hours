@@ -103,6 +103,22 @@ function populateCurrencyOptions(){
 }
 function timeToMinutes(v){if(!v || !/^\d{2}:\d{2}$/.test(v))return NaN;const [h,m]=v.split(":").map(Number);return h*60+m}
 function monthKey(date){return String(date).slice(0,7)}
+function normalizeRecordDate(value){
+  const raw=String(value??"").trim();
+  if(!raw)return "";
+  let match=raw.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);
+  let year,month,day;
+  if(match){
+    year=Number(match[1]);month=Number(match[2]);day=Number(match[3]);
+  }else{
+    match=raw.match(/^(\\d{1,2})[\\/.-](\\d{1,2})[\\/.-](\\d{4})$/);
+    if(!match)return "";
+    day=Number(match[1]);month=Number(match[2]);year=Number(match[3]);
+  }
+  const date=new Date(Date.UTC(year,month-1,day));
+  if(date.getUTCFullYear()!==year||date.getUTCMonth()!==month-1||date.getUTCDate()!==day)return "";
+  return `${year}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+}
 function daysInMonth(key){const [year,month]=key.split("-").map(Number);return new Date(year,month,0).getDate()}
 function monthLabel(key){const [year,month]=key.split("-").map(Number);return new Intl.DateTimeFormat("ar",{month:"long",year:"numeric"}).format(new Date(year,month-1,1))}
 
@@ -408,10 +424,13 @@ function monthRecords(){
   if($("historyFilterMode").value==="range"){
     const start=$("historyStartDate").value,end=$("historyEndDate").value;
     if(!start||!end||start>end)return [];
-    return records.filter(r=>r.date>=start&&r.date<=end);
+    return records.filter(r=>{
+      const recordDate=normalizeRecordDate(r.date);
+      return recordDate!==""&&recordDate>=start&&recordDate<=end;
+    });
   }
   const month=$("monthFilter").value;
-  return records.filter(r=>!month||r.date.startsWith(month));
+  return records.filter(r=>!month||normalizeRecordDate(r.date).startsWith(month));
 }
 function getMonthFinancials(key,list,override){
   const saved=override||settings.monthlyOvertimeSettlements[key]||{};
