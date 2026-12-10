@@ -367,13 +367,26 @@ function calculate(){
   const net=gross-breakM,normal=Math.round(Number(settings.normalHours)*60);
   const regular=Math.min(net,normal),overtime=Math.max(0,net-normal);
   const overtimeMultiplier=overtime<=0?0:(isEditingRecord&&Number(editingOriginalMultiplier)>=1?Number(editingOriginalMultiplier):(Number(settings.overtimeMultiplier)||1));
-  const regularPay=regular/60*rate,overtimePay=overtime/60*rate*overtimeMultiplier;
-  currentCalc={overtimeMultiplier,date:$("workDate").value,start:$("startTime").value,end:$("endTime").value,breakMinutes:breakM,rate,rateMode:"monthly",rateMonth:$("salaryMonth").value,monthlySalary:Number($("monthlySalary").value),notes:$("notes").value.trim(),netMinutes:net,regularMinutes:regular,overtimeMinutes:overtime,pay:regularPay+overtimePay,overtimePay};
+  const carryInput=$("carryOvertimeHours");
+  const carryRaw=carryInput?.value??"0";
+  const carryNumber=carryRaw===""?0:Number(carryRaw);
+  if(!Number.isFinite(carryNumber)||carryNumber<0){$("validation").textContent="أدخل عدد ساعات مرحّلة صحيحًا لا يقل عن صفر.";return null;}
+  const carryOvertimeMinutes=Math.round(carryNumber*60);
+  if(carryOvertimeMinutes>overtime){$("validation").textContent="الساعات المرحّلة لا يمكن أن تتجاوز ساعات الأوفر تايم لهذا اليوم.";return null;}
+  const payableOvertimeMinutes=overtime-carryOvertimeMinutes;
+  const regularPay=regular/60*rate,overtimePay=payableOvertimeMinutes/60*rate*overtimeMultiplier;
+  currentCalc={overtimeMultiplier,date:$("workDate").value,start:$("startTime").value,end:$("endTime").value,breakMinutes:breakM,rate,rateMode:"monthly",rateMonth:$("salaryMonth").value,monthlySalary:Number($("monthlySalary").value),notes:$("notes").value.trim(),netMinutes:net,regularMinutes:regular,overtimeMinutes:overtime,carryOvertimeMinutes,payableOvertimeMinutes,pay:regularPay+overtimePay,overtimePay};
   $("netHours").textContent=minutesToTime(net);$("dailyPay").textContent=moneyAmount(currentCalc.pay);
   $("regularHours").textContent=minutesToTime(regular);$("overtimeHours").textContent=minutesToTime(overtime);$("overtimePay").textContent=moneyAmount(overtimePay);
+  $("carryOvertimeDisplay").textContent=minutesToTime(carryOvertimeMinutes);
+  $("payableOvertimeDisplay").textContent=minutesToTime(payableOvertimeMinutes);
   $("result").classList.remove("hidden");return currentCalc;
 }
 $("calculateBtn").addEventListener("click",()=>{if(calculate()) $("result").scrollIntoView({behavior:"smooth",block:"center"});});
+$("carryOvertimeHours").addEventListener("input",()=>{
+  if($("result").classList.contains("hidden"))return;
+  calculate();
+});
 $("workForm").addEventListener("submit",e=>{
   e.preventDefault();if(!requireWriteAccess())return;
   const existingId=$("recordId").value;
@@ -400,6 +413,7 @@ if (historyBtn) {
 });
 function resetForm(){
   isEditingRecord=false;editingOriginalRate=null;editingOriginalMultiplier=null;$("recordId").value="";$("notes").value="";$("workDate").value=todayISO();updateWorkDateDisplay();
+  $("carryOvertimeHours").value="0";
   $("result").classList.add("hidden");$("saveBtn").textContent="حفظ سجل اليوم";
   $("monthlySalary").dataset.dirty="";syncSalaryMonthToWorkDate();currentCalc=null;
 }
@@ -432,62 +446,6 @@ function monthRecords(){
   const month=$("monthFilter").value;
   return records.filter(r=>!month||normalizeRecordDate(r.date).startsWith(month));
 }
-function getMonthFinancials(key,list,override){
-  const saved=override||settings.monthlyOvertimeSettlements[key]||{};
-  const basePay=list.reduce((sum,r)=>sum+Number(r.pay||0),0);
-  const baseOvertimeMinutes=list.reduce((sum,r)=>sum+Number(r.overtimeMinutes||0),0);
-  const baseOvertimePay=list.reduce((sum,r)=>sum+Number(r.overtimePay||0),0);
-  const carryInMinutes=Math.round(Math.max(0,Number(saved.carryInHours)||0)*60);
-  const carryOutMinutes=Math.round(Math.max(0,Number(saved.carryOutHours)||0)*60);
-  const previousDate=new Date(Number(key.slice(0,4)),Number(key.slice(5,7))-2,1);
-  const previousKey=`${previousDate.getFullYear()}-${String(previousDate.getMonth()+1).padStart(2,"0")}`;
-  const previousSettlement=settings.monthlyOvertimeSettlements[previousKey]||{};
-  const previousCarryHours=Number(previousSettlement.carryOutHours)||0;
-  let carryInValue=Number(saved.carryInValue);
-  if(!Number.isFinite(carryInValue)||carryInValue<0){
-    if(Math.abs(previousCarryHours-(carryInMinutes/60))<0.0001&&Number.isFinite(Number(previousSettlement.carryOutValue))){
-      carryInValue=Number(previousSettlement.carryOutValue);
-    }else if(Math.abs(previousCarryHours-(carryInMinutes/60))<0.0001&&carryInMinutes>0){
-      const previousRecords=records.filter(r=>String(r.date||"").startsWith(previousKey));
-      const previousOvertimeMinutes=previousRecords.reduce((sum,r)=>sum+Number(r.overtimeMinutes||0),0);
-      const previousOvertimePay=previousRecords.reduce((sum,r)=>sum+Number(r.overtimePay||0),0);
-      carryInValue=previousOvertimeMinutes>0
-        ? (carryInMinutes/60)*(previousOvertimePay/(previousOvertimeMinutes/60))
-        : 0;
-    }else{
-      carryInValue=0;
-    }
-  }
-  const availableMinutes=baseOvertimeMinutes+carryInMinutes;
-  const valid=carryOutMinutes<=availableMinutes;
-  const appliedCarryOut=Math.min(carryOutMinutes,availableMinutes);
-  const payableMinutes=Math.max(0,availableMinutes-appliedCarryOut);
-  const totalAvailableValue=baseOvertimePay+carryInValue;
-  const overtimeValuePerHour=availableMinutes>0?totalAvailableValue/(availableMinutes/60):0;
-  const carryOutValue=availableMinutes>0?(appliedCarryOut/availableMinutes)*totalAvailableValue:0;
-  const adjustedPay=basePay+carryInValue-carryOutValue;
-  return {basePay,baseOvertimeMinutes,baseOvertimePay,carryInMinutes,carryInValue,carryOutMinutes,carryOutValue,availableMinutes,payableMinutes,overtimeValuePerHour,adjustedPay,valid};
-}
-function renderSettlementPreview(){
-  const list=monthRecords();
-  if($("historyFilterMode").value==="range"){
-    $("totalPay").textContent=moneyAmount(list.reduce((sum,r)=>sum+Number(r.pay||0),0));
-    return;
-  }
-  const key=$("monthFilter").value;
-  if(!key){
-    $("totalPay").textContent=moneyAmount(list.reduce((sum,r)=>sum+Number(r.pay||0),0));
-    return;
-  }
-  const summary=getMonthFinancials(key,list,{carryInHours:$("carryInHours").value,carryOutHours:$("carryOutHours").value});
-  $("earnedOvertime").textContent=minutesToTime(summary.baseOvertimeMinutes);
-  $("availableOvertime").textContent=minutesToTime(summary.availableMinutes);
-  $("payableOvertime").textContent=minutesToTime(summary.payableMinutes);
-  $("settlementRate").textContent=money(summary.overtimeValuePerHour);
-  $("settlementError").textContent=summary.valid?"":"ساعات الترحيل للقادم لا يمكن أن تتجاوز إجمالي الأوفر تايم المتاح.";
-  $("settlementError").classList.toggle("hidden",summary.valid);
-  $("totalPay").textContent=moneyAmount(summary.adjustedPay);
-}
 function renderHistory(){
   const isRange=$("historyFilterMode").value==="range";
   const key=$("monthFilter").value,list=monthRecords(),mins=list.reduce((s,r)=>s+r.netMinutes,0);
@@ -513,42 +471,13 @@ function renderHistory(){
     const note=r.notes?'<div class="record-meta">'+escapeHtml(r.notes)+'</div>':'';
     const weekday=new Intl.DateTimeFormat("ar",{weekday:"long"}).format(new Date(r.date+"T12:00:00"));
     const multiplier=recordOvertimeMultiplier(r);
-    return '<article class="record"><div><div class="record-date">'+weekday+' · '+escapeHtml(r.date)+'</div><div class="record-meta">'+escapeHtml(r.start)+' – '+escapeHtml(r.end)+' · صافي '+minutesToTime(r.netMinutes)+' · استراحة '+(Number(r.breakMinutes)||0)+' د · سعر الساعة '+money(r.rate)+'</div><div class="record-meta">سعر أجر الساعة الإضافية: <strong>'+escapeHtml(overtimeMultiplierLabel(multiplier))+'</strong></div>'+note+'</div><div class="record-pay">'+money(r.pay)+'</div><div class="record-actions"><button class="small-btn" data-edit="'+escapeHtml(r.id)+'">تعديل</button><button class="small-btn" data-edit-multiplier="'+escapeHtml(r.id)+'">تعديل السعر</button><button class="small-btn delete" data-delete="'+escapeHtml(r.id)+'">حذف</button></div></article>';
+    const carried=Number(r.carryOvertimeMinutes)||0;
+    const carryNote=carried>0?'<div class="record-meta">ساعات مرحّلة: <strong>'+minutesToTime(carried)+'</strong></div>':'';
+    return '<article class="record"><div><div class="record-date">'+weekday+' · '+escapeHtml(r.date)+'</div><div class="record-meta">'+escapeHtml(r.start)+' – '+escapeHtml(r.end)+' · صافي '+minutesToTime(r.netMinutes)+' · استراحة '+(Number(r.breakMinutes)||0)+' د · سعر الساعة '+money(r.rate)+'</div><div class="record-meta">سعر أجر الساعة الإضافية: <strong>'+escapeHtml(overtimeMultiplierLabel(multiplier))+'</strong></div>'+carryNote+note+'</div><div class="record-pay">'+money(r.pay)+'</div><div class="record-actions"><button class="small-btn" data-edit="'+escapeHtml(r.id)+'">تعديل</button><button class="small-btn" data-edit-multiplier="'+escapeHtml(r.id)+'">تعديل السعر</button><button class="small-btn delete" data-delete="'+escapeHtml(r.id)+'">حذف</button></div></article>';
   }).join("");
   $("emptyState").style.display=list.length?"none":"block";
   renderSettlementPreview();
 }
-$("carryInHours").addEventListener("input",renderSettlementPreview);
-$("carryOutHours").addEventListener("input",renderSettlementPreview);
-$("saveSettlement").addEventListener("click",()=>{
-  if(!requireWriteAccess())return;
-  const key=$("monthFilter").value;
-  if(!key)return;
-  const settlement={carryInHours:Number($("carryInHours").value||0),carryOutHours:Number($("carryOutHours").value||0)};
-  if(!Number.isFinite(settlement.carryInHours)||!Number.isFinite(settlement.carryOutHours)||settlement.carryInHours<0||settlement.carryOutHours<0){
-    $("settlementError").textContent="";
-    $("settlementError").classList.add("hidden");
-    showToast("أدخل عدد ساعات صحيحًا لا يقل عن صفر.","error");
-    return;
-  }
-  const summary=getMonthFinancials(key,monthRecords(),settlement);
-  if(!summary.valid){
-    $("settlementError").textContent="";
-    $("settlementError").classList.add("hidden");
-    showToast("ساعات الترحيل للقادم لا يمكن أن تتجاوز إجمالي الأوفر تايم المتاح.","error");
-    return;
-  }
-  settlement.carryInValue=summary.carryInValue;
-  settlement.carryOutValue=summary.carryOutValue;
-  settings.monthlyOvertimeSettlements[key]=settlement;
-  saveSettings();
-  renderHistory();
-  renderMiniSummary();
-  $("settlementSaved").textContent="";
-  $("settlementError").textContent="";
-  $("settlementError").classList.add("hidden");
-  showToast("تم حفظ تسوية هذا الشهر.","success");
-});
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 $("recordsList").addEventListener("click",e=>{
   const edit=e.target.dataset.edit,editMultiplier=e.target.dataset.editMultiplier,del=e.target.dataset.delete;
@@ -562,8 +491,9 @@ $("recordsList").addEventListener("click",e=>{
     const multiplier=Number(entered);
     if(!Number.isFinite(multiplier)||multiplier<1||multiplier>5){showToast("أدخل معاملًا صحيحًا من 1 إلى 5.");return;}
     const regularPay=(Number(r.regularMinutes)||0)/60*Number(r.rate||0);
-    const overtimePay=(Number(r.overtimeMinutes)||0)/60*Number(r.rate||0)*multiplier;
-    r.overtimeMultiplier=multiplier;r.overtimePay=overtimePay;r.pay=regularPay+overtimePay;
+    const payableMinutes=Math.max(0,(Number(r.overtimeMinutes)||0)-(Number(r.carryOvertimeMinutes)||0));
+    const overtimePay=payableMinutes/60*Number(r.rate||0)*multiplier;
+    r.overtimeMultiplier=multiplier;r.payableOvertimeMinutes=payableMinutes;r.overtimePay=overtimePay;r.pay=regularPay+overtimePay;
     persist();renderHistory();renderMiniSummary();
     return;
   }
@@ -577,7 +507,9 @@ $("recordsList").addEventListener("click",e=>{
     if(!$("salaryMonth").querySelector(`option[value="${recordMonth}"]`))populateSalaryMonths(recordMonth);
     $("salaryMonth").value=recordMonth;$("monthlySalary").dataset.dirty="";$("monthlySalary").value=settings.monthlyRates[recordMonth]?.salary ?? "";
     updateSalaryMonthInfo();
-    $("notes").value=r.notes||"";$("saveBtn").textContent="حفظ التعديلات";calculate();
+    $("notes").value=r.notes||"";
+    $("carryOvertimeHours").value=((Number(r.carryOvertimeMinutes)||0)/60).toString();
+    $("saveBtn").textContent="حفظ التعديلات";calculate();
     window.scrollTo({top:0,behavior:"smooth"});
   }
   if(del&&!requireWriteAccess())return;
@@ -588,9 +520,8 @@ $("historyFilterMode").addEventListener("change",renderHistory);
 $("historyStartDate").addEventListener("change",renderHistory);
 $("historyEndDate").addEventListener("change",renderHistory);
 function renderMiniSummary(){
-  const month=todayISO().slice(0,7),list=records.filter(r=>r.date.startsWith(month));
-  const financials=getMonthFinancials(month,list);
-  $("monthDays").textContent=list.length;$("monthHours").textContent=minutesToTime(list.reduce((s,r)=>s+r.netMinutes,0));$("monthPay").textContent=moneyAmount(financials.adjustedPay);
+  const month=todayISO().slice(0,7),list=records.filter(r=>normalizeRecordDate(r.date).startsWith(month));
+  $("monthDays").textContent=list.length;$("monthHours").textContent=minutesToTime(list.reduce((s,r)=>s+r.netMinutes,0));$("monthPay").textContent=moneyAmount(list.reduce((sum,r)=>sum+Number(r.pay||0),0));
 }
 function download(name,content,type){
   const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");
@@ -598,11 +529,7 @@ function download(name,content,type){
 }
 $("exportCsv").addEventListener("click",()=>{
   const selectedRecords=monthRecords();
-  const rows=[["العملة",settings.currency||"AED"],["التاريخ","الحضور","الانصراف","الاستراحة بالدقائق","ساعات العمل بالدقائق","الساعات العادية بالدقائق","الإضافي بالدقائق","سعر أجر الساعة الإضافية","أجر الساعات الإضافية","سعر الساعة","الأجر اليومي","ملاحظات"],...selectedRecords.map(r=>[r.date,r.start,r.end,r.breakMinutes,r.netMinutes,r.regularMinutes,r.overtimeMinutes,recordOvertimeMultiplier(r),r.overtimePay,r.rate,r.pay,r.notes||""])];
-  if($("historyFilterMode").value!=="range"){
-    const summary=getMonthFinancials($("monthFilter").value,selectedRecords);
-    rows.push([],["ملخص تسوية الأوفر تايم","ساعات"],["أوفر تايم الشهر",minutesToTime(summary.baseOvertimeMinutes)],["مرحل من الشهر السابق",minutesToTime(summary.carryInMinutes)],["إجمالي المتاح",minutesToTime(summary.availableMinutes)],["مرحل إلى الشهر القادم",minutesToTime(summary.carryOutMinutes)],["المستحق للصرف",minutesToTime(summary.payableMinutes)],["متوسط قيمة ساعة الأوفر تايم",money(summary.overtimeValuePerHour)],["إجمالي الأجر بعد التسوية",money(summary.adjustedPay)]);
-  }
+  const rows=[["العملة",settings.currency||"AED"],["التاريخ","الحضور","الانصراف","الاستراحة بالدقائق","ساعات العمل بالدقائق","الساعات العادية بالدقائق","إجمالي الإضافي بالدقائق","الساعات المرحّلة بالدقائق","الإضافي المستحق للصرف بالدقائق","سعر أجر الساعة الإضافية","أجر الإضافي المصروف","سعر الساعة","الأجر اليومي","ملاحظات"],...selectedRecords.map(r=>[r.date,r.start,r.end,r.breakMinutes,r.netMinutes,r.regularMinutes,r.overtimeMinutes,Number(r.carryOvertimeMinutes)||0,Math.max(0,(Number(r.overtimeMinutes)||0)-(Number(r.carryOvertimeMinutes)||0)),recordOvertimeMultiplier(r),r.overtimePay,r.rate,r.pay,r.notes||""])];
   const csv="\uFEFF"+rows.map(row=>row.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n");
   download("work-hours-report.csv",csv,"text/csv;charset=utf-8");
 });
