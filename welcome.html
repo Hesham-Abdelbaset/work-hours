@@ -260,6 +260,170 @@
 
   </style>
 
+
+  <style>
+    /* Unified premium onboarding visual system */
+    :root{
+      --blue:#2563eb;
+      --navy:#173c7a;
+      --ink:#18345f;
+      --muted:#74839b;
+      --green:#16a779;
+      --surface:#ffffff;
+      --line:#e5edf8;
+    }
+    body{
+      background:
+        radial-gradient(ellipse at 12% 12%,#ffffff 0,transparent 34%),
+        radial-gradient(ellipse at 90% 88%,#c9dcff 0,transparent 38%),
+        linear-gradient(145deg,#edf3ff 0%,#e4edfc 48%,#f5f8ff 100%);
+    }
+    .app-shell{
+      background:linear-gradient(160deg,#fbfdff 0%,#f4f7fd 100%);
+      border:1px solid #ffffff;
+      box-shadow:0 28px 85px #183c741f,0 5px 18px #183c740b;
+    }
+    .topbar{height:76px;padding-inline:24px}
+    .brand{letter-spacing:-.2px}
+    .brand-mark{
+      border:1px solid #ffffff55;
+      box-shadow:0 8px 20px #1749a533,inset 0 1px #ffffff55;
+    }
+    .skip-button{
+      border:1px solid #dce8fa;
+      background:#ffffffc9;
+      box-shadow:0 3px 10px #214b8208;
+    }
+    .slides{padding-inline:24px}
+    .visual{
+      border-radius:0 0 38px 38px;
+      box-shadow:inset 0 -1px #ffffff30,0 14px 30px #173c7a12;
+    }
+    .visual:before{
+      border-color:#ffffff38;
+      box-shadow:0 0 0 16px #ffffff0b,0 0 0 34px #ffffff08,0 0 0 54px #ffffff05;
+    }
+    .visual-art{
+      width:196px;height:176px;
+      filter:drop-shadow(0 18px 25px #071e4b55);
+    }
+    .visual-art:before{
+      content:"";
+      position:absolute;
+      width:154px;height:154px;
+      border:1px solid #ffffff55;
+      border-radius:34px;
+      background:linear-gradient(145deg,#ffffff30,#ffffff08);
+      box-shadow:inset 0 1px #ffffff55,0 16px 35px #061b4525;
+      transform:rotate(-8deg);
+      backdrop-filter:blur(8px);
+    }
+    .visual-art svg{position:relative;z-index:1}
+    .visual-tag{
+      right:24px;bottom:19px;
+      padding:7px 13px;
+      border:1px solid #ffffff4d;
+      background:#ffffff20;
+      letter-spacing:.1px;
+    }
+    .copy{padding-inline:7px}
+    .eyebrow{
+      padding:6px 13px;
+      border:1px solid #dce9fc;
+      background:linear-gradient(135deg,#edf4ff,#f7fbff);
+      box-shadow:0 4px 12px #2459a00b;
+    }
+    .copy h1,.creator-copy h1{
+      color:#173b78;
+      letter-spacing:-.45px;
+      text-wrap:balance;
+    }
+    .copy p,.creator-copy p{color:#71819b}
+    .benefit-list{gap:10px;margin-top:21px}
+    .benefit{
+      min-height:66px;
+      padding:12px 14px;
+      border:1px solid #e6edf7;
+      border-radius:17px;
+      background:linear-gradient(135deg,#ffffff,#fafdff);
+      box-shadow:0 7px 20px #173c7a0a;
+    }
+    .benefit-icon{
+      width:38px;height:38px;flex-basis:38px;
+      border:1px solid #dce9fc;
+      background:linear-gradient(145deg,#edf4ff,#e5efff);
+      box-shadow:inset 0 1px #fff;
+    }
+    .benefit strong{font-size:12px;color:#24436d}
+    .benefit small{font-size:10px;color:#8492a8}
+    .navigation{
+      gap:14px;
+      padding-inline:24px;
+      background:#ffffffed;
+      border-top:1px solid #e9eff8;
+      box-shadow:0 -8px 24px #173c7a07;
+    }
+    .progress{gap:7px}
+    .progress-dot{
+      width:7px;height:7px;
+      background:#d7e1f0;
+    }
+    .progress-dot.active{
+      width:27px;
+      background:linear-gradient(90deg,#16a779,#2873f0);
+      box-shadow:0 3px 10px #2563eb30;
+    }
+    .nav-button{
+      min-width:108px;
+      border-radius:13px;
+      background:linear-gradient(135deg,#2d75ef,#194ca8);
+      box-shadow:0 6px 15px #2563eb25;
+    }
+    .nav-button.back{
+      background:#edf3ff;
+      border:1px solid #dce8fa;
+      box-shadow:none;
+    }
+    .creator-hero{
+      border-radius:0 0 38px 38px;
+      box-shadow:0 14px 30px #173c7a12;
+    }
+    .profile-image{
+      width:116px;height:116px;
+      border:4px solid #ffffff;
+      box-shadow:0 12px 30px #061b4545,0 0 0 9px #ffffff18;
+    }
+    .creator-credit{
+      border-color:#dce8fa;
+      background:linear-gradient(135deg,#f2f7ff,#eaf2ff);
+      box-shadow:0 5px 16px #2459a00a;
+    }
+    .start-button{
+      min-height:54px;
+      border:1px solid #ffffff30;
+      background:linear-gradient(110deg,#2876f2,#1d55bc 58%,#17449a);
+      box-shadow:0 10px 22px #2563eb35,inset 0 1px #ffffff35;
+    }
+    .download-button{
+      min-height:50px;
+      border-color:#d6e3f6;
+      background:linear-gradient(135deg,#fff,#f7faff);
+      box-shadow:0 5px 14px #173c7a09;
+    }
+    .footer{color:#91a0b5}
+    @media(max-width:520px){
+      .topbar{padding-inline:22px}
+      .slides{padding-inline:21px}
+      .navigation{padding-inline:21px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .app-shell,.visual,.visual:before,.visual:after,.visual-art,.visual-art:before,
+      .visual-art:after,.creator-hero,.creator-hero:after,.start-button:after{
+        animation:none!important;
+      }
+    }
+  </style>
+
 </head>
 <body>
   <div class="app-shell">
