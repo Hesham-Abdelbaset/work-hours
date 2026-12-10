@@ -82,7 +82,9 @@ input[type=time],input[type=date],input[type=month]{direction:ltr;text-align:rig
   body{background:white}.hero,.tabs,.action-row,.print-btn,.record-actions,footer{display:none!important}
   .container{margin:0;padding:0}.page{display:none!important}#history{display:block!important}
   .panel,.record{box-shadow:none;break-inside:avoid}
+  #history .print-worker-header{display:block!important;margin:0 0 18px;padding:0 0 12px;border-bottom:1px solid #bbb;color:#111;font-size:16px;font-weight:700;text-align:right}
 }
+.print-worker-header{display:none}
 #netHours{color:#2782f4}
   .label-with-icon.center{
   justify-content: center !important;
