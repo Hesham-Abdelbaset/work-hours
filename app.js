@@ -283,8 +283,13 @@ async function syncReminderCompletion(){
     await reminderApi(completed?"complete":"incomplete",{date},token);
   }catch(error){console.warn("Could not sync today's reminder completion:",error);}
 }
+let reminderTimezoneLastSynced="";
+let reminderTimezoneSyncInProgress=false;
 async function initializeReminderPush(){
-  if(!("Notification" in window)||Notification.permission!=="granted")return;
+  if(!("Notification" in window)||Notification.permission!=="granted"||reminderTimezoneSyncInProgress)return;
+  const currentTimezone=reminderTimezone();
+  if(reminderTimezoneLastSynced===currentTimezone)return;
+  reminderTimezoneSyncInProgress=true;
   try{
     const registration=await getPushRegistration();
     const subscription=await registration.pushManager.getSubscription();
@@ -296,11 +301,17 @@ async function initializeReminderPush(){
       }else{
         await syncPushSubscription(subscription);
       }
+      reminderTimezoneLastSynced=currentTimezone;
     }
-  }catch(error){console.warn("Reminder push initialization:",error);}
+  }catch(error){console.warn("Reminder timezone sync:",error);}
+  finally{reminderTimezoneSyncInProgress=false;}
   updateReminderPermissionStatus();
 }
 if("Notification" in window)initializeReminderPush();
+window.addEventListener("focus",initializeReminderPush);
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible")initializeReminderPush();
+});
 
 function showTab(tab){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===tab));if(tab==="history")renderHistory();if(tab==="settings")fillSettings()}
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",event=>{if(event.data?.type==="OPEN_WORK_HOURS_HOME")showTab("home");});
