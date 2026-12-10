@@ -106,12 +106,12 @@ function monthKey(date){return String(date).slice(0,7)}
 function normalizeRecordDate(value){
   const raw=String(value??"").trim();
   if(!raw)return "";
-  let match=raw.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);
+  let match=raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
   let year,month,day;
   if(match){
     year=Number(match[1]);month=Number(match[2]);day=Number(match[3]);
   }else{
-    match=raw.match(/^(\\d{1,2})[\\/.-](\\d{1,2})[\\/.-](\\d{4})$/);
+    match=raw.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
     if(!match)return "";
     day=Number(match[1]);month=Number(match[2]);year=Number(match[3]);
   }
