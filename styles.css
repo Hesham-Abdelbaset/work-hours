@@ -1036,3 +1036,12 @@ input[type="date"]::-webkit-clear-button{
   .hero h1{font-size:18px}
   .hero p{font-size:11px}
 }
+
+
+/* Public information links in the app footer. */
+.app-legal-footer{max-width:760px;margin:28px auto 0;padding:20px 14px 30px;text-align:center;color:var(--muted);font-size:11px}
+.app-legal-footer .footer-links{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 17px;margin:0 0 10px;padding:0}
+.app-legal-footer .footer-links a{color:#526b8d;text-decoration:none;font-size:11px;font-weight:800}
+.app-legal-footer .footer-links a:hover{color:var(--blue);text-decoration:underline}
+.app-legal-footer p{margin:0;color:var(--muted);font-size:11px}
+@media(max-width:520px){.app-legal-footer{padding:18px 8px 26px}.app-legal-footer .footer-links{gap:9px 13px}}
