@@ -1059,3 +1059,9 @@ input[type="date"]::-webkit-clear-button{
 .daily-settlement-preview span{font-size:11px;color:var(--muted)}
 .daily-settlement-preview b{font-size:17px;color:var(--green)}
 @media(max-width:360px){.daily-settlement-preview{grid-template-columns:1fr}}
+
+
+/* Clear number selection and optional daily notes. */
+.daily-overtime-settlement select{width:100%;min-height:46px;background-color:#fff}
+.notes-field textarea{width:100%;min-height:76px;resize:vertical;padding:11px 13px;border:1px solid var(--line);border-radius:11px;background:#fbfcff;color:var(--ink);font:inherit;line-height:1.7}
+.notes-field textarea:focus{outline:2px solid #1264e833;border-color:var(--blue)}
