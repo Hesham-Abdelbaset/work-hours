@@ -448,25 +448,15 @@ function monthRecords(){
 }
 function renderHistory(){
   const isRange=$("historyFilterMode").value==="range";
-  const key=$("monthFilter").value,list=monthRecords(),mins=list.reduce((s,r)=>s+r.netMinutes,0);
+  const list=monthRecords(),mins=list.reduce((s,r)=>s+r.netMinutes,0);
   $("monthFilterGroup").classList.toggle("hidden",isRange);
   $("dateRangeFilter").classList.toggle("hidden",!isRange);
   $("historyFilterError").textContent=isRange&&$("historyStartDate").value&&$("historyEndDate").value&&$("historyStartDate").value>$("historyEndDate").value
     ?"تاريخ البداية يجب أن يكون قبل تاريخ النهاية أو مساويًا له.":"";
   $("historyFilterError").classList.toggle("hidden",!$("historyFilterError").textContent);
-  if(!isRange){
-    const settlement=settings.monthlyOvertimeSettlements[key]||{carryInHours:0,carryOutHours:0};
-    $("carryInHours").value=settlement.carryInHours??0;
-    $("carryOutHours").value=settlement.carryOutHours??0;
-  }
-  // Keep the settlement panel visible in every entry path.
-  // Range reports do not support monthly settlement, so show an explanation
-  // and hide only the month-specific controls.
-  $("settlementRangeNotice").classList.toggle("hidden",!isRange);
-  $("settlementControls").classList.toggle("hidden",isRange);
-  $("settlementError").classList.add("hidden");
   $("emptyState").textContent=isRange?"لا توجد سجلات ضمن الفترة المحددة.":"لا توجد سجلات لهذا الشهر بعد.";
   $("totalHours").textContent=minutesToTime(mins);$("totalDays").textContent=list.length;$("recordsCount").textContent=list.length+" سجل";
+  $("totalPay").textContent=moneyAmount(list.reduce((sum,r)=>sum+Number(r.pay||0),0));
   $("recordsList").innerHTML=list.map(r=>{
     const note=r.notes?'<div class="record-meta">'+escapeHtml(r.notes)+'</div>':'';
     const weekday=new Intl.DateTimeFormat("ar",{weekday:"long"}).format(new Date(r.date+"T12:00:00"));
@@ -476,7 +466,6 @@ function renderHistory(){
     return '<article class="record"><div><div class="record-date">'+weekday+' · '+escapeHtml(r.date)+'</div><div class="record-meta">'+escapeHtml(r.start)+' – '+escapeHtml(r.end)+' · صافي '+minutesToTime(r.netMinutes)+' · استراحة '+(Number(r.breakMinutes)||0)+' د · سعر الساعة '+money(r.rate)+'</div><div class="record-meta">سعر أجر الساعة الإضافية: <strong>'+escapeHtml(overtimeMultiplierLabel(multiplier))+'</strong></div>'+carryNote+note+'</div><div class="record-pay">'+money(r.pay)+'</div><div class="record-actions"><button class="small-btn" data-edit="'+escapeHtml(r.id)+'">تعديل</button><button class="small-btn" data-edit-multiplier="'+escapeHtml(r.id)+'">تعديل السعر</button><button class="small-btn delete" data-delete="'+escapeHtml(r.id)+'">حذف</button></div></article>';
   }).join("");
   $("emptyState").style.display=list.length?"none":"block";
-  renderSettlementPreview();
 }
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 $("recordsList").addEventListener("click",e=>{
