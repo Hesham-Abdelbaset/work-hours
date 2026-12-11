@@ -363,7 +363,21 @@
 <body>
   <header class="hero">
     <div class="hero-top">
-      <div class="brand-icon">◷</div>
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 64 64" role="img" focusable="false">
+          <defs>
+            <linearGradient id="brandClock" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#cfe5ff"/></linearGradient>
+            <linearGradient id="brandGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe99a"/><stop offset="1" stop-color="#ffbd32"/></linearGradient>
+          </defs>
+          <circle cx="29" cy="30" r="22" fill="url(#brandClock)" stroke="#d9eaff" stroke-width="2"/>
+          <circle cx="29" cy="30" r="17" fill="none" stroke="#2b70c8" stroke-width="2" opacity=".28"/>
+          <path d="M29 17v13l9 6" fill="none" stroke="#1454a4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="29" cy="30" r="2.8" fill="#f3b72d"/>
+          <path d="M42 39h13v16H39V42" fill="#fff" stroke="#f4c34e" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M42 36v6m13-6v6M43 47h8m-8 4h5" fill="none" stroke="#2469bd" stroke-width="2.3" stroke-linecap="round"/>
+          <path d="m43 50 3 3 6-7" fill="none" stroke="#20a875" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
       <div>
         <h1>حساب ساعات العمل</h1>
         <p>سجّل ساعاتك واحسب أجرك بسهولة</p>
