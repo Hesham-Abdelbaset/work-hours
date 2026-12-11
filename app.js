@@ -423,7 +423,7 @@ function updateWorkDateDisplay(){
 $("workDate").addEventListener("change",()=>{updateWorkDateDisplay();if(!isEditingRecord)syncSalaryMonthToWorkDate();});
 $("workDate").value=todayISO();
 updateWorkDateDisplay();
-$("monthFilter").value=workCycleKey(todayISO());
+$("monthFilter").value=monthKey(todayISO());
 $("historyStartDate").value=todayISO().slice(0,8)+"01";
 $("historyEndDate").value=todayISO();
 populateSalaryMonths(monthKey(todayISO()));
@@ -542,7 +542,7 @@ function monthRecords(){
     });
   }
   const month=$("monthFilter").value;
-  return records.filter(r=>!month||workCycleKey(r.date)===month);
+  return records.filter(r=>!month||monthKey(normalizeRecordDate(r.date))===month);
 }
 function renderHistory(){
   const isRange=$("historyFilterMode").value==="range";
