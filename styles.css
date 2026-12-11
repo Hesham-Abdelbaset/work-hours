@@ -1716,3 +1716,16 @@ input[type="date"]::-webkit-clear-button{
 :root[data-app-theme="premium"] #history .summary-grid .summary-item-icon{
   filter:brightness(1.18) saturate(.9) drop-shadow(0 3px 6px rgba(0,0,0,.18));
 }
+
+
+/* Keep the day-record print action beside its heading. */
+#history .history-heading-actions{display:flex;align-items:center;gap:10px}
+#history .history-heading-actions>span{color:var(--muted);font-size:12px}
+#history .history-print-btn{width:auto;min-height:36px;margin:0;padding:6px 11px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;font-size:12px;white-space:nowrap}
+#history .history-print-btn svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#history .report-action-row{grid-template-columns:minmax(0,1fr)}
+@media(max-width:430px){
+  #history .history-heading{gap:8px}
+  #history .history-heading-actions{gap:7px}
+  #history .history-print-btn{min-height:34px;padding:5px 9px;font-size:11px}
+}
