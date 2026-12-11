@@ -1737,3 +1737,9 @@ input[type="date"]::-webkit-clear-button{
 :root[data-app-theme="premium"] #settings .setup-field-card:has(#overtimeMultiplier) .setup-field-title{
   color:#f0f6fb!important;
 }
+
+
+/* Premium theme: keep the currency setting title equally legible. */
+:root[data-app-theme="premium"] #settings .setup-field-card:has(#currency) .setup-field-title{
+  color:#f0f6fb!important;
+}
