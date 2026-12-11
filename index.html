@@ -335,13 +335,16 @@
     .carry-settlement-panel[open]>.carry-settlement-toggle .carry-settlement-chevron{transform:rotate(180deg)}
     .carry-settlement-content{padding:0 16px 16px;border-top:1px solid #e8eef8}
     .carry-cycle-caption{margin:10px 0 5px;color:#64748b;font-size:12px;line-height:1.8}
-    .carry-table-wrap{width:100%;overflow-x:auto;margin-top:10px}
-    .carry-settlement-table{width:100%;border-collapse:collapse;min-width:330px;font-size:12px;text-align:center}
-    .carry-settlement-table th,.carry-settlement-table td{padding:11px 8px;border-bottom:1px solid #e8eef7}
-    .carry-settlement-table thead th{background:#eef5ff;color:#244d86;font-weight:800}
+    .carry-table-wrap{width:100%;overflow-x:auto;margin-top:12px;border:1px solid #cbd9eb;border-radius:14px;background:#fff;box-shadow:0 3px 12px rgba(35,73,125,.06)}
+    .carry-settlement-table{width:100%;min-width:0;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:12px;text-align:center;overflow:hidden}
+    .carry-settlement-table th,.carry-settlement-table td{padding:12px 6px;border-bottom:1px solid #e1e9f3;overflow-wrap:anywhere}
+    .carry-settlement-table thead th{background:#e8f1ff;color:#1f477d;font-weight:900;border-bottom:2px solid #cbdcf3}
     .carry-settlement-table tbody th{text-align:right;color:#334155}
-    .carry-settlement-table .carry-subtotal{background:#f7faff;font-weight:800}
-    .carry-settlement-table .carry-grand-total{background:#eaf7f1;color:#126b49;font-weight:900}
+    .carry-settlement-table .carry-subtotal{background:#edf4ff;color:#244d86;font-weight:900;border-top:2px solid #cbdcf3}
+    .carry-settlement-table .carry-subtotal th,.carry-settlement-table .carry-subtotal td{border-bottom:1px solid #d4e2f4}
+    .carry-settlement-table .carry-current-total{background:#f1f5fb;color:#263b59;font-weight:800}
+    .carry-settlement-table .carry-grand-total{background:#dff3e9;color:#075b3d;font-weight:900;border-top:2px solid #91cfb1}
+    .carry-settlement-table .carry-grand-total th,.carry-settlement-table .carry-grand-total td{padding-top:15px;padding-bottom:15px;border-bottom:0;font-size:1.04em}
     .carry-settlement-table .carry-empty{color:#8290a4;padding:16px}
     @media print{.carry-settlement-panel{break-inside:avoid;box-shadow:none}.carry-table-wrap{overflow:visible}}
   </style>
