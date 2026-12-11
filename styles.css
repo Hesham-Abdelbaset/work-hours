@@ -1199,3 +1199,61 @@ input[type="date"]::-webkit-clear-button{
 :root[data-app-theme="minimal"] .result{background:#edf5ef;border-color:#cbded0}
 :root[data-app-theme="minimal"] .appearance-option{background:#fffefa;border-color:#e5e0d8}
 @media(max-width:430px){.appearance-option{grid-template-columns:66px minmax(0,1fr) 23px;gap:9px;padding:9px}.appearance-preview{height:44px}}
+
+
+/* Premium theme refinement: remove bright white islands and unify inner surfaces. */
+:root[data-app-theme="premium"] .tabs{background:#172f43;border:1px solid #34516a;box-shadow:0 8px 22px #06142155}
+:root[data-app-theme="premium"] .panel > div,
+:root[data-app-theme="premium"] .panel .summary-card,
+:root[data-app-theme="premium"] .panel .stat-card,
+:root[data-app-theme="premium"] .panel .total-card,
+:root[data-app-theme="premium"] .panel .month-days-info,
+:root[data-app-theme="premium"] .panel .settlement-breakdown>div,
+:root[data-app-theme="premium"] .panel .daily-settlement-preview>div,
+:root[data-app-theme="premium"] .panel .reminder-enable-row,
+:root[data-app-theme="premium"] .panel .reminder-help,
+:root[data-app-theme="premium"] .panel .reminder-days-grid span{
+  background-color:#203b52;border-color:#3b5c75;color:#dce9f5;
+}
+:root[data-app-theme="premium"] .panel .monthly-rate-panel,
+:root[data-app-theme="premium"] .panel .setup-field-card,
+:root[data-app-theme="premium"] .panel .field-help,
+:root[data-app-theme="premium"] .panel .notes-field,
+:root[data-app-theme="premium"] .panel .daily-overtime-settlement{
+  background:#1b354a;border-color:#3b5c75;color:#dce9f5;
+}
+:root[data-app-theme="premium"] input,
+:root[data-app-theme="premium"] select,
+:root[data-app-theme="premium"] textarea,
+:root[data-app-theme="premium"] .input-with-unit,
+:root[data-app-theme="premium"] .monthly-rate-panel .input-with-unit,
+:root[data-app-theme="premium"] .notes-field textarea,
+:root[data-app-theme="premium"] .daily-overtime-settlement textarea,
+:root[data-app-theme="premium"] .daily-overtime-settlement input{
+  background:#0f2638!important;color:#edf5fc!important;border-color:#3b5c75!important;
+}
+:root[data-app-theme="premium"] input::placeholder,
+:root[data-app-theme="premium"] textarea::placeholder{color:#8fa8bd}
+:root[data-app-theme="premium"] .monthly-rate-panel .calculated-rate,
+:root[data-app-theme="premium"] .result,
+:root[data-app-theme="premium"] .daily-settlement-preview .positive{
+  background:#174638!important;border-color:#34765e!important;color:#d9f7e7!important;
+}
+:root[data-app-theme="premium"] .monthly-rate-panel .calculated-rate input,
+:root[data-app-theme="premium"] .result strong{color:#83e2b2!important}
+:root[data-app-theme="premium"] .secondary-btn,
+:root[data-app-theme="premium"] .print-btn,
+:root[data-app-theme="premium"] .small-btn,
+:root[data-app-theme="premium"] #history .export-action-btn{
+  background:#203d55!important;color:#c6e2fa!important;border-color:#42647e!important;
+}
+:root[data-app-theme="premium"] .small-btn.delete,
+:root[data-app-theme="premium"] .danger-btn{background:#512f3b!important;color:#ffc2c8!important;border-color:#754454!important}
+:root[data-app-theme="premium"] table,
+:root[data-app-theme="premium"] th,
+:root[data-app-theme="premium"] td{border-color:#3b5c75!important}
+:root[data-app-theme="premium"] th{background:#203d55!important;color:#dce9f5!important}
+:root[data-app-theme="premium"] td{background:#172f43!important;color:#e5eff8!important}
+:root[data-app-theme="premium"] .appearance-option{background:#20394e!important}
+:root[data-app-theme="premium"] .app-toast,
+:root[data-app-theme="premium"] [role="dialog"]{background:#172f43;color:#edf5fc;border-color:#3b5c75}
