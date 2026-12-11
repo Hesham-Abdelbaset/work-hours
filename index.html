@@ -472,16 +472,16 @@
                   <input id="workDate" type="date" required aria-label="تاريخ العمل">
                 </div>
               </label>
+              <label>
+                <span class="label-with-icon"><img src="icons/clock.png" alt="">مدة الاستراحة</span>
+                <div class="input-with-unit"><input id="breakMinutes" type="number" min="0" step="5" value="60" inputmode="numeric"><span>دقيقة</span></div>
+              </label>
               <label class="notes-field">
                 <span class="label-with-icon"><img src="icons/report.png" alt="">ملاحظات اليوم (اختياري)</span>
                 <textarea id="notes" rows="2" maxlength="300" placeholder="اكتب أي ملاحظة تخص يوم العمل..."></textarea>
               </label>
             </div>
           </section>
-          <label>
-            <span class="label-with-icon"><img src="icons/clock.png" alt="">مدة الاستراحة</span>
-            <div class="input-with-unit"><input id="breakMinutes" type="number" min="0" step="5" value="60" inputmode="numeric"><span>دقيقة</span></div>
-          </label>
         </div>
 
         <button type="button" id="calculateBtn" class="primary-btn">احسب ساعات العمل</button>
