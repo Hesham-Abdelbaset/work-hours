@@ -546,10 +546,20 @@
           </div>
         </div>
         <div id="dateRangeFilter" class="date-range-filter hidden">
-          <label for="historyStartDate">من تاريخ</label>
-          <input id="historyStartDate" type="date">
-          <label for="historyEndDate">إلى تاريخ</label>
-          <input id="historyEndDate" type="date">
+          <label class="date-range-field">
+            <span>من تاريخ</span>
+            <span class="date-range-picker-field">
+              <input id="historyStartDate" type="date" aria-label="من تاريخ">
+              <span class="date-range-picker-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+            </span>
+          </label>
+          <label class="date-range-field">
+            <span>إلى تاريخ</span>
+            <span class="date-range-picker-field">
+              <input id="historyEndDate" type="date" aria-label="إلى تاريخ">
+              <span class="date-range-picker-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+            </span>
+          </label>
           <small class="field-help">سيتم عرض سجلات يوم البداية ويوم النهاية أيضًا.</small>
         </div>
         <p id="historyFilterError" class="settlement-error hidden" role="alert"></p>
