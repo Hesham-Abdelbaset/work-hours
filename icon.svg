@@ -1,1 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#1264e8"/><circle cx="230" cy="250" r="145" fill="#fff" stroke="#b9d5ff" stroke-width="18"/><path d="M230 145v110l75 45" fill="none" stroke="#1264e8" stroke-width="24" stroke-linecap="round"/><rect x="300" y="290" width="150" height="145" rx="25" fill="#fff" stroke="#b9d5ff" stroke-width="12"/><path d="M300 340h150M345 290v-30M405 290v-30M340 375h25m30 0h25m-80 35h25m30 0h25" stroke="#1264e8" stroke-width="14" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1688f8"/><stop offset=".52" stop-color="#0750b5"/><stop offset="1" stop-color="#082b66"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#fff2a6"/><stop offset=".35" stop-color="#ffc928"/><stop offset="1" stop-color="#e58a00"/></linearGradient>
+    <linearGradient id="shirt" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#36b9ff"/><stop offset="1" stop-color="#0752b9"/></linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#dceaff"/></linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dy="9"/><feComponentTransfer><feFuncA type="linear" slope=".32"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect x="12" y="12" width="488" height="488" rx="112" fill="#06265c"/>
+  <rect x="18" y="18" width="476" height="476" rx="104" fill="url(#bg)" stroke="url(#gold)" stroke-width="9"/>
+  <path d="M44 340 135 250l60 52 93-120 180 154v110H44Z" fill="#061f52" opacity=".28"/>
+  <circle cx="270" cy="220" r="151" fill="#06265c" opacity=".32"/>
+  <circle cx="270" cy="210" r="137" fill="url(#paper)" stroke="url(#gold)" stroke-width="17" filter="url(#shadow)"/>
+  <circle cx="270" cy="210" r="113" fill="none" stroke="#c4d9f6" stroke-width="3"/>
+  <g stroke="#143d73" stroke-width="13" stroke-linecap="round">
+    <path d="M270 102v18M270 300v18M162 210h18M360 210h18M194 134l13 13M333 273l13 13"/>
+  </g>
+  <path d="M270 210 333 151M270 210l-57-35" fill="none" stroke="#0b4b9e" stroke-width="16" stroke-linecap="round"/>
+  <circle cx="270" cy="210" r="12" fill="#f5b91e" stroke="#fff" stroke-width="4"/>
+  <g filter="url(#shadow)">
+    <path d="M55 414c12-71 56-115 126-115s112 42 126 115v48H55Z" fill="url(#shirt)" stroke="#082d68" stroke-width="9"/>
+    <path d="m139 302 42 50 42-50-16-28h-52Z" fill="#eaf5ff"/>
+    <path d="M145 260c0-44 18-72 47-72s47 28 47 72c0 37-20 62-47 62s-47-25-47-62Z" fill="#f3b77e" stroke="#173c70" stroke-width="8"/>
+    <path d="M128 246c0-63 25-94 65-94 40 0 65 31 65 94l-18-21-14-27c-25 16-54 22-91 18Z" fill="#172f52" stroke="#082d68" stroke-width="8"/>
+    <path d="M117 205c8-49 36-76 76-76s68 27 76 76Z" fill="url(#gold)" stroke="#9c5b00" stroke-width="9"/>
+    <path d="M106 205h174c-3 17-17 27-34 27H140c-17 0-31-10-34-27Z" fill="#ffc928" stroke="#9c5b00" stroke-width="8"/>
+    <path d="M155 363h74l-11 99h-52Z" fill="#0a397c" opacity=".8"/>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="316" y="286" width="150" height="153" rx="20" fill="url(#paper)" stroke="#a9c9ef" stroke-width="8"/>
+    <path d="M316 311q0-25 24-25h102q24 0 24 25v24H316Z" fill="#0875df"/>
+    <path d="M345 278v24M390 278v24M435 278v24" stroke="#dcecff" stroke-width="10" stroke-linecap="round"/>
+    <g fill="#b7cbea"><rect x="338" y="355" width="25" height="20" rx="5"/><rect x="375" y="355" width="25" height="20" rx="5"/><rect x="412" y="355" width="25" height="20" rx="5"/><rect x="338" y="388" width="25" height="20" rx="5"/><rect x="375" y="388" width="25" height="20" rx="5"/></g>
+    <path d="m379 390 17 17 33-39" fill="none" stroke="#16a66a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g filter="url(#shadow)">
+    <circle cx="402" cy="433" r="49" fill="url(#gold)" stroke="#fff0a1" stroke-width="7"/>
+    <circle cx="402" cy="433" r="37" fill="none" stroke="#b56c00" stroke-width="3"/>
+    <path d="M416 415c-5-7-25-8-29 3-5 13 28 12 28 27 0 14-19 19-33 9M402 402v62" fill="none" stroke="#fff8d7" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <path d="M53 91q48-50 105-48" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".18"/>
+</svg>
