@@ -1257,3 +1257,119 @@ input[type="date"]::-webkit-clear-button{
 :root[data-app-theme="premium"] .appearance-option{background:#20394e!important}
 :root[data-app-theme="premium"] .app-toast,
 :root[data-app-theme="premium"] [role="dialog"]{background:#172f43;color:#edf5fc;border-color:#3b5c75}
+
+
+/* Premium theme: final contrast and date/time field consistency. */
+:root[data-app-theme="premium"] .rate-settings-panel,
+:root[data-app-theme="premium"] .rate-settings-panel .monthly-rate-panel,
+:root[data-app-theme="premium"] .daily-overtime-settlement,
+:root[data-app-theme="premium"] .reminder-enable-row,
+:root[data-app-theme="premium"] .reminder-help,
+:root[data-app-theme="premium"] .reminder-notification-row,
+:root[data-app-theme="premium"] .reminder-note,
+:root[data-app-theme="premium"] .settlement-breakdown>div,
+:root[data-app-theme="premium"] .daily-settlement-preview>div,
+:root[data-app-theme="premium"] .date-range-picker-field,
+:root[data-app-theme="premium"] .fixed-date-field,
+:root[data-app-theme="premium"] .appearance-option{
+  background:#203b52!important;
+  border-color:#42647e!important;
+  color:#e8f1f9!important;
+}
+:root[data-app-theme="premium"] .date-range-picker-field::after,
+:root[data-app-theme="premium"] .time-picker-field::after,
+:root[data-app-theme="premium"] .month-picker-field::after{
+  background:#0f2638!important;
+}
+:root[data-app-theme="premium"] .date-range-picker-field input[type="date"],
+:root[data-app-theme="premium"] .month-picker-field input[type="month"],
+:root[data-app-theme="premium"] .time-picker-field input[type="time"],
+:root[data-app-theme="premium"] .fixed-date-display,
+:root[data-app-theme="premium"] .rate-settings-panel input,
+:root[data-app-theme="premium"] .rate-settings-panel select,
+:root[data-app-theme="premium"] .daily-overtime-settlement select,
+:root[data-app-theme="premium"] .daily-overtime-settlement input,
+:root[data-app-theme="premium"] .daily-overtime-settlement textarea,
+:root[data-app-theme="premium"] .notes-field textarea{
+  background:#0f2638!important;
+  color:#f0f6fc!important;
+  border-color:#42647e!important;
+  color-scheme:dark;
+}
+:root[data-app-theme="premium"] .fixed-date-field input[type="date"]{
+  background:transparent!important;
+}
+:root[data-app-theme="premium"] .date-range-picker-arrow svg,
+:root[data-app-theme="premium"] .fixed-date-arrow svg,
+:root[data-app-theme="premium"] .time-picker-arrow svg,
+:root[data-app-theme="premium"] .month-picker-arrow svg{
+  stroke:#83c5ff!important;
+}
+:root[data-app-theme="premium"] .month-days-info,
+:root[data-app-theme="premium"] .monthly-rate-panel .field-help,
+:root[data-app-theme="premium"] .field-help,
+:root[data-app-theme="premium"] .tip,
+:root[data-app-theme="premium"] .reminder-note,
+:root[data-app-theme="premium"] .reminder-help-item p,
+:root[data-app-theme="premium"] .reminder-help-item strong,
+:root[data-app-theme="premium"] .reminder-help-title,
+:root[data-app-theme="premium"] .reminder-heading h3,
+:root[data-app-theme="premium"] .reminder-heading p,
+:root[data-app-theme="premium"] .reminder-summary-copy strong,
+:root[data-app-theme="premium"] .reminder-summary-copy small,
+:root[data-app-theme="premium"] .reminder-enable-row strong,
+:root[data-app-theme="premium"] .reminder-enable-row small,
+:root[data-app-theme="premium"] .reminder-notification-row strong,
+:root[data-app-theme="premium"] .reminder-notification-row small,
+:root[data-app-theme="premium"] .reminder-days legend,
+:root[data-app-theme="premium"] .reminder-days-grid span,
+:root[data-app-theme="premium"] .daily-settlement-heading strong,
+:root[data-app-theme="premium"] .daily-settlement-heading small,
+:root[data-app-theme="premium"] .daily-settlement-preview span,
+:root[data-app-theme="premium"] .daily-settlement-preview b,
+:root[data-app-theme="premium"] .settlement-breakdown span,
+:root[data-app-theme="premium"] .settlement-breakdown b,
+:root[data-app-theme="premium"] .result small,
+:root[data-app-theme="premium"] .summary-grid small,
+:root[data-app-theme="premium"] .mini-summary small,
+:root[data-app-theme="premium"] .record-meta,
+:root[data-app-theme="premium"] .date-chip,
+:root[data-app-theme="premium"] .section-heading,
+:root[data-app-theme="premium"] .history-heading,
+:root[data-app-theme="premium"] .privacy,
+:root[data-app-theme="premium"] .privacy p,
+:root[data-app-theme="premium"] .app-legal-footer,
+:root[data-app-theme="premium"] .app-legal-footer p{
+  color:#c4d5e4!important;
+}
+:root[data-app-theme="premium"] .month-days-info strong,
+:root[data-app-theme="premium"] .reminder-feedback,
+:root[data-app-theme="premium"] .settlement-saved,
+:root[data-app-theme="premium"] .daily-settlement-preview b{
+  color:#83e2b2!important;
+}
+:root[data-app-theme="premium"] .reminder-days-grid input:checked+span{
+  background:#244c68!important;
+  color:#b9e0ff!important;
+  border-color:#65a9df!important;
+}
+:root[data-app-theme="premium"] .reminder-help-item,
+:root[data-app-theme="premium"] .settlement-breakdown{
+  border-color:#3b5c75!important;
+}
+:root[data-app-theme="premium"] .reminder-help-icon{
+  background:#294b65!important;
+  color:#b9dcf8!important;
+}
+:root[data-app-theme="premium"] .reminder-help-icon.apple,
+:root[data-app-theme="premium"] .reminder-help-icon.network{
+  background:#294b65!important;
+  color:#b9dcf8!important;
+}
+:root[data-app-theme="premium"] .record-pay,
+:root[data-app-theme="premium"] #netHours{
+  color:#83c5ff!important;
+}
+:root[data-app-theme="premium"] .result-title{
+  color:#83e2b2!important;
+}
