@@ -328,9 +328,13 @@
     .hero-actions{display:flex;align-items:center;gap:8px}.download-app-btn[hidden]{display:none}
   </style>
   <style>
-    .carry-settlement-panel{margin:16px 0;padding:16px;background:#fff;border:1px solid #dce7f7;border-radius:18px;box-shadow:0 6px 22px #183a700d}
-    .carry-settlement-panel h3{margin:0 0 10px;color:#173f7d;font-size:16px}
-    .carry-cycle-caption{margin:5px 0;color:#64748b;font-size:12px;line-height:1.8}
+    .carry-settlement-panel{display:block;margin:16px 0;padding:0;background:#fff;border:1px solid #dce7f7;border-radius:16px;box-shadow:0 4px 14px rgba(35,73,125,.045);overflow:hidden}
+    .carry-settlement-toggle{appearance:none;-webkit-appearance:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;margin:0;padding:14px 16px;list-style:none;cursor:pointer;color:#29466e;font-size:15px;font-weight:800}
+    .carry-settlement-toggle::-webkit-details-marker{display:none}
+    .carry-settlement-chevron{display:block;width:20px;height:20px;flex:0 0 20px;fill:none;stroke:#71819a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease}
+    .carry-settlement-panel[open]>.carry-settlement-toggle .carry-settlement-chevron{transform:rotate(180deg)}
+    .carry-settlement-content{padding:0 16px 16px;border-top:1px solid #e8eef8}
+    .carry-cycle-caption{margin:10px 0 5px;color:#64748b;font-size:12px;line-height:1.8}
     .carry-table-wrap{width:100%;overflow-x:auto;margin-top:10px}
     .carry-settlement-table{width:100%;border-collapse:collapse;min-width:330px;font-size:12px;text-align:center}
     .carry-settlement-table th,.carry-settlement-table td{padding:11px 8px;border-bottom:1px solid #e8eef7}
@@ -564,10 +568,13 @@
           </div>
         </div>
       </div>
-      <section class="carry-settlement-panel" id="carrySettlementPanel" aria-label="تفاصيل الساعات المرحلة">
-        <h3>الساعات المرحلة من الدورة السابقة</h3>
-        <div id="carrySettlementContent"></div>
-      </section>
+      <details class="carry-settlement-panel" id="carrySettlementPanel">
+        <summary class="carry-settlement-toggle">
+          <span>الساعات المرحلة من الدورة السابقة</span>
+          <svg class="carry-settlement-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="carry-settlement-content" id="carrySettlementContent"></div>
+      </details>
       <div class="history-heading"><h3>تفاصيل الأيام</h3><span id="recordsCount">0 سجل</span></div>
       <div id="recordsList" class="records-list"></div>
       <div id="emptyState" class="empty-state">لا توجد سجلات في الفترة المحددة.</div>
