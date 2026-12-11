@@ -407,16 +407,25 @@ input[type="date"]::-webkit-clear-button{
 }
 .time-picker-field input[type="time"]{
   width:100%;
+  box-sizing:border-box;
   padding-left:42px;
-  padding-right:46px;
+  padding-right:34px;
   direction:ltr;
   text-align:left;
   color-scheme:light;
 }
-/* Android may keep drawing its native time affordance despite indicator styling.
-   Cover it visually without intercepting taps, so the input picker still opens. */
+/* Cover only the native Android time-picker affordance, not the final time digit. */
 .time-picker-field::after{
-  display:none;
+  content:"";
+  position:absolute;
+  top:2px;
+  right:2px;
+  bottom:2px;
+  width:24px;
+  border-radius:0 10px 10px 0;
+  background:#fbfcff;
+  pointer-events:none;
+  z-index:2;
 }
 .time-picker-arrow{
   position:absolute;
