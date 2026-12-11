@@ -563,11 +563,9 @@ function renderHistory(){
     carryPanel.classList.toggle("hidden",isRange);
     if(!isRange){
       const currentKey=$("monthFilter").value;
-      const currentBounds=workCycleBounds(currentKey),sourceBounds=workCycleBounds(carryIn.sourceKey);
       const entryRows=carryIn.entries.map(entry=>'<tr><td>'+escapeHtml(entry.date)+'</td><td>'+minutesToTime(entry.minutes)+'</td><td>'+moneyAmount(entry.amount)+'</td></tr>').join("");
       $("carrySettlementContent").innerHTML=
-        '<p class="carry-cycle-caption">دورة العمل الحالية: <strong>'+formatReportDate(currentBounds.start)+'</strong> إلى <strong>'+formatReportDate(currentBounds.end)+'</strong></p>'+
-        '<p class="carry-cycle-caption">الترحيل الوارد من الدورة السابقة: '+formatReportDate(sourceBounds.start)+' إلى '+formatReportDate(sourceBounds.end)+'</p>'+
+        '<p class="carry-cycle-caption">جدول يوضح عدد الساعات المرحلة من الشهر السابق إلى الشهر الحالي، وقيمتها التي أُضيفت إلى راتب هذا الشهر.</p>'+
         '<div class="carry-table-wrap"><table class="carry-settlement-table"><thead><tr><th>تاريخ الترحيل</th><th>الساعات المرحلة</th><th>القيمة المضافة</th></tr></thead><tbody>'+
         (entryRows||'<tr><td colspan="3" class="carry-empty">لا توجد ساعات مرحلة من الدورة السابقة.</td></tr>')+
         '<tr class="carry-subtotal"><th>إجمالي المرحّل الوارد</th><td>'+minutesToTime(carryIn.minutes)+'</td><td>'+moneyAmount(carryIn.amount)+'</td></tr>'+
