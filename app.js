@@ -121,6 +121,35 @@ function normalizeRecordDate(value){
 }
 function daysInMonth(key){const [year,month]=key.split("-").map(Number);return new Date(year,month,0).getDate()}
 function monthLabel(key){const [year,month]=key.split("-").map(Number);return new Intl.DateTimeFormat("ar",{month:"long",year:"numeric"}).format(new Date(year,month-1,1))}
+function addMonthKey(key,offset){
+  const [year,month]=String(key).split("-").map(Number);
+  const date=new Date(Date.UTC(year,month-1+offset,1));
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth()+1).padStart(2,"0")}`;
+}
+function workCycleKey(value){
+  const normalized=normalizeRecordDate(value);
+  if(!normalized)return "";
+  const [year,month,day]=normalized.split("-").map(Number);
+  const calendarKey=`${year}-${String(month).padStart(2,"0")}`;
+  return day>=21?calendarKey:addMonthKey(calendarKey,-1);
+}
+function workCycleBounds(key){
+  return {start:`${key}-21`,end:`${addMonthKey(key,1)}-20`};
+}
+function formatReportDate(value){
+  return new Intl.DateTimeFormat("ar",{day:"numeric",month:"long",year:"numeric"}).format(new Date(value+"T12:00:00"));
+}
+function getCycleCarryIn(targetKey){
+  const sourceKey=addMonthKey(targetKey,-1);
+  const sourceRecords=records.filter(record=>workCycleKey(record.date)===sourceKey);
+  const entries=sourceRecords.map(record=>{
+    const minutes=Math.max(0,Number(record.carryOvertimeMinutes)||0);
+    const amount=minutes/60*(Number(record.rate)||0)*recordOvertimeMultiplier(record);
+    return {date:normalizeRecordDate(record.date),minutes,amount};
+  }).filter(entry=>entry.minutes>0);
+  return {sourceKey,entries,minutes:entries.reduce((sum,entry)=>sum+entry.minutes,0),amount:entries.reduce((sum,entry)=>sum+entry.amount,0)};
+}
+
 
 const REMINDER_TOKEN_KEY = "work-hours-reminder-device-token-v1";
 function getReminderSettings(){
@@ -394,7 +423,7 @@ function updateWorkDateDisplay(){
 $("workDate").addEventListener("change",()=>{updateWorkDateDisplay();if(!isEditingRecord)syncSalaryMonthToWorkDate();});
 $("workDate").value=todayISO();
 updateWorkDateDisplay();
-$("monthFilter").value=todayISO().slice(0,7);
+$("monthFilter").value=workCycleKey(todayISO());
 $("historyStartDate").value=todayISO().slice(0,8)+"01";
 $("historyEndDate").value=todayISO();
 populateSalaryMonths(monthKey(todayISO()));
@@ -513,7 +542,7 @@ function monthRecords(){
     });
   }
   const month=$("monthFilter").value;
-  return records.filter(r=>!month||normalizeRecordDate(r.date).startsWith(month));
+  return records.filter(r=>!month||workCycleKey(r.date)===month);
 }
 function renderHistory(){
   const isRange=$("historyFilterMode").value==="range";
@@ -525,7 +554,28 @@ function renderHistory(){
   $("historyFilterError").classList.toggle("hidden",!$("historyFilterError").textContent);
   $("emptyState").textContent=isRange?"لا توجد سجلات ضمن الفترة المحددة.":"لا توجد سجلات لهذا الشهر بعد.";
   $("totalHours").textContent=minutesToTime(mins);$("totalDays").textContent=list.length;$("recordsCount").textContent=list.length+" سجل";
-  $("totalPay").textContent=moneyAmount(list.reduce((sum,r)=>sum+Number(r.pay||0),0));
+  const recordsPay=list.reduce((sum,r)=>sum+Number(r.pay||0),0);
+  const carryIn=!isRange&&$("monthFilter").value?getCycleCarryIn($("monthFilter").value):{sourceKey:"",entries:[],minutes:0,amount:0};
+  const finalPay=recordsPay+carryIn.amount;
+  $("totalPay").textContent=moneyAmount(finalPay);
+  const carryPanel=$("carrySettlementPanel");
+  if(carryPanel){
+    carryPanel.classList.toggle("hidden",isRange);
+    if(!isRange){
+      const currentKey=$("monthFilter").value;
+      const currentBounds=workCycleBounds(currentKey),sourceBounds=workCycleBounds(carryIn.sourceKey);
+      const entryRows=carryIn.entries.map(entry=>'<tr><td>'+escapeHtml(entry.date)+'</td><td>'+minutesToTime(entry.minutes)+'</td><td>'+moneyAmount(entry.amount)+'</td></tr>').join("");
+      $("carrySettlementContent").innerHTML=
+        '<p class="carry-cycle-caption">دورة العمل الحالية: <strong>'+formatReportDate(currentBounds.start)+'</strong> إلى <strong>'+formatReportDate(currentBounds.end)+'</strong></p>'+
+        '<p class="carry-cycle-caption">الترحيل الوارد من الدورة السابقة: '+formatReportDate(sourceBounds.start)+' إلى '+formatReportDate(sourceBounds.end)+'</p>'+
+        '<div class="carry-table-wrap"><table class="carry-settlement-table"><thead><tr><th>تاريخ الترحيل</th><th>الساعات المرحلة</th><th>القيمة المضافة</th></tr></thead><tbody>'+
+        (entryRows||'<tr><td colspan="3" class="carry-empty">لا توجد ساعات مرحلة من الدورة السابقة.</td></tr>')+
+        '<tr class="carry-subtotal"><th>إجمالي المرحّل الوارد</th><td>'+minutesToTime(carryIn.minutes)+'</td><td>'+moneyAmount(carryIn.amount)+'</td></tr>'+
+        '<tr><th>إجمالي أجر سجلات الدورة الحالية</th><td>—</td><td>'+moneyAmount(recordsPay)+'</td></tr>'+
+        '<tr class="carry-grand-total"><th>الإجمالي بعد إضافة الترحيل</th><td>—</td><td>'+moneyAmount(finalPay)+'</td></tr>'+
+        '</tbody></table></div>';
+    }
+  }
   $("recordsList").innerHTML=list.map(r=>{
     const note=r.notes?'<div class="record-meta">'+escapeHtml(r.notes)+'</div>':'';
     const weekday=new Intl.DateTimeFormat("ar",{weekday:"long"}).format(new Date(r.date+"T12:00:00"));
@@ -589,7 +639,10 @@ function download(name,content,type){
 }
 $("exportCsv").addEventListener("click",()=>{
   const selectedRecords=monthRecords();
-  const rows=[["العملة",settings.currency||"AED"],["التاريخ","الحضور","الانصراف","الاستراحة بالدقائق","ساعات العمل بالدقائق","الساعات العادية بالدقائق","إجمالي الإضافي بالدقائق","الساعات المرحّلة بالدقائق","الإضافي المستحق للصرف بالدقائق","سعر أجر الساعة الإضافية","أجر الإضافي المصروف","سعر الساعة","الأجر اليومي","ملاحظات"],...selectedRecords.map(r=>[r.date,r.start,r.end,r.breakMinutes,r.netMinutes,r.regularMinutes,r.overtimeMinutes,Number(r.carryOvertimeMinutes)||0,Math.max(0,(Number(r.overtimeMinutes)||0)-(Number(r.carryOvertimeMinutes)||0)),recordOvertimeMultiplier(r),r.overtimePay,r.rate,r.pay,r.notes||""])];
+  const selectedCycle=$("historyFilterMode").value==="month"?$("monthFilter").value:"";
+  const carryIn=selectedCycle?getCycleCarryIn(selectedCycle):{entries:[],minutes:0,amount:0};
+  const recordsPay=selectedRecords.reduce((sum,r)=>sum+Number(r.pay||0),0);
+  const rows=[["العملة",settings.currency||"AED"],["التاريخ","الحضور","الانصراف","الاستراحة بالدقائق","ساعات العمل بالدقائق","الساعات العادية بالدقائق","إجمالي الإضافي بالدقائق","الساعات المرحّلة بالدقائق","الإضافي المستحق للصرف بالدقائق","سعر أجر الساعة الإضافية","أجر الإضافي المصروف","سعر الساعة","الأجر اليومي","ملاحظات"],...selectedRecords.map(r=>[r.date,r.start,r.end,r.breakMinutes,r.netMinutes,r.regularMinutes,r.overtimeMinutes,Number(r.carryOvertimeMinutes)||0,Math.max(0,(Number(r.overtimeMinutes)||0)-(Number(r.carryOvertimeMinutes)||0)),recordOvertimeMultiplier(r),r.overtimePay,r.rate,r.pay,r.notes||""]),[],["تسوية الترحيل الوارد","الساعات","القيمة"],...carryIn.entries.map(entry=>[entry.date,minutesToTime(entry.minutes),entry.amount]),["إجمالي المرحّل الوارد",minutesToTime(carryIn.minutes),carryIn.amount],["إجمالي أجر سجلات الدورة", "",recordsPay],["الإجمالي بعد إضافة الترحيل","","",recordsPay+carryIn.amount]];
   const csv="\uFEFF"+rows.map(row=>row.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n");
   download("work-hours-report.csv",csv,"text/csv;charset=utf-8");
 });
