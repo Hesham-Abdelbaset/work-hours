@@ -13,6 +13,15 @@
     window.location.replace("./welcome.html");
   }
 </script>
+  <script>
+    // Apply the saved appearance before the stylesheet is rendered to prevent theme flash.
+    try {
+      const savedTheme = localStorage.getItem("work-hours-appearance-v1");
+      if (savedTheme === "classic" || savedTheme === "premium") {
+        document.documentElement.dataset.appTheme = savedTheme;
+      }
+    } catch {}
+  </script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
