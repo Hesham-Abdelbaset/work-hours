@@ -702,6 +702,34 @@
           حفظ الإعدادات
         </button>
       </form>
+      <details class="panel settings-foldout appearance-settings-card">
+        <summary class="settings-foldout-summary">
+          <span class="settings-foldout-heading">
+            <span class="settings-foldout-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.4-3.4 1.8 1.8 0 0 1 1.3-3.1H18a3 3 0 0 0 3-3c0-4.7-4-8.5-9-8.5Z"/><circle cx="7.5" cy="10" r="1"/><circle cx="11" cy="6.8" r="1"/><circle cx="16" cy="8.5" r="1"/></svg></span>
+            <span class="settings-foldout-copy"><strong>مظهر التطبيق</strong><small>اختر التصميم الذي تفضله ويمكنك تغييره في أي وقت.</small></span>
+          </span>
+          <svg class="settings-foldout-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="settings-foldout-content">
+          <p class="appearance-intro">يتغير شكل التطبيق فور اختيار المظهر، دون التأثير على سجلات العمل أو الحسابات أو الترخيص.</p>
+          <div class="appearance-options" role="group" aria-label="اختيار مظهر التطبيق">
+            <button type="button" class="appearance-option" data-app-theme-choice="classic" aria-pressed="true">
+              <span class="appearance-preview appearance-preview-classic" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="appearance-option-copy"><strong>التصميم الأصلي</strong><small>الأزرق والأبيض</small></span><span class="appearance-check" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="appearance-option" data-app-theme-choice="premium" aria-pressed="false">
+              <span class="appearance-preview appearance-preview-premium" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="appearance-option-copy"><strong>المالي الفاخر</strong><small>كحلي وأخضر أنيق</small></span><span class="appearance-check" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="appearance-option" data-app-theme-choice="minimal" aria-pressed="false">
+              <span class="appearance-preview appearance-preview-minimal" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="appearance-option-copy"><strong>البسيط العملي</strong><small>هادئ وواضح</small></span><span class="appearance-check" aria-hidden="true">✓</span>
+            </button>
+          </div>
+          <button type="button" id="restoreOriginalTheme" class="secondary-btn appearance-restore">استعادة التصميم الأصلي</button>
+          <p id="appearanceFeedback" class="appearance-feedback" role="status" aria-live="polite">التصميم الأصلي هو المظهر الافتراضي.</p>
+        </div>
+      </details>
       <details class="panel settings-foldout reminder-settings-card">
         <summary class="settings-foldout-summary">
           <span class="settings-foldout-heading">
