@@ -568,9 +568,9 @@ function renderHistory(){
         '<p class="carry-cycle-caption">جدول يوضح عدد الساعات المرحلة من الشهر السابق إلى الشهر الحالي، وقيمتها التي أُضيفت إلى راتب هذا الشهر.</p>'+
         '<div class="carry-table-wrap"><table class="carry-settlement-table"><thead><tr><th>تاريخ الترحيل</th><th>الساعات المرحلة</th><th>المبلغ</th></tr></thead><tbody>'+
         (entryRows||'<tr><td colspan="3" class="carry-empty">لا توجد ساعات مرحلة من الشهر السابق.</td></tr>')+
-        '<tr class="carry-subtotal"><th>إجمالي المرحل من الشهر السابق</th><td>'+minutesToTime(carryIn.minutes)+'</td><td>'+moneyAmount(carryIn.amount)+'</td></tr>'+
-        '<tr class="carry-current-total"><th>إجمالي الشهر الحالي</th><td>—</td><td>'+moneyAmount(recordsPay)+'</td></tr>'+
-        '<tr class="carry-grand-total"><th>الإجمالي بعد إضافة الترحيل</th><td>—</td><td>'+moneyAmount(finalPay)+'</td></tr>'+
+        '<tr class="carry-subtotal"><th>إجمالي المرحل من الشهر السابق</th><td>'+minutesToTime(carryIn.minutes)+'</td><td><span class="carry-money-total"><span class="carry-money-icon" aria-hidden="true">💰</span>'+moneyAmount(carryIn.amount)+'</span></td></tr>'+
+        '<tr class="carry-current-total"><th>إجمالي الشهر الحالي</th><td>—</td><td><span class="carry-money-total"><span class="carry-money-icon" aria-hidden="true">💰</span>'+moneyAmount(recordsPay)+'</span></td></tr>'+
+        '<tr class="carry-grand-total"><th>الإجمالي بعد إضافة الترحيل</th><td>—</td><td><span class="carry-money-total"><span class="carry-money-icon" aria-hidden="true">💰</span>'+moneyAmount(finalPay)+'</span></td></tr>'+
         '</tbody></table></div>';
     }
   }
