@@ -566,10 +566,10 @@ function renderHistory(){
       const entryRows=carryIn.entries.map(entry=>'<tr><td>'+escapeHtml(entry.date)+'</td><td>'+minutesToTime(entry.minutes)+'</td><td>'+moneyAmount(entry.amount)+'</td></tr>').join("");
       $("carrySettlementContent").innerHTML=
         '<p class="carry-cycle-caption">جدول يوضح عدد الساعات المرحلة من الشهر السابق إلى الشهر الحالي، وقيمتها التي أُضيفت إلى راتب هذا الشهر.</p>'+
-        '<div class="carry-table-wrap"><table class="carry-settlement-table"><thead><tr><th>تاريخ الترحيل</th><th>الساعات المرحلة</th><th>القيمة المضافة</th></tr></thead><tbody>'+
-        (entryRows||'<tr><td colspan="3" class="carry-empty">لا توجد ساعات مرحلة من الدورة السابقة.</td></tr>')+
-        '<tr class="carry-subtotal"><th>إجمالي المرحّل الوارد</th><td>'+minutesToTime(carryIn.minutes)+'</td><td>'+moneyAmount(carryIn.amount)+'</td></tr>'+
-        '<tr><th>إجمالي أجر سجلات الدورة الحالية</th><td>—</td><td>'+moneyAmount(recordsPay)+'</td></tr>'+
+        '<div class="carry-table-wrap"><table class="carry-settlement-table"><thead><tr><th>تاريخ الترحيل</th><th>الساعات المرحلة</th><th>المبلغ</th></tr></thead><tbody>'+
+        (entryRows||'<tr><td colspan="3" class="carry-empty">لا توجد ساعات مرحلة من الشهر السابق.</td></tr>')+
+        '<tr class="carry-subtotal"><th>إجمالي المرحل من الشهر السابق</th><td>'+minutesToTime(carryIn.minutes)+'</td><td>'+moneyAmount(carryIn.amount)+'</td></tr>'+
+        '<tr class="carry-current-total"><th>إجمالي الشهر الحالي</th><td>—</td><td>'+moneyAmount(recordsPay)+'</td></tr>'+
         '<tr class="carry-grand-total"><th>الإجمالي بعد إضافة الترحيل</th><td>—</td><td>'+moneyAmount(finalPay)+'</td></tr>'+
         '</tbody></table></div>';
     }
@@ -640,7 +640,7 @@ $("exportCsv").addEventListener("click",()=>{
   const selectedCycle=$("historyFilterMode").value==="month"?$("monthFilter").value:"";
   const carryIn=selectedCycle?getCycleCarryIn(selectedCycle):{entries:[],minutes:0,amount:0};
   const recordsPay=selectedRecords.reduce((sum,r)=>sum+Number(r.pay||0),0);
-  const rows=[["العملة",settings.currency||"AED"],["التاريخ","الحضور","الانصراف","الاستراحة بالدقائق","ساعات العمل بالدقائق","الساعات العادية بالدقائق","إجمالي الإضافي بالدقائق","الساعات المرحّلة بالدقائق","الإضافي المستحق للصرف بالدقائق","سعر أجر الساعة الإضافية","أجر الإضافي المصروف","سعر الساعة","الأجر اليومي","ملاحظات"],...selectedRecords.map(r=>[r.date,r.start,r.end,r.breakMinutes,r.netMinutes,r.regularMinutes,r.overtimeMinutes,Number(r.carryOvertimeMinutes)||0,Math.max(0,(Number(r.overtimeMinutes)||0)-(Number(r.carryOvertimeMinutes)||0)),recordOvertimeMultiplier(r),r.overtimePay,r.rate,r.pay,r.notes||""]),[],["تسوية الترحيل الوارد","الساعات","القيمة"],...carryIn.entries.map(entry=>[entry.date,minutesToTime(entry.minutes),entry.amount]),["إجمالي المرحّل الوارد",minutesToTime(carryIn.minutes),carryIn.amount],["إجمالي أجر سجلات الدورة", "",recordsPay],["الإجمالي بعد إضافة الترحيل","","",recordsPay+carryIn.amount]];
+  const rows=[["العملة",settings.currency||"AED"],["التاريخ","الحضور","الانصراف","الاستراحة بالدقائق","ساعات العمل بالدقائق","الساعات العادية بالدقائق","إجمالي الإضافي بالدقائق","الساعات المرحّلة بالدقائق","الإضافي المستحق للصرف بالدقائق","سعر أجر الساعة الإضافية","أجر الإضافي المصروف","سعر الساعة","الأجر اليومي","ملاحظات"],...selectedRecords.map(r=>[r.date,r.start,r.end,r.breakMinutes,r.netMinutes,r.regularMinutes,r.overtimeMinutes,Number(r.carryOvertimeMinutes)||0,Math.max(0,(Number(r.overtimeMinutes)||0)-(Number(r.carryOvertimeMinutes)||0)),recordOvertimeMultiplier(r),r.overtimePay,r.rate,r.pay,r.notes||""]),[],["تسوية الترحيل الوارد","الساعات","القيمة"],...carryIn.entries.map(entry=>[entry.date,minutesToTime(entry.minutes),entry.amount]),["إجمالي المرحل من الشهر السابق",minutesToTime(carryIn.minutes),carryIn.amount],["إجمالي الشهر الحالي", "",recordsPay],["الإجمالي بعد إضافة الترحيل","","",recordsPay+carryIn.amount]];
   const csv="\uFEFF"+rows.map(row=>row.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n");
   download("work-hours-report.csv",csv,"text/csv;charset=utf-8");
 });
