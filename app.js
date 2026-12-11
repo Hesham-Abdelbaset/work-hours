@@ -664,13 +664,13 @@ $("printReport").addEventListener("click",()=>{
 $("clearData").addEventListener("click",()=>{if(!requireWriteAccess())return;if(confirm("سيتم حذف جميع السجلات من هذا الجهاز، ثم إعادة تحميل التطبيق. هل أنت متأكد؟")){records=[];persist();window.location.reload();}});
 // Appearance themes are stored separately from work settings and backups.
 const APP_THEME_KEY = "work-hours-appearance-v1";
-const APP_THEMES = ["classic","premium","minimal","simple-pro"];
+const APP_THEMES = ["classic","premium"];
 function applyAppTheme(theme, persistChoice=true){
   const selected=APP_THEMES.includes(theme)?theme:"classic";
   document.documentElement.dataset.appTheme=selected;
   document.querySelectorAll("[data-app-theme-choice]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.appThemeChoice===selected)));
   const feedback=$("appearanceFeedback");
-  if(feedback) feedback.textContent=selected==="classic"?"تم تفعيل التصميم الأصلي.":selected==="premium"?"تم تفعيل التصميم المالي الفاخر.":selected==="minimal"?"تم تفعيل التصميم البسيط العملي.":"تم تفعيل التصميم الاحترافي البسيط.";
+  if(feedback) feedback.textContent=selected==="classic"?"تم تفعيل التصميم الأصلي.":"تم تفعيل التصميم المالي الفاخر.";
   if(persistChoice){try{localStorage.setItem(APP_THEME_KEY,selected);}catch{}}
 }
 let savedAppTheme="classic";
