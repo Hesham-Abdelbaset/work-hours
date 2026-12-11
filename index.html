@@ -598,17 +598,22 @@
         </summary>
         <div class="carry-settlement-content" id="carrySettlementContent"></div>
       </details>
-      <div class="history-heading"><h3>تفاصيل الأيام</h3><span id="recordsCount">0 سجل</span></div>
+      <div class="history-heading">
+        <h3>تفاصيل الأيام</h3>
+        <div class="history-heading-actions">
+          <span id="recordsCount">0 سجل</span>
+          <button class="print-btn report-action-btn print-action-btn history-print-btn" id="printReport" type="button" aria-label="طباعة سجل الأيام">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7zM17 11h.01"/></svg>
+            <span>طباعة</span>
+          </button>
+        </div>
+      </div>
       <div id="recordsList" class="records-list"></div>
       <div id="emptyState" class="empty-state">لا توجد سجلات في الفترة المحددة.</div>
       <div class="action-row report-action-row">
         <button class="secondary-btn report-action-btn export-action-btn" id="exportCsv" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6M8 15l2 2 4-4"/></svg>
           <span>تصدير Excel</span>
-        </button>
-        <button class="print-btn report-action-btn print-action-btn" id="printReport" type="button">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7zM17 11h.01"/></svg>
-          <span>طباعة التقرير / حفظ PDF</span>
         </button>
       </div>
     </section>
