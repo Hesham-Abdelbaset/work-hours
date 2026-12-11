@@ -68,15 +68,31 @@ input[type=time],input[type=date],input[type=month]{direction:ltr;text-align:rig
 .label-with-icon img{width:25px;height:25px;object-fit:contain;vertical-align:middle}
 .startTime img,.endTime img{transform:rotate(0deg)}
 .rate-section{display:flex;flex-direction:column;gap:6px}
-.monthly-rate-panel{grid-column:1/-1;background:#f7faff;border:1px solid #dce8fb;border-radius:14px;padding:13px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.monthly-rate-panel label{min-width:0}
-.month-days-info{align-self:end;background:#eaf1ff;color:#28599e;border-radius:10px;padding:10px;font-size:12px;text-align:center}
-.month-days-info strong{font-size:17px}
-.calculated-rate input{font-weight:800;color:var(--green);background:#f0fbf4}
+.monthly-rate-panel{grid-column:1/-1;display:grid;gap:14px;margin-top:2px;padding:16px;border:1px solid #d7e4f5;border-radius:16px;background:linear-gradient(160deg,#fff 0%,#f7faff 100%);box-shadow:0 4px 14px rgba(31,75,135,.05)}
+.monthly-rate-panel label{min-width:0;gap:8px;font-size:13px;font-weight:800;color:#33445f}
+.salary-month-row,.salary-values-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}
+.salary-month-row label,.salary-values-grid label{display:flex;flex-direction:column;justify-content:flex-end}
+.salary-month-row select,.salary-values-grid .input-with-unit{min-height:52px;border-radius:12px}
+.month-days-info{display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;padding:10px 12px;border:1px solid #d7e6fa;border-radius:12px;background:#edf5ff;color:#315b91;text-align:center;font-size:12px}
+.month-days-info span{font-weight:700}
+.month-days-info strong{font-size:22px;line-height:1;color:#155da8}
+.month-days-info small{font-size:11px;color:#607b9f}
+.monthly-rate-panel .input-with-unit{border:1px solid #d8e2ef;background:#fff;box-shadow:0 1px 3px rgba(25,55,95,.03)}
+.monthly-rate-panel .input-with-unit input{min-width:0;min-height:50px;padding:10px 12px;font-size:16px;font-weight:700}
+.monthly-rate-panel .input-with-unit span{padding-inline:10px;font-size:12px;font-weight:800}
+.monthly-rate-panel .calculated-rate{border-color:#b9dfcc;background:#f0faf4}
+.monthly-rate-panel .calculated-rate input{font-weight:900;color:#087b4b;background:transparent}
+.monthly-rate-panel .field-help{display:flex;align-items:flex-start;gap:7px;margin:0;padding:11px 12px;border:1px solid #e3ebf5;border-radius:10px;background:#f6f9fd;color:#718096;font-size:11px;line-height:1.8}
+.monthly-rate-panel .field-help span{flex:0 0 auto;color:#2674c8;font-size:14px;font-weight:900}
 @media(max-width:430px){
   .hero{padding-top:22px}.hero h1{font-size:20px}.form-grid{gap:10px}.panel{padding:14px}
   .tab{font-size:11px}.result strong{font-size:23px}
-  .monthly-rate-panel{grid-template-columns:1fr 1fr;padding:10px;gap:8px}
+  .monthly-rate-panel{grid-template-columns:1fr;padding:12px;gap:12px}
+  .salary-month-row,.salary-values-grid{grid-template-columns:1fr 1fr;gap:9px}
+  .salary-month-row select,.salary-values-grid .input-with-unit{min-height:48px}
+  .month-days-info{flex-wrap:wrap;gap:4px;padding:8px 5px;font-size:11px}
+  .month-days-info strong{font-size:20px}
+  .monthly-rate-panel label{font-size:12px}
 }
 @media print{
   body{background:white}.hero,.tabs,.action-row,.print-btn,.record-actions,footer{display:none!important}
