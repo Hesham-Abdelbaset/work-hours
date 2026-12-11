@@ -1708,3 +1708,21 @@ input[type="date"]::-webkit-clear-button{
   :root[data-app-theme="premium"] *:before,
   :root[data-app-theme="premium"] *:after{transition:none!important;scroll-behavior:auto!important}
 }
+
+
+/* Premium theme: report total cards must use the same dark surfaces as the rest of the page.
+   These selectors intentionally match the higher-specificity report layout rules above. */
+:root[data-app-theme="premium"] #history .summary-grid .summary-item{
+  background:linear-gradient(145deg,#203e55 0%,#183247 100%)!important;
+  border:1px solid #456780!important;
+  box-shadow:0 6px 16px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.035)!important;
+}
+:root[data-app-theme="premium"] #history .summary-grid .summary-item-copy small{
+  color:#b8cbd9!important;
+}
+:root[data-app-theme="premium"] #history .summary-grid .summary-item-copy b{
+  color:#f0f6fb!important;
+}
+:root[data-app-theme="premium"] #history .summary-grid .summary-item-icon{
+  filter:brightness(1.18) saturate(.9) drop-shadow(0 3px 6px rgba(0,0,0,.18));
+}
