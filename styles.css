@@ -1772,3 +1772,7 @@ input[type="date"]::-webkit-clear-button{
   .work-entry-frame{padding:12px}
   .work-entry-grid{gap:10px}
 }
+
+
+/* Remove the parent form frame visible behind the rounded work-entry frame. */
+#workForm.panel{border-color:transparent!important;box-shadow:none!important}
