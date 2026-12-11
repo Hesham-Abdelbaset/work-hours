@@ -1729,3 +1729,11 @@ input[type="date"]::-webkit-clear-button{
   #history .history-heading-actions{gap:7px}
   #history .history-print-btn{min-height:34px;padding:5px 9px;font-size:11px}
 }
+
+
+/* Premium theme: improve contrast for the three key settings labels. */
+:root[data-app-theme="premium"] #settings .setup-field-card:has(#workerName) .setup-field-title,
+:root[data-app-theme="premium"] #settings .setup-field-card:has(#normalHours) .setup-field-title,
+:root[data-app-theme="premium"] #settings .setup-field-card:has(#overtimeMultiplier) .setup-field-title{
+  color:#f0f6fb!important;
+}
