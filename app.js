@@ -710,7 +710,8 @@ $("historyEndDate").addEventListener("change",renderHistory);
 function renderMiniSummary(){
   const month=todayISO().slice(0,7),list=records.filter(r=>normalizeRecordDate(r.date).startsWith(month));
   const rest=getWeeklyRestSummary(month+"-01",month+"-"+String(daysInMonth(month)).padStart(2,"0"),list);
-  $("monthDays").textContent=list.length+rest.days;
+  const monthDates=new Set([...list.map(record=>normalizeRecordDate(record.date)),...getWeeklyRestDates(month+"-01",month+"-"+String(daysInMonth(month)).padStart(2,"0"))]);
+  $("monthDays").textContent=monthDates.size;
   $("monthHours").textContent=minutesToTime(list.reduce((s,r)=>s+r.netMinutes,0)+rest.minutes);
   $("monthPay").textContent=moneyAmount(list.reduce((sum,r)=>sum+Number(r.pay||0),0)+rest.amount);
 }
