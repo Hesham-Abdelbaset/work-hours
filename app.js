@@ -100,15 +100,20 @@ function getWeeklyRestDays(){
     ? [...new Set(settings.weeklyRestDays.map(Number).filter(day=>Number.isInteger(day)&&day>=0&&day<=6))]
     : [];
 }
+function isWeeklyRestDate(value){
+  const date=normalizeRecordDate(value);
+  if(!date)return false;
+  return getWeeklyRestDays().includes(new Date(date+"T00:00:00Z").getUTCDay());
+}
 function getWeeklyRestSummary(start,end,selectedRecords=records){
   const restDays=getWeeklyRestDays(),normalHours=Math.max(0,Number(settings.normalHours)||0);
   if(!start||!end||start>end||!restDays.length||normalHours<=0)return {days:0,minutes:0,amount:0};
-  const recordedDates=new Set(selectedRecords.map(record=>normalizeRecordDate(record.date)).filter(Boolean));
   let days=0,minutes=0,amount=0;
   const cursor=new Date(start+"T00:00:00Z"),last=new Date(end+"T00:00:00Z");
   while(cursor<=last){
     const date=cursor.toISOString().slice(0,10);
-    if(restDays.includes(cursor.getUTCDay())&&!recordedDates.has(date)){
+    if(restDays.includes(cursor.getUTCDay())){
+      // The monthly salary already includes this paid rest day, whether or not attendance was recorded.
       days++;minutes+=Math.round(normalHours*60);
       const key=monthKey(date),saved=settings.monthlyRates[key]||{};
       const salary=Number(saved.salary),monthDays=daysInMonth(key);
@@ -488,7 +493,9 @@ function calculate(){
   if(breakM<0||breakM>=gross){$("validation").textContent="مدة الاستراحة يجب أن تكون أقل من مدة الدوام.";return null;}
   if(!Number.isFinite(rate)||rate<0){$("validation").textContent="أدخل الراتب الشهري لهذا الشهر وتأكد من عدد ساعات العمل اليومية في الإعدادات.";return null;}
   const net=gross-breakM,normal=Math.round(Number(settings.normalHours)*60);
-  const regular=Math.min(net,normal),overtime=Math.max(0,net-normal);
+  // Work performed on a configured weekly rest day is entirely overtime.
+  const restDayWork=isWeeklyRestDate($("workDate").value);
+  const regular=restDayWork?0:Math.min(net,normal),overtime=restDayWork?net:Math.max(0,net-normal);
   const overtimeMultiplier=overtime<=0?0:(isEditingRecord&&Number(editingOriginalMultiplier)>=1?Number(editingOriginalMultiplier):(Number(settings.overtimeMultiplier)||1));
   const carryInput=$("carryOvertimeHours");
   populateCarryOvertimeOptions(overtime);
