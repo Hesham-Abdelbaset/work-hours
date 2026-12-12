@@ -624,8 +624,8 @@ function renderWeeklyReview(start,end,selectedRecords){
       const cards=[...pageBox.children];
       cards.forEach((card,index)=>{
         card.animate(
-          [{opacity:0,transform:"translateY(7px)"},{opacity:1,transform:"translateY(0)"}],
-          {duration:260,delay:index*22,easing:"cubic-bezier(.22,.8,.25,1)"}
+          [{opacity:0.55},{opacity:1}],
+          {duration:180,delay:index*16,easing:"ease-out"}
         );
       });
     }
