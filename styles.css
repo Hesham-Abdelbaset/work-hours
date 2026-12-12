@@ -1857,3 +1857,12 @@ input[type="date"]::-webkit-clear-button{
 
 .weekly-review-status-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:0 0 auto}.weekly-review-holiday{display:inline-flex;align-items:center;padding:2px 6px;border-radius:7px;background:#e8efff;color:#315eaa;font-size:9px;font-weight:900;white-space:nowrap}
 :root[data-app-theme="premium"] .weekly-review-holiday{background:#294b61;color:#c7e6fa}
+
+
+/* Prevent viewport/page jitter when switching weekly review pages. */
+.weekly-review-section,.weekly-review-pager,.weekly-review-box{overflow-anchor:none}
+.weekly-review-box{height:174px;min-height:174px;box-sizing:border-box;grid-template-rows:repeat(3,minmax(0,1fr));align-content:stretch;contain:layout paint}
+.weekly-review-day{min-height:0}
+.weekly-review-nav{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background-color .18s ease,border-color .18s ease,color .18s ease,opacity .18s ease!important;transform:none!important;filter:none!important}
+:root[data-app-theme="premium"] .weekly-review-nav:active{transform:none!important;filter:none!important}
+@media(max-width:430px){.weekly-review-box{height:178px;min-height:178px;grid-template-rows:repeat(3,minmax(0,1fr))}.weekly-review-day{min-height:0}}
