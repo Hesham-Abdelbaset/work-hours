@@ -621,18 +621,25 @@ function renderWeeklyReview(start,end,selectedRecords){
       ?"الأيام من يوم "+formatDayNumber(firstDate)+" إلى يوم "+formatDayNumber(lastDate)+" (شهر "+firstMonth+")"
       :"الأيام من يوم "+formatDayNumber(firstDate)+" "+firstMonth+" إلى يوم "+formatDayNumber(lastDate)+" "+lastMonth;
     if(direction&&typeof pageBox.animate==="function"&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-      pageBox.animate(
-        [{opacity:.25,transform:"translateX("+(direction==="forward"? "-34px":"34px")+")"},{opacity:1,transform:"translateX(0)"}],
-        {duration:420,easing:"cubic-bezier(.22,.8,.25,1)"}
-      );
+      const cards=[...pageBox.children];
+      cards.forEach((card,index)=>{
+        card.animate(
+          [{opacity:0,transform:"translateY(7px)"},{opacity:1,transform:"translateY(0)"}],
+          {duration:260,delay:index*22,easing:"cubic-bezier(.22,.8,.25,1)"}
+        );
+      });
     }
     prevButton.disabled=currentPage===0;
     nextButton.disabled=currentPage>=pageCount-1;
     prevButton.setAttribute("aria-disabled",String(prevButton.disabled));
     nextButton.setAttribute("aria-disabled",String(nextButton.disabled));
   };
-  prevButton.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();if(currentPage>0){currentPage--;showPage("backward");}});
-  nextButton.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();if(currentPage<pageCount-1){currentPage++;showPage("forward");}});
+  [prevButton,nextButton].forEach(button=>{
+    button.addEventListener("pointerdown",event=>{if(event.pointerType!=="mouse"||event.button===0)event.preventDefault();});
+    button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();});
+  });
+  prevButton.addEventListener("click",()=>{if(currentPage>0){currentPage--;showPage("backward");}});
+  nextButton.addEventListener("click",()=>{if(currentPage<pageCount-1){currentPage++;showPage("forward");}});
   showPage();
   const weeks=new Map();
   dates.forEach(date=>{
