@@ -1883,3 +1883,12 @@ input[type="date"]::-webkit-clear-button{
 }
 .weekly-review-nav:focus{outline:none}
 .weekly-review-nav:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+
+/* Distinct compact badges for weekly registration and rest-day counts. */
+.weekly-totals-meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px!important}
+.weekly-totals-meta span{display:inline-flex;align-items:center;padding:3px 7px;border-radius:7px;font-size:9px;font-weight:900;line-height:1.5;white-space:nowrap}
+.weekly-totals-meta .weekly-count-logged{background:#e3f1ff;color:#245d98}
+.weekly-totals-meta .weekly-count-rest{background:#e2f3e9;color:#23734f}
+:root[data-app-theme="premium"] .weekly-totals-meta .weekly-count-logged{background:#294b68;color:#c9e5ff}
+:root[data-app-theme="premium"] .weekly-totals-meta .weekly-count-rest{background:#245744;color:#c5f0d7}
