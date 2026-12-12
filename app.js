@@ -598,13 +598,30 @@ function renderWeeklyReview(start,end,selectedRecords){
   const dates=[],cursor=new Date(start+"T00:00:00Z"),last=new Date(effectiveEnd+"T00:00:00Z");
   while(cursor<=last){dates.push(cursor.toISOString().slice(0,10));cursor.setUTCDate(cursor.getUTCDate()+1);}
   const weeklyRestDays=new Set(getWeeklyRestDays().map(Number));
-  review.innerHTML='<div class="weekly-review-box">'+dates.map(date=>{
+  const dayCards=dates.map(date=>{
     const logged=loggedDates.has(date);
     const dayIndex=new Date(date+"T00:00:00Z").getUTCDay();
     const isRest=weeklyRestDays.has(dayIndex);
     const dayName=new Intl.DateTimeFormat("ar",{weekday:"long"}).format(new Date(date+"T12:00:00"));
     return '<div class="weekly-review-day"><div class="weekly-review-day-date"><strong>'+dayName+'</strong><small>'+escapeHtml(date)+'</small></div><div class="weekly-review-status-wrap"><span class="weekly-review-status '+(logged?"is-logged":"is-missing")+'">'+(logged?"تم التسجيل":"لم يتم التسجيل")+'</span>'+(isRest?'<span class="weekly-review-holiday">عطلة</span>':'')+'</div></div>';
-  }).join("")+'</div>';
+  });
+  const pageSize=6,pageCount=Math.ceil(dayCards.length/pageSize);
+  review.innerHTML='<div class="weekly-review-pager"><button type="button" class="weekly-review-nav is-prev" aria-label="الأيام السابقة"><span>›</span></button><span class="weekly-review-page-label"></span><button type="button" class="weekly-review-nav is-next" aria-label="الأيام التالية"><span>‹</span></button></div><div class="weekly-review-box"></div>';
+  const pageBox=review.querySelector(".weekly-review-box"),pageLabel=review.querySelector(".weekly-review-page-label");
+  const prevButton=review.querySelector(".weekly-review-nav.is-prev"),nextButton=review.querySelector(".weekly-review-nav.is-next");
+  let currentPage=0;
+  const showPage=()=>{
+    const first=currentPage*pageSize,last=Math.min(first+pageSize,dayCards.length);
+    pageBox.innerHTML=dayCards.slice(first,last).join("");
+    pageLabel.textContent="الأيام "+(first+1)+" – "+last+" من "+dayCards.length;
+    prevButton.disabled=currentPage===0;
+    nextButton.disabled=currentPage>=pageCount-1;
+    prevButton.setAttribute("aria-disabled",String(prevButton.disabled));
+    nextButton.setAttribute("aria-disabled",String(nextButton.disabled));
+  };
+  prevButton.addEventListener("click",()=>{if(currentPage>0){currentPage--;showPage();}});
+  nextButton.addEventListener("click",()=>{if(currentPage<pageCount-1){currentPage++;showPage();}});
+  showPage();
   const weeks=new Map();
   dates.forEach(date=>{
     const current=new Date(date+"T00:00:00Z"),offset=(current.getUTCDay()+1)%7,weekStart=new Date(current);
