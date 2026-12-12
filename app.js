@@ -594,31 +594,38 @@ function renderWeeklyReview(start,end,selectedRecords){
   if(!review||!totals)return;
   const today=todayISO(),effectiveEnd=end&&end>today?today:end;
   if(!start||!effectiveEnd||start>effectiveEnd){review.innerHTML="";totals.innerHTML="";return;}
-  const byDate=new Map();
-  selectedRecords.forEach(record=>{const date=normalizeRecordDate(record.date);if(!date)return;if(!byDate.has(date))byDate.set(date,[]);byDate.get(date).push(record);});
-  const weeks=new Map(),cursor=new Date(start+"T00:00:00Z"),last=new Date(effectiveEnd+"T00:00:00Z");
-  while(cursor<=last){const date=cursor.toISOString().slice(0,10),offset=(cursor.getUTCDay()+1)%7,weekStart=new Date(cursor);weekStart.setUTCDate(weekStart.getUTCDate()-offset);const key=weekStart.toISOString().slice(0,10);if(!weeks.has(key))weeks.set(key,[]);weeks.get(key).push(date);cursor.setUTCDate(cursor.getUTCDate()+1);}
-  const groups=[...weeks.entries()].sort((a,b)=>b[0].localeCompare(a[0])),dayRows=[],weekRows=[];
-  groups.forEach(([weekStart,dates],index)=>{
+  const loggedDates=new Set(selectedRecords.map(record=>normalizeRecordDate(record.date)).filter(Boolean));
+  const dates=[],cursor=new Date(start+"T00:00:00Z"),last=new Date(effectiveEnd+"T00:00:00Z");
+  while(cursor<=last){dates.push(cursor.toISOString().slice(0,10));cursor.setUTCDate(cursor.getUTCDate()+1);}
+  review.innerHTML='<div class="weekly-review-box">'+dates.map(date=>{
+    const logged=loggedDates.has(date);
+    const dayName=new Intl.DateTimeFormat("ar",{weekday:"long"}).format(new Date(date+"T12:00:00"));
+    return '<div class="weekly-review-day"><div class="weekly-review-day-date"><strong>'+dayName+'</strong><small>'+escapeHtml(date)+'</small></div><span class="weekly-review-status '+(logged?"is-logged":"is-missing")+'">'+(logged?"تم التسجيل":"لم يتم التسجيل")+'</span></div>';
+  }).join("")+'</div>';
+  const weeks=new Map();
+  dates.forEach(date=>{
+    const current=new Date(date+"T00:00:00Z"),offset=(current.getUTCDay()+1)%7,weekStart=new Date(current);
+    weekStart.setUTCDate(weekStart.getUTCDate()-offset);
+    const key=weekStart.toISOString().slice(0,10);
+    if(!weeks.has(key))weeks.set(key,[]);
+    weeks.get(key).push(date);
+  });
+  const groups=[...weeks.entries()].sort((a,b)=>b[0].localeCompare(a[0])),weekRows=[];
+  groups.forEach(([weekStart,weekDates])=>{
     let regular=0,overtime=0,pay=0,logged=0,restCount=0;
     const weekEnd=new Date(weekStart+"T00:00:00Z");weekEnd.setUTCDate(weekEnd.getUTCDate()+6);
     const label=formatReportDate(weekStart)+" – "+formatReportDate(weekEnd.toISOString().slice(0,10));
-    dayRows.push('<tr class="weekly-review-week-row"><th colspan="5">الأسبوع '+(groups.length-index)+' · '+escapeHtml(label)+'</th></tr>');
-    dates.forEach(date=>{
-      const rows=byDate.get(date)||[],isRest=getWeeklyRestDays().includes(new Date(date+"T00:00:00Z").getUTCDay());
+    weekDates.forEach(date=>{
+      const rows=selectedRecords.filter(record=>normalizeRecordDate(record.date)===date);
+      const isRest=getWeeklyRestDays().includes(new Date(date+"T00:00:00Z").getUTCDay());
       const base=isRest?Math.round(Math.max(0,Number(settings.normalHours)||0)*60):0;
-      const reg=rows.reduce((s,r)=>s+(Number(r.regularMinutes)||0),0)+base;
-      const ot=rows.reduce((s,r)=>s+(Number(r.overtimeMinutes)||0),0),total=reg+ot;
-      const amount=rows.reduce((s,r)=>s+Number(r.pay||0),0)+(isRest?Math.max(0,Number(settings.normalHours)||0)*getWeeklyRestRate(date):0);
+      const reg=rows.reduce((sum,record)=>sum+(Number(record.regularMinutes)||0),0)+base;
+      const ot=rows.reduce((sum,record)=>sum+(Number(record.overtimeMinutes)||0),0);
+      const amount=rows.reduce((sum,record)=>sum+Number(record.pay||0),0)+(isRest?Math.max(0,Number(settings.normalHours)||0)*getWeeklyRestRate(date):0);
       regular+=reg;overtime+=ot;pay+=amount;if(rows.length)logged++;if(isRest)restCount++;
-      const dayName=new Intl.DateTimeFormat("ar",{weekday:"long"}).format(new Date(date+"T12:00:00"));
-      const status=isRest?(rows.length?"عطلة مع عمل إضافي":"عطلة مدفوعة"):rows.length?"تم التسجيل":"لم يسجل";
-      const statusClass=isRest?"is-rest":rows.length?"is-logged":"is-missing";
-      dayRows.push('<tr><td><strong>'+dayName+'</strong><small>'+escapeHtml(date)+'</small></td><td><span class="weekly-review-status '+statusClass+'">'+status+'</span></td><td>'+minutesToTime(reg)+'</td><td>'+minutesToTime(ot)+'</td><td><strong>'+minutesToTime(total)+'</strong></td></tr>');
     });
     weekRows.push('<tr><td><strong>'+escapeHtml(label)+'</strong><small>'+logged+' أيام مسجلة · '+restCount+' عطلات</small></td><td>'+minutesToTime(regular)+'</td><td>'+minutesToTime(overtime)+'</td><td><strong>'+minutesToTime(regular+overtime)+'</strong></td><td><strong>'+moneyAmount(pay)+' '+escapeHtml(settings.currency||"AED")+'</strong></td></tr>');
   });
-  review.innerHTML='<div class="weekly-review-table-wrap"><table class="weekly-review-table"><thead><tr><th>اليوم والتاريخ</th><th>الحالة</th><th>الساعات الأساسية</th><th>الإضافي</th><th>الإجمالي</th></tr></thead><tbody>'+dayRows.join("")+'</tbody></table></div>';
   totals.innerHTML='<div class="weekly-totals-table-wrap"><table class="weekly-totals-table"><thead><tr><th>الأسبوع</th><th>أساسية</th><th>إضافية</th><th>الإجمالي</th><th>الأجر</th></tr></thead><tbody>'+weekRows.join("")+'</tbody></table></div>';
 }
 function renderHistory(){
