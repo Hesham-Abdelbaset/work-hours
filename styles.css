@@ -1866,3 +1866,20 @@ input[type="date"]::-webkit-clear-button{
 .weekly-review-nav{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background-color .18s ease,border-color .18s ease,color .18s ease,opacity .18s ease!important;transform:none!important;filter:none!important}
 :root[data-app-theme="premium"] .weekly-review-nav:active{transform:none!important;filter:none!important}
 @media(max-width:430px){.weekly-review-box{height:178px;min-height:178px;grid-template-rows:repeat(3,minmax(0,1fr))}.weekly-review-day{min-height:0}}
+
+
+/* Weekly pager: never translate the control or its surrounding page on press. */
+.weekly-review-nav,
+:root[data-app-theme="premium"] .weekly-review-nav{
+  transform:none!important;
+  transition:background-color .18s ease,border-color .18s ease,color .18s ease,opacity .18s ease!important;
+  -webkit-tap-highlight-color:transparent;
+}
+.weekly-review-nav:active,
+:root[data-app-theme="premium"] .weekly-review-nav:active{
+  transform:none!important;
+  filter:none!important;
+  box-shadow:none!important;
+}
+.weekly-review-nav:focus{outline:none}
+.weekly-review-nav:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
