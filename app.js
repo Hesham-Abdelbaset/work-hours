@@ -289,32 +289,37 @@ async function updateReminderPermissionStatus(){
 }
 $("reminderEnabled").addEventListener("change",()=>{$("reminderOptions").classList.toggle("is-disabled",!$("reminderEnabled").checked);});
 $("weeklyReviewEnabled").addEventListener("change",()=>{$("weeklyReviewOptions").classList.toggle("is-disabled",!$("weeklyReviewEnabled").checked);});
-async function saveReminderSchedules(){
-  const normalEnabled=$("reminderEnabled").checked,normalTime=$("reminderTime").value;
-  const normalDays=[...document.querySelectorAll("[data-reminder-day]:checked")].map(input=>Number(input.dataset.reminderDay));
-  const weeklyEnabled=$("weeklyReviewEnabled").checked,weeklyTime=$("weeklyReviewTime").value,weeklyDays=getWeeklyRestDays();
-  if(normalEnabled&&(!validReminderTime(normalTime)||!normalDays.length)){
-    showToast(!normalDays.length?"اختر يومًا واحدًا على الأقل للتنبيه العادي.":"اختر وقتًا من 09:00 صباحًا أو بعده.","error");return;
+async function saveReminderSchedules(which){
+  const currentNormal=getReminderSettings(),currentWeekly=getWeeklyReviewSettings();
+  let normal={enabled:currentNormal.enabled,time:currentNormal.time,days:currentNormal.days};
+  let weekly={enabled:currentWeekly.enabled,time:currentWeekly.time};
+  if(which==="normal"){
+    normal={enabled:$("reminderEnabled").checked,time:$("reminderTime").value||"10:00",days:[...document.querySelectorAll("[data-reminder-day]:checked")].map(input=>Number(input.dataset.reminderDay))};
+    if(normal.enabled&&(!validReminderTime(normal.time)||!normal.days.length)){
+      showToast(!normal.days.length?"اختر يومًا واحدًا على الأقل للتنبيه العادي.":"اختر وقتًا من 09:00 صباحًا أو بعده.","error");return;
+    }
+  }else{
+    weekly={enabled:$("weeklyReviewEnabled").checked,time:$("weeklyReviewTime").value||"10:00"};
+    if(weekly.enabled&&(!validReminderTime(weekly.time)||!getWeeklyRestDays().length)){
+      showToast(!getWeeklyRestDays().length?"حدد أيام الإجازة الأسبوعية أولًا من إعدادات الحساب.":"اختر وقتًا من 09:00 صباحًا أو بعده.","error");return;
+    }
   }
-  if(weeklyEnabled&&(!validReminderTime(weeklyTime)||!weeklyDays.length)){
-    showToast(!weeklyDays.length?"حدد أيام الإجازة الأسبوعية أولًا من إعدادات الحساب.":"اختر وقتًا من 09:00 صباحًا أو بعده.","error");return;
-  }
-  settings={...settings,reminder:{enabled:normalEnabled,time:normalTime||"10:00",days:normalDays},weeklyReview:{enabled:weeklyEnabled,time:weeklyTime||"10:00"}};
+  settings={...settings,reminder:normal,weeklyReview:weekly};
   saveSettings();
-  $("reminderOptions").classList.toggle("is-disabled",!normalEnabled);
-  $("weeklyReviewOptions").classList.toggle("is-disabled",!weeklyEnabled);
+  $("reminderOptions").classList.toggle("is-disabled",!normal.enabled);
+  $("weeklyReviewOptions").classList.toggle("is-disabled",!weekly.enabled);
   try{
     const token=localStorage.getItem(REMINDER_TOKEN_KEY);
     if(token&&"serviceWorker" in navigator){
       const registration=await getPushRegistration(),subscription=await registration.pushManager.getSubscription();
       if(subscription)await reminderApi("settings",reminderPayload(),token);
-      else if(normalEnabled||weeklyEnabled)throw new Error("تم حفظ الإعدادات على هذا الجهاز، لكن يجب ربط الهاتف مرة واحدة عبر قسم إشعار الهاتف.");
-    }else if(normalEnabled||weeklyEnabled)throw new Error("تم حفظ الإعدادات محليًا، لكن يجب ربط الهاتف مرة واحدة عبر قسم إشعار الهاتف.");
-    showToast("تم حفظ إعدادات التنبيهات كلٌّ على حدة.","success");
+      else if(normal.enabled||weekly.enabled)throw new Error("تم حفظ الإعدادات على هذا الجهاز، لكن يجب ربط الهاتف مرة واحدة عبر قسم إشعار الهاتف.");
+    }else if(normal.enabled||weekly.enabled)throw new Error("تم حفظ الإعدادات محليًا، لكن يجب ربط الهاتف مرة واحدة عبر قسم إشعار الهاتف.");
+    showToast(which==="normal"?"تم حفظ إعدادات التنبيهات العادية.":"تم حفظ إعدادات التنبيه الأسبوعي.","success");
   }catch(error){showToast(error.message||"تم حفظ الإعدادات محليًا، لكن تعذر تحديث الخادم.","warning");}
 }
-$("saveReminderSettings").addEventListener("click",saveReminderSchedules);
-$("saveWeeklyReviewSettings").addEventListener("click",saveReminderSchedules);
+$("saveReminderSettings").addEventListener("click",()=>saveReminderSchedules("normal"));
+$("saveWeeklyReviewSettings").addEventListener("click",()=>saveReminderSchedules("weekly"));
 let reminderTimezoneLastSynced="";
 let reminderTimezoneSyncInProgress=false;
 async function initializeReminderPush(){
