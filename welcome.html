@@ -125,21 +125,17 @@ button,a{font:inherit}
  *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
 }
 
-/* Responsive immersive polish: use the flexible area as intentional visual space */
+/* Clean immersive spacing: no decorative icons or symbols below slide content */
 .slides{position:relative;isolation:isolate;background:
   radial-gradient(ellipse at 8% 42%,#dceaff70 0,transparent 34%),
   radial-gradient(ellipse at 92% 68%,#d9f6ed70 0,transparent 30%)}
 .slide{position:relative}
-.spacer{position:relative;isolation:isolate;flex:1 1 auto;min-height:34px;display:grid;place-items:center;overflow:hidden}
+.spacer{position:relative;isolation:isolate;flex:1 1 auto;min-height:34px;display:block;overflow:hidden}
 .spacer:before{content:"";position:absolute;inset:8px 5%;border-radius:24px;background:
-  radial-gradient(circle at 18% 52%,#2874ed12 0 3px,transparent 4px),
-  radial-gradient(circle at 82% 35%,#19b98518 0 4px,transparent 5px),
-  radial-gradient(ellipse at 50% 100%,#dceaff80,transparent 68%)}
-.spacer:after{position:relative;display:block;padding:8px 24px;border:1px solid #dce8f7;border-radius:30px;color:#8ca7ce;background:#ffffff75;box-shadow:0 7px 20px #173c7a08;font-size:clamp(19px,4vw,27px);letter-spacing:.9em;direction:ltr;white-space:pre;opacity:.82;content:"✦   ◷   ✓"}
-.slide[data-slide="1"] .spacer:after{content:"▦   ◷   ✓"}
-.slide[data-slide="2"] .spacer:after{content:"＋   ◉   ✦"}
-.slide[data-slide="3"] .spacer:after{content:"▥   ◫   ✓"}
-.creator-slide .spacer:after{content:"✦   ♥   ✦"}
+  radial-gradient(ellipse at 18% 75%,#2874ed0b 0,transparent 48%),
+  radial-gradient(ellipse at 82% 45%,#19b9850c 0,transparent 48%),
+  linear-gradient(180deg,transparent,#dceaff30)}
+.spacer:after{content:none!important;display:none!important}
 .visual{flex-basis:clamp(238px,30dvh,290px)}
 .visual-art{width:min(220px,62%);height:clamp(174px,23dvh,215px)}
 @media(max-width:600px){
@@ -150,13 +146,11 @@ button,a{font:inherit}
  .visual{flex-basis:clamp(195px,31dvh,260px);margin-bottom:12px}
  .visual-art{width:190px;height:clamp(155px,22dvh,195px)}
  .spacer{min-height:28px}
- .spacer:after{font-size:21px;padding:6px 19px;letter-spacing:.65em}
 }
 @media(max-height:700px) and (max-width:600px){
  .visual{flex-basis:clamp(145px,25dvh,180px)}
  .visual-art{width:160px;height:135px}
  .spacer{min-height:12px}
- .spacer:after{font-size:17px;padding:4px 15px}
 }
 @media(min-width:601px) and (min-height:850px){
  .visual{flex-basis:270px}
