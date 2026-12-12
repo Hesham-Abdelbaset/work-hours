@@ -1806,3 +1806,11 @@ input[type="date"]::-webkit-clear-button{
 .weekly-rest-work-entry{margin-top:9px;padding:9px;border:1px solid #c8e1d2;border-radius:10px;background:#f7fcf8}
 .weekly-rest-work-entry .record-actions{flex-wrap:wrap;border-top-color:#d8e9de}
 .weekly-rest-no-work{padding:9px;border-radius:9px;background:#e1f1e8;color:#47715e;font-size:12px;line-height:1.7}
+
+:root[data-app-theme="premium"] .record.weekly-rest-record{background:#173b35!important;border-color:#397d65!important;box-shadow:inset 4px 0 0 #55c795!important}
+:root[data-app-theme="premium"] .weekly-rest-paid-label{background:#245b49!important;color:#c4f4dc!important}
+:root[data-app-theme="premium"] .weekly-rest-summary span,:root[data-app-theme="premium"] .weekly-rest-no-work{background:#20483e!important;color:#c3e4d4!important}
+:root[data-app-theme="premium"] .weekly-rest-summary strong,:root[data-app-theme="premium"] .weekly-rest-detail-line strong{color:#a7efca!important}
+:root[data-app-theme="premium"] .weekly-rest-details-btn{border-color:#376957!important;color:#a7efca!important}
+:root[data-app-theme="premium"] .weekly-rest-detail-line{border-color:#376957!important;color:#c0d9ce!important}
+:root[data-app-theme="premium"] .weekly-rest-work-entry{background:#1b3d37!important;border-color:#376957!important}
