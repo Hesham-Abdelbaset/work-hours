@@ -63,20 +63,20 @@ self.addEventListener("fetch", event => {
   const requestUrl = new URL(request.url);
   if (requestUrl.origin !== self.location.origin || requestUrl.pathname.startsWith("/api/")) return;
 
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE);
-    const cacheUrl = new URL(request.url);
-    cacheUrl.search = "";
-    cacheUrl.hash = "";
-    const cacheRequest = new Request(cacheUrl.href, { method: "GET" });
-    const cached = await cache.match(cacheRequest);
+  const cacheUrl = new URL(request.url);
+  cacheUrl.search = "";
+  cacheUrl.hash = "";
+  const cacheRequest = new Request(cacheUrl.href, { method: "GET" });
 
-    if (request.mode === "navigate") {
+  if (request.mode === "navigate") {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
       try {
         const response = await fetch(request);
         if (response && response.ok) await cache.put(cacheRequest, response.clone());
         return response;
       } catch (_) {
+        const cached = await cache.match(cacheRequest);
         if (cached) return cached;
         const indexPage = await cache.match(new URL("./index.html", self.registration.scope).href);
         if (indexPage) return indexPage;
@@ -86,21 +86,25 @@ self.addEventListener("fetch", event => {
           status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" }
         });
       }
-    }
+    })());
+    return;
+  }
 
-    // Static app assets are served from cache immediately; successful network
-    // responses refresh the cache for the next offline session.
-    if (cached) {
-      event.waitUntil(fetch(request).then(response => {
-        if (response && response.ok) return cache.put(cacheRequest, response.clone());
-      }).catch(() => {}));
-      return cached;
-    }
-
+  // Start refreshing static assets during event dispatch, while returning a
+  // cached copy immediately whenever one is available.
+  const refreshPromise = (async () => {
+    const cache = await caches.open(CACHE);
+    const response = await fetch(request);
+    if (response && response.ok) await cache.put(cacheRequest, response.clone());
+    return response;
+  })();
+  event.waitUntil(refreshPromise.then(() => undefined).catch(() => undefined));
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const cached = await cache.match(cacheRequest);
+    if (cached) return cached;
     try {
-      const response = await fetch(request);
-      if (response && response.ok) await cache.put(cacheRequest, response.clone());
-      return response;
+      return await refreshPromise;
     } catch (_) {
       return new Response("لا يوجد اتصال بالإنترنت", {
         status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" }
