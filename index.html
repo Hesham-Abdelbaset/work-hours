@@ -798,53 +798,65 @@
         <summary class="settings-foldout-summary">
           <span class="settings-foldout-heading">
             <span class="settings-foldout-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span>
-            <span class="settings-foldout-copy"><strong id="reminderHeading">مراجعة ساعات العمل في أيام الإجازة</strong><small>يصلك تذكير في كل يوم إجازة تختاره من إعدادات الحساب.</small></span>
+            <span class="settings-foldout-copy"><strong>التنبيهات</strong><small>اختر أيام الأسبوع ووقت التنبيه العادي بشكل مستقل عن أيام الإجازة.</small></span>
           </span>
           <svg class="settings-foldout-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
         <div class="settings-foldout-content reminder-settings-content">
-        <label class="reminder-enable-row" for="reminderEnabled">
-          <span><strong>تفعيل التذكير</strong><small>سيظهر التنبيه في جميع أيام إجازتك الأسبوعية بالموعد الذي تحدده.</small></span>
-          <input id="reminderEnabled" type="checkbox" class="reminder-switch">
-        </label>
-        <div id="reminderOptions" class="reminder-options">
-          <label class="reminder-time-field">وقت التذكير
-            <input id="reminderTime" type="time" value="10:00" min="09:00">
+          <label class="reminder-enable-row" for="reminderEnabled">
+            <span><strong>تفعيل التنبيهات العادية</strong><small>ستصلك في الأيام التي تختارها أدناه، سواء كانت أيام عمل أو إجازة.</small></span>
+            <input id="reminderEnabled" type="checkbox" class="reminder-switch">
           </label>
-          <div class="holiday-review-days"><span>أيام الإجازة المعتمدة</span><strong id="holidayReviewDays">تُحدد تلقائيًا من إعدادات أيام العطلة الأسبوعية.</strong><small>سيصل إشعار المراجعة في كل يوم إجازة، وليس في أيام العمل.</small></div>
-          <div class="reminder-notification-row">
-            <div><strong>إشعار الهاتف</strong><small id="reminderPermissionStatus">لم يتم السماح بإشعارات المتصفح بعد.</small></div>
-            <button id="enableReminderNotifications" class="secondary-btn" type="button">السماح بالإشعارات</button>
+          <div id="reminderOptions" class="reminder-options">
+            <fieldset class="reminder-days">
+              <legend>أيام إرسال التنبيه</legend>
+              <div class="reminder-days-grid">
+                <label><input type="checkbox" data-reminder-day="6"><span>السبت</span></label>
+                <label><input type="checkbox" data-reminder-day="0"><span>الأحد</span></label>
+                <label><input type="checkbox" data-reminder-day="1"><span>الإثنين</span></label>
+                <label><input type="checkbox" data-reminder-day="2"><span>الثلاثاء</span></label>
+                <label><input type="checkbox" data-reminder-day="3"><span>الأربعاء</span></label>
+                <label><input type="checkbox" data-reminder-day="4"><span>الخميس</span></label>
+                <label><input type="checkbox" data-reminder-day="5"><span>الجمعة</span></label>
+              </div>
+            </fieldset>
+            <label class="reminder-time-field">وقت التنبيه العادي
+              <input id="reminderTime" type="time" value="10:00" min="09:00">
+            </label>
           </div>
-        </div>
-        <button id="saveReminderSettings" class="primary-btn reminder-save-btn" type="button">حفظ إعدادات التذكير</button>
-        <details class="reminder-help" open>
-          <summary>
-            <span class="reminder-help-title">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9h.01"/></svg>
-              ملاحظات مهمة قبل تفعيل التذكير
-            </span>
-            <svg class="reminder-help-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </summary>
-          <div class="reminder-help-content">
-            <div class="reminder-help-item">
-              <span class="reminder-help-icon android" aria-hidden="true">A</span>
-              <p><strong>هواتف Android</strong><span>اختبر الإشعارات باستخدام متصفح Chrome بعد السماح للتطبيق بإرسال الإشعارات.</span></p>
-            </div>
-            <div class="reminder-help-item">
-              <span class="reminder-help-icon apple" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16.5 12.5c0-2 1.6-3 1.7-3.1-1-1.4-2.5-1.6-3-1.6-1.3-.1-2.5.8-3.2.8-.7 0-1.7-.8-2.8-.8-1.4 0-2.7.8-3.4 2.1-1.5 2.6-.4 6.5 1.1 8.6.7 1 1.5 2.1 2.5 2.1 1 0 1.4-.7 2.7-.7s1.7.7 2.8.7c1.1 0 1.8-1 2.5-2 .8-1.1 1.1-2.2 1.1-2.3-.1 0-2-.8-2-3.8ZM14.4 6.4c.6-.7 1-1.7.9-2.7-.9 0-2 .6-2.6 1.3-.6.6-1 1.6-.9 2.5 1 .1 2-.5 2.6-1.1Z"/></svg></span>
-              <p><strong>هواتف iPhone</strong><span>أضف التطبيق إلى الشاشة الرئيسية، واستخدم إصدار iOS يدعم إشعارات الويب (iOS 16.4 أو أحدث).</span></p>
-            </div>
-            <div class="reminder-help-item">
-              <span class="reminder-help-icon network" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 8.8a15 15 0 0 1 20 0M5 12a10.5 10.5 0 0 1 14 0m-11 3.2a5.5 5.5 0 0 1 8 0M12 19h.01"/></svg></span>
-              <p><strong>اتصال الإنترنت</strong><span>يحتاج الهاتف إلى اتصال بالإنترنت لاستقبال إشعار المراجعة. وقد يتأخر وصول الإشعار عند انقطاع الشبكة أو إغلاق الهاتف تمامًا.</span></p>
-            </div>
-          </div>
-        </details>
-        <p class="reminder-note">لإيصال إشعار المراجعة والتطبيق مغلق، اسمح بإشعارات الهاتف واربط هذا الجهاز مرة واحدة. يحتاج الهاتف إلى الإنترنت لاستقبال الإشعار.</p>
-        <p id="reminderFeedback" class="reminder-feedback" role="status" aria-live="polite"></p>
+          <button id="saveReminderSettings" class="primary-btn reminder-save-btn" type="button">حفظ إعدادات التنبيهات</button>
         </div>
       </details>
+      <details class="panel settings-foldout reminder-settings-card weekly-reminder-settings-card">
+        <summary class="settings-foldout-summary">
+          <span class="settings-foldout-heading">
+            <span class="settings-foldout-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4zM8 3v4m8-4v4M4 10h16"/><path d="m8 15 2 2 5-5"/></svg></span>
+            <span class="settings-foldout-copy"><strong>التنبيه الأسبوعي لمراجعة ساعات العمل</strong><small>يصل تلقائيًا في كل يوم من أيام إجازتك الأسبوعية.</small></span>
+          </span>
+          <svg class="settings-foldout-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="settings-foldout-content reminder-settings-content">
+          <label class="reminder-enable-row" for="weeklyReviewEnabled">
+            <span><strong>تفعيل التنبيه الأسبوعي</strong><small>لا يعتمد على أيام التنبيهات العادية، بل على أيام الإجازة في إعدادات الحساب.</small></span>
+            <input id="weeklyReviewEnabled" type="checkbox" class="reminder-switch">
+          </label>
+          <div id="weeklyReviewOptions" class="reminder-options">
+            <label class="reminder-time-field">وقت التنبيه الأسبوعي
+              <input id="weeklyReviewTime" type="time" value="10:00" min="09:00">
+            </label>
+            <div class="holiday-review-days"><span>أيام الإجازة المعتمدة تلقائيًا</span><strong id="holidayReviewDays">تُحدد من إعدادات أيام العطلة الأسبوعية.</strong><small>سيصل إشعار المراجعة في كل يوم إجازة تختاره.</small></div>
+          </div>
+          <button id="saveWeeklyReviewSettings" class="primary-btn reminder-save-btn" type="button">حفظ إعدادات التنبيه الأسبوعي</button>
+        </div>
+      </details>
+      <div class="panel reminder-settings-card reminder-push-card">
+        <div class="reminder-notification-row">
+          <div><strong>ربط إشعارات الهاتف</strong><small id="reminderPermissionStatus">لم يتم السماح بإشعارات المتصفح بعد.</small></div>
+          <button id="enableReminderNotifications" class="secondary-btn" type="button">السماح بالإشعارات</button>
+        </div>
+        <p class="reminder-note">اربط الهاتف مرة واحدة فقط لتلقي النوعين من التنبيهات. يحتاج الهاتف إلى الإنترنت لاستقبال الإشعارات حتى عند إغلاق التطبيق.</p>
+        <p id="reminderFeedback" class="reminder-feedback" role="status" aria-live="polite"></p>
+      </div>
       <details class="panel settings-foldout settings-privacy-card">
         <summary class="settings-foldout-summary">
           <span class="settings-foldout-heading">
