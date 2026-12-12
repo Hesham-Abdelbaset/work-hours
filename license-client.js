@@ -104,7 +104,8 @@
       pending: "جارٍ التحقق من الترخيص…",
       trial: "التجربة المجانية نشطة",
       licensed: "الترخيص مدى الحياة نشط",
-      expired: "انتهت التجربة أو انتهت مهلة التحقق الأسبوعي. اتصل بالإنترنت للمتابعة.",
+      expired: "انتهت التجربة المجانية.",
+      verification_required: "انتهت مهلة التحقق الأسبوعي. اتصل بالإنترنت للمتابعة.",
       error: "تعذر التحقق من الترخيص. تحقق من اتصال الإنترنت."
     };
     el.textContent = labels[state] || labels.error;
@@ -128,7 +129,15 @@
   async function initialize() {
     const cached = localStorage.getItem(CACHE_KEY);
     if (cached) {
-      try { await useEnvelope(JSON.parse(cached)); } catch (_) {}
+      try {
+        const envelope = JSON.parse(cached);
+        const accepted = await useEnvelope(envelope);
+        if (!accepted && envelope?.payload?.expiresAt <= Date.now()) {
+          state = envelope.payload.kind === "lifetime" ? "verification_required" : "expired";
+          detail = envelope.payload;
+          render();
+        }
+      } catch (_) {}
     }
     try {
       let response = await fetch(API + "/status?deviceId=" + encodeURIComponent(deviceId()), {cache:"no-store"});
@@ -138,7 +147,7 @@
       else if (data.status === "expired") { state = "expired"; detail = data; render(); }
       else if (data.status === "not_started") { state = "error"; render(); }
     } catch (_) {
-      if (state !== "trial" && state !== "licensed") state = "error";
+      if (state !== "trial" && state !== "licensed" && state !== "verification_required" && state !== "expired") state = "error";
       render();
     }
   }
