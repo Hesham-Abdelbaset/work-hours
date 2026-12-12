@@ -603,7 +603,7 @@ function renderWeeklyReview(start,end,selectedRecords){
     const dayIndex=new Date(date+"T00:00:00Z").getUTCDay();
     const isRest=weeklyRestDays.has(dayIndex);
     const dayName=new Intl.DateTimeFormat("ar",{weekday:"long"}).format(new Date(date+"T12:00:00"));
-    return '<div class="weekly-review-day"><div class="weekly-review-day-date"><strong>'+dayName+'</strong><small>'+escapeHtml(date)+(isRest?' <span class="weekly-review-holiday">عطلة</span>':'')+'</small></div><span class="weekly-review-status '+(logged?"is-logged":"is-missing")+'">'+(logged?"تم التسجيل":"لم يتم التسجيل")+'</span></div>';
+    return '<div class="weekly-review-day"><div class="weekly-review-day-date"><strong>'+dayName+'</strong><small>'+escapeHtml(date)+'</small></div><div class="weekly-review-status-wrap"><span class="weekly-review-status '+(logged?"is-logged":"is-missing")+'">'+(logged?"تم التسجيل":"لم يتم التسجيل")+'</span>'+(isRest?'<span class="weekly-review-holiday">عطلة</span>':'')+'</div></div>';
   }).join("")+'</div>';
   const weeks=new Map();
   dates.forEach(date=>{
