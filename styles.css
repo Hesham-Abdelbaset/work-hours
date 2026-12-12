@@ -1824,6 +1824,13 @@ input[type="date"]::-webkit-clear-button{
 .weekly-review-heading h3{margin:0;color:#29415f;font-size:14px;font-weight:900}
 .weekly-review-heading p{margin:0;color:#7b899b;font-size:10px;line-height:1.5}
 .weekly-review-box{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.weekly-review-pager{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 9px;padding:0 2px}
+.weekly-review-page-label{flex:1;text-align:center;color:#718096;font-size:10px;font-weight:800;font-variant-numeric:tabular-nums}
+.weekly-review-nav{width:30px;height:30px;display:grid;place-items:center;flex:0 0 30px;padding:0;border:1px solid #d8e3f0;border-radius:9px;background:#fff;color:#315f91;font-size:23px;line-height:1;cursor:pointer}
+.weekly-review-nav:disabled{opacity:.32;cursor:default}
+:root[data-app-theme="premium"] .weekly-review-page-label{color:#b6c8d6}
+:root[data-app-theme="premium"] .weekly-review-nav{background:#203b52;border-color:#3b5c75;color:#c7e6fa}
+
 .weekly-review-day{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:7px 9px;border:1px solid #e4ebf4;border-radius:10px;background:#fff}
 .weekly-review-day-date{display:flex;flex-direction:column;gap:2px;min-width:0}
 .weekly-review-day-date strong{color:#344a66;font-size:11px}
