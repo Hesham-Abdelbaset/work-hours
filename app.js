@@ -631,8 +631,8 @@ function renderWeeklyReview(start,end,selectedRecords){
     prevButton.setAttribute("aria-disabled",String(prevButton.disabled));
     nextButton.setAttribute("aria-disabled",String(nextButton.disabled));
   };
-  prevButton.addEventListener("click",()=>{if(currentPage>0){currentPage--;showPage("backward");}});
-  nextButton.addEventListener("click",()=>{if(currentPage<pageCount-1){currentPage++;showPage("forward");}});
+  prevButton.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();if(currentPage>0){currentPage--;showPage("backward");}});
+  nextButton.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();if(currentPage<pageCount-1){currentPage++;showPage("forward");}});
   showPage();
   const weeks=new Map();
   dates.forEach(date=>{
