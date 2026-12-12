@@ -663,7 +663,7 @@ function renderWeeklyReview(start,end,selectedRecords){
       const amount=rows.reduce((sum,record)=>sum+Number(record.pay||0),0)+(isRest?Math.max(0,Number(settings.normalHours)||0)*getWeeklyRestRate(date):0);
       regular+=reg;overtime+=ot;pay+=amount;if(rows.length)logged++;if(isRest)restCount++;
     });
-    weekRows.push('<tr><td><strong>'+escapeHtml(label)+'</strong><small>'+logged+' أيام مسجلة · '+restCount+' عطلات</small></td><td>'+minutesToTime(regular)+'</td><td>'+minutesToTime(overtime)+'</td><td><strong>'+minutesToTime(regular+overtime)+'</strong></td><td><strong>'+moneyAmount(pay)+' '+escapeHtml(settings.currency||"AED")+'</strong></td></tr>');
+    weekRows.push('<tr><td><strong>'+escapeHtml(label)+'</strong><small class="weekly-totals-meta"><span class="weekly-count-logged">'+logged+' أيام مسجلة</span><span class="weekly-count-rest">'+restCount+' عطلات</span></small></td><td>'+minutesToTime(regular)+'</td><td>'+minutesToTime(overtime)+'</td><td><strong>'+minutesToTime(regular+overtime)+'</strong></td><td><strong>'+moneyAmount(pay)+' '+escapeHtml(settings.currency||"AED")+'</strong></td></tr>');
   });
   totals.innerHTML='<div class="weekly-totals-table-wrap"><table class="weekly-totals-table"><thead><tr><th>الأسبوع</th><th>أساسية</th><th>إضافية</th><th>الإجمالي</th><th>الأجر</th></tr></thead><tbody>'+weekRows.join("")+'</tbody></table></div>';
 }
