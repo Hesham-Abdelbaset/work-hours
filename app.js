@@ -111,11 +111,10 @@ function getWeeklyRestSummary(start,end,selectedRecords=records){
     if(restDays.includes(cursor.getUTCDay())&&!recordedDates.has(date)){
       days++;minutes+=Math.round(normalHours*60);
       const key=monthKey(date),saved=settings.monthlyRates[key]||{};
-      let rate=Number(saved.hourlyRate);
-      if(!Number.isFinite(rate)||rate<0){
-        const salary=Number(saved.salary),monthDays=daysInMonth(key);
-        rate=Number.isFinite(salary)&&salary>=0&&monthDays>0?salary/(monthDays*normalHours):NaN;
-      }
+      const salary=Number(saved.salary),monthDays=daysInMonth(key);
+      let rate=Number.isFinite(salary)&&salary>=0&&monthDays>0
+        ? salary/(monthDays*normalHours)
+        : Number(saved.hourlyRate);
       if(!Number.isFinite(rate)){
         const monthRecord=records.find(record=>monthKey(normalizeRecordDate(record.date))===key&&Number.isFinite(Number(record.rate)));
         rate=monthRecord?Number(monthRecord.rate):0;
