@@ -57,7 +57,7 @@ async function getOwnedSubscription(request, env) {
 }
 async function savePreferences(env, id, data) {
   const enabled = data.enabled ? 1 : 0;
-  const time = validTime(data.time) ? data.time : null;
+  const time = validTime(data.time) && data.time >= "09:00" ? data.time : null;
   const days = Array.isArray(data.days) ? [...new Set(data.days.map(Number))].filter(day => Number.isInteger(day) && day >= 0 && day <= 6) : [];
   const timezone = validTimezone(data.timezone) ? data.timezone : null;
   if (!time || !timezone || (enabled && !days.length)) return false;
@@ -123,7 +123,7 @@ async function handleReminderApi(request, env) {
     const tokenHash = await sha256(token);
     const now = Date.now();
     const id = randomId();
-    const time = validTime(data.time) ? data.time : "18:00";
+    const time = validTime(data.time) && data.time >= "09:00" ? data.time : "10:00";
     const days = Array.isArray(data.days) ? [...new Set(data.days.map(Number))].filter(day => Number.isInteger(day) && day >= 0 && day <= 6) : [0,1,2,3,4,5,6];
     const timezone = validTimezone(data.timezone) ? data.timezone : "UTC";
     const enabled = data.enabled && days.length ? 1 : 0;
@@ -266,12 +266,6 @@ export async function sendDueReminders(env) {
       console.info("Reminder skipped: weekday not selected", { subscriptionRef, weekday: local.weekday });
       continue;
     }
-    const completed = await env.DB.prepare("SELECT 1 AS done FROM reminder_completions WHERE subscription_id = ? AND work_date = ?").bind(row.id, local.date).first();
-    if (completed) {
-      await env.DB.prepare("UPDATE reminder_subscriptions SET last_sent_date = ?, updated_at = ? WHERE id = ?").bind(local.date, Date.now(), row.id).run();
-      console.info("Reminder skipped: work already recorded", { subscriptionRef, date: local.date });
-      continue;
-    }
     const claim = await env.DB.prepare("UPDATE reminder_subscriptions SET last_sent_date = ?, updated_at = ? WHERE id = ? AND (last_sent_date IS NULL OR last_sent_date != ?)").bind(local.date, Date.now(), row.id, local.date).run();
     if (!(claim.meta?.changes > 0)) {
       console.info("Reminder skipped: daily send already claimed", { subscriptionRef, date: local.date });
@@ -279,10 +273,10 @@ export async function sendDueReminders(env) {
     }
     try {
       const response = await sendWebPush(row, {
-        title: "Work Hours — تذكير ساعات العمل",
-        body: "لم تسجل ساعات عملك اليوم. افتح التطبيق لتسجيلها.",
-        url: "/index.html?reminder=1",
-        tag: "work-hours-daily-reminder"
+        title: "Work Hours — مراجعة ساعات العمل",
+        body: "حان وقت مراجعة ساعات عملك! راجع تسجيلات هذا الأسبوع وتأكد من اكتمال أيام العمل وساعات الأوفر تايم.",
+        url: "/index.html?weekly-review=1",
+        tag: "work-hours-weekly-review"
       }, env);
       if (response.status === 404 || response.status === 410) {
         await env.DB.prepare("DELETE FROM reminder_subscriptions WHERE id = ?").bind(row.id).run();

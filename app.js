@@ -73,7 +73,7 @@ function requireWriteAccess(){
   return false;
 }
 function load(key, fallback){try{return JSON.parse(localStorage.getItem(key)) ?? fallback}catch{return fallback}}
-function persist(){localStorage.setItem(STORAGE_KEY, JSON.stringify(records));syncReminderCompletion();}
+function persist(){localStorage.setItem(STORAGE_KEY, JSON.stringify(records));}
 function saveSettings(){localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))}
 function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
 function minutesToTime(mins){const h=Math.floor(mins/60),m=mins%60;return `${h}:${String(m).padStart(2,"0")}`}
@@ -195,13 +195,16 @@ function getCycleCarryIn(targetKey){
 const REMINDER_TOKEN_KEY = "work-hours-reminder-device-token-v1";
 function getReminderSettings(){
   const saved=settings.reminder||{};
-  return {enabled:Boolean(saved.enabled),time:(typeof saved.time==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(saved.time))?saved.time:"18:00",days:Array.isArray(saved.days)?[...new Set(saved.days.map(Number).filter(day=>Number.isInteger(day)&&day>=0&&day<=6))]:[0,1,2,3,4,5,6]};
+  const candidate=(typeof saved.time==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(saved.time))?saved.time:"10:00";
+  const days=getWeeklyRestDays();
+  return {enabled:Boolean(saved.enabled)&&days.length>0,time:candidate<"09:00"?"10:00":candidate,days};
 }
 function fillReminderSettings(){
   const reminder=getReminderSettings();
   $("reminderEnabled").checked=reminder.enabled;
   $("reminderTime").value=reminder.time;
-  document.querySelectorAll("[data-reminder-day]").forEach(input=>input.checked=reminder.days.includes(Number(input.value)));
+  const daysLabel=$("holidayReviewDays");
+  if(daysLabel){const names=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];daysLabel.textContent=reminder.days.length?reminder.days.slice().sort((a,b)=>((a+1)%7)-((b+1)%7)).map(day=>names[day]).join("، "):"لم تحدد أيام إجازة بعد؛ اخترها من إعدادات أيام العطلة الأسبوعية.";}
   $("reminderOptions").classList.toggle("is-disabled",!reminder.enabled);
   updateReminderPermissionStatus();
 }
@@ -213,7 +216,7 @@ function getReminderToken(){
 }
 function reminderPayload(){
   const reminder=getReminderSettings();
-  return {...reminder,timezone:reminderTimezone()};
+  return {...reminder,days:getWeeklyRestDays(),timezone:reminderTimezone()};
 }
 async function reminderApi(action,body,token){
   const response=await fetch("/api/reminders/"+action,{
@@ -241,7 +244,6 @@ async function syncPushSubscription(subscription){
   const payload=reminderPayload();
   const result=await reminderApi("subscribe",{
     token,subscription:subscription.toJSON(),...payload,
-    completedToday:records.some(record=>record.date===todayISO())
   },token);
   return result;
 }
@@ -318,12 +320,12 @@ $("enableReminderNotifications").addEventListener("click",async()=>{
 $("saveReminderSettings").addEventListener("click",async()=>{
   const enabled=$("reminderEnabled").checked;
   const time=$("reminderTime").value;
-  const days=[...document.querySelectorAll("[data-reminder-day]:checked")].map(input=>Number(input.value));
-  if(enabled&&(!time||!days.length)){
-    showToast("اختر وقت التذكير ويومًا واحدًا على الأقل.","error");
+  const days=getWeeklyRestDays();
+  if(enabled&&(!time||time<"09:00"||!days.length)){
+    showToast(!days.length?"حدد أيام الإجازة الأسبوعية أولًا من إعدادات الحساب.":"اختر وقتًا من 09:00 صباحًا أو بعده.","error");
     return;
   }
-  settings={...settings,reminder:{enabled,time:time||"18:00",days}};
+  settings={...settings,reminder:{enabled,time:time||"10:00",days}};
   saveSettings();
   $("reminderOptions").classList.toggle("is-disabled",!enabled);
   try{
@@ -343,16 +345,6 @@ $("saveReminderSettings").addEventListener("click",async()=>{
   $("reminderFeedback").textContent="";
   updateReminderPermissionStatus();
 });
-async function syncReminderCompletion(){
-  const token=localStorage.getItem(REMINDER_TOKEN_KEY);
-  if(!token)return;
-  try{
-    const registration=await getPushRegistration();
-    if(!await registration.pushManager.getSubscription())return;
-    const date=todayISO(),completed=records.some(record=>record.date===date);
-    await reminderApi(completed?"complete":"incomplete",{date},token);
-  }catch(error){console.warn("Could not sync today's reminder completion:",error);}
-}
 let reminderTimezoneLastSynced="";
 let reminderTimezoneSyncInProgress=false;
 async function initializeReminderPush(){
@@ -367,7 +359,7 @@ async function initializeReminderPush(){
       const token=localStorage.getItem(REMINDER_TOKEN_KEY);
       if(token){
         await reminderApi("settings",reminderPayload(),token);
-        await syncReminderCompletion();
+
       }else{
         await syncPushSubscription(subscription);
       }
@@ -386,6 +378,7 @@ document.addEventListener("visibilitychange",()=>{
 function showTab(tab){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===tab));if(tab==="history")renderHistory();if(tab==="settings")fillSettings()}
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",event=>{if(event.data?.type==="OPEN_WORK_HOURS_HOME")showTab("home");});
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+if(new URLSearchParams(location.search).has("weekly-review"))showTab("history");
 
 $("todayLabel").textContent=new Intl.DateTimeFormat("ar",{dateStyle:"full"}).format(new Date());
 
@@ -572,6 +565,9 @@ $("settingsForm").addEventListener("submit",e=>{
   settings={...settings,workerName:$("workerName").value.trim(),normalHours:Number($("normalHours").value),overtimeMultiplier:Number($("overtimeMultiplier").value),currency:nextCurrency,weeklyRestDays};
   updateCurrencyLabels();
   saveSettings();
+  reminderTimezoneLastSynced="";
+  initializeReminderPush();
+  fillReminderSettings();
   updateCalculatedRate();
   if(currentCalc&&!$("result").classList.contains("hidden")){$("dailyPay").textContent=moneyAmount(currentCalc.pay);$("overtimePay").textContent=moneyAmount(currentCalc.overtimePay);}
   renderHistory();renderMiniSummary();
@@ -588,6 +584,38 @@ function monthRecords(){
   }
   const month=$("monthFilter").value;
   return records.filter(r=>!month||monthKey(normalizeRecordDate(r.date))===month);
+}
+function renderWeeklyReview(start,end,selectedRecords){
+  const review=$("weeklyReviewTable"),totals=$("weeklyTotalsTable");
+  if(!review||!totals)return;
+  const today=todayISO(),effectiveEnd=end&&end>today?today:end;
+  if(!start||!effectiveEnd||start>effectiveEnd){review.innerHTML="";totals.innerHTML="";return;}
+  const byDate=new Map();
+  selectedRecords.forEach(record=>{const date=normalizeRecordDate(record.date);if(!date)return;if(!byDate.has(date))byDate.set(date,[]);byDate.get(date).push(record);});
+  const weeks=new Map(),cursor=new Date(start+"T00:00:00Z"),last=new Date(effectiveEnd+"T00:00:00Z");
+  while(cursor<=last){const date=cursor.toISOString().slice(0,10),offset=(cursor.getUTCDay()+1)%7,weekStart=new Date(cursor);weekStart.setUTCDate(weekStart.getUTCDate()-offset);const key=weekStart.toISOString().slice(0,10);if(!weeks.has(key))weeks.set(key,[]);weeks.get(key).push(date);cursor.setUTCDate(cursor.getUTCDate()+1);}
+  const groups=[...weeks.entries()].sort((a,b)=>b[0].localeCompare(a[0])),dayRows=[],weekRows=[];
+  groups.forEach(([weekStart,dates],index)=>{
+    let regular=0,overtime=0,pay=0,logged=0,restCount=0;
+    const weekEnd=new Date(weekStart+"T00:00:00Z");weekEnd.setUTCDate(weekEnd.getUTCDate()+6);
+    const label=formatReportDate(weekStart)+" – "+formatReportDate(weekEnd.toISOString().slice(0,10));
+    dayRows.push('<tr class="weekly-review-week-row"><th colspan="5">الأسبوع '+(groups.length-index)+' · '+escapeHtml(label)+'</th></tr>');
+    dates.forEach(date=>{
+      const rows=byDate.get(date)||[],isRest=getWeeklyRestDays().includes(new Date(date+"T00:00:00Z").getUTCDay());
+      const base=isRest?Math.round(Math.max(0,Number(settings.normalHours)||0)*60):0;
+      const reg=rows.reduce((s,r)=>s+(Number(r.regularMinutes)||0),0)+base;
+      const ot=rows.reduce((s,r)=>s+(Number(r.overtimeMinutes)||0),0),total=reg+ot;
+      const amount=rows.reduce((s,r)=>s+Number(r.pay||0),0)+(isRest?Math.max(0,Number(settings.normalHours)||0)*getWeeklyRestRate(date):0);
+      regular+=reg;overtime+=ot;pay+=amount;if(rows.length)logged++;if(isRest)restCount++;
+      const dayName=new Intl.DateTimeFormat("ar",{weekday:"long"}).format(new Date(date+"T12:00:00"));
+      const status=isRest?(rows.length?"عطلة مع عمل إضافي":"عطلة مدفوعة"):rows.length?"تم التسجيل":"لم يسجل";
+      const statusClass=isRest?"is-rest":rows.length?"is-logged":"is-missing";
+      dayRows.push('<tr><td><strong>'+dayName+'</strong><small>'+escapeHtml(date)+'</small></td><td><span class="weekly-review-status '+statusClass+'">'+status+'</span></td><td>'+minutesToTime(reg)+'</td><td>'+minutesToTime(ot)+'</td><td><strong>'+minutesToTime(total)+'</strong></td></tr>');
+    });
+    weekRows.push('<tr><td><strong>'+escapeHtml(label)+'</strong><small>'+logged+' أيام مسجلة · '+restCount+' عطلات</small></td><td>'+minutesToTime(regular)+'</td><td>'+minutesToTime(overtime)+'</td><td><strong>'+minutesToTime(regular+overtime)+'</strong></td><td><strong>'+moneyAmount(pay)+' '+escapeHtml(settings.currency||"AED")+'</strong></td></tr>');
+  });
+  review.innerHTML='<div class="weekly-review-table-wrap"><table class="weekly-review-table"><thead><tr><th>اليوم والتاريخ</th><th>الحالة</th><th>الساعات الأساسية</th><th>الإضافي</th><th>الإجمالي</th></tr></thead><tbody>'+dayRows.join("")+'</tbody></table></div>';
+  totals.innerHTML='<div class="weekly-totals-table-wrap"><table class="weekly-totals-table"><thead><tr><th>الأسبوع</th><th>أساسية</th><th>إضافية</th><th>الإجمالي</th><th>الأجر</th></tr></thead><tbody>'+weekRows.join("")+'</tbody></table></div>';
 }
 function renderHistory(){
   const isRange=$("historyFilterMode").value==="range";
@@ -657,6 +685,7 @@ function renderHistory(){
     }).join("");
   }).join("");
   $("emptyState").style.display=allDates.length?"none":"block";
+  renderWeeklyReview(restRange[0],restRange[1],list);
 }
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 $("recordsList").addEventListener("click",e=>{

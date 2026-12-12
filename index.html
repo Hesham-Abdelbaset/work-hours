@@ -625,6 +625,14 @@
         </summary>
         <div class="carry-settlement-content" id="carrySettlementContent"></div>
       </details>
+      <section class="weekly-review-section" aria-labelledby="weeklyReviewHeading">
+        <div class="weekly-review-title"><div><span class="weekly-review-kicker">مراجعة منتظمة</span><h3 id="weeklyReviewHeading">مراجعة أيام الأسبوع</h3><p>راجع التسجيلات والعطلات وأي يوم لم تُسجل فيه ساعات العمل.</p></div><span class="weekly-review-icon" aria-hidden="true">▦</span></div>
+        <div id="weeklyReviewTable"></div>
+      </section>
+      <section class="weekly-totals-section" aria-labelledby="weeklyTotalsHeading">
+        <div class="weekly-review-title"><div><span class="weekly-review-kicker">ملخص الأداء</span><h3 id="weeklyTotalsHeading">إجمالي كل أسبوع</h3><p>مقارنة الساعات الأساسية والإضافية والأجر أسبوعًا بأسبوع.</p></div><span class="weekly-review-icon" aria-hidden="true">∑</span></div>
+        <div id="weeklyTotalsTable"></div>
+      </section>
       <div class="history-heading">
         <h3>تفاصيل الأيام</h3>
         <div class="history-heading-actions">
@@ -784,31 +792,20 @@
         <summary class="settings-foldout-summary">
           <span class="settings-foldout-heading">
             <span class="settings-foldout-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span>
-            <span class="settings-foldout-copy"><strong id="reminderHeading">تذكير تسجيل ساعات العمل</strong><small>اختر موعدًا يناسبك حتى لا تنسى تسجيل ساعاتك.</small></span>
+            <span class="settings-foldout-copy"><strong id="reminderHeading">مراجعة ساعات العمل في أيام الإجازة</strong><small>يصلك تذكير في كل يوم إجازة تختاره من إعدادات الحساب.</small></span>
           </span>
           <svg class="settings-foldout-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
         <div class="settings-foldout-content reminder-settings-content">
         <label class="reminder-enable-row" for="reminderEnabled">
-          <span><strong>تفعيل التذكير</strong><small>سيظهر التنبيه في الأيام والأوقات التي تختارها.</small></span>
+          <span><strong>تفعيل التذكير</strong><small>سيظهر التنبيه في جميع أيام إجازتك الأسبوعية بالموعد الذي تحدده.</small></span>
           <input id="reminderEnabled" type="checkbox" class="reminder-switch">
         </label>
         <div id="reminderOptions" class="reminder-options">
           <label class="reminder-time-field">وقت التذكير
-            <input id="reminderTime" type="time" value="18:00">
+            <input id="reminderTime" type="time" value="10:00" min="09:00">
           </label>
-          <fieldset class="reminder-days">
-            <legend>أيام التذكير</legend>
-            <div class="reminder-days-grid">
-              <label><input type="checkbox" value="6" data-reminder-day><span>السبت</span></label>
-              <label><input type="checkbox" value="0" data-reminder-day><span>الأحد</span></label>
-              <label><input type="checkbox" value="1" data-reminder-day><span>الإثنين</span></label>
-              <label><input type="checkbox" value="2" data-reminder-day><span>الثلاثاء</span></label>
-              <label><input type="checkbox" value="3" data-reminder-day><span>الأربعاء</span></label>
-              <label><input type="checkbox" value="4" data-reminder-day><span>الخميس</span></label>
-              <label><input type="checkbox" value="5" data-reminder-day><span>الجمعة</span></label>
-            </div>
-          </fieldset>
+          <div class="holiday-review-days"><span>أيام الإجازة المعتمدة</span><strong id="holidayReviewDays">تُحدد تلقائيًا من إعدادات أيام العطلة الأسبوعية.</strong><small>سيصل إشعار المراجعة في كل يوم إجازة، وليس في أيام العمل.</small></div>
           <div class="reminder-notification-row">
             <div><strong>إشعار الهاتف</strong><small id="reminderPermissionStatus">لم يتم السماح بإشعارات المتصفح بعد.</small></div>
             <button id="enableReminderNotifications" class="secondary-btn" type="button">السماح بالإشعارات</button>
@@ -834,11 +831,11 @@
             </div>
             <div class="reminder-help-item">
               <span class="reminder-help-icon network" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 8.8a15 15 0 0 1 20 0M5 12a10.5 10.5 0 0 1 14 0m-11 3.2a5.5 5.5 0 0 1 8 0M12 19h.01"/></svg></span>
-              <p><strong>اتصال الإنترنت</strong><span>يحتاج الهاتف إلى اتصال بالإنترنت لاستقبال التذكير. وقد يتأخر وصول الإشعار عند انقطاع الشبكة أو إغلاق الهاتف تمامًا.</span></p>
+              <p><strong>اتصال الإنترنت</strong><span>يحتاج الهاتف إلى اتصال بالإنترنت لاستقبال إشعار المراجعة. وقد يتأخر وصول الإشعار عند انقطاع الشبكة أو إغلاق الهاتف تمامًا.</span></p>
             </div>
           </div>
         </details>
-        <p class="reminder-note">لإيصال التذكير والتطبيق مغلق، اسمح بإشعارات الهاتف واربط هذا الجهاز مرة واحدة. يحتاج الهاتف إلى الإنترنت لاستقبال التذكير.</p>
+        <p class="reminder-note">لإيصال إشعار المراجعة والتطبيق مغلق، اسمح بإشعارات الهاتف واربط هذا الجهاز مرة واحدة. يحتاج الهاتف إلى الإنترنت لاستقبال الإشعار.</p>
         <p id="reminderFeedback" class="reminder-feedback" role="status" aria-live="polite"></p>
         </div>
       </details>
