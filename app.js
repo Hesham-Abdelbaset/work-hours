@@ -610,14 +610,22 @@ function renderWeeklyReview(start,end,selectedRecords){
   const pageBox=review.querySelector(".weekly-review-box"),pageLabel=review.querySelector(".weekly-review-page-label");
   const prevButton=review.querySelector(".weekly-review-nav.is-prev"),nextButton=review.querySelector(".weekly-review-nav.is-next");
   let currentPage=0;
-  const showPage=(direction="forward")=>{
+  const formatDayNumber=value=>String(new Date(value+"T00:00:00Z").getUTCDate());
+  const formatMonthName=value=>new Intl.DateTimeFormat("ar",{month:"long",timeZone:"UTC"}).format(new Date(value+"T00:00:00Z"));
+  const showPage=(direction=null)=>{
     const first=currentPage*pageSize,last=Math.min(first+pageSize,dayCards.length);
-    pageBox.classList.remove("is-entering","is-forward","is-backward");
     pageBox.innerHTML=dayCards.slice(first,last).join("");
-    pageBox.classList.add("is-entering",direction==="backward"?"is-backward":"is-forward");
-    void pageBox.offsetWidth;
-    requestAnimationFrame(()=>pageBox.classList.remove("is-entering"));
-    pageLabel.textContent="الأيام "+(first+1)+" – "+last+" من "+dayCards.length;
+    const firstDate=dates[first],lastDate=dates[last-1];
+    const firstMonth=formatMonthName(firstDate),lastMonth=formatMonthName(lastDate);
+    pageLabel.textContent=firstMonth===lastMonth
+      ?"الأيام من يوم "+formatDayNumber(firstDate)+" إلى يوم "+formatDayNumber(lastDate)+" (شهر "+firstMonth+")"
+      :"الأيام من يوم "+formatDayNumber(firstDate)+" "+firstMonth+" إلى يوم "+formatDayNumber(lastDate)+" "+lastMonth;
+    if(direction&&typeof pageBox.animate==="function"&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+      pageBox.animate(
+        [{opacity:.25,transform:"translateX("+(direction==="forward"? "-34px":"34px")+")"},{opacity:1,transform:"translateX(0)"}],
+        {duration:420,easing:"cubic-bezier(.22,.8,.25,1)"}
+      );
+    }
     prevButton.disabled=currentPage===0;
     nextButton.disabled=currentPage>=pageCount-1;
     prevButton.setAttribute("aria-disabled",String(prevButton.disabled));
