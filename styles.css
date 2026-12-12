@@ -1999,3 +1999,21 @@ input[type="date"]::-webkit-clear-button{
   background:transparent!important;
 }
 .carry-settlement-panel .carry-cycle-caption{display:none}
+
+
+/* Independent normal reminders and weekly review schedules */
+.weekly-reminder-settings-card{margin-top:12px}
+.reminder-push-card{padding:15px 18px}
+.reminder-push-card .reminder-notification-row{margin:0}
+.reminder-push-card .reminder-note{margin:12px 0 0}
+.reminder-settings-content .reminder-days{margin:0}
+.reminder-settings-content .reminder-days legend{font-size:13px;font-weight:800;color:#33415b;margin-bottom:9px}
+.reminder-settings-content .reminder-days-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.reminder-settings-content .reminder-days-grid label{position:relative;display:block;cursor:pointer}
+.reminder-settings-content .reminder-days-grid input{position:absolute;opacity:0;width:1px;height:1px}
+.reminder-settings-content .reminder-days-grid span{display:grid;place-items:center;min-height:39px;padding:6px 3px;border:1px solid #d8e1f1;border-radius:10px;background:#fbfcff;color:#52627b;font-size:11px;font-weight:700}
+.reminder-settings-content .reminder-days-grid input:checked+span{border-color:var(--blue);background:#eaf1ff;color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.reminder-settings-content .reminder-days-grid input:focus-visible+span{outline:3px solid #1264e833}
+:root[data-app-theme="premium"] .reminder-settings-content .reminder-days legend{color:#e7f1f8!important}
+:root[data-app-theme="premium"] .reminder-settings-content .reminder-days-grid span{background:#142c3f!important;border-color:#456780!important;color:#d4e3ef!important}
+:root[data-app-theme="premium"] .reminder-settings-content .reminder-days-grid input:checked+span{background:#285675!important;border-color:#75b9e8!important;color:#f0f8ff!important}
