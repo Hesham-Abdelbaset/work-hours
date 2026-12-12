@@ -56,41 +56,24 @@ async function getOwnedSubscription(request, env) {
   return env.DB.prepare("SELECT * FROM reminder_subscriptions WHERE token_hash = ?").bind(tokenHash).first();
 }
 async function savePreferences(env, id, data) {
-  const enabled = data.enabled ? 1 : 0;
-  const time = validTime(data.time) && data.time >= "09:00" ? data.time : null;
-  const days = Array.isArray(data.days) ? [...new Set(data.days.map(Number))].filter(day => Number.isInteger(day) && day >= 0 && day <= 6) : [];
+  const normalEnabled = data.enabled ? 1 : 0;
+  const normalTime = validTime(data.time) && data.time >= "09:00" ? data.time : null;
+  const normalDays = Array.isArray(data.days) ? [...new Set(data.days.map(Number))].filter(day => Number.isInteger(day) && day >= 0 && day <= 6) : [];
+  const weeklyEnabled = data.weeklyReviewEnabled ? 1 : 0;
+  const weeklyTime = validTime(data.weeklyReviewTime) && data.weeklyReviewTime >= "09:00" ? data.weeklyReviewTime : null;
+  const weeklyDays = Array.isArray(data.weeklyRestDays) ? [...new Set(data.weeklyRestDays.map(Number))].filter(day => Number.isInteger(day) && day >= 0 && day <= 6) : [];
   const timezone = validTimezone(data.timezone) ? data.timezone : null;
-  if (!time || !timezone || (enabled && !days.length)) return false;
-
+  if (!normalTime || !weeklyTime || !timezone || (normalEnabled && !normalDays.length) || (weeklyEnabled && !weeklyDays.length)) return false;
   const previous = await env.DB.prepare(
-    "SELECT enabled, reminder_time, days_json, timezone FROM reminder_subscriptions WHERE id = ?"
+    "SELECT enabled, reminder_time, days_json, weekly_review_enabled, weekly_review_time, weekly_rest_days_json, timezone FROM reminder_subscriptions WHERE id = ?"
   ).bind(id).first();
   if (!previous) return false;
-
-  const daysJson = JSON.stringify(days);
-  const scheduleChanged =
-    previous.reminder_time !== time ||
-    previous.days_json !== daysJson ||
-    previous.timezone !== timezone;
-  const newlyEnabled = Number(previous.enabled) !== 1 && enabled === 1;
-
-  // A genuinely changed schedule or re-enabled reminder gets a fresh chance today.
-  // Repeated autosave requests with unchanged settings do not reset the daily guard.
-  if (scheduleChanged || newlyEnabled) {
-    await env.DB.prepare(
-      "UPDATE reminder_subscriptions SET enabled = ?, reminder_time = ?, days_json = ?, timezone = ?, last_sent_date = NULL, updated_at = ? WHERE id = ?"
-    ).bind(enabled, time, daysJson, timezone, Date.now(), id).run();
-    console.info("Reminder schedule updated; today's reminder eligibility reset", {
-      scheduleChanged,
-      newlyEnabled,
-      reminderTime: time,
-      timezone
-    });
-  } else {
-    await env.DB.prepare(
-      "UPDATE reminder_subscriptions SET enabled = ?, reminder_time = ?, days_json = ?, timezone = ?, updated_at = ? WHERE id = ?"
-    ).bind(enabled, time, daysJson, timezone, Date.now(), id).run();
-  }
+  const normalChanged = previous.reminder_time !== normalTime || previous.days_json !== JSON.stringify(normalDays) || Number(previous.enabled) !== normalEnabled;
+  const weeklyChanged = previous.weekly_review_time !== weeklyTime || previous.weekly_rest_days_json !== JSON.stringify(weeklyDays) || Number(previous.weekly_review_enabled) !== weeklyEnabled;
+  const timezoneChanged = previous.timezone !== timezone;
+  await env.DB.prepare(
+    "UPDATE reminder_subscriptions SET enabled = ?, reminder_time = ?, days_json = ?, weekly_review_enabled = ?, weekly_review_time = ?, weekly_rest_days_json = ?, timezone = ?, last_sent_date = CASE WHEN ? OR ? THEN NULL ELSE last_sent_date END, last_weekly_review_sent_date = CASE WHEN ? OR ? THEN NULL ELSE last_weekly_review_sent_date END, updated_at = ? WHERE id = ?"
+  ).bind(normalEnabled, normalTime, JSON.stringify(normalDays), weeklyEnabled, weeklyTime, JSON.stringify(weeklyDays), timezone, normalChanged ? 1 : 0, timezoneChanged ? 1 : 0, weeklyChanged ? 1 : 0, timezoneChanged ? 1 : 0, Date.now(), id).run();
   return true;
 }
 async function handleReminderApi(request, env) {
@@ -124,12 +107,15 @@ async function handleReminderApi(request, env) {
     const now = Date.now();
     const id = randomId();
     const time = validTime(data.time) && data.time >= "09:00" ? data.time : "10:00";
-    const days = Array.isArray(data.days) ? [...new Set(data.days.map(Number))].filter(day => Number.isInteger(day) && day >= 0 && day <= 6) : [0,1,2,3,4,5,6];
+    const days = Array.isArray(data.days) ? [...new Set(data.days.map(Number))].filter(day => Number.isInteger(day) && day >= 0 && day <= 6) : [];
+    const weeklyTime = validTime(data.weeklyReviewTime) && data.weeklyReviewTime >= "09:00" ? data.weeklyReviewTime : "10:00";
+    const weeklyDays = Array.isArray(data.weeklyRestDays) ? [...new Set(data.weeklyRestDays.map(Number))].filter(day => Number.isInteger(day) && day >= 0 && day <= 6) : [];
     const timezone = validTimezone(data.timezone) ? data.timezone : "UTC";
     const enabled = data.enabled && days.length ? 1 : 0;
+    const weeklyEnabled = data.weeklyReviewEnabled && weeklyDays.length ? 1 : 0;
     await env.DB.prepare(
-      "INSERT INTO reminder_subscriptions (id, token_hash, endpoint, p256dh, auth, enabled, reminder_time, days_json, timezone, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(endpoint) DO UPDATE SET token_hash = excluded.token_hash, p256dh = excluded.p256dh, auth = excluded.auth, enabled = excluded.enabled, reminder_time = excluded.reminder_time, days_json = excluded.days_json, timezone = excluded.timezone, updated_at = excluded.updated_at"
-    ).bind(id, tokenHash, endpoint.href, subscription.keys.p256dh, subscription.keys.auth, enabled, time, JSON.stringify(days), timezone, now, now).run();
+      "INSERT INTO reminder_subscriptions (id, token_hash, endpoint, p256dh, auth, enabled, reminder_time, days_json, weekly_review_enabled, weekly_review_time, weekly_rest_days_json, timezone, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(endpoint) DO UPDATE SET token_hash = excluded.token_hash, p256dh = excluded.p256dh, auth = excluded.auth, enabled = excluded.enabled, reminder_time = excluded.reminder_time, days_json = excluded.days_json, weekly_review_enabled = excluded.weekly_review_enabled, weekly_review_time = excluded.weekly_review_time, weekly_rest_days_json = excluded.weekly_rest_days_json, timezone = excluded.timezone, updated_at = excluded.updated_at"
+    ).bind(id, tokenHash, endpoint.href, subscription.keys.p256dh, subscription.keys.auth, enabled, time, JSON.stringify(days), weeklyEnabled, weeklyTime, JSON.stringify(weeklyDays), timezone, now, now).run();
     const row = await env.DB.prepare("SELECT id FROM reminder_subscriptions WHERE token_hash = ?").bind(tokenHash).first();
     if (row) {
       const today = localParts(new Date(), timezone).date;
@@ -239,57 +225,70 @@ export async function sendDueReminders(env) {
     console.warn("Web Push is not configured; scheduled reminder run skipped.");
     return;
   }
-  const result = await env.DB.prepare("SELECT * FROM reminder_subscriptions WHERE enabled = 1").all();
+  const result = await env.DB.prepare("SELECT * FROM reminder_subscriptions WHERE enabled = 1 OR weekly_review_enabled = 1").all();
   const subscriptions = result.results || [];
   const now = new Date();
   console.info("Reminder run started", { activeSubscriptions: subscriptions.length, checkedAt: now.toISOString() });
   for (const row of subscriptions) {
     const subscriptionRef = String(row.id || "").slice(0, 8);
     let local;
-    try {
-      local = localParts(now, row.timezone);
-    } catch (error) {
-      console.warn("Reminder skipped: invalid timezone", { subscriptionRef });
-      continue;
-    }
-    if (local.time < row.reminder_time) {
-      console.info("Reminder skipped: not due yet", { subscriptionRef, localTime: local.time, reminderTime: row.reminder_time });
-      continue;
-    }
-    if (row.last_sent_date === local.date) {
-      console.info("Reminder skipped: already sent today", { subscriptionRef, date: local.date });
-      continue;
-    }
-    let days;
-    try { days = JSON.parse(row.days_json); } catch { days = []; }
-    if (!Array.isArray(days) || !days.includes(local.weekday)) {
-      console.info("Reminder skipped: weekday not selected", { subscriptionRef, weekday: local.weekday });
-      continue;
-    }
-    const claim = await env.DB.prepare("UPDATE reminder_subscriptions SET last_sent_date = ?, updated_at = ? WHERE id = ? AND (last_sent_date IS NULL OR last_sent_date != ?)").bind(local.date, Date.now(), row.id, local.date).run();
-    if (!(claim.meta?.changes > 0)) {
-      console.info("Reminder skipped: daily send already claimed", { subscriptionRef, date: local.date });
-      continue;
-    }
-    try {
-      const response = await sendWebPush(row, {
+    try { local = localParts(now, row.timezone); }
+    catch (error) { console.warn("Reminder skipped: invalid timezone", { subscriptionRef }); continue; }
+
+    const schedules = [
+      {
+        kind: "normal",
+        enabled: Number(row.enabled) === 1,
+        time: row.reminder_time,
+        daysJson: row.days_json,
+        lastDate: row.last_sent_date,
+        guardColumn: "last_sent_date",
+        title: "Work Hours — تذكير ساعات العمل",
+        body: "هذا تذكيرك المجدول. افتح التطبيق لمراجعة تسجيلات ساعات العمل.",
+        url: "/index.html",
+        tag: "work-hours-normal-reminder"
+      },
+      {
+        kind: "weekly-review",
+        enabled: Number(row.weekly_review_enabled) === 1,
+        time: row.weekly_review_time,
+        daysJson: row.weekly_rest_days_json,
+        lastDate: row.last_weekly_review_sent_date,
+        guardColumn: "last_weekly_review_sent_date",
         title: "Work Hours — مراجعة ساعات العمل",
         body: "حان وقت مراجعة ساعات عملك! راجع تسجيلات هذا الأسبوع وتأكد من اكتمال أيام العمل وساعات الأوفر تايم.",
         url: "/index.html?weekly-review=1",
         tag: "work-hours-weekly-review"
-      }, env);
-      if (response.status === 404 || response.status === 410) {
-        await env.DB.prepare("DELETE FROM reminder_subscriptions WHERE id = ?").bind(row.id).run();
-        console.warn("Reminder subscription removed: push endpoint expired", { subscriptionRef, providerStatus: response.status });
-      } else if (!response.ok) {
-        await env.DB.prepare("UPDATE reminder_subscriptions SET last_sent_date = NULL WHERE id = ? AND last_sent_date = ?").bind(row.id, local.date).run();
-        console.error("Web Push provider rejected notification", { subscriptionRef, providerStatus: response.status, response: (await response.text()).slice(0, 300) });
-      } else {
-        console.info("Web Push accepted by provider", { subscriptionRef, providerStatus: response.status, date: local.date });
       }
-    } catch (error) {
-      await env.DB.prepare("UPDATE reminder_subscriptions SET last_sent_date = NULL WHERE id = ? AND last_sent_date = ?").bind(row.id, local.date).run();
-      console.error("Web Push delivery failed", { subscriptionRef, message: String(error?.message || error) });
+    ];
+    for (const schedule of schedules) {
+      if (!schedule.enabled || !validTime(schedule.time) || local.time < schedule.time || schedule.lastDate === local.date) continue;
+      let days;
+      try { days = JSON.parse(schedule.daysJson || "[]"); } catch { days = []; }
+      if (!Array.isArray(days) || !days.includes(local.weekday)) continue;
+      const claim = await env.DB.prepare(
+        `UPDATE reminder_subscriptions SET ${schedule.guardColumn} = ?, updated_at = ? WHERE id = ? AND (${schedule.guardColumn} IS NULL OR ${schedule.guardColumn} != ?)`
+      ).bind(local.date, Date.now(), row.id, local.date).run();
+      if (!(claim.meta?.changes > 0)) continue;
+      try {
+        const response = await sendWebPush(row, {
+          title: schedule.title, body: schedule.body, url: schedule.url, tag: schedule.tag
+        }, env);
+        if (response.status === 404 || response.status === 410) {
+          await env.DB.prepare("DELETE FROM reminder_subscriptions WHERE id = ?").bind(row.id).run();
+          console.warn("Reminder subscription removed: push endpoint expired", { subscriptionRef, providerStatus: response.status });
+          break;
+        }
+        if (!response.ok) {
+          await env.DB.prepare(`UPDATE reminder_subscriptions SET ${schedule.guardColumn} = NULL WHERE id = ? AND ${schedule.guardColumn} = ?`).bind(row.id, local.date).run();
+          console.error("Web Push provider rejected notification", { subscriptionRef, kind: schedule.kind, providerStatus: response.status, response: (await response.text()).slice(0, 300) });
+        } else {
+          console.info("Web Push accepted by provider", { subscriptionRef, kind: schedule.kind, providerStatus: response.status, date: local.date });
+        }
+      } catch (error) {
+        await env.DB.prepare(`UPDATE reminder_subscriptions SET ${schedule.guardColumn} = NULL WHERE id = ? AND ${schedule.guardColumn} = ?`).bind(row.id, local.date).run();
+        console.error("Web Push delivery failed", { subscriptionRef, kind: schedule.kind, message: String(error?.message || error) });
+      }
     }
   }
   console.info("Reminder run finished", { activeSubscriptions: subscriptions.length });
