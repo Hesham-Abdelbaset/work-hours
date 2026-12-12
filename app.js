@@ -656,11 +656,13 @@ $("restoreFile").addEventListener("change",async e=>{
   }catch{showToast("ملف النسخة الاحتياطية غير صالح.");}
   e.target.value="";
 });
-$("printReport").addEventListener("click",()=>{
+function printCurrentReport(){
   const name=(settings.workerName||"").trim();
   $("printWorkerHeader").textContent=name?"اسم العامل: "+name:"اسم العامل: غير محدد";
   window.print();
-});
+}
+$("printReport").addEventListener("click",printCurrentReport);
+$("printReportBottom").addEventListener("click",printCurrentReport);
 $("clearData").addEventListener("click",()=>{if(!requireWriteAccess())return;if(confirm("سيتم حذف جميع السجلات من هذا الجهاز، ثم إعادة تحميل التطبيق. هل أنت متأكد؟")){records=[];persist();window.location.reload();}});
 // Appearance themes are stored separately from work settings and backups.
 const APP_THEME_KEY = "work-hours-appearance-v1";
