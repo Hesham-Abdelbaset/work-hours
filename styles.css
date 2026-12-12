@@ -1791,3 +1791,18 @@ input[type="date"]::-webkit-clear-button{
 :root[data-app-theme="premium"] .weekly-rest-days-grid span{background:#142c3f!important;border-color:#456780!important;color:#d4e3ef!important}
 :root[data-app-theme="premium"] .weekly-rest-days-grid input:checked+span{background:#285675!important;border-color:#75b9e8!important;color:#f0f8ff!important}
 @media(max-width:430px){.weekly-rest-days-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Paid weekly-rest days in the report */
+.record.weekly-rest-record{display:block;background:#edf7f2;border:1px solid #9acdb3;box-shadow:inset 4px 0 0 #269768}
+.weekly-rest-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.weekly-rest-paid-label{display:inline-flex;align-items:center;margin-top:6px;padding:4px 9px;border-radius:20px;background:#d5efe1;color:#176b49;font-size:11px;font-weight:800}
+.weekly-rest-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.weekly-rest-summary span{display:flex;flex-direction:column;gap:4px;padding:9px;border-radius:10px;background:#e1f1e8;color:#47715e;font-size:11px}
+.weekly-rest-summary strong{color:#155b3e;font-size:16px}
+.weekly-rest-details-btn{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:10px;padding:9px 2px 2px;border:0;border-top:1px solid #c9e3d4;background:transparent;color:#176b49;font-size:12px;font-weight:800;text-align:right}
+.weekly-rest-details{padding-top:9px}
+.weekly-rest-detail-line{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed #c7dfd1;color:#547565;font-size:12px}
+.weekly-rest-detail-line strong{color:#155b3e}
+.weekly-rest-work-entry{margin-top:9px;padding:9px;border:1px solid #c8e1d2;border-radius:10px;background:#f7fcf8}
+.weekly-rest-work-entry .record-actions{flex-wrap:wrap;border-top-color:#d8e9de}
+.weekly-rest-no-work{padding:9px;border-radius:9px;background:#e1f1e8;color:#47715e;font-size:12px;line-height:1.7}
