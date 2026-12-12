@@ -362,10 +362,6 @@ function showTab(tab){
 }
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",event=>{if(event.data?.type==="OPEN_WORK_HOURS_HOME")showTab("home");});
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
-let savedTab="home";
-try{const candidate=localStorage.getItem(ACTIVE_TAB_KEY);if(VALID_TABS.has(candidate))savedTab=candidate;}catch{}
-showTab(new URLSearchParams(location.search).has("weekly-review")?"history":savedTab);
-
 $("todayLabel").textContent=new Intl.DateTimeFormat("ar",{dateStyle:"full"}).format(new Date());
 
 function populateSalaryMonths(selectedKey){
@@ -447,6 +443,11 @@ $("monthFilter").value=monthKey(todayISO());
 $("historyStartDate").value=todayISO().slice(0,8)+"01";
 $("historyEndDate").value=todayISO();
 populateSalaryMonths(monthKey(todayISO()));
+
+// Restore the requested page only after all report filters have valid values.
+let savedTab="home";
+try{const candidate=localStorage.getItem(ACTIVE_TAB_KEY);if(VALID_TABS.has(candidate))savedTab=candidate;}catch{}
+showTab(new URLSearchParams(location.search).has("weekly-review")?"history":savedTab);
 
 function populateCarryOvertimeOptions(maxMinutes){
   const select=$("carryOvertimeHours");
