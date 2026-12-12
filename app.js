@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const STORAGE_KEY = "work-hours-records-v1";
 const SETTINGS_KEY = "work-hours-settings-v1";
-const DEFAULT_SETTINGS = {normalHours:8, overtimeMultiplier:1, rateMode:"monthly", currency:"AED", monthlyRates:{}, monthlyOvertimeSettlements:{}};
+const DEFAULT_SETTINGS = {normalHours:8, overtimeMultiplier:1, rateMode:"monthly", currency:"AED", weeklyRestDays:[], monthlyRates:{}, monthlyOvertimeSettlements:{}};
 let records = load(STORAGE_KEY, []);
 const savedSettings = load(SETTINGS_KEY, {});
 let settings = {...DEFAULT_SETTINGS, ...savedSettings};
@@ -94,6 +94,37 @@ function overtimeMultiplierLabel(value){
   const formatted=Number.isInteger(n)?String(n):String(Number(n.toFixed(2)));
   const meaning=Math.abs(n-1)<0.000001?"سعر ساعة":Math.abs(n-1.5)<0.000001?"بسعر ساعة ونصف":Math.abs(n-2)<0.000001?"بسعر ساعتين":`مضاعف ${formatted} من سعر الساعة`;
   return `${formatted}× (${meaning})`;
+}
+function getWeeklyRestDays(){
+  return Array.isArray(settings.weeklyRestDays)
+    ? [...new Set(settings.weeklyRestDays.map(Number).filter(day=>Number.isInteger(day)&&day>=0&&day<=6))]
+    : [];
+}
+function getWeeklyRestSummary(start,end,selectedRecords=records){
+  const restDays=getWeeklyRestDays(),normalHours=Math.max(0,Number(settings.normalHours)||0);
+  if(!start||!end||start>end||!restDays.length||normalHours<=0)return {days:0,minutes:0,amount:0};
+  const recordedDates=new Set(selectedRecords.map(record=>normalizeRecordDate(record.date)).filter(Boolean));
+  let days=0,minutes=0,amount=0;
+  const cursor=new Date(start+"T00:00:00Z"),last=new Date(end+"T00:00:00Z");
+  while(cursor<=last){
+    const date=cursor.toISOString().slice(0,10);
+    if(restDays.includes(cursor.getUTCDay())&&!recordedDates.has(date)){
+      days++;minutes+=Math.round(normalHours*60);
+      const key=monthKey(date),saved=settings.monthlyRates[key]||{};
+      let rate=Number(saved.hourlyRate);
+      if(!Number.isFinite(rate)||rate<0){
+        const salary=Number(saved.salary),monthDays=daysInMonth(key);
+        rate=Number.isFinite(salary)&&salary>=0&&monthDays>0?salary/(monthDays*normalHours):NaN;
+      }
+      if(!Number.isFinite(rate)){
+        const monthRecord=records.find(record=>monthKey(normalizeRecordDate(record.date))===key&&Number.isFinite(Number(record.rate)));
+        rate=monthRecord?Number(monthRecord.rate):0;
+      }
+      amount+=normalHours*rate;
+    }
+    cursor.setUTCDate(cursor.getUTCDate()+1);
+  }
+  return {days,minutes,amount};
 }
 function updateCurrencyLabels(){document.querySelectorAll("[data-currency-code]").forEach(el=>el.textContent=settings.currency||"AED")}
 function populateCurrencyOptions(){
@@ -517,6 +548,7 @@ function resetForm(){
 function fillSettings(){
   $("workerName").value=settings.workerName||"";
   $("normalHours").value=settings.normalHours;$("overtimeMultiplier").value=settings.overtimeMultiplier;
+  const restDays=getWeeklyRestDays();document.querySelectorAll("[data-weekly-rest-day]").forEach(input=>input.checked=restDays.includes(Number(input.value)));
   populateCurrencyOptions();$("currency").value=settings.currency||"AED";updateCurrencyLabels();
   fillReminderSettings();
 }
@@ -524,7 +556,8 @@ $("settingsForm").addEventListener("submit",e=>{
   e.preventDefault();if(!requireWriteAccess())return;
   const nextCurrency=$("currency").value||"AED";
   if(records.length&&nextCurrency!==(settings.currency||"AED")&&!confirm("تغيير العملة سيغيّر رمز العملة المعروض لجميع سجلاتك السابقة أيضًا، دون تحويل قيمها. هل تريد المتابعة؟")){$("currency").value=settings.currency||"AED";return;}
-  settings={...settings,workerName:$("workerName").value.trim(),normalHours:Number($("normalHours").value),overtimeMultiplier:Number($("overtimeMultiplier").value),currency:nextCurrency};
+  const weeklyRestDays=[...document.querySelectorAll("[data-weekly-rest-day]:checked")].map(input=>Number(input.value));
+  settings={...settings,workerName:$("workerName").value.trim(),normalHours:Number($("normalHours").value),overtimeMultiplier:Number($("overtimeMultiplier").value),currency:nextCurrency,weeklyRestDays};
   updateCurrencyLabels();
   saveSettings();
   updateCalculatedRate();
@@ -546,15 +579,18 @@ function monthRecords(){
 }
 function renderHistory(){
   const isRange=$("historyFilterMode").value==="range";
-  const list=monthRecords(),mins=list.reduce((s,r)=>s+r.netMinutes,0);
+  const list=monthRecords();
+  const restRange=isRange?[$("historyStartDate").value,$("historyEndDate").value]:[$("monthFilter").value+"-01",$("monthFilter").value+"-"+String(daysInMonth($("monthFilter").value)).padStart(2,"0")];
+  const weeklyRest=getWeeklyRestSummary(restRange[0],restRange[1],list);
+  const mins=list.reduce((s,r)=>s+r.netMinutes,0)+weeklyRest.minutes;
   $("monthFilterGroup").classList.toggle("hidden",isRange);
   $("dateRangeFilter").classList.toggle("hidden",!isRange);
   $("historyFilterError").textContent=isRange&&$("historyStartDate").value&&$("historyEndDate").value&&$("historyStartDate").value>$("historyEndDate").value
     ?"تاريخ البداية يجب أن يكون قبل تاريخ النهاية أو مساويًا له.":"";
   $("historyFilterError").classList.toggle("hidden",!$("historyFilterError").textContent);
   $("emptyState").textContent=isRange?"لا توجد سجلات ضمن الفترة المحددة.":"لا توجد سجلات لهذا الشهر بعد.";
-  $("totalHours").textContent=minutesToTime(mins);$("totalDays").textContent=list.length;$("recordsCount").textContent=list.length+" سجل";
-  const recordsPay=list.reduce((sum,r)=>sum+Number(r.pay||0),0);
+  $("totalHours").textContent=minutesToTime(mins);$("totalDays").textContent=list.length+weeklyRest.days;$("recordsCount").textContent=list.length+" سجل";
+  const recordsPay=list.reduce((sum,r)=>sum+Number(r.pay||0),0)+weeklyRest.amount;
   const carryIn=!isRange&&$("monthFilter").value?getCycleCarryIn($("monthFilter").value):{sourceKey:"",entries:[],minutes:0,amount:0};
   const finalPay=recordsPay+carryIn.amount;
   $("totalPay").textContent=moneyAmount(finalPay);
@@ -629,7 +665,10 @@ $("historyStartDate").addEventListener("change",renderHistory);
 $("historyEndDate").addEventListener("change",renderHistory);
 function renderMiniSummary(){
   const month=todayISO().slice(0,7),list=records.filter(r=>normalizeRecordDate(r.date).startsWith(month));
-  $("monthDays").textContent=list.length;$("monthHours").textContent=minutesToTime(list.reduce((s,r)=>s+r.netMinutes,0));$("monthPay").textContent=moneyAmount(list.reduce((sum,r)=>sum+Number(r.pay||0),0));
+  const rest=getWeeklyRestSummary(month+"-01",month+"-"+String(daysInMonth(month)).padStart(2,"0"),list);
+  $("monthDays").textContent=list.length+rest.days;
+  $("monthHours").textContent=minutesToTime(list.reduce((s,r)=>s+r.netMinutes,0)+rest.minutes);
+  $("monthPay").textContent=moneyAmount(list.reduce((sum,r)=>sum+Number(r.pay||0),0)+rest.amount);
 }
 function download(name,content,type){
   const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");
@@ -639,8 +678,11 @@ $("exportCsv").addEventListener("click",()=>{
   const selectedRecords=monthRecords();
   const selectedCycle=$("historyFilterMode").value==="month"?$("monthFilter").value:"";
   const carryIn=selectedCycle?getCycleCarryIn(selectedCycle):{entries:[],minutes:0,amount:0};
-  const recordsPay=selectedRecords.reduce((sum,r)=>sum+Number(r.pay||0),0);
-  const rows=[["العملة",settings.currency||"AED"],["التاريخ","الحضور","الانصراف","الاستراحة بالدقائق","ساعات العمل بالدقائق","الساعات العادية بالدقائق","إجمالي الإضافي بالدقائق","الساعات المرحّلة بالدقائق","الإضافي المستحق للصرف بالدقائق","سعر أجر الساعة الإضافية","أجر الإضافي المصروف","سعر الساعة","الأجر اليومي","ملاحظات"],...selectedRecords.map(r=>[r.date,r.start,r.end,r.breakMinutes,r.netMinutes,r.regularMinutes,r.overtimeMinutes,Number(r.carryOvertimeMinutes)||0,Math.max(0,(Number(r.overtimeMinutes)||0)-(Number(r.carryOvertimeMinutes)||0)),recordOvertimeMultiplier(r),r.overtimePay,r.rate,r.pay,r.notes||""]),[],["تسوية الترحيل الوارد","الساعات","القيمة"],...carryIn.entries.map(entry=>[entry.date,minutesToTime(entry.minutes),entry.amount]),["إجمالي المرحل من الشهر السابق",minutesToTime(carryIn.minutes),carryIn.amount],["إجمالي الشهر الحالي", "",recordsPay],["الإجمالي بعد إضافة الترحيل","","",recordsPay+carryIn.amount]];
+  const exportStart=$("historyFilterMode").value==="range"?$("historyStartDate").value:(selectedCycle?selectedCycle+"-01":"");
+  const exportEnd=$("historyFilterMode").value==="range"?$("historyEndDate").value:(selectedCycle?selectedCycle+"-"+String(daysInMonth(selectedCycle)).padStart(2,"0"):"");
+  const weeklyRest=getWeeklyRestSummary(exportStart,exportEnd,selectedRecords);
+  const recordsPay=selectedRecords.reduce((sum,r)=>sum+Number(r.pay||0),0)+weeklyRest.amount;
+  const rows=[["العملة",settings.currency||"AED"],["أيام العطلة الأسبوعية المضافة تلقائيًا",weeklyRest.days,minutesToTime(weeklyRest.minutes),weeklyRest.amount],["التاريخ","الحضور","الانصراف","الاستراحة بالدقائق","ساعات العمل بالدقائق","الساعات العادية بالدقائق","إجمالي الإضافي بالدقائق","الساعات المرحّلة بالدقائق","الإضافي المستحق للصرف بالدقائق","سعر أجر الساعة الإضافية","أجر الإضافي المصروف","سعر الساعة","الأجر اليومي","ملاحظات"],...selectedRecords.map(r=>[r.date,r.start,r.end,r.breakMinutes,r.netMinutes,r.regularMinutes,r.overtimeMinutes,Number(r.carryOvertimeMinutes)||0,Math.max(0,(Number(r.overtimeMinutes)||0)-(Number(r.carryOvertimeMinutes)||0)),recordOvertimeMultiplier(r),r.overtimePay,r.rate,r.pay,r.notes||""]),[],["تسوية الترحيل الوارد","الساعات","القيمة"],...carryIn.entries.map(entry=>[entry.date,minutesToTime(entry.minutes),entry.amount]),["إجمالي المرحل من الشهر السابق",minutesToTime(carryIn.minutes),carryIn.amount],["إجمالي الشهر الحالي", "",recordsPay],["الإجمالي بعد إضافة الترحيل","","",recordsPay+carryIn.amount]];
   const csv="\uFEFF"+rows.map(row=>row.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n");
   download("work-hours-report.csv",csv,"text/csv;charset=utf-8");
 });
