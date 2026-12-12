@@ -214,6 +214,146 @@ button,a{font:inherit}
   .creator-hero{padding:13px 13px 15px}
   .profile-image{width:92px;height:92px}
 }
+
+/* Immersive full-screen onboarding — slides 1–4 */
+html,body{width:100%;height:100%;min-height:100%;overflow:hidden}
+body{
+  min-height:100vh;
+  padding:0;
+  align-items:stretch;
+  justify-content:stretch;
+  background:
+    radial-gradient(ellipse at 8% 10%,#ffffff 0,transparent 35%),
+    radial-gradient(ellipse at 92% 88%,#cfe4ff 0,transparent 38%),
+    linear-gradient(135deg,#eaf1ff 0%,#f5f9ff 48%,#eaf8f3 100%);
+}
+.app-shell{
+  width:100%;
+  max-width:none;
+  height:100vh;
+  height:100dvh;
+  min-height:100vh;
+  min-height:100dvh;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+}
+.topbar{padding-inline:clamp(20px,5vw,64px)}
+.slides{
+  width:100%;
+  max-width:1100px;
+  align-self:center;
+  padding:clamp(14px,2.4vh,28px) clamp(18px,5vw,64px) 0;
+  background:
+    radial-gradient(ellipse at 8% 42%,#dceaff70 0,transparent 36%),
+    radial-gradient(ellipse at 92% 68%,#d9f6ed75 0,transparent 32%);
+}
+.slide{width:100%;overflow-y:auto;overscroll-behavior:contain}
+.visual{
+  flex:0 0 clamp(250px,39dvh,390px);
+  margin-bottom:clamp(14px,2.2vh,24px);
+  border-radius:clamp(24px,3vw,34px);
+}
+.slide[data-slide="0"] .visual{
+  background:
+    radial-gradient(circle at 18% 18%,#75aaff55 0,transparent 30%),
+    linear-gradient(135deg,#102653 0%,#245db4 54%,#3989f4 100%);
+}
+.slide[data-slide="1"] .visual{
+  background:
+    radial-gradient(circle at 82% 18%,#62e4bb55 0,transparent 32%),
+    linear-gradient(135deg,#103b50 0%,#176c83 52%,#239c91 100%);
+}
+.slide[data-slide="2"] .visual{
+  background:
+    radial-gradient(circle at 18% 82%,#8be9c555 0,transparent 32%),
+    linear-gradient(135deg,#123d68 0%,#176c91 52%,#1aa982 100%);
+}
+.slide[data-slide="3"] .visual{
+  background:
+    radial-gradient(circle at 82% 18%,#83b8ff55 0,transparent 32%),
+    linear-gradient(135deg,#172e63 0%,#315ba8 54%,#397ed0 100%);
+}
+.visual-art{
+  width:min(300px,62%);
+  height:clamp(205px,30dvh,300px);
+}
+.visual-art:before{
+  width:clamp(165px,22vw,220px);
+  height:clamp(165px,22vw,220px);
+  border-radius:42px;
+}
+.visual-tag{right:clamp(18px,3vw,32px);bottom:clamp(16px,3vh,28px)}
+.copy{
+  width:min(100%,760px);
+  align-self:center;
+  padding:clamp(17px,2.5vh,25px) clamp(18px,3vw,32px);
+  border-radius:26px;
+  background:linear-gradient(145deg,#ffffffed,#f7faffed);
+  box-shadow:0 14px 34px #173c7a10,inset 0 1px #fff;
+}
+.copy h1{font-size:clamp(23px,3vw,32px)}
+.copy p{max-width:560px;font-size:clamp(12px,1.25vw,15px);line-height:2}
+.benefit-list{
+  width:min(100%,760px);
+  align-self:center;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin-top:clamp(12px,2vh,20px);
+}
+.benefit{min-height:72px;padding:13px 15px}
+.benefit strong{font-size:13px}
+.benefit small{font-size:11px}
+.spacer{min-height:18px}
+.navigation{
+  width:100%;
+  max-width:1100px;
+  align-self:center;
+  margin:12px 0 0;
+  padding:14px clamp(18px,5vw,64px) max(16px,env(safe-area-inset-bottom));
+  border-radius:20px 20px 0 0;
+  background:#ffffffdf;
+}
+@media(max-width:700px){
+  .topbar{height:64px;flex-basis:64px;padding:8px 17px}
+  .slides{padding:12px 16px 0}
+  .visual{
+    flex-basis:clamp(190px,34dvh,285px);
+    margin-bottom:12px;
+    border-radius:23px;
+  }
+  .visual-art{width:min(225px,66%);height:clamp(155px,26dvh,220px)}
+  .visual-art:before{width:clamp(145px,45vw,185px);height:clamp(145px,45vw,185px);border-radius:32px}
+  .copy{padding:14px 12px;border-radius:20px}
+  .copy h1{font-size:clamp(20px,5.5vw,25px)}
+  .copy p{font-size:11px;line-height:1.9}
+  .benefit-list{grid-template-columns:1fr;gap:8px;margin-top:10px}
+  .benefit{min-height:53px;padding:8px 10px}
+  .benefit-icon{width:35px;height:35px;flex-basis:35px}
+  .benefit strong{font-size:11px}
+  .benefit small{font-size:9px}
+  .navigation{margin-top:7px;padding:10px 16px max(12px,env(safe-area-inset-bottom));border-radius:16px 16px 0 0}
+  .spacer{min-height:10px}
+}
+@media(max-height:700px){
+  .visual{flex-basis:clamp(155px,30dvh,225px)}
+  .visual-art{height:clamp(135px,23dvh,190px)}
+  .copy{padding-top:11px;padding-bottom:11px}
+  .copy h1{margin-top:6px;margin-bottom:4px}
+  .benefit-list{margin-top:8px}
+  .benefit{min-height:47px}
+}
+@media(max-width:700px) and (max-height:620px){
+  .visual{flex-basis:145px;margin-bottom:8px}
+  .visual-art{height:125px}
+  .copy{padding:9px 10px}
+  .copy h1{font-size:18px}
+  .copy p{font-size:10px;line-height:1.7}
+  .benefit-list{gap:6px;margin-top:7px}
+  .benefit{min-height:43px}
+  .navigation{padding-top:8px}
+}
+
 </style>
   <script src="install.js" defer></script>
 
