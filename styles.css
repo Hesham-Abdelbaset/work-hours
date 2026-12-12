@@ -1892,3 +1892,27 @@ input[type="date"]::-webkit-clear-button{
 .weekly-totals-meta .weekly-count-rest{background:#e2f3e9;color:#23734f}
 :root[data-app-theme="premium"] .weekly-totals-meta .weekly-count-logged{background:#294b68;color:#c9e5ff}
 :root[data-app-theme="premium"] .weekly-totals-meta .weekly-count-rest{background:#245744;color:#c5f0d7}
+
+
+/* Weekly totals: fit all five columns cleanly on mobile without horizontal scrolling. */
+.weekly-totals-table-wrap{overflow-x:hidden}
+.weekly-totals-table{width:100%;min-width:0;table-layout:fixed;font-size:10px}
+.weekly-totals-table th,.weekly-totals-table td{padding:10px 5px;white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.55}
+.weekly-totals-table th{font-size:10px;line-height:1.45;vertical-align:middle}
+.weekly-totals-table th:nth-child(1),.weekly-totals-table td:nth-child(1){width:19%;text-align:right}
+.weekly-totals-table th:nth-child(2),.weekly-totals-table td:nth-child(2){width:17%}
+.weekly-totals-table th:nth-child(3),.weekly-totals-table td:nth-child(3){width:17%}
+.weekly-totals-table th:nth-child(4),.weekly-totals-table td:nth-child(4){width:25%}
+.weekly-totals-table th:nth-child(5),.weekly-totals-table td:nth-child(5){width:22%}
+.weekly-totals-table td strong{font-size:10px;font-weight:900}
+.weekly-totals-table .weekly-totals-meta{gap:3px}
+.weekly-totals-table .weekly-totals-meta span{white-space:normal;padding:2px 4px;font-size:8px}
+.weekly-pay-icon{display:inline-block;margin-left:2px;font-size:12px;vertical-align:-1px}
+:root[data-app-theme="premium"] .weekly-totals-table-wrap{overflow-x:hidden}
+@media(max-width:430px){
+  .weekly-totals-table th,.weekly-totals-table td{padding:8px 3px;font-size:9px}
+  .weekly-totals-table th{font-size:9px}
+  .weekly-totals-table td strong{font-size:9px}
+  .weekly-totals-table .weekly-totals-meta span{font-size:7px;padding:2px 3px}
+  .weekly-pay-icon{font-size:11px}
+}
