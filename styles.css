@@ -1916,3 +1916,62 @@ input[type="date"]::-webkit-clear-button{
   .weekly-totals-table .weekly-totals-meta span{font-size:7px;padding:2px 3px}
   .weekly-pay-icon{font-size:11px}
 }
+
+
+/* Compact, independently collapsible weekly report sections. */
+.weekly-foldout{
+  display:block;
+  margin:10px 0!important;
+  padding:0!important;
+  overflow:hidden;
+  border-radius:15px!important;
+}
+.weekly-foldout>.weekly-foldout-summary{
+  appearance:none;
+  -webkit-appearance:none;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:64px;
+  box-sizing:border-box;
+  margin:0;
+  padding:10px 13px;
+  list-style:none;
+  cursor:pointer;
+  direction:rtl;
+  text-align:right;
+}
+.weekly-foldout>.weekly-foldout-summary::-webkit-details-marker,
+.weekly-foldout>.weekly-foldout-summary::marker{display:none;content:""}
+.weekly-foldout-heading{display:flex;align-items:center;gap:10px;min-width:0}
+.weekly-foldout .weekly-review-icon{
+  width:36px;height:36px;flex:0 0 36px;border-radius:11px;
+  font-size:20px;
+}
+.weekly-foldout-copy{display:grid;gap:2px;min-width:0}
+.weekly-foldout-copy strong{color:#263b5b;font-size:13px;font-weight:900;line-height:1.5}
+.weekly-foldout-copy small{color:#718096;font-size:10px;line-height:1.5}
+.weekly-foldout-chevron{
+  display:block;width:20px;height:20px;flex:0 0 20px;
+  fill:none;stroke:#71819a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+  transition:transform .24s ease;
+}
+.weekly-foldout[open]>.weekly-foldout-summary .weekly-foldout-chevron{transform:rotate(180deg)}
+.weekly-foldout-content{
+  display:grid;
+  grid-template-rows:0fr;
+  opacity:0;
+  transition:grid-template-rows .28s ease,opacity .22s ease;
+}
+.weekly-foldout[open]>.weekly-foldout-content{grid-template-rows:1fr;opacity:1}
+.weekly-foldout-content>div{min-height:0;overflow:hidden;padding:0 13px}
+.weekly-foldout[open]>.weekly-foldout-content>div{padding-bottom:13px}
+.weekly-foldout .weekly-review-heading,
+.weekly-foldout .weekly-review-title{display:none}
+:root[data-app-theme="premium"] .weekly-foldout-copy strong{color:#edf5fb}
+:root[data-app-theme="premium"] .weekly-foldout-copy small{color:#adc1d1}
+:root[data-app-theme="premium"] .weekly-foldout-chevron{stroke:#b8d2e4}
+@media(prefers-reduced-motion:reduce){
+  .weekly-foldout-content,.weekly-foldout-chevron{transition:none}
+}
