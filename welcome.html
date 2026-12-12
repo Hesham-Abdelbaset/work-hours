@@ -156,7 +156,65 @@ button,a{font:inherit}
  .visual{flex-basis:270px}
  .visual-art{height:205px}
 }
-  </style>
+  
+
+/* Developer profile — refined editorial card */
+.creator-slide{gap:0}
+.creator-hero{
+  padding:25px 18px 24px;
+  margin-bottom:14px;
+  border:1px solid #dce8f8;
+  border-radius:28px;
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 15% 18%,#dceaff 0,transparent 34%),
+    radial-gradient(circle at 88% 82%,#d8f5eb 0,transparent 32%),
+    linear-gradient(145deg,#f8fbff,#edf4ff 58%,#f5fbf8);
+  box-shadow:0 14px 32px #173c7a12,inset 0 1px #fff;
+}
+.creator-hero:before{
+  width:210px;height:210px;top:-132px;left:-70px;
+  border-color:#8eb5ee55;box-shadow:0 0 0 17px #8eb5ee12;
+}
+.creator-hero:after{
+  width:155px;height:155px;right:-65px;bottom:-112px;
+  border-color:#70cdb055;box-shadow:0 0 0 15px #70cdb012;
+}
+.profile-image{
+  width:128px;height:128px;margin:0 auto 13px;
+  border:5px solid #fff;
+  box-shadow:0 12px 28px #173c7a22,0 0 0 7px #2874ed12;
+}
+.creator-name{color:#173b78;font-size:24px}
+.creator-title{color:#647b9c;font-size:12px}
+.creator-copy{
+  padding:18px 16px;
+  border-color:#e2eaf5;
+  border-radius:22px;
+  background:linear-gradient(145deg,#fff,#f8fbff);
+  box-shadow:0 10px 26px #173c7a0b,inset 0 1px #fff;
+}
+.creator-copy h1{color:#173b78;font-size:21px}
+.creator-copy p{line-height:2}
+.creator-credit{
+  margin:12px 0;
+  border-color:#dce8f8;
+  border-radius:15px;
+  color:#315b96;
+  background:linear-gradient(110deg,#f0f6ff,#f1faf6);
+}
+@media(max-width:600px){
+  .creator-hero{padding:22px 15px 21px;border-radius:24px}
+  .profile-image{width:112px;height:112px;margin-bottom:10px}
+  .creator-name{font-size:22px}
+  .creator-copy{padding:15px 12px}
+  .creator-copy h1{font-size:19px}
+}
+@media(max-height:680px) and (max-width:600px){
+  .creator-hero{padding:13px 13px 15px}
+  .profile-image{width:92px;height:92px}
+}
+</style>
   <script src="install.js" defer></script>
 
 
@@ -390,60 +448,3 @@ button,a{font:inherit}
   </script>
 </body>
 </html>
-
-/* Developer profile — refined editorial card */
-.creator-slide{gap:0}
-.creator-hero{
-  padding:25px 18px 24px;
-  margin-bottom:14px;
-  border:1px solid #dce8f8;
-  border-radius:28px;
-  color:var(--ink);
-  background:
-    radial-gradient(circle at 15% 18%,#dceaff 0,transparent 34%),
-    radial-gradient(circle at 88% 82%,#d8f5eb 0,transparent 32%),
-    linear-gradient(145deg,#f8fbff,#edf4ff 58%,#f5fbf8);
-  box-shadow:0 14px 32px #173c7a12,inset 0 1px #fff;
-}
-.creator-hero:before{
-  width:210px;height:210px;top:-132px;left:-70px;
-  border-color:#8eb5ee55;box-shadow:0 0 0 17px #8eb5ee12;
-}
-.creator-hero:after{
-  width:155px;height:155px;right:-65px;bottom:-112px;
-  border-color:#70cdb055;box-shadow:0 0 0 15px #70cdb012;
-}
-.profile-image{
-  width:128px;height:128px;margin:0 auto 13px;
-  border:5px solid #fff;
-  box-shadow:0 12px 28px #173c7a22,0 0 0 7px #2874ed12;
-}
-.creator-name{color:#173b78;font-size:24px}
-.creator-title{color:#647b9c;font-size:12px}
-.creator-copy{
-  padding:18px 16px;
-  border-color:#e2eaf5;
-  border-radius:22px;
-  background:linear-gradient(145deg,#fff,#f8fbff);
-  box-shadow:0 10px 26px #173c7a0b,inset 0 1px #fff;
-}
-.creator-copy h1{color:#173b78;font-size:21px}
-.creator-copy p{line-height:2}
-.creator-credit{
-  margin:12px 0;
-  border-color:#dce8f8;
-  border-radius:15px;
-  color:#315b96;
-  background:linear-gradient(110deg,#f0f6ff,#f1faf6);
-}
-@media(max-width:600px){
-  .creator-hero{padding:22px 15px 21px;border-radius:24px}
-  .profile-image{width:112px;height:112px;margin-bottom:10px}
-  .creator-name{font-size:22px}
-  .creator-copy{padding:15px 12px}
-  .creator-copy h1{font-size:19px}
-}
-@media(max-height:680px) and (max-width:600px){
-  .creator-hero{padding:13px 13px 15px}
-  .profile-image{width:92px;height:92px}
-}
