@@ -350,10 +350,21 @@ document.addEventListener("visibilitychange",()=>{
   if(document.visibilityState==="visible")initializeReminderPush();
 });
 
-function showTab(tab){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===tab));if(tab==="history")renderHistory();if(tab==="settings")fillSettings()}
+const ACTIVE_TAB_KEY="work-hours-active-tab-v1";
+const VALID_TABS=new Set(["home","history","settings","contact"]);
+function showTab(tab){
+  if(!VALID_TABS.has(tab))tab="home";
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===tab));
+  try{localStorage.setItem(ACTIVE_TAB_KEY,tab);}catch{}
+  if(tab==="history")renderHistory();
+  if(tab==="settings")fillSettings();
+}
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",event=>{if(event.data?.type==="OPEN_WORK_HOURS_HOME")showTab("home");});
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
-if(new URLSearchParams(location.search).has("weekly-review"))showTab("history");
+let savedTab="home";
+try{const candidate=localStorage.getItem(ACTIVE_TAB_KEY);if(VALID_TABS.has(candidate))savedTab=candidate;}catch{}
+showTab(new URLSearchParams(location.search).has("weekly-review")?"history":savedTab);
 
 $("todayLabel").textContent=new Intl.DateTimeFormat("ar",{dateStyle:"full"}).format(new Date());
 
