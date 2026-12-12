@@ -105,34 +105,36 @@ function isWeeklyRestDate(value){
   if(!date)return false;
   return getWeeklyRestDays().includes(new Date(date+"T00:00:00Z").getUTCDay());
 }
-function getWeeklyRestSummary(start,end,selectedRecords=records){
-  const restDays=getWeeklyRestDays(),normalHours=Math.max(0,Number(settings.normalHours)||0);
-  const today=todayISO();
-  // Count paid weekly rest days only once their calendar date has arrived.
-  // Historical reports remain complete; current and future periods stop at today.
+function getWeeklyRestDates(start,end){
+  const restDays=getWeeklyRestDays(),today=todayISO();
   const effectiveEnd=end&&end>today?today:end;
-  if(!start||!effectiveEnd||start>effectiveEnd||!restDays.length||normalHours<=0)return {days:0,minutes:0,amount:0};
-  let days=0,minutes=0,amount=0;
-  const cursor=new Date(start+"T00:00:00Z"),last=new Date(effectiveEnd+"T00:00:00Z");
+  if(!start||!effectiveEnd||start>effectiveEnd||!restDays.length)return [];
+  const dates=[],cursor=new Date(start+"T00:00:00Z"),last=new Date(effectiveEnd+"T00:00:00Z");
   while(cursor<=last){
-    const date=cursor.toISOString().slice(0,10);
-    if(restDays.includes(cursor.getUTCDay())){
-      // The monthly salary includes this paid rest day, whether or not attendance was recorded.
-      days++;minutes+=Math.round(normalHours*60);
-      const key=monthKey(date),saved=settings.monthlyRates[key]||{};
-      const salary=Number(saved.salary),monthDays=daysInMonth(key);
-      let rate=Number.isFinite(salary)&&salary>=0&&monthDays>0
-        ? salary/(monthDays*normalHours)
-        : Number(saved.hourlyRate);
-      if(!Number.isFinite(rate)){
-        const monthRecord=records.find(record=>monthKey(normalizeRecordDate(record.date))===key&&Number.isFinite(Number(record.rate)));
-        rate=monthRecord?Number(monthRecord.rate):0;
-      }
-      amount+=normalHours*rate;
-    }
+    if(restDays.includes(cursor.getUTCDay()))dates.push(cursor.toISOString().slice(0,10));
     cursor.setUTCDate(cursor.getUTCDate()+1);
   }
-  return {days,minutes,amount};
+  return dates;
+}
+function getWeeklyRestRate(date){
+  const key=monthKey(date),saved=settings.monthlyRates[key]||{};
+  const normalHours=Math.max(0,Number(settings.normalHours)||0);
+  const salary=Number(saved.salary),monthDays=daysInMonth(key);
+  let rate=Number.isFinite(salary)&&salary>=0&&monthDays>0&&normalHours>0
+    ? salary/(monthDays*normalHours)
+    : Number(saved.hourlyRate);
+  if(!Number.isFinite(rate)){
+    const monthRecord=records.find(record=>monthKey(normalizeRecordDate(record.date))===key&&Number.isFinite(Number(record.rate)));
+    rate=monthRecord?Number(monthRecord.rate):0;
+  }
+  return Number.isFinite(rate)?rate:0;
+}
+function getWeeklyRestSummary(start,end,selectedRecords=records){
+  const normalHours=Math.max(0,Number(settings.normalHours)||0);
+  const dates=getWeeklyRestDates(start,end);
+  const minutes=dates.length*Math.round(normalHours*60);
+  const amount=dates.reduce((sum,date)=>sum+normalHours*getWeeklyRestRate(date),0);
+  return {days:dates.length,minutes,amount};
 }
 function updateCurrencyLabels(){document.querySelectorAll("[data-currency-code]").forEach(el=>el.textContent=settings.currency||"AED")}
 function populateCurrencyOptions(){
@@ -599,7 +601,7 @@ function renderHistory(){
     ?"تاريخ البداية يجب أن يكون قبل تاريخ النهاية أو مساويًا له.":"";
   $("historyFilterError").classList.toggle("hidden",!$("historyFilterError").textContent);
   $("emptyState").textContent=isRange?"لا توجد سجلات ضمن الفترة المحددة.":"لا توجد سجلات لهذا الشهر بعد.";
-  $("totalHours").textContent=minutesToTime(mins);$("totalDays").textContent=list.length+weeklyRest.days;$("recordsCount").textContent=list.length+" سجل";
+  $("totalHours").textContent=minutesToTime(mins);$("recordsCount").textContent=list.length+" سجل · "+weeklyRest.days+" عطلة";
   const recordsPay=list.reduce((sum,r)=>sum+Number(r.pay||0),0)+weeklyRest.amount;
   const carryIn=!isRange&&$("monthFilter").value?getCycleCarryIn($("monthFilter").value):{sourceKey:"",entries:[],minutes:0,amount:0};
   const finalPay=recordsPay+carryIn.amount;
@@ -620,18 +622,50 @@ function renderHistory(){
         '</tbody></table></div>';
     }
   }
-  $("recordsList").innerHTML=list.map(r=>{
-    const note=r.notes?'<div class="record-meta">'+escapeHtml(r.notes)+'</div>':'';
-    const weekday=new Intl.DateTimeFormat("ar",{weekday:"long"}).format(new Date(r.date+"T12:00:00"));
-    const multiplier=recordOvertimeMultiplier(r);
-    const carried=Number(r.carryOvertimeMinutes)||0;
-    const carryNote=carried>0?'<div class="record-meta">ساعات مرحّلة: <strong>'+minutesToTime(carried)+'</strong></div>':'';
-    return '<article class="record"><div><div class="record-date">'+weekday+' · '+escapeHtml(r.date)+'</div><div class="record-meta">'+escapeHtml(r.start)+' – '+escapeHtml(r.end)+' · صافي '+minutesToTime(r.netMinutes)+' · استراحة '+(Number(r.breakMinutes)||0)+' د · سعر الساعة '+money(r.rate)+'</div><div class="record-meta">سعر أجر الساعة الإضافية: <strong>'+escapeHtml(overtimeMultiplierLabel(multiplier))+'</strong></div>'+carryNote+note+'</div><div class="record-pay">'+money(r.pay)+'</div><div class="record-actions"><button class="small-btn" data-edit="'+escapeHtml(r.id)+'">تعديل</button><button class="small-btn" data-edit-multiplier="'+escapeHtml(r.id)+'">تعديل السعر</button><button class="small-btn delete" data-delete="'+escapeHtml(r.id)+'">حذف</button></div></article>';
+  const restDates=getWeeklyRestDates(restRange[0],restRange[1]);
+  const restDateSet=new Set(restDates);
+  const recordsByDate=new Map();
+  list.forEach(record=>{
+    const date=normalizeRecordDate(record.date);
+    if(!recordsByDate.has(date))recordsByDate.set(date,[]);
+    recordsByDate.get(date).push(record);
+  });
+  const allDates=[...new Set([...list.map(record=>normalizeRecordDate(record.date)),...restDates])].filter(Boolean).sort((a,b)=>b.localeCompare(a));
+  $("totalDays").textContent=allDates.length;
+  $("recordsList").innerHTML=allDates.map(date=>{
+    const dayRecords=recordsByDate.get(date)||[];
+    const weekday=new Intl.DateTimeFormat("ar",{weekday:"long"}).format(new Date(date+"T12:00:00"));
+    if(restDateSet.has(date)){
+      const normalMinutes=Math.round(Math.max(0,Number(settings.normalHours)||0)*60);
+      const overtimeMinutes=dayRecords.reduce((sum,r)=>sum+(Number(r.overtimeMinutes)||0),0);
+      const overtimePay=dayRecords.reduce((sum,r)=>sum+(Number(r.overtimePay)||0),0);
+      const baseAmount=Math.max(0,Number(settings.normalHours)||0)*getWeeklyRestRate(date);
+      const detailRows=dayRecords.length?dayRecords.map(r=>{
+        const note=r.notes?'<div class="record-meta">'+escapeHtml(r.notes)+'</div>':'';
+        const carried=Number(r.carryOvertimeMinutes)||0;
+        const carryNote=carried>0?'<div class="record-meta">ساعات مرحّلة: <strong>'+minutesToTime(carried)+'</strong></div>':'';
+        return '<div class="weekly-rest-work-entry"><div class="record-meta"><strong>تسجيل العمل:</strong> '+escapeHtml(r.start)+' – '+escapeHtml(r.end)+' · صافي '+minutesToTime(r.netMinutes)+' · استراحة '+(Number(r.breakMinutes)||0)+' د</div><div class="record-meta">الساعات الإضافية: <strong>'+minutesToTime(r.overtimeMinutes||0)+'</strong> · أجرها: <strong>'+money(r.overtimePay||0)+'</strong></div>'+carryNote+note+'<div class="record-actions"><button class="small-btn" data-edit="'+escapeHtml(r.id)+'">تعديل التسجيل</button><button class="small-btn" data-edit-multiplier="'+escapeHtml(r.id)+'">تعديل السعر</button><button class="small-btn delete" data-delete="'+escapeHtml(r.id)+'">حذف التسجيل</button></div></div>';
+      }).join(""):'<div class="weekly-rest-no-work">لا يوجد تسجيل دوام في هذا اليوم. تمت إضافة الساعات الأساسية تلقائيًا.</div>';
+      return '<article class="record weekly-rest-record"><div class="weekly-rest-heading"><div><div class="record-date">'+weekday+' · '+escapeHtml(date)+'</div><div class="weekly-rest-paid-label">✓ عطلة محسوبة الأجر ضمن الشهر</div></div><div class="record-pay">'+money(baseAmount+dayRecords.reduce((sum,r)=>sum+Number(r.pay||0),0))+'</div></div><div class="weekly-rest-summary"><span>الساعات الأساسية <strong>'+minutesToTime(normalMinutes)+'</strong></span><span>الساعات الإضافية <strong>'+minutesToTime(overtimeMinutes)+'</strong></span></div><button class="weekly-rest-details-btn" type="button" data-rest-details="'+escapeHtml(date)+'" aria-expanded="false">عرض تفاصيل هذا اليوم <span aria-hidden="true">⌄</span></button><div class="weekly-rest-details hidden" data-rest-details-panel="'+escapeHtml(date)+'"><div class="weekly-rest-detail-line"><span>أجر ساعات العطلة الأساسية</span><strong>'+money(baseAmount)+'</strong></div><div class="weekly-rest-detail-line"><span>أجر ساعات العمل الإضافية</span><strong>'+money(overtimePay)+'</strong></div>'+detailRows+'</div></article>';
+    }
+    return dayRecords.map(r=>{
+      const note=r.notes?'<div class="record-meta">'+escapeHtml(r.notes)+'</div>':'';
+      const multiplier=recordOvertimeMultiplier(r);
+      const carried=Number(r.carryOvertimeMinutes)||0;
+      const carryNote=carried>0?'<div class="record-meta">ساعات مرحّلة: <strong>'+minutesToTime(carried)+'</strong></div>':'';
+      return '<article class="record"><div><div class="record-date">'+weekday+' · '+escapeHtml(r.date)+'</div><div class="record-meta">'+escapeHtml(r.start)+' – '+escapeHtml(r.end)+' · صافي '+minutesToTime(r.netMinutes)+' · استراحة '+(Number(r.breakMinutes)||0)+' د · سعر الساعة '+money(r.rate)+'</div><div class="record-meta">سعر أجر الساعة الإضافية: <strong>'+escapeHtml(overtimeMultiplierLabel(multiplier))+'</strong></div>'+carryNote+note+'</div><div class="record-pay">'+money(r.pay)+'</div><div class="record-actions"><button class="small-btn" data-edit="'+escapeHtml(r.id)+'">تعديل</button><button class="small-btn" data-edit-multiplier="'+escapeHtml(r.id)+'">تعديل السعر</button><button class="small-btn delete" data-delete="'+escapeHtml(r.id)+'">حذف</button></div></article>';
+    }).join("");
   }).join("");
-  $("emptyState").style.display=list.length?"none":"block";
+  $("emptyState").style.display=allDates.length?"none":"block";
 }
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 $("recordsList").addEventListener("click",e=>{
+  const details=e.target.closest("[data-rest-details]");
+  if(details){
+    const date=details.dataset.restDetails,panel=$("recordsList").querySelector('[data-rest-details-panel="'+date+'"]');
+    if(panel){const opening=panel.classList.contains("hidden");panel.classList.toggle("hidden",!opening);details.setAttribute("aria-expanded",String(opening));details.querySelector("span").textContent=opening?"⌃":"⌄";}
+    return;
+  }
   const edit=e.target.dataset.edit,editMultiplier=e.target.dataset.editMultiplier,del=e.target.dataset.delete;
   if(editMultiplier){
     if(!requireWriteAccess())return;
