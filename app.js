@@ -107,13 +107,17 @@ function isWeeklyRestDate(value){
 }
 function getWeeklyRestSummary(start,end,selectedRecords=records){
   const restDays=getWeeklyRestDays(),normalHours=Math.max(0,Number(settings.normalHours)||0);
-  if(!start||!end||start>end||!restDays.length||normalHours<=0)return {days:0,minutes:0,amount:0};
+  const today=todayISO();
+  // Count paid weekly rest days only once their calendar date has arrived.
+  // Historical reports remain complete; current and future periods stop at today.
+  const effectiveEnd=end&&end>today?today:end;
+  if(!start||!effectiveEnd||start>effectiveEnd||!restDays.length||normalHours<=0)return {days:0,minutes:0,amount:0};
   let days=0,minutes=0,amount=0;
-  const cursor=new Date(start+"T00:00:00Z"),last=new Date(end+"T00:00:00Z");
+  const cursor=new Date(start+"T00:00:00Z"),last=new Date(effectiveEnd+"T00:00:00Z");
   while(cursor<=last){
     const date=cursor.toISOString().slice(0,10);
     if(restDays.includes(cursor.getUTCDay())){
-      // The monthly salary already includes this paid rest day, whether or not attendance was recorded.
+      // The monthly salary includes this paid rest day, whether or not attendance was recorded.
       days++;minutes+=Math.round(normalHours*60);
       const key=monthKey(date),saved=settings.monthlyRates[key]||{};
       const salary=Number(saved.salary),monthDays=daysInMonth(key);
