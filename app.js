@@ -691,7 +691,7 @@ function renderHistory(){
       const currentKey=$("monthFilter").value;
       const entryRows=carryIn.entries.map(entry=>'<tr><td>'+escapeHtml(entry.date)+'</td><td>'+minutesToTime(entry.minutes)+'</td><td>'+moneyAmount(entry.amount)+'</td></tr>').join("");
       $("carrySettlementContent").innerHTML=
-        '<p class="carry-cycle-caption">جدول يوضح عدد الساعات المرحلة من الشهر السابق إلى الشهر الحالي، وقيمتها التي أُضيفت إلى راتب هذا الشهر.</p>'+
+
         '<div class="carry-table-wrap"><table class="carry-settlement-table"><thead><tr><th>تاريخ الترحيل</th><th>الساعات المرحلة</th><th>المبلغ</th></tr></thead><tbody>'+
         (entryRows||'<tr><td colspan="3" class="carry-empty">لا توجد ساعات مرحلة من الشهر السابق.</td></tr>')+
         '<tr class="carry-subtotal"><th>إجمالي المرحل من الشهر السابق</th><td>'+minutesToTime(carryIn.minutes)+'</td><td><span class="carry-money-total"><span class="carry-money-icon" aria-hidden="true">💰</span>'+moneyAmount(carryIn.amount)+'</span></td></tr>'+
