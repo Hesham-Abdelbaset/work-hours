@@ -1840,3 +1840,6 @@ input[type="date"]::-webkit-clear-button{
 :root[data-app-theme="premium"] .weekly-review-status.is-logged{background:#245744!important;color:#c3f2d7!important}
 :root[data-app-theme="premium"] .weekly-review-status.is-missing{background:#59472d!important;color:#ffe0aa!important}
 @media(max-width:430px){.weekly-review-section{padding:10px;border-radius:13px}.weekly-review-heading{align-items:flex-start;flex-direction:column;gap:3px}.weekly-review-box{gap:5px}.weekly-review-day{padding:7px 6px}.weekly-review-status{font-size:8px;padding:4px 5px}}
+
+.weekly-review-holiday{display:inline-flex;align-items:center;margin-right:4px;padding:2px 6px;border-radius:7px;background:#e8efff;color:#315eaa;font-size:9px;font-weight:900;white-space:nowrap}
+:root[data-app-theme="premium"] .weekly-review-holiday{background:#294b61;color:#c7e6fa}
