@@ -597,10 +597,13 @@ function renderWeeklyReview(start,end,selectedRecords){
   const loggedDates=new Set(selectedRecords.map(record=>normalizeRecordDate(record.date)).filter(Boolean));
   const dates=[],cursor=new Date(start+"T00:00:00Z"),last=new Date(effectiveEnd+"T00:00:00Z");
   while(cursor<=last){dates.push(cursor.toISOString().slice(0,10));cursor.setUTCDate(cursor.getUTCDate()+1);}
+  const weeklyRestDays=new Set(getWeeklyRestDays().map(Number));
   review.innerHTML='<div class="weekly-review-box">'+dates.map(date=>{
     const logged=loggedDates.has(date);
+    const dayIndex=new Date(date+"T00:00:00Z").getUTCDay();
+    const isRest=weeklyRestDays.has(dayIndex);
     const dayName=new Intl.DateTimeFormat("ar",{weekday:"long"}).format(new Date(date+"T12:00:00"));
-    return '<div class="weekly-review-day"><div class="weekly-review-day-date"><strong>'+dayName+'</strong><small>'+escapeHtml(date)+'</small></div><span class="weekly-review-status '+(logged?"is-logged":"is-missing")+'">'+(logged?"تم التسجيل":"لم يتم التسجيل")+'</span></div>';
+    return '<div class="weekly-review-day"><div class="weekly-review-day-date"><strong>'+dayName+'</strong><small>'+escapeHtml(date)+(isRest?' <span class="weekly-review-holiday">عطلة</span>':'')+'</small></div><span class="weekly-review-status '+(logged?"is-logged":"is-missing")+'">'+(logged?"تم التسجيل":"لم يتم التسجيل")+'</span></div>';
   }).join("")+'</div>';
   const weeks=new Map();
   dates.forEach(date=>{
