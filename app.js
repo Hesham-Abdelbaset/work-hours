@@ -199,7 +199,7 @@ function getCycleCarryIn(targetKey){
 const REMINDER_TOKEN_KEY = "work-hours-reminder-device-token-v1";
 const WEEKDAY_NAMES = ["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 function validReminderTime(value){
-  return typeof value==="string"&&/^([01]\\d|2[0-3]):[0-5]\\d$/.test(value)&&value>="09:00";
+  return typeof value==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(value)&&value>="09:00";
 }
 function getReminderSettings(){
   const saved=settings.reminder||{};
@@ -289,6 +289,43 @@ async function updateReminderPermissionStatus(){
 }
 $("reminderEnabled").addEventListener("change",()=>{$("reminderOptions").classList.toggle("is-disabled",!$("reminderEnabled").checked);});
 $("weeklyReviewEnabled").addEventListener("change",()=>{$("weeklyReviewOptions").classList.toggle("is-disabled",!$("weeklyReviewEnabled").checked);});
+$("enableReminderNotifications").addEventListener("click",async()=>{
+  const button=$("enableReminderNotifications");
+  if(button.disabled)return;
+  button.disabled=true;
+  const originalText=button.textContent;
+  button.textContent="جارٍ التنفيذ...";
+  try{
+    const registration=await getPushRegistration();
+    let subscription=await registration.pushManager.getSubscription();
+    if(subscription){
+      const token=localStorage.getItem(REMINDER_TOKEN_KEY);
+      if(token){
+        try{await reminderApi("unsubscribe",{},token);}catch(error){
+          if(!String(error.message||"").includes("غير موجود"))throw error;
+        }
+      }
+      await subscription.unsubscribe();
+      showToast("تم إيقاف إشعارات الهاتف لهذا الجهاز.","success");
+    }else{
+      if(!("Notification" in window))throw new Error("هذا المتصفح لا يدعم إشعارات الهاتف.");
+      let permission=Notification.permission;
+      if(permission!=="granted")permission=await Notification.requestPermission();
+      if(permission!=="granted")throw new Error(permission==="denied"?"تم حظر الإشعارات. اسمح بها من إعدادات الموقع في المتصفح.":"لم يتم السماح بالإشعارات.");
+      const config=await reminderApi("config");
+      if(!config.configured||!config.publicKey)throw new Error("خدمة الإشعارات غير مهيأة على الخادم حاليًا.");
+      subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64UrlToBytes(config.publicKey)});
+      await syncPushSubscription(subscription);
+      showToast("تم تفعيل إشعارات الهاتف وربط الجهاز بنجاح.","success");
+    }
+  }catch(error){
+    showToast(error.message||"تعذر تحديث حالة إشعارات الهاتف.","error");
+  }finally{
+    button.disabled=false;
+    button.textContent=originalText;
+    await updateReminderPermissionStatus();
+  }
+});
 async function saveReminderSchedules(which){
   const currentNormal=getReminderSettings(),currentWeekly=getWeeklyReviewSettings();
   let normal={enabled:currentNormal.enabled,time:currentNormal.time,days:currentNormal.days};
