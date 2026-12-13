@@ -126,6 +126,10 @@
       gate.innerHTML = '<div class="offline-gate-card"><div class="offline-gate-icon" aria-hidden="true">↻</div><h1>يلزم الاتصال بالإنترنت</h1><p>انتهت مدة الاستخدام دون اتصال، وهي خمسة أيام من آخر تحقق ناجح. اتصل بالإنترنت للتحقق من الترخيص وتحميل آخر تحديثات ومزايا التطبيق، ثم يمكنك متابعة استخدامه بشكل طبيعي. سجلاتك وإعداداتك محفوظة على هذا الجهاز.</p><button type="button" id="offlineAccessRetry">الاتصال والتحقق الآن</button><small class="offline-gate-help" id="offlineAccessHelp">تأكد من اتصال جهازك بالإنترنت ثم اضغط على الزر.</small></div>';
       document.body.appendChild(gate);
       gate.querySelector("#offlineAccessRetry").addEventListener("click", async () => {
+        if (state === "verification_required" && detail?.kind === "creator") {
+          window.location.assign("/admin/");
+          return;
+        }
         const button = gate.querySelector("#offlineAccessRetry");
         const help = gate.querySelector("#offlineAccessHelp");
         button.disabled = true;
@@ -138,6 +142,21 @@
           help.textContent = navigator.onLine ? "تعذر إكمال التحقق. حاول مرة أخرى بعد قليل." : "لا يوجد اتصال بالإنترنت حاليًا.";
         }
       });
+    }
+    const title = gate.querySelector("h1");
+    const description = gate.querySelector("p");
+    const button = gate.querySelector("#offlineAccessRetry");
+    const help = gate.querySelector("#offlineAccessHelp");
+    if (show && detail?.kind === "creator") {
+      title.textContent = "انتهت صلاحية المطور على هذا الجهاز";
+      description.textContent = "لتجديد صلاحية المطور، افتح لوحة المطور وسجّل الدخول ثم اختر «تفعيل هذا الجهاز». سجلاتك وإعداداتك محفوظة على هذا الجهاز.";
+      button.textContent = "فتح لوحة المطور";
+      help.textContent = "يلزم تسجيل الدخول إلى لوحة المطور لتجديد الصلاحية.";
+    } else {
+      title.textContent = "يلزم الاتصال بالإنترنت";
+      description.textContent = "انتهت مدة الاستخدام دون اتصال، وهي خمسة أيام من آخر تحقق ناجح. اتصل بالإنترنت للتحقق من الترخيص وتحميل آخر تحديثات ومزايا التطبيق، ثم يمكنك متابعة استخدامه بشكل طبيعي. سجلاتك وإعداداتك محفوظة على هذا الجهاز.";
+      button.textContent = "الاتصال والتحقق الآن";
+      help.textContent = "تأكد من اتصال جهازك بالإنترنت ثم اضغط على الزر.";
     }
     gate.hidden = !show;
   }
