@@ -12,6 +12,8 @@
   const PADDLE_CLIENT_TOKEN = "test_d6b84247682870bd158a20ecc18";
   const PADDLE_PRICE_ID = "pri_01m95gas6p6ctd1cxmgde9knpk";
   let paddleReady = false;
+  let initializePromise = null;
+  let cachedEntitlementExpired = false;
 
   function base64Bytes(value) {
     const raw = atob(value);
@@ -140,6 +142,8 @@
     gate.hidden = !show;
   }
   function render() {
+    renderOfflineGate(state === "verification_required");
+    document.documentElement.classList.remove("license-checking");
     const el = document.getElementById("licenseStatus");
     if (!el) return;
     const labels = {
@@ -152,7 +156,6 @@
     };
     el.textContent = labels[state] || labels.error;
     el.dataset.state = state;
-    renderOfflineGate(state === "verification_required");
     const purchaseButton = document.getElementById("licensePurchaseButton");
     if (purchaseButton) purchaseButton.hidden = state === "licensed";
     document.querySelectorAll("[data-license-action]").forEach(node => {
@@ -170,33 +173,41 @@
     return data;
   }
   async function initialize() {
-    const cached = localStorage.getItem(CACHE_KEY);
-    if (cached) {
+    if (initializePromise) return initializePromise;
+    initializePromise = (async () => {
+      const cached = localStorage.getItem(CACHE_KEY);
+      cachedEntitlementExpired = false;
+      if (cached) {
+        try {
+          const envelope = JSON.parse(cached);
+          const p = envelope && envelope.payload;
+          const accepted = await useEnvelope(envelope);
+          cachedEntitlementExpired = !accepted && !!p && (p.expiresAt <= Date.now() || !Number.isFinite(p.issuedAt) || p.issuedAt + OFFLINE_WINDOW_MS <= Date.now());
+          if (cachedEntitlementExpired && !navigator.onLine) { state = "verification_required"; detail = p; render(); }
+        } catch (_) {}
+      }
       try {
-        const envelope = JSON.parse(cached);
-        const accepted = await useEnvelope(envelope);
-        if (!accepted && envelope?.payload && (
-          envelope.payload.expiresAt <= Date.now() ||
-          !Number.isFinite(envelope.payload.issuedAt) ||
-          envelope.payload.issuedAt + OFFLINE_WINDOW_MS <= Date.now()
-        )) {
-          state = "verification_required";
-          detail = envelope.payload;
-          render();
-        }
-      } catch (_) {}
-    }
-    try {
-      let response = await fetch(API + "/status?deviceId=" + encodeURIComponent(deviceId()), {cache:"no-store"});
-      let data = await response.json();
-      if (data.status === "not_started") data = await request("trial", {});
-      if (data.entitlement) await useEnvelope(data.entitlement);
-      else if (data.status === "expired") { state = "expired"; detail = data; render(); }
-      else if (data.status === "not_started") { state = "error"; render(); }
-    } catch (_) {
-      if (state !== "trial" && state !== "licensed" && state !== "verification_required" && state !== "expired") state = "error";
-      render();
-    }
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 12000);
+        let response;
+        try { response = await fetch(API + "/status?deviceId=" + encodeURIComponent(deviceId()), {cache:"no-store", signal:controller.signal}); }
+        finally { clearTimeout(timeout); }
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "License verification failed");
+        if (data.status === "not_started") {
+          const trialData = await request("trial", {});
+          if (trialData.entitlement) await useEnvelope(trialData.entitlement);
+        } else if (data.entitlement) {
+          const accepted = await useEnvelope(data.entitlement);
+          if (!accepted && cachedEntitlementExpired) { state = "verification_required"; detail = JSON.parse(cached).payload; render(); }
+        } else if (data.status === "expired") { state = "expired"; detail = data; render(); }
+        else if (data.status === "not_started") { state = "error"; render(); }
+      } catch (_) {
+        if (cachedEntitlementExpired) { state = "verification_required"; render(); }
+        else if (state !== "trial" && state !== "licensed" && state !== "expired") { state = "error"; render(); }
+      } finally { document.documentElement.classList.remove("license-checking"); }
+    })();
+    try { await initializePromise; } finally { initializePromise = null; }
   }
   async function activate(licenseKey, recoveryCode) {
     const data = await request("activate", {licenseKey, recoveryCode});
@@ -278,8 +289,5 @@
     });
     initialize();
     window.addEventListener("online", initialize);
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && navigator.onLine) initialize();
-    });
   });
 })();
