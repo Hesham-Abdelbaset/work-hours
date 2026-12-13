@@ -5,8 +5,7 @@ CREATE TABLE IF NOT EXISTS admin_gift_issue_requests (
   license_hash TEXT NOT NULL UNIQUE,
   encrypted_key TEXT NOT NULL,
   key_iv TEXT NOT NULL,
-  created_at INTEGER NOT NULL,
-  FOREIGN KEY (license_hash) REFERENCES licenses(license_hash) ON DELETE CASCADE
+  created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_admin_gift_issue_created
   ON admin_gift_issue_requests(created_at DESC);
