@@ -2328,7 +2328,7 @@ input[type="date"]::-webkit-clear-button{
   color: #ffffff !important;
 }
 :root[data-app-theme="premium"] .weekly-rest-card > .setup-field-title .setup-field-icon {
-  color: #ffffff !important;
+  color: #83c5ff !important;
 }
 
 /* Premium month-days display: one dark, non-editable style consistent with the premium panel. */
