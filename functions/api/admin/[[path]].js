@@ -8,6 +8,15 @@ function json(data, status = 200, extraHeaders = {}) {
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...extraHeaders }
   });
 }
+function b64(bytes) {
+  let value = "";
+  for (const byte of new Uint8Array(bytes)) value += String.fromCharCode(byte);
+  return btoa(value);
+}
+function fromB64(value) {
+  const raw = atob(value);
+  return Uint8Array.from(raw, c => c.charCodeAt(0));
+}
 function bytesToBase64Url(bytes) {
   let binary = "";
   for (const byte of new Uint8Array(bytes)) binary += String.fromCharCode(byte);
@@ -100,6 +109,23 @@ async function handle(request, env) {
   }
   if (!env.DB || !await verifySession(env, cookieValue(request, "wh_admin_session"))) return json({error:"انتهت جلسة الدخول. سجّل الدخول مرة أخرى."}, 401);
   if (action === "session" && request.method === "GET") return json({authenticated:true});
+  if (action === "creator" && request.method === "POST") {
+    if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
+    if (!env.LICENSE_PRIVATE_KEY_PKCS8) return json({error:"خدمة توقيع التراخيص غير مهيأة."}, 503);
+    let data;
+    try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
+    if (typeof data.deviceId !== "string" || data.deviceId.length < 16 || data.deviceId.length > 100) {
+      return json({error:"تعذر التعرف على هذا الجهاز."}, 400);
+    }
+    const deviceHash = await digest("work-hours-device-v1:" + data.deviceId);
+    const now = Date.now();
+    const payload = {v:1, kind:"creator", deviceHash, licenseHash:null, issuedAt:now, expiresAt:now + 5 * 24 * 60 * 60 * 1000};
+    const privateKey = await crypto.subtle.importKey("pkcs8", fromB64(env.LICENSE_PRIVATE_KEY_PKCS8), {name:"Ed25519"}, false, ["sign"]);
+    const signature = await crypto.subtle.sign({name:"Ed25519"}, privateKey, new TextEncoder().encode(JSON.stringify(payload)));
+    const entitlement = {payload, signature:b64(signature)};
+    await audit(env, "creator_device_activated", deviceHash.slice(-12));
+    return json({ok:true, entitlement});
+  }
   if (action === "licenses" && request.method === "GET") {
     const result = await env.DB.prepare(
       "SELECT l.license_hash, l.status, l.max_devices, l.created_at, l.recipient_label, COUNT(a.device_hash) AS activated_devices FROM licenses l LEFT JOIN activations a ON a.license_hash = l.license_hash WHERE l.source = 'gift' GROUP BY l.license_hash ORDER BY l.created_at DESC LIMIT 200"
