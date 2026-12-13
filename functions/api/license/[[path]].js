@@ -83,51 +83,43 @@ async function handle(request, env) {
   }
 
   if (action === "activate" && request.method === "POST") {
-    if (typeof data.licenseKey !== "string" || data.licenseKey.trim().length < 8) {
-      return json({ error: "أدخل مفتاح ترخيص صحيح." }, 400);
+    const licenseKey = typeof data.licenseKey === "string" ? data.licenseKey.trim().toUpperCase() : "";
+    const recoveryInput = typeof data.recoveryCode === "string" ? data.recoveryCode.trim().toUpperCase() : "";
+    if (licenseKey.length < 8 && recoveryInput.length < 16) return json({ error: "أدخل مفتاح الترخيص أو رمز الاسترداد." }, 400);
+    let licenseHash = licenseKey.length >= 8 ? await sha256(licenseKey) : "";
+    let license = licenseHash ? await env.DB.prepare("SELECT license_hash, status, max_devices FROM licenses WHERE license_hash = ?").bind(licenseHash).first() : null;
+    const suppliedRecoveryHash = recoveryInput ? await sha256(recoveryInput) : "";
+    if (!license && suppliedRecoveryHash) {
+      const found = await env.DB.prepare("SELECT r.license_hash, l.status, l.max_devices FROM license_recovery_codes r JOIN licenses l ON l.license_hash = r.license_hash WHERE r.recovery_hash = ? LIMIT 1").bind(suppliedRecoveryHash).first();
+      if (found) { licenseHash = found.license_hash; license = found; }
     }
-    const licenseHash = await sha256(data.licenseKey.trim().toUpperCase());
-    const license = await env.DB.prepare(
-      "SELECT license_hash, status, max_devices FROM licenses WHERE license_hash = ?"
-    ).bind(licenseHash).first();
-    if (!license || license.status !== "active") return json({ error: "مفتاح الترخيص غير صالح أو موقوف." }, 403);
-
-    const current = await env.DB.prepare(
-      "SELECT device_hash, recovery_hash FROM activations WHERE license_hash = ?"
-    ).bind(licenseHash).all();
+    if (!license || license.status !== "active") return json({ error: "مفتاح الترخيص أو رمز الاسترداد غير صالح أو الترخيص موقوف." }, 403);
+    const current = await env.DB.prepare("SELECT device_hash, recovery_hash FROM activations WHERE license_hash = ?").bind(licenseHash).all();
     const sameDevice = (current.results || []).find(x => x.device_hash === deviceHash);
     let recoveryCode = null;
-
-    if (current.results?.length && !sameDevice) {
-      if (typeof data.recoveryCode !== "string" || !data.recoveryCode.trim()) {
-        return json({ error: "هذا الترخيص مرتبط بجهاز آخر. أدخل رمز الاسترداد لنقله." }, 409);
-      }
-      const recoveryHash = await sha256(data.recoveryCode.trim().toUpperCase());
-      const match = (current.results || []).find(x => x.recovery_hash === recoveryHash);
-      if (!match) return json({ error: "رمز الاسترداد غير صحيح." }, 403);
-      await env.DB.prepare("DELETE FROM activations WHERE license_hash = ?").bind(licenseHash).run();
+    let recoveryHash = suppliedRecoveryHash;
+    if (recoveryInput) {
+      const tableMatch = await env.DB.prepare("SELECT recovery_hash FROM license_recovery_codes WHERE license_hash = ? AND recovery_hash = ?").bind(licenseHash, suppliedRecoveryHash).first();
+      const activationMatch = (current.results || []).some(x => x.recovery_hash === suppliedRecoveryHash);
+      if (!tableMatch && !activationMatch) return json({ error: "رمز الاسترداد غير صحيح أو تم استخدامه سابقاً." }, 403);
+      await env.DB.prepare("DELETE FROM activations WHERE license_hash = ? AND device_hash != ?").bind(licenseHash, deviceHash).run();
       recoveryCode = newCode();
-    } else if (!sameDevice) {
-      const count = await env.DB.prepare(
-        "SELECT COUNT(*) AS n FROM activations WHERE license_hash = ?"
-      ).bind(licenseHash).first();
-      if ((count?.n || 0) >= license.max_devices) return json({ error: "تم الوصول إلى الحد الأقصى للأجهزة." }, 409);
+      recoveryHash = await sha256(recoveryCode);
+    } else if (current.results?.length && !sameDevice) {
+      return json({ error: "هذا الترخيص مرتبط بجهاز آخر. أدخل رمز الاسترداد لنقله." }, 409);
+    } else if (sameDevice) {
       recoveryCode = newCode();
+      recoveryHash = await sha256(recoveryCode);
     } else {
-      // Re-activating with the license key on its current device rotates the
-      // one-time recovery code, allowing the owner to safely generate a replacement.
-      recoveryCode = newCode();
+      const saved = await env.DB.prepare("SELECT recovery_hash FROM license_recovery_codes WHERE license_hash = ? LIMIT 1").bind(licenseHash).first();
+      if (saved) recoveryHash = saved.recovery_hash;
+      else { recoveryCode = newCode(); recoveryHash = await sha256(recoveryCode); }
     }
-
-    const recoveryHash = await sha256(recoveryCode);
-    await env.DB.prepare(
-      "INSERT INTO activations (license_hash, device_hash, activated_at, last_seen_at, recovery_hash) VALUES (?, ?, ?, ?, ?) ON CONFLICT(license_hash, device_hash) DO UPDATE SET last_seen_at = excluded.last_seen_at, recovery_hash = excluded.recovery_hash"
-    ).bind(licenseHash, deviceHash, now, now, recoveryHash).run();
-
+    await env.DB.prepare("INSERT INTO activations (license_hash, device_hash, activated_at, last_seen_at, recovery_hash) VALUES (?, ?, ?, ?, ?) ON CONFLICT(license_hash, device_hash) DO UPDATE SET last_seen_at = excluded.last_seen_at, recovery_hash = excluded.recovery_hash").bind(licenseHash, deviceHash, now, now, recoveryHash).run();
+    await env.DB.prepare("INSERT INTO license_recovery_codes (license_hash, recovery_hash, created_at) VALUES (?, ?, ?) ON CONFLICT(license_hash) DO UPDATE SET recovery_hash = excluded.recovery_hash, created_at = excluded.created_at").bind(licenseHash, recoveryHash, now).run();
     const signed = await entitlement(env, "lifetime", deviceHash, now + OFFLINE_MS, licenseHash);
     return json({ status: "licensed", entitlement: signed, recoveryCode, recoveryCodeShownOnce: !!recoveryCode });
   }
-
   if (action !== "status" && action !== "trial") return json({ error: "Unknown license action." }, 404);
 
   const activation = await env.DB.prepare(
