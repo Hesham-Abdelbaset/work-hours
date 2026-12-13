@@ -244,6 +244,10 @@
         if (localStorage.getItem(SETUP_KEY) !== "true") {
           throw new Error("تعذر التحقق من حفظ الإعدادات");
         }
+
+        // Authorize the immediate move from first-time setup to the calculator.
+        // The calculator consumes this one-time session flag before opening.
+        sessionStorage.setItem("work-hours-intro-navigation-v1", "allowed");
         window.location.href = "index.html?from-intro=1";
       } catch (e) {
         error.textContent = "تعذر حفظ الإعدادات في هذا المتصفح. تأكد من السماح بتخزين بيانات المواقع ثم حاول مرة أخرى.";
