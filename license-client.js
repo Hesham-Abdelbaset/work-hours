@@ -160,8 +160,35 @@
     }
     gate.hidden = !show;
   }
+  function renderTrialDays() {
+    const card = document.getElementById("trialDaysCard");
+    if (!card) return;
+    const activeTrial = state === "trial" || state === "expired";
+    card.hidden = !activeTrial;
+    if (!activeTrial) return;
+    const expiresAt = Number(detail?.expiresAt || detail?.trialEndsAt || 0);
+    const remainingMs = Math.max(0, expiresAt - Date.now());
+    const days = Math.max(0, Math.ceil(remainingMs / 86400000));
+    const percent = Math.max(0, Math.min(100, Math.round(remainingMs / (7 * 86400000) * 100)));
+    const count = document.getElementById("trialDaysRemaining");
+    const fill = document.getElementById("trialProgressFill");
+    const track = document.getElementById("trialProgressTrack");
+    const caption = document.getElementById("trialDaysCaption");
+    const elapsed = document.getElementById("trialDaysElapsed");
+    const percentLabel = document.getElementById("trialDaysPercent");
+    if (count) count.textContent = String(days);
+    if (fill) fill.style.width = percent + "%";
+    if (track) track.setAttribute("aria-valuenow", String(days));
+    if (caption) caption.textContent = days === 0 ? "انتهت الفترة المجانية" : days === 1 ? "متبقي يوم واحد فقط" : "متبقي " + days + " أيام من الفترة المجانية";
+    if (elapsed) elapsed.textContent = days === 0 ? "انتهت التجربة" : days <= 2 ? "اقترب موعد انتهاء التجربة" : "التجربة مستمرة";
+    if (percentLabel) percentLabel.textContent = percent + "%";
+    card.dataset.level = days <= 1 ? "critical" : days <= 2 ? "warning" : "normal";
+  }
   function render() {
     renderOfflineGate(state === "verification_required");
+    renderTrialDays();
+    const keyField = document.getElementById("licenseKeyField");
+    if (keyField) keyField.hidden = state === "licensed" || state === "creator";
     const el = document.getElementById("licenseStatus");
     if (!el) return;
     const labels = {
@@ -356,7 +383,8 @@
     const form = document.getElementById("licenseForm");
     if (form) form.addEventListener("submit", async event => {
       event.preventDefault();
-      const key = document.getElementById("licenseKey").value.trim();
+      const keyInput = document.getElementById("licenseKey");
+      const key = keyInput ? keyInput.value.trim() : "";
       const recovery = document.getElementById("recoveryCode").value.trim();
       const msg = document.getElementById("licenseMessage");
       msg.textContent = "جارٍ تفعيل الترخيص…";
@@ -366,6 +394,7 @@
       } catch (error) { msg.textContent = error.message; }
     });
     initialize();
+    window.setInterval(() => { if (state === "trial" || state === "expired") renderTrialDays(); }, 60000);
     window.addEventListener("online", initialize);
   });
 })();
