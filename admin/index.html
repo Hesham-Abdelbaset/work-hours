@@ -118,13 +118,79 @@
     }
     @media(max-width:380px){.overview-grid{grid-template-columns:1fr}.admin-nav button{font-size:12px}}
 
+
+    /* Premium developer console refresh */
+    :root{--ink:#142d49;--muted:#71839a;--line:#e3eaf3;--blue:#2868d7;--violet:#7557d9;--mint:#159b75;--rose:#d84d68}
+    body{background:#f3f6fb;color:var(--ink)}
+    .shell{width:min(100% - 36px,1320px);margin:24px auto 46px}
+    .admin-header{padding:15px 18px;background:rgba(255,255,255,.9);border:1px solid #e2e9f2;border-radius:22px;box-shadow:0 8px 28px rgba(26,52,88,.055);backdrop-filter:blur(12px)}
+    .admin-header .brand{gap:12px}
+    .brand-mark{width:50px;height:50px;border-radius:16px;background:linear-gradient(145deg,#3979f6,#674bd0);box-shadow:0 8px 18px #4269d533}
+    .brand strong{font-size:19px;letter-spacing:.1px;color:#173553}
+    .brand small{font-size:12px;color:#8291a5}
+    .admin-nav{background:#f4f7fc;border:1px solid #e8edf5;padding:6px;gap:6px;border-radius:15px}
+    .admin-nav button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:11px;color:#5c6f87}
+    .admin-nav button::before{content:"";width:7px;height:7px;border-radius:50%;background:#a8b6c8;transition:.2s}
+    .admin-nav button[aria-current="page"]{background:#fff;color:#245fc2;border-color:#e1e9f5;box-shadow:0 4px 12px #1d416b12}
+    .admin-nav button[aria-current="page"]::before{background:#3478ec;box-shadow:0 0 0 4px #3478ec1c}
+    .panel{border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 26px rgba(26,52,88,.045);padding:27px}
+    .page-heading h2{font-size:21px;letter-spacing:-.2px;color:#183957}
+    .page-heading .muted{color:#8291a5}
+    .overview-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+    .metric-card{position:relative;overflow:hidden;min-height:154px;padding:20px 21px 18px 86px;border-radius:19px;background:#fff;border:1px solid #e7edf5;box-shadow:0 5px 18px #1b3c6108;transition:transform .2s,box-shadow .2s}
+    .metric-card:hover{transform:translateY(-3px);box-shadow:0 12px 24px #1b3c6112}
+    .metric-card::after{content:"";position:absolute;width:130px;height:130px;border-radius:50%;left:-45px;bottom:-78px;background:var(--metric-soft);opacity:.8}
+    .metric-card span{font-size:13px;color:#6f8197}
+    .metric-card strong{font-size:34px;margin:9px 0 3px;color:#1a3552;letter-spacing:-1px}
+    .metric-card small{font-size:12px;color:#8b9aae}
+    .metric-icon{position:absolute;right:auto;left:18px;top:20px;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:var(--metric-soft);color:var(--metric-color)}
+    .metric-icon svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .metric-total{--metric-color:#3975df;--metric-soft:#edf3ff}
+    .metric-active{--metric-color:#159b75;--metric-soft:#e9f8f2}
+    .metric-revoked{--metric-color:#d6536c;--metric-soft:#fff0f2}
+    .section-intro{background:linear-gradient(110deg,#f4f7ff,#f7f4ff);border:1px solid #e5e9fa;color:#5c6f8d;border-radius:15px}
+    #goToRecords{background:linear-gradient(110deg,#2868d7,#6654d7);box-shadow:0 7px 16px #4269d52c}
+    .table-toolbar{margin:20px 0 12px}
+    .table-toolbar input{background:#f9fbfe;border-color:#e0e8f2}
+    .table-wrap{border:1px solid #e2e9f2;border-radius:18px;box-shadow:0 5px 18px #1b3c6108}
+    table{min-width:1180px;font-size:13px}
+    thead th{position:sticky;top:0;z-index:2;padding:16px 14px;background:#f4f7fc;color:#637891;font-size:12px;font-weight:800;border-bottom:1px solid #e3eaf3}
+    tbody td{padding:15px 14px;border-bottom:1px solid #edf1f6;color:#405770}
+    tbody tr:nth-child(even){background:#fbfcfe}
+    tbody tr:hover{background:#f1f6ff}
+    tbody td:first-child{color:#1b3c5b;font-weight:800}
+    .status-badge{padding:6px 12px;border:1px solid transparent;font-size:11px;font-weight:800}
+    .status-badge.active{background:#e8f8f1;color:#137c59;border-color:#cceede}
+    .status-badge.revoked{background:#fff0f2;color:#bd4058;border-color:#f7d7de}
+    .record-actions button{min-height:36px}
+    .dashboard-footer{background:linear-gradient(115deg,#142f50,#1c4770);border:0;color:#fff;box-shadow:0 12px 30px #183b6022}
+    .dashboard-footer h2,.dashboard-footer .muted{color:#fff}
+    .dashboard-footer .muted{opacity:.72;margin:0}
+    .dashboard-footer .secondary{background:#ffffff18;color:#fff;border:1px solid #ffffff30}
+    .login-panel{box-shadow:0 18px 50px #1c3b6214}
+    .login-brand{margin:0 0 24px;padding:0 0 18px;border-bottom:1px solid #edf1f6}
+    @media(max-width:850px){.admin-header{padding:14px}.overview-grid{gap:10px}}
+    @media(max-width:700px){
+      .shell{width:min(100% - 22px,1320px);margin:14px auto 30px}
+      .admin-header{padding:13px;border-radius:18px}
+      .admin-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+      .admin-nav button{min-height:43px;font-size:12px}
+      .panel{padding:17px;border-radius:18px}
+      .overview-grid{grid-template-columns:1fr;gap:10px}
+      .metric-card{min-height:126px;padding:17px 76px 15px 15px}
+      .metric-icon{right:15px;left:auto;top:18px;width:45px;height:45px}
+      .metric-card strong{font-size:29px}
+      .table-wrap{box-shadow:none}
+      .dashboard-footer{padding:19px}
+    }
+
   </style>
 </head>
 <body>
   <div id="adminToast" class="toast" role="status" aria-live="polite"></div>
   <main class="shell">
-    <div class="brand"><div class="brand-mark">WH</div><div><strong>Work Hours</strong><small>منطقة إدارة المطور</small></div></div>
-    <section id="adminLoginView" class="panel" style="max-width:440px;margin:50px auto">
+    <section id="adminLoginView" class="panel login-panel" style="max-width:440px;margin:50px auto">
+      <div class="brand login-brand"><div class="brand-mark">WH</div><div><strong>Work Hours</strong><small>منطقة إدارة المطور</small></div></div>
       <h1>تسجيل دخول المطور</h1><p class="muted">هذه المنطقة خاصة بإدارة التراخيص والهدايا. لن يتم إرسال كلمة مرور؛ سيصلك رمز مؤقت إلى بريدك المعتمد.</p>
       <form id="adminLoginForm">
         <p class="muted">سنرسل رمز دخول مؤقتاً إلى بريدك المعتمد.</p>
@@ -146,9 +212,9 @@
       <section id="overviewPanel" class="panel admin-page" data-admin-page="overviewPanel">
         <div class="page-heading"><div><h2>نظرة عامة</h2><p class="muted">ملخص سريع لحالة التراخيص الصادرة من لوحة المطور.</p></div><button id="overviewRefresh" class="secondary" type="button">تحديث البيانات</button></div>
         <div class="overview-grid">
-          <article class="metric-card"><span>التراخيص المعروضة</span><strong id="metricTotal">—</strong><small>كل التراخيص المسجلة</small></article>
-          <article class="metric-card"><span>التراخيص النشطة</span><strong id="metricActive">—</strong><small>صالحة للاستخدام</small></article>
-          <article class="metric-card"><span>التراخيص الملغاة</span><strong id="metricRevoked">—</strong><small>تم إيقافها</small></article>
+          <article class="metric-card metric-total"><div class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20V5a1.5 1.5 0 0 1 1-1.5Z"/><path d="M14 3.5V8h4M9 13h6M9 16.5h6"/></svg></div><span>التراخيص المعروضة</span><strong id="metricTotal">—</strong><small>كل التراخيص المسجلة</small></article>
+          <article class="metric-card metric-active"><div class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19.5 6.8"/><circle cx="12" cy="12" r="9"/></svg></div><span>التراخيص النشطة</span><strong id="metricActive">—</strong><small>صالحة للاستخدام</small></article>
+          <article class="metric-card metric-revoked"><div class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7 17 17M17 7 7 17"/><circle cx="12" cy="12" r="9"/></svg></div><span>التراخيص الملغاة</span><strong id="metricRevoked">—</strong><small>تم إيقافها</small></article>
         </div>
         <p class="section-intro" style="margin-top:18px">استخدم شريط التنقل للانتقال بين السجل وإصدار التراخيص وإدارة جهاز المطور. بيانات التراخيص لا تتغير عند التنقل بين الصفحات.</p>
         <button id="goToRecords" type="button">عرض سجل التراخيص</button>
