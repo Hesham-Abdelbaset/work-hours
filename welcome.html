@@ -6,7 +6,9 @@
   <script>document.documentElement.classList.add("license-checking");</script>
   <script>
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
     }
   </script>
   <style>html.license-checking body>.app-shell{visibility:hidden}html.license-checking body{background:#eef4ff}</style>
