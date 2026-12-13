@@ -2368,3 +2368,20 @@ input[type="date"]::-webkit-clear-button{
 :root[data-app-theme="premium"] .weekly-rest-card > .setup-field-title .setup-field-icon {
   color: #ffffff !important;
 }
+
+/* Correct premium month-days label and its value box only. */
+:root[data-app-theme="premium"] .monthly-rate-panel .month-days-field > .month-days-label {
+  color: #ffffff !important;
+}
+:root[data-app-theme="premium"] .monthly-rate-panel .month-days-field > .input-with-unit.month-days-value {
+  background: #dce8f5 !important;
+  background-image: none !important;
+  border: 1px solid #9eb5d0 !important;
+  color: #155da8 !important;
+}
+:root[data-app-theme="premium"] .monthly-rate-panel .month-days-field > .input-with-unit.month-days-value strong {
+  color: #155da8 !important;
+}
+:root[data-app-theme="premium"] .monthly-rate-panel .month-days-field > .input-with-unit.month-days-value small {
+  color: #607b9f !important;
+}
