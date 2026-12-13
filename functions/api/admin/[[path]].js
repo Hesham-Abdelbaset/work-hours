@@ -67,42 +67,52 @@ async function audit(env, action, subject = null) {
   await env.DB.prepare("INSERT INTO admin_audit_log (action, subject, created_at) VALUES (?, ?, ?)")
     .bind(action, subject, Date.now()).run();
 }
-async function login(request, env) {
-  if (request.method !== "POST" || !sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
-  if (!env.DB || !env.ADMIN_DASHBOARD_PASSWORD || env.ADMIN_DASHBOARD_PASSWORD.length < 32 || !env.ADMIN_SESSION_SECRET || env.ADMIN_SESSION_SECRET.length < 32) {
-    return json({error:"لوحة المطور غير مهيأة بالكامل على الخادم."}, 503);
-  }
-  let data;
-  try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
-  const password = typeof data.password === "string" ? data.password : "";
-  if (password.length > 256) return json({error:"كلمة المرور غير صحيحة."}, 400);
-  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  const ipHash = await digest(env.ADMIN_SESSION_SECRET + ":admin-ip:" + ip);
-  const now = Date.now();
+async function checkLoginLimit(env, ip) {
+  const ipHash = await digest(env.ADMIN_SESSION_SECRET + ":admin-ip:" + ip), now = Date.now();
   const row = await env.DB.prepare("SELECT window_started_at, attempts, locked_until FROM admin_login_attempts WHERE ip_hash = ?").bind(ipHash).first();
-  if (row?.locked_until && row.locked_until > now) {
-    return json({error:"تم إيقاف محاولات الدخول مؤقتاً. حاول بعد 15 دقيقة."}, 429, {"retry-after":"900"});
-  }
-  let difference = password.length ^ env.ADMIN_DASHBOARD_PASSWORD.length;
-  const length = Math.max(password.length, env.ADMIN_DASHBOARD_PASSWORD.length);
-  for (let i = 0; i < length; i++) difference |= (password.charCodeAt(i) || 0) ^ (env.ADMIN_DASHBOARD_PASSWORD.charCodeAt(i) || 0);
-  if (difference !== 0) {
-    const freshWindow = !row || now - row.window_started_at >= LOGIN_WINDOW_MS;
-    const attempts = freshWindow ? 1 : (row.attempts || 0) + 1;
-    const lockedUntil = attempts >= MAX_LOGIN_ATTEMPTS ? now + LOGIN_WINDOW_MS : null;
-    await env.DB.prepare("INSERT INTO admin_login_attempts (ip_hash, window_started_at, attempts, locked_until) VALUES (?, ?, ?, ?) ON CONFLICT(ip_hash) DO UPDATE SET window_started_at = excluded.window_started_at, attempts = excluded.attempts, locked_until = excluded.locked_until")
-      .bind(ipHash, freshWindow ? now : row.window_started_at, attempts, lockedUntil).run();
-    return json({error:lockedUntil ? "تم إيقاف محاولات الدخول مؤقتاً. حاول بعد 15 دقيقة." : "كلمة المرور غير صحيحة."}, lockedUntil ? 429 : 401);
-  }
-  await env.DB.prepare("DELETE FROM admin_login_attempts WHERE ip_hash = ?").bind(ipHash).run();
-  const token = await signSession(env, {role:"admin", exp:now + SESSION_TTL_MS, nonce:bytesToBase64Url(crypto.getRandomValues(new Uint8Array(16)))});
-  await audit(env, "admin_login");
-  return json({ok:true}, 200, { "set-cookie": "wh_admin_session=" + token + "; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=28800" });
+  if (row?.locked_until && row.locked_until > now) return {blocked:true, ipHash};
+  return {blocked:false, ipHash, row, now, freshWindow:!row || now-row.window_started_at>=LOGIN_WINDOW_MS};
+}
+async function recordLoginFailure(env, s) {
+  const attempts=s.freshWindow?1:(s.row?.attempts||0)+1, locked=attempts>=MAX_LOGIN_ATTEMPTS?s.now+LOGIN_WINDOW_MS:null;
+  await env.DB.prepare("INSERT INTO admin_login_attempts (ip_hash, window_started_at, attempts, locked_until) VALUES (?, ?, ?, ?) ON CONFLICT(ip_hash) DO UPDATE SET window_started_at=excluded.window_started_at, attempts=excluded.attempts, locked_until=excluded.locked_until").bind(s.ipHash,s.freshWindow?s.now:s.row.window_started_at,attempts,locked).run();
+  return !!locked;
+}
+async function sendLoginCode(request, env) {
+  if(request.method!=="POST"||!sameOrigin(request)) return json({error:"طلب غير مسموح."},403);
+  if(!env.DB||!env.ADMIN_EMAIL||!env.RESEND_API_KEY||!env.ADMIN_SESSION_SECRET||env.ADMIN_SESSION_SECRET.length<32) return json({error:"تسجيل الدخول بالبريد غير مهيأ بالكامل على الخادم."},503);
+  const ip=request.headers.get("CF-Connecting-IP")||"unknown", s=await checkLoginLimit(env,ip);
+  if(s.blocked) return json({error:"تم إيقاف محاولات الدخول مؤقتاً. حاول بعد 15 دقيقة."},429,{"retry-after":"900"});
+  const code=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,"0"), now=Date.now(), email=env.ADMIN_EMAIL.toLowerCase();
+  const hash=await digest(env.ADMIN_SESSION_SECRET+":admin-otp:"+email+":"+code);
+  await env.DB.prepare("DELETE FROM admin_email_codes WHERE email = ?").bind(email).run();
+  await env.DB.prepare("INSERT INTO admin_email_codes (email,code_hash,created_at,expires_at) VALUES (?,?,?,?)").bind(email,hash,now,now+600000).run();
+  const sent=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"authorization":"Bearer "+env.RESEND_API_KEY,"content-type":"application/json"},body:JSON.stringify({from:"Work Hours <licenses@itsheco.com>",to:[env.ADMIN_EMAIL],subject:"رمز الدخول إلى لوحة المطور - Work Hours",html:'<div dir="rtl" style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#18324f"><h2>تسجيل دخول لوحة المطور</h2><p>رمز الدخول:</p><div style="font-size:32px;font-weight:bold;letter-spacing:8px;background:#f1f6fc;padding:18px;text-align:center;border-radius:12px">'+code+'</div><p>صالح لمدة 10 دقائق ولمرة واحدة فقط.</p><p style="color:#71839a;font-size:12px">إذا لم تطلب هذا الرمز، فتجاهل الرسالة.</p></div>'})});
+  if(!sent.ok){await env.DB.prepare("DELETE FROM admin_email_codes WHERE email = ?").bind(email).run();return json({error:"تعذر إرسال رسالة الدخول. تحقق من إعداد البريد وحاول لاحقاً."},502);}
+  await audit(env,"admin_login_code_requested"); return json({ok:true});
+}
+async function verifyLoginCode(request, env) {
+  if(request.method!=="POST"||!sameOrigin(request)) return json({error:"طلب غير مسموح."},403);
+  if(!env.DB||!env.ADMIN_EMAIL||!env.ADMIN_SESSION_SECRET||env.ADMIN_SESSION_SECRET.length<32) return json({error:"تسجيل الدخول بالبريد غير مهيأ على الخادم."},503);
+  let data;try{data=await request.json();}catch{return json({error:"بيانات الطلب غير صحيحة."},400);}
+  const code=typeof data.code==="string"?data.code.trim():"";
+  if(!/^\d{6}$/.test(code)) return json({error:"أدخل رمز الدخول المكون من 6 أرقام."},400);
+  const ip=request.headers.get("CF-Connecting-IP")||"unknown",s=await checkLoginLimit(env,ip);
+  if(s.blocked)return json({error:"تم إيقاف محاولات الدخول مؤقتاً. حاول بعد 15 دقيقة."},429,{"retry-after":"900"});
+  const email=env.ADMIN_EMAIL.toLowerCase(),row=await env.DB.prepare("SELECT code_hash,expires_at FROM admin_email_codes WHERE email = ?").bind(email).first();
+  const candidate=await digest(env.ADMIN_SESSION_SECRET+":admin-otp:"+email+":"+code);
+  if(!row||row.expires_at<=s.now||candidate!==row.code_hash){const locked=await recordLoginFailure(env,s);return json({error:locked?"تم إيقاف محاولات الدخول مؤقتاً. حاول بعد 15 دقيقة.":"رمز الدخول غير صحيح أو انتهت صلاحيته."},locked?429:401);}
+  await env.DB.prepare("DELETE FROM admin_email_codes WHERE email = ? AND code_hash = ?").bind(email,row.code_hash).run();
+  await env.DB.prepare("DELETE FROM admin_login_attempts WHERE ip_hash = ?").bind(s.ipHash).run();
+  const token=await signSession(env,{role:"admin",exp:s.now+SESSION_TTL_MS,nonce:bytesToBase64Url(crypto.getRandomValues(new Uint8Array(16)))});
+  await audit(env,"admin_login");
+  return json({ok:true},200,{"set-cookie":"wh_admin_session="+token+"; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=28800"});
 }
 async function handle(request, env) {
   const url = new URL(request.url);
   const action = url.pathname.split("/").filter(Boolean).pop();
-  if (action === "login") return login(request, env);
+  if (action === "request-code") return sendLoginCode(request, env);
+  if (action === "verify-code") return verifyLoginCode(request, env);
   if (action === "logout") {
     if (request.method !== "POST" || !sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
     return json({ok:true}, 200, {"set-cookie":"wh_admin_session=; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=0"});
