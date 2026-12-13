@@ -255,8 +255,8 @@ export async function sendDueReminders(env) {
         daysJson: row.weekly_rest_days_json,
         lastDate: row.last_weekly_review_sent_date,
         guardColumn: "last_weekly_review_sent_date",
-        title: "Work Hours — مراجعة ساعات العمل",
-        body: "حان وقت مراجعة ساعات عملك! راجع تسجيلات هذا الأسبوع وتأكد من اكتمال أيام العمل وساعات الأوفر تايم.",
+        title: "Work Hours — تذكير يوم الإجازة",
+        body: "اليوم يوم إجازتك الأسبوعية! افتح التطبيق لتسجيل أي ساعات عمل إضافية إن كنت قد عملت اليوم، وتحديث سجلّك.",
         url: "/index.html?weekly-review=1",
         tag: "work-hours-weekly-review"
       }
