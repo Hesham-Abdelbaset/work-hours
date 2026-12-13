@@ -4,6 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <script>document.documentElement.classList.add("license-checking");</script>
+  <script>
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  </script>
   <style>html.license-checking body>.app-shell{visibility:hidden}html.license-checking body{background:#eef4ff}</style>
   <meta name="theme-color" content="#173c7a">
   <meta name="description" content="تعرّف على تطبيق حساب ساعات العمل">
