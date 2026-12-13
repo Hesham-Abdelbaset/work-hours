@@ -267,6 +267,30 @@
     @media(prefers-reduced-motion:reduce){
       .admin-header .admin-nav,.mobile-nav-backdrop{transition:none!important}
     }
+
+    /* Compact records header and tap-to-open search on mobile */
+    .search-toggle{display:none}
+    .search-toggle svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    @media(max-width:700px){
+      .admin-header{padding:8px 11px;min-height:62px;gap:8px}
+      .admin-header .brand{gap:8px}
+      .admin-header .brand-mark{width:36px;height:36px;min-width:36px;border-radius:11px;font-size:15px}
+      .admin-header .brand strong{font-size:15px;line-height:1.25}
+      .admin-header .brand small{font-size:10px;line-height:1.2}
+      .mobile-menu-toggle{width:40px;height:39px;flex-basis:40px;padding:8px;border-radius:11px}
+      #recordsPanel .page-heading{gap:8px;margin-bottom:12px}
+      #recordsPanel .page-heading h2{font-size:18px}
+      #recordsPanel #refreshLicenses{min-height:36px;padding:7px 10px;font-size:11px}
+      #recordsPanel .table-toolbar{margin:10px 0}
+      #recordsPanel .search-row{display:flex;flex-direction:row;align-items:center;gap:7px;min-width:0;width:100%;margin:0}
+      #recordsPanel .search-toggle{display:flex;align-items:center;justify-content:center;flex:0 0 42px;width:42px;height:42px;padding:8px;border-radius:12px}
+      #recordsPanel .search-row input{display:none;min-width:0;flex:1;height:42px;min-height:42px;padding:7px 11px;font-size:13px}
+      #recordsPanel .search-row.search-expanded input{display:block}
+      #recordsPanel .search-row.search-expanded .search-toggle{flex-basis:42px}
+      #recordsPanel .search-clear{min-height:38px;padding:6px 9px;font-size:11px}
+      #recordsPanel .search-row.search-expanded .search-clear{display:block}
+      #recordsPanel .search-row.search-collapsed .search-clear{display:none}
+    }
   </style>
 </head>
 <body>
@@ -354,7 +378,7 @@
           </form>
         </div>
         <div class="page-heading"><div><h2>سجل التراخيص الصادرة</h2><p class="muted">ابحث في التراخيص، راجع بيانات العملاء، واسترجع المفاتيح عند الحاجة.</p></div><button id="refreshLicenses" class="secondary" type="button">تحديث القائمة</button></div>
-        <div class="table-toolbar"><div class="search-row"><input id="licenseSearch" type="search" placeholder="ابحث بالاسم أو رقم واتساب أو البريد أو رقم الطلب..."><button id="clearSearch" class="secondary" type="button">مسح</button></div></div>
+        <div class="table-toolbar"><div class="search-row search-collapsed" id="licenseSearchRow"><button id="toggleLicenseSearch" class="secondary search-toggle" type="button" aria-label="فتح البحث" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button><input id="licenseSearch" type="search" placeholder="ابحث بالاسم أو واتساب أو البريد أو رقم الطلب..." aria-label="البحث في سجل التراخيص"><button id="clearSearch" class="secondary search-clear" type="button" hidden>مسح</button></div></div>
         <div class="table-wrap"><table><thead><tr><th>العميل</th><th>واتساب</th><th>البريد الإلكتروني</th><th>نوع الإصدار</th><th>المبلغ</th><th>تاريخ الإصدار</th><th>الأجهزة</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody id="licensesTableBody"><tr><td class="empty-cell" colspan="8">جارٍ تحميل البيانات...</td></tr></tbody></table></div>
         <p class="footnote">يمكنك إلغاء أي ترخيص هدية. سيُرفض التحقق التالي على جهاز صاحبه بعد الاتصال بالخادم.</p>
       </section>
