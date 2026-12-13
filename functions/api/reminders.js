@@ -135,6 +135,35 @@ async function handleReminderApi(request, env) {
     if (!await savePreferences(env, owned.id, data)) return json({ error: "تحقق من وقت التذكير والأيام والمنطقة الزمنية." }, 400);
     return json({ ok: true, enabled: Boolean(data.enabled), weeklyReviewEnabled: true });
   }
+  if (action === "test") {
+    if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) {
+      console.warn("Test push unavailable: VAPID keys are not configured");
+      return json({ error: "خدمة الإشعارات غير مهيأة على الخادم. تحقق من إعداد مفتاح VAPID الخاص." }, 503);
+    }
+    try {
+      const response = await sendWebPush(owned, {
+        title: "Work Hours — إشعار تجريبي",
+        body: "نجح اختبار الإشعارات! سيصلك التذكير الأسبوعي في يوم إجازتك.",
+        url: "/index.html",
+        tag: "work-hours-push-test"
+      }, env);
+      if (response.status === 404 || response.status === 410) {
+        await env.DB.prepare("DELETE FROM reminder_subscriptions WHERE id = ?").bind(owned.id).run();
+        console.warn("Test push failed: subscription expired", { subscriptionRef: String(owned.id).slice(0, 8), providerStatus: response.status });
+        return json({ error: "انتهت صلاحية ربط الإشعارات. أعد تفعيل إشعارات الهاتف." }, 410);
+      }
+      if (!response.ok) {
+        const providerMessage = (await response.text()).slice(0, 300);
+        console.error("Test push rejected by provider", { subscriptionRef: String(owned.id).slice(0, 8), providerStatus: response.status, response: providerMessage });
+        return json({ error: "رفض مزود الإشعارات إرسال الاختبار (رمز " + response.status + "). راجع سجلات Worker لمعرفة السبب." }, 502);
+      }
+      console.info("Test push accepted by provider", { subscriptionRef: String(owned.id).slice(0, 8), providerStatus: response.status });
+      return json({ ok: true, providerStatus: response.status });
+    } catch (error) {
+      console.error("Test push delivery failed", { subscriptionRef: String(owned.id).slice(0, 8), message: String(error?.message || error) });
+      return json({ error: "تعذر إرسال الإشعار التجريبي. تحقق من مفاتيح VAPID وسجلات Worker." }, 502);
+    }
+  }
   if (action === "complete" || action === "incomplete") {
     if (!validDate(data.date)) return json({ error: "تاريخ السجل غير صالح." }, 400);
     if (action === "complete") {
