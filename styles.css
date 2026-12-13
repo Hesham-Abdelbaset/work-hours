@@ -2391,12 +2391,19 @@ input[type="date"]::-webkit-clear-button{
   font-weight:600;
 }
 .work-entry-frame .break-duration-control{
+  min-height:46px;
+  height:46px;
+  padding-top:0;
+  padding-bottom:0;
   background:#fbfcff;
   border-color:#d8e1f1;
 }
 .work-entry-frame .break-duration-control select{
   width:100%;
-  min-height:46px;
+  height:44px;
+  min-height:44px;
+  padding-top:8px;
+  padding-bottom:8px;
   font-size:14px!important;
   font-weight:600!important;
   color:var(--ink);
