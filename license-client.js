@@ -3,6 +3,7 @@
   const DEVICE_KEY = "work-hours-license-device-v1";
   const CACHE_KEY = "work-hours-license-entitlement-v1";
   const API = "./api/license";
+  const OFFLINE_WINDOW_MS = 5 * 24 * 60 * 60 * 1000;
   // Public Ed25519 SPKI key; the matching private key stays in Cloudflare Secrets.
   const PUBLIC_KEY_SPKI_BASE64 = "MCowBQYDK2VwAyEA2Ttl2IiRfd9sPQN6FQzbQG6Kx+sXMX+aawcOlGUQAFw=";
   let state = "pending";
@@ -46,7 +47,7 @@
   async function useEnvelope(envelope) {
     if (!await verify(envelope)) return false;
     const p = envelope.payload;
-    if (p.deviceHash !== await hashDeviceId(deviceId()) || p.expiresAt <= Date.now()) return false;
+    if (p.deviceHash !== await hashDeviceId(deviceId()) || p.expiresAt <= Date.now() || !Number.isFinite(p.issuedAt) || p.issuedAt + OFFLINE_WINDOW_MS <= Date.now()) return false;
     state = p.kind === "lifetime" ? "licensed" : "trial";
     detail = p;
     saveEnvelope(envelope);
@@ -174,7 +175,11 @@
       try {
         const envelope = JSON.parse(cached);
         const accepted = await useEnvelope(envelope);
-        if (!accepted && envelope?.payload?.expiresAt <= Date.now()) {
+        if (!accepted && envelope?.payload && (
+          envelope.payload.expiresAt <= Date.now() ||
+          !Number.isFinite(envelope.payload.issuedAt) ||
+          envelope.payload.issuedAt + OFFLINE_WINDOW_MS <= Date.now()
+        )) {
           state = "verification_required";
           detail = envelope.payload;
           render();
