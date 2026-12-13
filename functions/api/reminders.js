@@ -222,13 +222,13 @@ export async function onReminderRequest(context) {
 }
 export async function sendDueReminders(env) {
   if (!env.DB || !env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) {
-    console.warn("Web Push is not configured; scheduled reminder run skipped.");
+    console.warn("Web Push scheduled run skipped", { databaseConfigured: Boolean(env.DB), publicKeyConfigured: Boolean(env.VAPID_PUBLIC_KEY), privateKeyConfigured: Boolean(env.VAPID_PRIVATE_KEY) });
     return;
   }
   const result = await env.DB.prepare("SELECT * FROM reminder_subscriptions WHERE enabled = 1 OR weekly_review_enabled = 1").all();
   const subscriptions = result.results || [];
   const now = new Date();
-  console.info("Reminder run started", { activeSubscriptions: subscriptions.length, checkedAt: now.toISOString() });
+  console.info("Reminder run started", { activeSubscriptions: subscriptions.length, checkedAt: now.toISOString(), cron: "every minute" });
   for (const row of subscriptions) {
     const subscriptionRef = String(row.id || "").slice(0, 8);
     let local;
@@ -262,10 +262,20 @@ export async function sendDueReminders(env) {
       }
     ];
     for (const schedule of schedules) {
-      if (!schedule.enabled || !validTime(schedule.time) || local.time < schedule.time || schedule.lastDate === local.date) continue;
+      if (!schedule.enabled) continue;
+      if (!validTime(schedule.time)) {
+        console.warn("Reminder schedule skipped: invalid time", { subscriptionRef, kind: schedule.kind, configuredTime: schedule.time });
+        continue;
+      }
+      if (local.time < schedule.time) continue;
+      if (schedule.lastDate === local.date) continue;
       let days;
       try { days = JSON.parse(schedule.daysJson || "[]"); } catch { days = []; }
-      if (!Array.isArray(days) || !days.includes(local.weekday)) continue;
+      if (!Array.isArray(days) || !days.includes(local.weekday)) {
+        if (schedule.kind === "weekly-review") console.info("Weekly reminder skipped: today is not a configured rest day", { subscriptionRef, localDate: local.date, localTime: local.time, weekday: local.weekday, configuredRestDays: Array.isArray(days) ? days : [] });
+        continue;
+      }
+      console.info("Reminder due", { subscriptionRef, kind: schedule.kind, localDate: local.date, localTime: local.time, configuredTime: schedule.time });
       const claim = await env.DB.prepare(
         `UPDATE reminder_subscriptions SET ${schedule.guardColumn} = ?, updated_at = ? WHERE id = ? AND (${schedule.guardColumn} IS NULL OR ${schedule.guardColumn} != ?)`
       ).bind(local.date, Date.now(), row.id, local.date).run();
