@@ -44,6 +44,16 @@
       return await crypto.subtle.verify({name:"Ed25519"}, key, base64Bytes(b64urlOrBase64(envelope.signature)), body);
     } catch (_) { return false; }
   }
+  function clearRecoveryCode() {
+    generatedRecoveryCode = "";
+    try { localStorage.removeItem(RECOVERY_CODE_KEY); } catch (_) {}
+    const box = document.getElementById("recoveryCodeResult");
+    const message = document.getElementById("recoveryCodeResultText");
+    const button = document.getElementById("downloadGeneratedRecoveryCode");
+    if (box) box.hidden = true;
+    if (message) message.textContent = "";
+    if (button) button.hidden = true;
+  }
   function saveEnvelope(envelope) {
     localStorage.setItem(CACHE_KEY, JSON.stringify(envelope));
   }
@@ -305,6 +315,9 @@
 
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "License verification failed");
+        // The server is authoritative: if this device no longer owns an active
+        // lifetime activation, remove its locally cached recovery credential.
+        if (data.status !== "licensed") clearRecoveryCode();
         if (data.status === "not_started") {
           const trialData = await request("trial", {});
           if (trialData.entitlement) await useEnvelope(trialData.entitlement);
