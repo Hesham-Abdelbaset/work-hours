@@ -845,10 +845,10 @@
           <svg class="settings-foldout-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
         <div class="settings-foldout-content reminder-settings-content">
-          <label class="reminder-enable-row" for="weeklyReviewEnabled">
-            <span><strong>تفعيل التنبيه الأسبوعي</strong><small>لا يعتمد على أيام التنبيهات العادية، بل على أيام الإجازة في إعدادات الحساب.</small></span>
-            <input id="weeklyReviewEnabled" type="checkbox" class="reminder-switch">
-          </label>
+          <div class="reminder-enable-row">
+            <span><strong>التنبيه الأسبوعي إلزامي ومفعّل تلقائيًا</strong><small>يُرسل في كل يوم إجازة تختاره من إعدادات الحساب، بشكل مستقل عن التنبيهات العادية.</small></span>
+            <span class="status-pill">مفعّل تلقائيًا</span>
+          </div>
           <div id="weeklyReviewOptions" class="reminder-options">
             <label class="reminder-time-field">وقت التنبيه الأسبوعي
               <input id="weeklyReviewTime" type="time" value="10:00" min="09:00">
