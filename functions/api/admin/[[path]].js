@@ -60,12 +60,13 @@ async function audit(env, action, subject = null) {
 }
 async function login(request, env) {
   if (request.method !== "POST" || !sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
-  if (!env.DB || !env.ADMIN_DASHBOARD_PASSWORD || !env.ADMIN_SESSION_SECRET) {
+  if (!env.DB || !env.ADMIN_DASHBOARD_PASSWORD || env.ADMIN_DASHBOARD_PASSWORD.length < 32 || !env.ADMIN_SESSION_SECRET || env.ADMIN_SESSION_SECRET.length < 32) {
     return json({error:"لوحة المطور غير مهيأة بالكامل على الخادم."}, 503);
   }
   let data;
   try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
   const password = typeof data.password === "string" ? data.password : "";
+  if (password.length > 256) return json({error:"كلمة المرور غير صحيحة."}, 400);
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   const ipHash = await digest(env.ADMIN_SESSION_SECRET + ":admin-ip:" + ip);
   const now = Date.now();
