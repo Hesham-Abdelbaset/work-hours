@@ -174,23 +174,42 @@
   async function initialize() {
     if (initializePromise) return initializePromise;
     initializePromise = (async () => {
-      const cached = localStorage.getItem(CACHE_KEY);
+      let cached = null;
       cachedEntitlementExpired = false;
-      if (cached) {
-        try {
-          const envelope = JSON.parse(cached);
-          const p = envelope && envelope.payload;
-          const accepted = await useEnvelope(envelope);
-          cachedEntitlementExpired = !accepted && !!p && (p.expiresAt <= Date.now() || !Number.isFinite(p.issuedAt) || p.issuedAt + OFFLINE_WINDOW_MS <= Date.now());
-          if (cachedEntitlementExpired && !navigator.onLine) { state = "verification_required"; detail = p; render(); }
-        } catch (_) {}
-      }
       try {
+        // Keep storage access inside the guarded block: if the browser blocks
+        // localStorage, the page must still leave its startup-checking state.
+        cached = localStorage.getItem(CACHE_KEY);
+        if (cached) {
+          try {
+            const envelope = JSON.parse(cached);
+            const p = envelope && envelope.payload;
+            const accepted = await useEnvelope(envelope);
+            cachedEntitlementExpired = !accepted && !!p && (
+              p.expiresAt <= Date.now() ||
+              !Number.isFinite(p.issuedAt) ||
+              p.issuedAt + OFFLINE_WINDOW_MS <= Date.now()
+            );
+            if (cachedEntitlementExpired && !navigator.onLine) {
+              state = "verification_required";
+              detail = p;
+              render();
+            }
+          } catch (_) {}
+        }
+
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 12000);
         let response;
-        try { response = await fetch(API + "/status?deviceId=" + encodeURIComponent(deviceId()), {cache:"no-store", signal:controller.signal}); }
-        finally { clearTimeout(timeout); }
+        try {
+          response = await fetch(API + "/status?deviceId=" + encodeURIComponent(deviceId()), {
+            cache: "no-store",
+            signal: controller.signal
+          });
+        } finally {
+          clearTimeout(timeout);
+        }
+
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "License verification failed");
         if (data.status === "not_started") {
@@ -198,13 +217,30 @@
           if (trialData.entitlement) await useEnvelope(trialData.entitlement);
         } else if (data.entitlement) {
           const accepted = await useEnvelope(data.entitlement);
-          if (!accepted && cachedEntitlementExpired) { state = "verification_required"; detail = JSON.parse(cached).payload; render(); }
-        } else if (data.status === "expired") { state = "expired"; detail = data; render(); }
-        else if (data.status === "not_started") { state = "error"; render(); }
+          if (!accepted && cachedEntitlementExpired && cached) {
+            state = "verification_required";
+            detail = JSON.parse(cached).payload;
+            render();
+          }
+        } else if (data.status === "expired") {
+          state = "expired";
+          detail = data;
+          render();
+        } else if (data.status === "not_started") {
+          state = "error";
+          render();
+        }
       } catch (_) {
-        if (cachedEntitlementExpired) { state = "verification_required"; render(); }
-        else if (state !== "trial" && state !== "licensed" && state !== "expired") { state = "error"; render(); }
-      } finally { document.documentElement.classList.remove("license-checking"); }
+        if (cachedEntitlementExpired) {
+          state = "verification_required";
+          render();
+        } else if (state !== "trial" && state !== "licensed" && state !== "expired") {
+          state = "error";
+          render();
+        }
+      } finally {
+        document.documentElement.classList.remove("license-checking");
+      }
     })();
     try { await initializePromise; } finally { initializePromise = null; }
   }
