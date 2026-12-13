@@ -191,8 +191,8 @@
       let cached = null;
       cachedEntitlementExpired = false;
       try {
-        // Remove the old developer access key from this browser; credentials must never be stored client-side.
-        localStorage.removeItem("work-hours-creator-access-key-v1");
+        // Remove the legacy developer key if storage is available; never persist admin credentials in the browser.
+        try { localStorage.removeItem("work-hours-creator-access-key-v1"); } catch (_) {}
         // Keep storage access inside the guarded block: if the browser blocks
         // localStorage, the page must still leave its startup-checking state.
         cached = localStorage.getItem(CACHE_KEY);
@@ -213,7 +213,7 @@
             }
           } catch (_) {}
         }
-const controller = new AbortController();
+        const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 12000);
         let response;
         try {
