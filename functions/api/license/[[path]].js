@@ -74,22 +74,6 @@ async function handle(request, env) {
 
   const now = Date.now();
 
-  // Creator access is a server-verified, device-independent entitlement.
-  // The high-entropy creator key is stored only as a Cloudflare Worker secret.
-  if (action === "creator" && request.method === "POST") {
-    if (!env.CREATOR_ACCESS_KEY) return json({ error: "ترخيص صانع التطبيق غير مهيأ على الخادم." }, 503);
-    if (typeof data.creatorKey !== "string" || data.creatorKey.length !== env.CREATOR_ACCESS_KEY.length) {
-      return json({ error: "رمز صانع التطبيق غير صحيح." }, 403);
-    }
-    let difference = 0;
-    for (let i = 0; i < env.CREATOR_ACCESS_KEY.length; i++) {
-      difference |= data.creatorKey.charCodeAt(i) ^ env.CREATOR_ACCESS_KEY.charCodeAt(i);
-    }
-    if (difference !== 0) return json({ error: "رمز صانع التطبيق غير صحيح." }, 403);
-    const signed = await entitlement(env, "creator", null, now + OFFLINE_MS);
-    return json({ status: "creator", entitlement: signed });
-  }
-
   if (!env.DB) return json({ error: "D1 database binding DB is missing." }, 503);
 
   if (action === "trial" && request.method === "POST") {
