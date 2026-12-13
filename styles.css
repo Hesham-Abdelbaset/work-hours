@@ -2246,3 +2246,25 @@ input[type="date"]::-webkit-clear-button{
   position:relative;
   z-index:1;
 }
+
+/* Clear, softly separated navigation buttons in both app themes. */
+.tabs.app-tabs .tab{
+  background:#f2f6fc;
+  border:1px solid #e3eaf5;
+  white-space:nowrap;
+}
+.tabs.app-tabs .tab.active{
+  background:#e5efff;
+  border-color:#c8dcff;
+  color:var(--blue);
+}
+:root[data-app-theme="premium"] .tabs.app-tabs .tab:not(.active){
+  background:#203d55!important;
+  border:1px solid #34546d!important;
+  color:#c5d7e6!important;
+}
+:root[data-app-theme="premium"] .tabs.app-tabs .tab.active{
+  background:linear-gradient(135deg,#285879,#244762)!important;
+  border-color:#47718e!important;
+  color:#e5f3ff!important;
+}
