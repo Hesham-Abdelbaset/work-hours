@@ -1138,7 +1138,7 @@ input[type="date"]::-webkit-clear-button{
 
 
 /* A clear, colorful install action replaces the redundant settings shortcut. */
-.hero-actions{flex:0 0 auto}
+.hero-actions{flex:0 0 auto;margin-inline-start:auto}
 .download-app-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:7px 12px;border:1px solid #36d7b0;border-radius:12px;background:linear-gradient(135deg,#16b98b 0%,#0878d8 100%);color:#fff;font:700 11px Cairo,Tahoma,Arial,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 4px 12px #0878d833}
 .download-app-btn svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .download-app-btn:focus-visible{outline:3px solid #72e8c5;outline-offset:3px}
