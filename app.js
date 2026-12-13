@@ -340,6 +340,7 @@ $("enableReminderNotifications").addEventListener("click",async()=>{
   }
 });
 async function saveReminderSchedules(){
+  if(!requireWriteAccess())return;
   const normal={enabled:$("reminderEnabled").checked,time:$("reminderTime").value||"10:00",days:[...document.querySelectorAll("[data-reminder-day]:checked")].map(input=>Number(input.dataset.reminderDay))};
   if(normal.enabled&&!normal.days.length){
     showToast("اختر يومًا واحدًا على الأقل للتنبيه العادي.","error");return;
