@@ -155,6 +155,20 @@
     };
     el.textContent = labels[state] || labels.error;
     el.dataset.state = state;
+    const topStatus = document.getElementById("licenseTopStatus");
+    if (topStatus) {
+      const topLabels = {
+        pending: "جارٍ التحقق",
+        trial: "نسخة مجانية نشطة",
+        licensed: "مدى الحياة",
+        expired: "انتهت التجربة",
+        verification_required: "يلزم التحقق",
+        error: "تعذر التحقق"
+      };
+      topStatus.dataset.state = state;
+      const label = topStatus.querySelector("span");
+      if (label) label.textContent = topLabels[state] || topLabels.error;
+    }
     const purchaseButton = document.getElementById("licensePurchaseButton");
     if (purchaseButton) purchaseButton.hidden = state === "licensed";
     document.querySelectorAll("[data-license-action]").forEach(node => {
