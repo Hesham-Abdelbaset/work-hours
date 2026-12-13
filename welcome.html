@@ -11,7 +11,244 @@
       });
     }
   </script>
-  <style>html.license-checking body>.app-shell{visibility:hidden}html.license-checking body{background:#eef4ff}</style>
+  <style>html.license-checking body>.app-shell{visibility:hidden}html.license-checking body{background:#eef4ff}
+/* Desktop onboarding refinement: balanced canvas, readable content and consistent controls. */
+@media (min-width:701px) {
+  html,body{
+    width:100%;
+    height:100%;
+    min-height:100%;
+    overflow:hidden;
+  }
+  body{
+    min-height:100dvh;
+    padding:clamp(18px,3vh,34px) clamp(20px,3vw,48px);
+    align-items:center;
+    justify-content:center;
+    background:
+      radial-gradient(ellipse at 8% 12%,#ffffff 0,transparent 30%),
+      radial-gradient(ellipse at 92% 88%,#c5dcff 0,transparent 34%),
+      radial-gradient(ellipse at 52% 100%,#d9f5e9 0,transparent 42%),
+      linear-gradient(135deg,#e8f0ff 0%,#f7faff 52%,#eaf7f2 100%);
+  }
+  .app-shell{
+    width:min(100%,1440px);
+    max-width:1440px;
+    height:min(920px,calc(100dvh - 52px));
+    min-height:620px;
+    border:1px solid #ffffffd9;
+    border-radius:32px;
+    box-shadow:0 28px 90px #173c7424,0 5px 18px #173c7410;
+    background:
+      radial-gradient(ellipse at 0 0,#f1f7ff 0,transparent 44%),
+      linear-gradient(160deg,#fff 0%,#f7faff 100%);
+  }
+  .topbar{
+    height:82px;
+    flex-basis:82px;
+    padding:12px clamp(28px,4vw,64px);
+    background:#ffffffd9;
+  }
+  .brand{font-size:16px;gap:13px}
+  .brand-mark{width:46px;height:46px;border-radius:16px}
+  .skip-button{
+    min-width:104px;
+    min-height:42px;
+    padding:9px 18px;
+    border-radius:14px;
+    font-size:13px;
+  }
+  .slides{
+    width:min(100%,1180px);
+    max-width:1180px;
+    min-height:0;
+    flex:1 1 auto;
+    padding:clamp(18px,2.5vh,30px) clamp(28px,4vw,64px) 0;
+    background:
+      radial-gradient(ellipse at 5% 35%,#dceaff60 0,transparent 34%),
+      radial-gradient(ellipse at 96% 72%,#d9f6ed70 0,transparent 32%);
+  }
+  .slide{
+    width:100%;
+    min-height:0;
+    overflow-x:hidden;
+    overflow-y:auto;
+    gap:0;
+    padding:0 4px 12px;
+    scrollbar-width:thin;
+    scrollbar-color:#c7d8ef transparent;
+  }
+  .visual{
+    width:100%;
+    flex:0 0 clamp(220px,32dvh,330px);
+    max-height:330px;
+    margin:0 auto clamp(14px,2vh,22px);
+    border-radius:30px;
+    box-shadow:0 20px 42px #173c7a20,inset 0 1px #ffffff55;
+  }
+  .visual-art{
+    width:min(290px,38%);
+    height:clamp(185px,26dvh,270px);
+  }
+  .visual-art:before{
+    width:clamp(160px,15vw,210px);
+    height:clamp(160px,15vw,210px);
+    border-radius:40px;
+  }
+  .visual-tag{
+    right:clamp(22px,3vw,38px);
+    bottom:clamp(18px,2.5vh,28px);
+    padding:9px 16px;
+    font-size:12px;
+  }
+  .copy{
+    width:min(100%,850px);
+    padding:clamp(18px,2.5vh,27px) clamp(24px,3vw,42px);
+    border-radius:26px;
+  }
+  .eyebrow{font-size:12px;padding:7px 15px}
+  .copy h1{
+    margin:12px 0 8px;
+    font-size:clamp(26px,2.5vw,36px);
+    line-height:1.45;
+  }
+  .copy p{
+    max-width:650px;
+    font-size:clamp(14px,1.1vw,16px);
+    line-height:2;
+  }
+  .slide[data-slide="0"] .copy:after{
+    max-width:620px;
+    margin:16px auto 0;
+    padding:11px 16px;
+    font-size:12px;
+  }
+  .benefit-list{
+    width:min(100%,850px);
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:14px;
+    margin:clamp(14px,2vh,22px) auto 0;
+  }
+  .benefit{
+    min-height:78px;
+    gap:14px;
+    padding:14px 17px;
+    border-radius:18px;
+  }
+  .benefit-icon{
+    width:44px;height:44px;flex-basis:44px;border-radius:14px;
+  }
+  .benefit-icon svg{width:21px;height:21px}
+  .benefit strong{font-size:14px}
+  .benefit small{font-size:12px;line-height:1.7}
+  .spacer{min-height:12px;flex:1 0 12px}
+  .spacer:before{inset:5px 12%;opacity:.7}
+  .navigation{
+    width:min(100%,1180px);
+    max-width:1180px;
+    min-height:82px;
+    gap:22px;
+    margin:8px auto 0;
+    padding:15px clamp(28px,4vw,64px) max(18px,env(safe-area-inset-bottom));
+    border-top:1px solid #e5edf8;
+    border-radius:0 0 30px 30px;
+    background:#ffffffed;
+  }
+  .progress{gap:10px}
+  .progress-dot{width:9px;height:9px}
+  .progress-dot.active{width:34px}
+  .nav-button{
+    min-width:138px;
+    min-height:50px;
+    padding:11px 22px;
+    border-radius:15px;
+    font-size:14px;
+    box-shadow:0 8px 18px #2563eb25;
+  }
+  .nav-button.back{box-shadow:none}
+  .creator-slide{overflow-y:auto}
+  .creator-hero{
+    display:grid;
+    grid-template-columns:148px minmax(0,1fr);
+    grid-template-rows:auto auto;
+    align-items:center;
+    justify-items:start;
+    column-gap:26px;
+    max-width:850px;
+    width:100%;
+    margin:0 auto 18px;
+    padding:24px 34px;
+    border-radius:28px;
+    text-align:right;
+  }
+  .profile-image{
+    grid-column:1;
+    grid-row:1 / span 2;
+    width:132px;height:132px;
+    margin:0;
+  }
+  .creator-name{
+    grid-column:2;grid-row:1;
+    align-self:end;
+    margin:0 0 4px;
+    font-size:28px;
+  }
+  .creator-title{
+    grid-column:2;grid-row:2;
+    align-self:start;
+    margin:0;
+    font-size:14px;
+  }
+  .creator-copy{
+    width:min(100%,850px);
+    margin:0 auto;
+    padding:22px 28px;
+    border-radius:24px;
+  }
+  .creator-copy h1{font-size:clamp(23px,2vw,30px)}
+  .creator-copy p{max-width:680px;font-size:14px}
+  .creator-credit{
+    width:min(100%,850px);
+    min-height:52px;
+    margin:14px auto;
+    font-size:13px;
+  }
+  .actions{
+    width:min(100%,850px);
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:14px;
+    margin:14px auto 0;
+  }
+  .start-button,.download-button{
+    min-height:56px;
+    padding:13px 20px;
+    border-radius:16px;
+    font-size:14px;
+  }
+  .footer{font-size:11px;margin-top:12px}
+}
+@media (min-width:701px) and (max-height:760px){
+  .app-shell{min-height:0;height:calc(100dvh - 36px)}
+  .topbar{height:70px;flex-basis:70px}
+  .slides{padding-top:14px}
+  .visual{flex-basis:clamp(185px,28dvh,245px);margin-bottom:12px}
+  .visual-art{height:clamp(160px,23dvh,210px)}
+  .copy{padding:14px 24px}
+  .copy h1{margin:8px 0 5px;font-size:clamp(23px,2.2vw,29px)}
+  .copy p{font-size:13px;line-height:1.8}
+  .benefit-list{margin-top:10px;gap:9px}
+  .benefit{min-height:62px;padding:10px 13px}
+  .navigation{min-height:68px;padding-top:10px;padding-bottom:12px}
+  .nav-button{min-height:44px}
+  .creator-hero{padding:15px 28px;margin-bottom:10px}
+  .profile-image{width:100px;height:100px}
+  .creator-copy{padding:13px 22px}
+  .creator-credit{margin:9px auto;min-height:44px}
+  .actions{margin-top:9px}
+  .start-button,.download-button{min-height:47px}
+}
+
+</style>
   <meta name="theme-color" content="#173c7a">
   <meta name="description" content="تعرّف على تطبيق حساب ساعات العمل">
   <title>مرحباً بك | تطبيق حساب ساعات العمل</title>
