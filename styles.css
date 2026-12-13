@@ -2481,3 +2481,7 @@ input[type="date"]::-webkit-clear-button{
   min-height:44px!important;
 }
 
+/* Settings About item spacing. */
+.settings-about-item{
+  margin-top:5px;
+}
