@@ -100,11 +100,13 @@ async function handle(request, env) {
     let recoveryHash = suppliedRecoveryHash;
     if (recoveryInput) {
       const tableMatch = await env.DB.prepare("SELECT recovery_hash FROM license_recovery_codes WHERE license_hash = ? AND recovery_hash = ?").bind(licenseHash, suppliedRecoveryHash).first();
-      const activationMatch = (current.results || []).some(x => x.recovery_hash === suppliedRecoveryHash);
-      if (!tableMatch && !activationMatch) return json({ error: "رمز الاسترداد غير صحيح أو تم استخدامه سابقاً." }, 403);
-      await env.DB.prepare("DELETE FROM activations WHERE license_hash = ? AND device_hash != ?").bind(licenseHash, deviceHash).run();
+      if (!tableMatch) return json({ error: "رمز الاسترداد غير صحيح أو تم استخدامه سابقاً." }, 403);
       recoveryCode = newCode();
       recoveryHash = await sha256(recoveryCode);
+      const consumed = await env.DB.prepare("UPDATE license_recovery_codes SET recovery_hash = ?, created_at = ? WHERE license_hash = ? AND recovery_hash = ?")
+        .bind(recoveryHash, now, licenseHash, suppliedRecoveryHash).run();
+      if (!consumed.meta?.changes) return json({ error: "تم استخدام رمز الاسترداد بالفعل. استخدم أحدث رمز لديك." }, 409);
+      await env.DB.prepare("DELETE FROM activations WHERE license_hash = ? AND device_hash != ?").bind(licenseHash, deviceHash).run();
     } else if (current.results?.length && !sameDevice) {
       return json({ error: "هذا الترخيص مرتبط بجهاز آخر. أدخل رمز الاسترداد لنقله." }, 409);
     } else if (sameDevice) {
