@@ -60,19 +60,69 @@
       const badge = document.createElement("span"); badge.className = "status-badge " + (item.status === "active" ? "active" : "revoked");
       badge.textContent = item.status === "active" ? "نشط" : "ملغي"; status.append(badge);
       const actions = document.createElement("td");
+      const editButton = document.createElement("button");
+      editButton.className = "text-button edit";
+      editButton.type = "button";
+      editButton.textContent = "تعديل البيانات";
+      editButton.addEventListener("click", () => openEditForm(item));
+      actions.append(editButton);
       if (item.status === "active") {
-        const button = document.createElement("button"); button.className = "text-button danger"; button.type = "button"; button.textContent = "إلغاء الترخيص";
-        button.addEventListener("click", async () => {
+        const revokeButton = document.createElement("button");
+        revokeButton.className = "text-button danger";
+        revokeButton.type = "button";
+        revokeButton.textContent = "إلغاء الترخيص";
+        revokeButton.style.marginInlineStart = "6px";
+        revokeButton.addEventListener("click", async () => {
           if (!confirm("هل تريد إلغاء ترخيص " + (item.recipient || "هذا المستلم") + "؟")) return;
           try { await api("revoke", {method:"POST", body:{id:item.id}}); await loadLicenses(); }
           catch (error) { alert(error.message); }
         });
-        actions.append(button);
-      } else actions.textContent = "—";
+        actions.append(revokeButton);
+      }
       row.append(recipient, phone, email, type, amount, created, devices, status, actions);
       tableBody.append(row);
     }
   }
+  function openEditForm(item) {
+    const form = $("#editCustomerForm");
+    form.elements.id.value = item.id;
+    form.elements.recipient.value = item.recipient || "";
+    form.elements.phone.value = item.phone || "";
+    form.elements.email.value = item.email || "";
+    form.elements.issueType.value = item.issueType || "gift";
+    form.elements.amount.value = item.amount == null ? "" : item.amount;
+    form.elements.currency.value = item.currency || "AED";
+    form.elements.orderReference.value = item.orderReference || "";
+    form.elements.customerNotes.value = item.customerNotes || "";
+    $("#editCustomerTitle").textContent = "تعديل بيانات: " + (item.recipient || "العميل");
+    $("#editCustomerBox").hidden = false;
+    $("#editCustomerBox").scrollIntoView({behavior:"smooth",block:"center"});
+    form.elements.recipient.focus();
+  }
+  $("#editCustomerForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const button = form.querySelector('button[type="submit"]');
+    button.disabled = true;
+    message($("#editCustomerMessage"), "جارٍ حفظ بيانات العميل...");
+    try {
+      await api("update-customer", {method:"POST", body:{
+        id:form.elements.id.value, recipient:form.elements.recipient.value,
+        phone:form.elements.phone.value, email:form.elements.email.value,
+        issueType:form.elements.issueType.value, amount:form.elements.amount.value,
+        currency:form.elements.currency.value, orderReference:form.elements.orderReference.value,
+        customerNotes:form.elements.customerNotes.value
+      }});
+      message($("#editCustomerMessage"), "تم تحديث بيانات العميل بنجاح.");
+      await loadLicenses();
+      setTimeout(() => { $("#editCustomerBox").hidden = true; }, 700);
+    } catch(error) { message($("#editCustomerMessage"), error.message, true); }
+    finally { button.disabled = false; }
+  });
+  $("#cancelCustomerEdit").addEventListener("click", () => {
+    $("#editCustomerBox").hidden = true;
+    message($("#editCustomerMessage"), "");
+  });
   async function loadLicenses() {
     const query = $("#licenseSearch").value.trim();
     const data = await api("licenses" + (query ? "?q=" + encodeURIComponent(query) : ""));
