@@ -2,13 +2,14 @@
 (() => {
   const DEVICE_KEY = "work-hours-license-device-v1";
   const CACHE_KEY = "work-hours-license-entitlement-v1";
+  const RECOVERY_CODE_KEY = "work-hours-license-recovery-code-v1";
   const API = "./api/license";
   const OFFLINE_WINDOW_MS = 5 * 24 * 60 * 60 * 1000;
   // Public Ed25519 SPKI key; the matching private key stays in Cloudflare Secrets.
   const PUBLIC_KEY_SPKI_BASE64 = "MCowBQYDK2VwAyEA2Ttl2IiRfd9sPQN6FQzbQG6Kx+sXMX+aawcOlGUQAFw=";
   let state = "pending";
   let detail = null;
-  let generatedRecoveryCode = "";
+  let generatedRecoveryCode = (() => { try { return localStorage.getItem(RECOVERY_CODE_KEY) || ""; } catch (_) { return ""; } })();
   const PADDLE_CLIENT_TOKEN = "test_d6b84247682870bd158a20ecc18";
   const PADDLE_PRICE_ID = "pri_01m95gas6p6ctd1cxmgde9knpk";
   let paddleReady = false;
@@ -73,6 +74,13 @@
   function setupCodeDownloads() {
     // Only download a server-generated recovery code; never export arbitrary input text.
     const generatedButton = document.getElementById("downloadGeneratedRecoveryCode");
+    const box = document.getElementById("recoveryCodeResult");
+    const message = document.getElementById("recoveryCodeResultText");
+    if (generatedRecoveryCode && box && message) {
+      message.textContent = "رمز الاسترداد المحفوظ على هذا الجهاز: " + generatedRecoveryCode;
+      box.hidden = false;
+      if (generatedButton) generatedButton.hidden = false;
+    }
     if (generatedButton) {
       generatedButton.addEventListener("click", () => {
         downloadTextFile(generatedRecoveryCode, "work-hours-recovery-code");
@@ -82,6 +90,8 @@
   async function updateLocalizedPurchasePrice() {
     const button = document.getElementById("licensePurchaseButton");
     const message = document.getElementById("licensePurchaseMessage");
+    if (state === "licensed" || state === "creator") { if (message) message.hidden = true; return; }
+    if (message) message.hidden = false;
     if (!button || !window.Paddle || typeof window.Paddle.PricePreview !== "function") return;
     try {
       const preview = await window.Paddle.PricePreview({
@@ -188,7 +198,14 @@
     renderOfflineGate(state === "verification_required");
     renderTrialDays();
     const keyField = document.getElementById("licenseKeyField");
-    if (keyField) keyField.hidden = state === "licensed" || state === "creator";
+    const licenseForm = document.getElementById("licenseForm");
+    const licenseMessage = document.getElementById("licenseMessage");
+    const purchaseMessage = document.getElementById("licensePurchaseMessage");
+    const isActivated = state === "licensed" || state === "creator";
+    if (keyField) keyField.hidden = isActivated;
+    if (licenseForm) licenseForm.hidden = isActivated;
+    if (licenseMessage && isActivated) { licenseMessage.textContent = ""; licenseMessage.hidden = true; }
+    if (purchaseMessage) purchaseMessage.hidden = isActivated;
     const licenseFormButton = document.querySelector("#licenseForm .license-activate-btn");
     const licenseFormHelp = document.getElementById("licenseFormHelp");
     if (licenseFormButton) licenseFormButton.textContent = state === "licensed" ? "نقل الترخيص باستخدام رمز الاسترداد" : "تفعيل الترخيص";
@@ -325,6 +342,7 @@
     if (!await useEnvelope(data.entitlement)) throw new Error("تعذر التحقق من تصريح الترخيص الموقع.");
     if (data.recoveryCode) {
       generatedRecoveryCode = data.recoveryCode;
+      try { localStorage.setItem(RECOVERY_CODE_KEY, generatedRecoveryCode); } catch (_) {}
       const box = document.getElementById("recoveryCodeResult");
       const message = document.getElementById("recoveryCodeResultText");
       const downloadButton = document.getElementById("downloadGeneratedRecoveryCode");
@@ -397,7 +415,13 @@
       try {
         await activate(key, recovery);
         msg.textContent = "تم تفعيل الترخيص على هذا الجهاز.";
-      } catch (error) { msg.textContent = error.message; }
+        msg.hidden = true;
+        if (typeof window.showToast === "function") window.showToast("تم تفعيل الترخيص بنجاح على هذا الجهاز.", "success");
+      } catch (error) {
+        msg.textContent = error.message;
+        msg.hidden = false;
+        if (typeof window.showToast === "function") window.showToast(error.message, "error");
+      }
     });
     initialize();
     window.setInterval(() => { if (state === "trial" || state === "expired") renderTrialDays(); }, 60000);
