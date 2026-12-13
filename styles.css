@@ -2357,3 +2357,12 @@ input[type="date"]::-webkit-clear-button{
 :root[data-app-theme="premium"] .monthly-rate-panel .input-with-unit.month-days-value small {
   color: #607b9f !important;
 }
+
+
+/* Premium settings: weekly rest-days heading in white. */
+:root[data-app-theme="premium"] .weekly-rest-card > .setup-field-title {
+  color: #ffffff !important;
+}
+:root[data-app-theme="premium"] .weekly-rest-card > .setup-field-title .setup-field-icon {
+  color: #ffffff !important;
+}
