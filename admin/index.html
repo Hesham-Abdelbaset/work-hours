@@ -35,6 +35,12 @@
         <div class="topline"><div><h1>لوحة التحكم</h1><p class="muted">إصدار تراخيص هدايا وإدارة التراخيص التي أصدرتها.</p></div><button id="logoutButton" class="secondary" type="button">تسجيل الخروج</button></div>
       </section>
       <section class="panel">
+        <h2>تفعيل جهاز المطور</h2>
+        <p class="muted">استخدم هذا الخيار على أجهزتك ومتصفحاتك أنت. يمنح الجهاز الحالي صلاحية المطور لمدة خمسة أيام، ثم يمكنك تجديدها من هذه اللوحة. لا ترسل بيانات دخول اللوحة لأي شخص.</p>
+        <button id="activateCreatorDevice" type="button">تفعيل هذا الجهاز كجهاز المطور</button>
+        <p id="creatorDeviceMessage" class="feedback" role="status" aria-live="polite"></p>
+      </section>
+      <section class="panel">
         <h2>إصدار ترخيص هدية</h2><p class="muted">سيصدر مفتاح مدى الحياة لجهاز واحد. المفتاح سيظهر مرة واحدة فقط، لذا انسخه واحتفظ به قبل مغادرة الصفحة.</p>
         <form id="giftForm">
           <div class="gift-grid"><div><label for="giftRecipient">اسم الصديق أو وصف المستلم</label><input id="giftRecipient" maxlength="80" placeholder="مثال: أحمد - صديق" required></div><button type="submit">إصدار ترخيص مجاني</button></div>
