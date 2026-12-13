@@ -49,8 +49,8 @@
   async function useEnvelope(envelope) {
     if (!await verify(envelope)) return false;
     const p = envelope.payload;
-    if ((p.kind !== "lifetime" && p.kind !== "trial") || p.deviceHash !== await hashDeviceId(deviceId()) || p.expiresAt <= Date.now() || !Number.isFinite(p.issuedAt) || p.issuedAt + OFFLINE_WINDOW_MS <= Date.now()) return false;
-    state = p.kind === "lifetime" ? "licensed" : "trial";
+    if (!["creator", "lifetime", "trial"].includes(p.kind) || p.deviceHash !== await hashDeviceId(deviceId()) || p.expiresAt <= Date.now() || !Number.isFinite(p.issuedAt) || p.issuedAt + OFFLINE_WINDOW_MS <= Date.now()) return false;
+    state = p.kind === "creator" ? "creator" : p.kind === "lifetime" ? "licensed" : "trial";
     detail = p;
     saveEnvelope(envelope);
     render();
@@ -148,6 +148,7 @@
     const labels = {
       pending: "جارٍ التحقق من الترخيص…",
       trial: "التجربة المجانية نشطة",
+      creator: "ترخيص المطور نشط على هذا الجهاز",
       licensed: "الترخيص مدى الحياة نشط",
       expired: "انتهت التجربة المجانية.",
       verification_required: "انتهت مهلة العمل دون اتصال. اتصل بالإنترنت للمتابعة.",
@@ -160,6 +161,7 @@
       const topLabels = {
         pending: "جارٍ التحقق",
         trial: "نسخة مجانية نشطة",
+        creator: "المطور",
         licensed: "مدى الحياة",
         expired: "انتهت التجربة",
         verification_required: "يلزم التحقق",
@@ -170,9 +172,9 @@
       if (label) label.textContent = topLabels[state] || topLabels.error;
     }
     const purchaseButton = document.getElementById("licensePurchaseButton");
-    if (purchaseButton) purchaseButton.hidden = state === "licensed";
+    if (purchaseButton) purchaseButton.hidden = state === "licensed" || state === "creator";
     document.querySelectorAll("[data-license-action]").forEach(node => {
-      node.disabled = state !== "trial" && state !== "licensed";
+      node.disabled = state !== "trial" && state !== "licensed" && state !== "creator";
     });
   }
   async function request(path, body) {
@@ -206,6 +208,13 @@
               !Number.isFinite(p.issuedAt) ||
               p.issuedAt + OFFLINE_WINDOW_MS <= Date.now()
             );
+            if (accepted && p.kind === "creator") return;
+            if (p?.kind === "creator" && cachedEntitlementExpired) {
+              state = "verification_required";
+              detail = p;
+              render();
+              return;
+            }
             if (cachedEntitlementExpired && !navigator.onLine) {
               state = "verification_required";
               detail = p;
@@ -249,7 +258,7 @@
         if (cachedEntitlementExpired) {
           state = "verification_required";
           render();
-        } else if (state !== "trial" && state !== "licensed" && state !== "expired") {
+        } else if (state !== "trial" && state !== "licensed" && state !== "creator" && state !== "expired") {
           state = "error";
           render();
         }
@@ -276,7 +285,7 @@
     return data;
   }
   window.WorkHoursLicense = {
-    canWrite: () => state === "trial" || state === "licensed",
+    canWrite: () => state === "trial" || state === "licensed" || state === "creator",
     getState: () => state,
     activate,
     refresh: initialize
