@@ -2301,22 +2301,6 @@ input[type="date"]::-webkit-clear-button{
 }
 
 
-/* Premium financial theme: softly tinted month-day display and license verification badge. */
-:root[data-app-theme="premium"] .monthly-rate-panel .input-with-unit.month-days-value{
-  background:#dce8f5!important;
-  border:1px solid #9eb5d0!important;
-  box-shadow:inset 0 1px 3px rgba(25,55,95,.10)!important;
-  color:#155da8!important;
-  direction:rtl!important;
-  text-align:right!important;
-  cursor:default!important;
-  pointer-events:none!important;
-  user-select:none!important;
-  -webkit-user-select:none!important;
-}
-:root[data-app-theme="premium"] .monthly-rate-panel .input-with-unit.month-days-value strong{color:#155da8!important}
-:root[data-app-theme="premium"] .monthly-rate-panel .input-with-unit.month-days-value small{color:#607b9f!important}
-
 :root[data-app-theme="premium"] #licensePanel .license-top-status{
   background:#eaf3fb!important;
   border-color:#dce9f5!important;
@@ -2339,28 +2323,6 @@ input[type="date"]::-webkit-clear-button{
 :root[data-app-theme="premium"] #licensePanel .license-top-status[data-state="error"]{color:#a33b3b!important}
 :root[data-app-theme="premium"] #licensePanel .license-top-status[data-state="pending"]{color:#58718a!important}
 
-/* Final targeted premium month-days field override. */
-:root[data-app-theme="premium"] .monthly-rate-panel .input-with-unit.month-days-value {
-  background-color: #dce8f5 !important;
-  background-image: none !important;
-  border: 1px solid #9eb5d0 !important;
-  box-shadow: inset 0 1px 3px rgba(25, 55, 95, .10) !important;
-  color: #155da8 !important;
-  direction: rtl !important;
-  text-align: right !important;
-  cursor: default !important;
-  pointer-events: none !important;
-  user-select: none !important;
-  -webkit-user-select: none !important;
-}
-:root[data-app-theme="premium"] .monthly-rate-panel .input-with-unit.month-days-value strong {
-  color: #155da8 !important;
-}
-:root[data-app-theme="premium"] .monthly-rate-panel .input-with-unit.month-days-value small {
-  color: #607b9f !important;
-}
-
-
 /* Premium settings: weekly rest-days heading in white. */
 :root[data-app-theme="premium"] .weekly-rest-card > .setup-field-title {
   color: #ffffff !important;
@@ -2369,21 +2331,28 @@ input[type="date"]::-webkit-clear-button{
   color: #ffffff !important;
 }
 
-/* Correct premium month-days label and its value box only. */
-:root[data-app-theme="premium"] .monthly-rate-panel .month-days-field > .month-days-label {
-  color: #ffffff !important;
+/* Premium month-days display: one dark, non-editable style consistent with the premium panel. */
+:root[data-app-theme="premium"] .monthly-rate-panel .month-days-field > .month-days-label{
+  color:#ffffff!important;
 }
-:root[data-app-theme="premium"] .monthly-rate-panel .month-days-field > .input-with-unit.month-days-value {
-  background: #dce8f5 !important;
-  background-image: none !important;
-  border: 1px solid #9eb5d0 !important;
-  color: #155da8 !important;
+:root[data-app-theme="premium"] .monthly-rate-panel .month-days-field > .input-with-unit.month-days-value{
+  background:#29485f!important;
+  background-image:none!important;
+  border:1px solid #58758c!important;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.16)!important;
+  color:#e2edf5!important;
+  direction:rtl!important;
+  text-align:right!important;
+  cursor:default!important;
+  pointer-events:none!important;
+  user-select:none!important;
+  -webkit-user-select:none!important;
 }
-:root[data-app-theme="premium"] .monthly-rate-panel .month-days-field > .input-with-unit.month-days-value strong {
-  color: #155da8 !important;
+:root[data-app-theme="premium"] .monthly-rate-panel .month-days-field > .input-with-unit.month-days-value strong{
+  color:#91d9ff!important;
 }
-:root[data-app-theme="premium"] .monthly-rate-panel .month-days-field > .input-with-unit.month-days-value small {
-  color: #607b9f !important;
+:root[data-app-theme="premium"] .monthly-rate-panel .month-days-field > .input-with-unit.month-days-value small{
+  color:#c2d8e9!important;
 }
 
 
