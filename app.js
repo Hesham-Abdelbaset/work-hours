@@ -241,7 +241,7 @@ async function reminderApi(action,body,token){
     cache:"no-store"
   });
   const result=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(result.error||"تعذر الاتصال بخدمة التذكير.");
+  if(!response.ok)throw new Error(result.error||"تعذر الاتصال بخدمة الإشعارات.");
   return result;
 }
 function base64UrlToBytes(value){
@@ -272,7 +272,7 @@ async function updateReminderPermissionStatus(){
     const registration=await getPushRegistration();
     const subscription=await registration.pushManager.getSubscription();
     if(subscription){
-      status.textContent="إشعارات الهاتف مرتبطة بهذا الجهاز، والتنبيه الأسبوعي الإلزامي جاهز للإرسال.";
+      status.textContent="إشعارات الهاتف مرتبطة بهذا الجهاز وجاهزة للاستقبال.";
       button.disabled=false;button.textContent="تحديث ربط الإشعارات";
     }else{
       status.textContent="تم السماح بالإشعارات، لكن هذا الجهاز غير مرتبط بخدمة التذكير.";
@@ -319,7 +319,7 @@ $("enableReminderNotifications").addEventListener("click",async()=>{
     let subscription=await registration.pushManager.getSubscription();
     if(subscription){
       await syncPushSubscription(subscription);
-      showToast("تم تحديث ربط الإشعارات. التنبيه الأسبوعي الإلزامي محفوظ.","success");
+      showToast("تم تحديث ربط إشعارات الهاتف بنجاح.","success");
     }else{
       if(!("Notification" in window))throw new Error("هذا المتصفح لا يدعم إشعارات الهاتف.");
       let permission=Notification.permission;
