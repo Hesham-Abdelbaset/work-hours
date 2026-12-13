@@ -55,7 +55,7 @@ function escapeHtml(value) {
   })[character]);
 }
 
-async function sendCustomerLicenseEmail(env, transactionId, customerEmail, licenseKey) {
+async function sendCustomerLicenseEmail(env, transactionId, customerEmail, licenseKey, recoveryCode) {
   if (!env.RESEND_API_KEY || !customerEmail) {
     return { sent: false, pending: true };
   }
@@ -70,6 +70,7 @@ async function sendCustomerLicenseEmail(env, transactionId, customerEmail, licen
 
   const safeTransactionId = escapeHtml(transactionId);
   const safeLicenseKey = escapeHtml(licenseKey);
+  const safeRecoveryCode = escapeHtml(recoveryCode);
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -81,7 +82,7 @@ async function sendCustomerLicenseEmail(env, transactionId, customerEmail, licen
     body: JSON.stringify({
       from: "Work Hours <licenses@itsheco.com>",
       to: [recipient],
-      subject: "Your Work Hours Lifetime License",
+      subject: "Your Work Hours License and Recovery Code",
       text: [
         "Thank you for purchasing Work Hours.",
         "",
@@ -90,7 +91,12 @@ async function sendCustomerLicenseEmail(env, transactionId, customerEmail, licen
         "",
         "Transaction: " + transactionId,
         "",
-        "Keep this key in a safe place."
+        "Keep this key in a safe place.",
+        "",
+        "Your recovery code (use it to move the license to another device):",
+        recoveryCode,
+        "",
+        "The recovery code is single-use and changes after it is used. Keep the newest code safe."
       ].join("\n"),
       html: [
         "<div style=\"font-family:Arial,sans-serif;line-height:1.7;color:#222;max-width:560px;margin:auto\">",
@@ -98,6 +104,9 @@ async function sendCustomerLicenseEmail(env, transactionId, customerEmail, licen
         "<p>Your lifetime license key is:</p>",
         "<p style=\"font-family:monospace;font-size:16px;padding:14px;background:#f3f4f6;border-radius:8px;overflow-wrap:anywhere\">" + safeLicenseKey + "</p>",
         "<p>Keep this key in a safe place.</p>",
+        "<h3>Your recovery code</h3>",
+        "<p style=\\"font-family:monospace;font-size:16px;padding:14px;background:#eaf8f0;border-radius:8px;overflow-wrap:anywhere\\">" + safeRecoveryCode + "</p>",
+        "<p>Use this one-time code to move your license to another device. It changes after use, so keep the newest code safe.</p>",
         "<p style=\"color:#666;font-size:13px\">Transaction: " + safeTransactionId + "</p>",
         "</div>"
       ].join("")
@@ -177,6 +186,11 @@ async function sha256(value) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return hex(digest);
 }
+async function deriveRecoveryCode(secret, transactionId) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), {name:"HMAC",hash:"SHA-256"}, false, ["sign"]);
+  const message = new TextEncoder().encode("work-hours-recovery-code-v1:" + transactionId);
+  return hex(await crypto.subtle.sign("HMAC", key, message)).slice(0, 36).toUpperCase();
+}
 
 export async function onRequest({ request, env }) {
   if (request.method !== "POST") {
@@ -253,6 +267,8 @@ export async function onRequest({ request, env }) {
   // Paddle transaction webhooks include customer_id, not the customer's email.
   // Resolve the email through Paddle's authenticated Customers API.
   const customerEmail = await fetchPaddleCustomerEmail(env, transaction.customer_id);
+  const recoveryCode = await deriveRecoveryCode(env.LICENSE_ISSUANCE_SECRET, transaction.id);
+  const recoveryHash = await sha256(recoveryCode);
 
   const now = Date.now();
   try {
@@ -275,6 +291,9 @@ export async function onRequest({ request, env }) {
         licenseHash,
         now
       ),
+      env.DB.prepare(
+        "INSERT INTO license_recovery_codes (license_hash, recovery_hash, created_at) VALUES (?, ?, ?) ON CONFLICT(license_hash) DO NOTHING"
+      ).bind(licenseHash, recoveryHash, now),
       env.DB.prepare(
         "INSERT OR IGNORE INTO paddle_events (event_id, event_type, transaction_id, received_at) VALUES (?, ?, ?, ?)"
       ).bind(event.event_id, event.event_type, transaction.id, now)
@@ -300,7 +319,8 @@ export async function onRequest({ request, env }) {
           env,
           transaction.id,
           customerEmail,
-          licenseKey
+          licenseKey,
+          recoveryCode
         );
 
         if (emailDelivery.sent) {
