@@ -119,7 +119,7 @@ async function handle(request, env) {
     }
     const deviceHash = await digest("work-hours-device-v1:" + data.deviceId);
     const now = Date.now();
-    const payload = {v:1, kind:"creator", deviceHash, licenseHash:null, issuedAt:now, expiresAt:now + 5 * 24 * 60 * 60 * 1000};
+    const payload = {v:1, kind:"creator", deviceHash, licenseHash:null, issuedAt:now, expiresAt:null};
     const privateKey = await crypto.subtle.importKey("pkcs8", fromB64(env.LICENSE_PRIVATE_KEY_PKCS8), {name:"Ed25519"}, false, ["sign"]);
     const signature = await crypto.subtle.sign({name:"Ed25519"}, privateKey, new TextEncoder().encode(JSON.stringify(payload)));
     const entitlement = {payload, signature:b64(signature)};
