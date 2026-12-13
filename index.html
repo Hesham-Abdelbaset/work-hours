@@ -369,6 +369,9 @@
     .carry-money-icon{font-size:1.05em;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.12))}
     .carry-settlement-table .carry-empty{color:#8290a4;padding:16px}
     @media print{.carry-settlement-panel{break-inside:avoid;box-shadow:none}.carry-table-wrap{overflow:visible}}
+    .creator-access-panel{margin-top:18px;padding:14px;border:1px dashed #b8c9df;border-radius:14px;background:#f7faff}
+    .creator-access-panel #creatorAccessMessage{margin:8px 0 0;color:#52657e;font-size:12px;line-height:1.8}
+    .creator-access-panel .license-activate-btn{margin-top:10px}
   </style>
 </head>
 <body>
@@ -422,6 +425,16 @@
         <button class="secondary-btn license-activate-btn" type="submit">تفعيل الترخيص</button>
       </form>
       <p id="licenseMessage" role="status" aria-live="polite"></p>
+      <div class="creator-access-panel">
+        <form id="creatorForm">
+          <label for="creatorAccessKey" class="license-field-label">دخول صانع التطبيق</label>
+          <div class="license-code-row">
+            <input id="creatorAccessKey" type="password" autocomplete="off" placeholder="رمز صانع التطبيق">
+          </div>
+          <button class="secondary-btn license-activate-btn" type="submit">تفعيل صلاحية صانع التطبيق</button>
+        </form>
+        <p id="creatorAccessMessage" role="status" aria-live="polite"></p>
+      </div>
       <p id="recoveryCodeResult" class="recovery-code-result" hidden>
         <span id="recoveryCodeResultText"></span>
         <button class="secondary-btn license-download-btn" id="downloadGeneratedRecoveryCode" type="button" hidden>تحميل رمز الاسترداد</button>
