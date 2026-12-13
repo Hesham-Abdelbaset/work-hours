@@ -21,6 +21,8 @@ async function encryptionKey(env) {
 async function handle(request, env) {
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
   if (!env.DB || !env.BACKUPS) return json({ error: "BACKUP_STORAGE_NOT_CONFIGURED" }, 503);
+  const contentLength = Number(request.headers.get("content-length") || 0);
+  if (contentLength > 3 * 1024 * 1024) return json({ error: "BACKUP_TOO_LARGE" }, 413);
   let data;
   try { data = await request.json(); } catch { return json({ error: "Invalid JSON." }, 400); }
   const deviceId = typeof data.deviceId === "string" ? data.deviceId : "";
