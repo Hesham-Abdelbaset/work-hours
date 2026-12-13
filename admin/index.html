@@ -24,7 +24,12 @@
     .footnote{font-size:12px;color:#8090a4;margin:14px 0 0}@media(max-width:620px){.shell{margin:22px auto}.panel{padding:18px}.gift-grid{grid-template-columns:1fr}.gift-grid .wide{grid-column:auto}.gift-grid button{width:100%}.topline{align-items:flex-start}.search-row{flex-direction:column}}
 
     body{background:radial-gradient(circle at 90% 0%,#e3efff 0,transparent 34%),linear-gradient(180deg,#f5f8fc,#edf3fa)}
-    .shell{width:min(100% - 34px,1180px);margin:30px auto 56px}.brand{padding:5px 4px 17px;border-bottom:1px solid #dce6f1}
+    .shell{width:min(100% - 34px,1180px);margin:30px auto 56px}
+    .admin-header{display:flex;align-items:center;justify-content:space-between;gap:22px;margin-bottom:22px}
+    .brand{padding:5px 4px;margin:0;flex:0 0 auto}
+    .admin-header .admin-nav{flex:1;max-width:760px;margin:0;position:static}
+    .dashboard-footer{margin-top:22px}
+    @media(max-width:850px){.admin-header{align-items:stretch;flex-direction:column;gap:12px}.admin-header .admin-nav{max-width:none}}
     .brand-mark{background:linear-gradient(145deg,#1976d2,#123c70);box-shadow:0 8px 20px #1767c52b}
     .brand strong{font-size:20px}.panel{border-radius:22px;padding:26px;border-color:#e1e9f3;box-shadow:0 14px 36px rgba(23,54,91,.055)}
     .topline h1{font-size:25px}.admin-nav{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 18px}
@@ -129,15 +134,15 @@
       </form>
     </section>
     <section id="adminDashboardView" hidden>
-      <section class="panel">
-        <div class="topline"><div><h1>لوحة المطور المتقدمة</h1><p class="muted">إصدار تراخيص هدايا وإدارة التراخيص التي أصدرتها.</p></div><button id="logoutButton" class="secondary" type="button">تسجيل الخروج</button></div>
-      </section>
-      <nav class="admin-nav" aria-label="التنقل داخل لوحة المطور">
-        <button type="button" data-page="overviewPanel" aria-current="page">الرئيسية</button>
-        <button type="button" data-page="recordsPanel">سجل التراخيص</button>
-        <button type="button" data-page="giftPanel">إصدار ترخيص</button>
-        <button type="button" data-page="creatorPanel">جهاز المطور</button>
-      </nav>
+      <header class="admin-header">
+        <div class="brand"><div class="brand-mark">WH</div><div><strong>Work Hours</strong><small>منطقة إدارة المطور</small></div></div>
+        <nav class="admin-nav" aria-label="التنقل داخل لوحة المطور">
+          <button type="button" data-page="overviewPanel" aria-current="page">الرئيسية</button>
+          <button type="button" data-page="recordsPanel">سجل التراخيص</button>
+          <button type="button" data-page="giftPanel">إصدار ترخيص</button>
+          <button type="button" data-page="creatorPanel">جهاز المطور</button>
+        </nav>
+      </header>
       <section id="overviewPanel" class="panel admin-page" data-admin-page="overviewPanel">
         <div class="page-heading"><div><h2>نظرة عامة</h2><p class="muted">ملخص سريع لحالة التراخيص الصادرة من لوحة المطور.</p></div><button id="overviewRefresh" class="secondary" type="button">تحديث البيانات</button></div>
         <div class="overview-grid">
@@ -201,6 +206,9 @@
         <div class="table-toolbar"><div class="search-row"><input id="licenseSearch" type="search" placeholder="ابحث بالاسم أو رقم واتساب أو البريد أو رقم الطلب..."><button id="clearSearch" class="secondary" type="button">مسح</button></div></div>
         <div class="table-wrap"><table><thead><tr><th>العميل</th><th>واتساب</th><th>البريد الإلكتروني</th><th>نوع الإصدار</th><th>المبلغ</th><th>تاريخ الإصدار</th><th>الأجهزة</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody id="licensesTableBody"><tr><td class="empty-cell" colspan="8">جارٍ تحميل البيانات...</td></tr></tbody></table></div>
         <p class="footnote">يمكنك إلغاء أي ترخيص هدية. سيُرفض التحقق التالي على جهاز صاحبه بعد الاتصال بالخادم.</p>
+      </section>
+      <section class="panel dashboard-footer">
+        <div class="topline"><div><h2>لوحة المطور المتقدمة</h2><p class="muted">إصدار تراخيص هدايا وإدارة التراخيص التي أصدرتها.</p></div><button id="logoutButton" class="secondary" type="button">تسجيل الخروج</button></div>
       </section>
     </section>
   </main>
