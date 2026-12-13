@@ -124,8 +124,34 @@
     if (pageId === "recordsPanel") $("#licenseSearch").focus({preventScroll:true});
     window.scrollTo({top:0,behavior:"smooth"});
   }
+  const mobileMenuToggle = $("#mobileMenuToggle");
+  const mobileNavigation = $("#adminNavigation");
+  const mobileNavBackdrop = $("#mobileNavBackdrop");
+  function closeMobileNavigation() {
+    if (!mobileNavigation || !mobileMenuToggle || !mobileNavBackdrop) return;
+    mobileNavigation.classList.remove("mobile-open");
+    mobileNavBackdrop.classList.remove("visible");
+    mobileMenuToggle.setAttribute("aria-expanded", "false");
+    mobileMenuToggle.setAttribute("aria-label", "فتح قائمة التنقل");
+    document.body.classList.remove("mobile-nav-open");
+  }
+  function toggleMobileNavigation() {
+    if (!mobileNavigation || !mobileMenuToggle || !mobileNavBackdrop) return;
+    const open = !mobileNavigation.classList.contains("mobile-open");
+    mobileNavigation.classList.toggle("mobile-open", open);
+    mobileNavBackdrop.classList.toggle("visible", open);
+    mobileMenuToggle.setAttribute("aria-expanded", String(open));
+    mobileMenuToggle.setAttribute("aria-label", open ? "إغلاق قائمة التنقل" : "فتح قائمة التنقل");
+    document.body.classList.toggle("mobile-nav-open", open);
+  }
+  mobileMenuToggle?.addEventListener("click", toggleMobileNavigation);
+  mobileNavBackdrop?.addEventListener("click", closeMobileNavigation);
+  document.addEventListener("keydown", event => { if (event.key === "Escape") closeMobileNavigation(); });
   document.querySelectorAll(".admin-nav [data-page]").forEach(button => {
-    button.addEventListener("click", () => showPage(button.dataset.page));
+    button.addEventListener("click", () => {
+      showPage(button.dataset.page);
+      closeMobileNavigation();
+    });
   });
   $("#goToRecords").addEventListener("click", () => showPage("recordsPanel"));
   $("#overviewRefresh").addEventListener("click", async () => {
