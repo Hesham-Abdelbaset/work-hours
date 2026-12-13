@@ -1,21 +1,25 @@
-const CACHE = "work-hours-cache-v99";
+const CACHE = "work-hours-cache-v100";
 const ASSETS = [
-  "./", "./welcome.html", "./index.html", "./settings.html", "./styles.css",
+  "./welcome.html", "./index.html", "./settings.html", "./styles.css",
   "./app.js", "./install.js", "./license-client.js", "./manifest.webmanifest", "./icon.svg"
 ];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    // Cache each core file independently so one missing/temporary asset cannot
-    // prevent the service worker from installing at all.
+
+    // Do not activate a partial offline cache. If any required local asset
+    // cannot be downloaded, installation fails and the previous worker/cache
+    // remains available.
     await Promise.all(ASSETS.map(async asset => {
       const request = new Request(new URL(asset, self.registration.scope), { cache: "reload" });
-      try {
-        const response = await fetch(request);
-        if (response && response.ok) await cache.put(request, response);
-      } catch (_) {}
+      const response = await fetch(request);
+      if (!response || !response.ok) {
+        throw new Error(`Failed to cache required app asset: ${asset}`);
+      }
+      await cache.put(request, response);
     }));
+
     await self.skipWaiting();
   })());
 });
@@ -23,7 +27,11 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key.startsWith("work-hours-cache-") && key !== CACHE).map(key => caches.delete(key)));
+    await Promise.all(
+      keys
+        .filter(key => key.startsWith("work-hours-cache-") && key !== CACHE)
+        .map(key => caches.delete(key))
+    );
     await self.clients.claim();
   })());
 });
@@ -60,6 +68,7 @@ self.addEventListener("notificationclick", event => {
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
+
   const requestUrl = new URL(request.url);
   if (requestUrl.origin !== self.location.origin || requestUrl.pathname.startsWith("/api/")) return;
 
@@ -69,15 +78,23 @@ self.addEventListener("fetch", event => {
   const cacheRequest = new Request(cacheUrl.href, { method: "GET" });
 
   if (request.mode === "navigate") {
+    const updatePromise = caches.open(CACHE).then(async cache => {
+      const response = await fetch(request);
+      if (response && response.ok) await cache.put(cacheRequest, response.clone());
+      return response;
+    });
+
+    // Extend the event for the background refresh, but serve the cached page
+    // immediately so an offline app launch never waits for the network.
+    event.waitUntil(updatePromise.then(() => undefined).catch(() => undefined));
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
+      const cached = await cache.match(cacheRequest);
+      if (cached) return cached;
+
       try {
-        const response = await fetch(request);
-        if (response && response.ok) await cache.put(cacheRequest, response.clone());
-        return response;
+        return await updatePromise;
       } catch (_) {
-        const cached = await cache.match(cacheRequest);
-        if (cached) return cached;
         const indexPage = await cache.match(new URL("./index.html", self.registration.scope).href);
         if (indexPage) return indexPage;
         const welcomePage = await cache.match(new URL("./welcome.html", self.registration.scope).href);
@@ -90,19 +107,17 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // Start refreshing static assets during event dispatch, while returning a
-  // cached copy immediately whenever one is available.
-  const refreshPromise = (async () => {
-    const cache = await caches.open(CACHE);
+  const refreshPromise = caches.open(CACHE).then(async cache => {
     const response = await fetch(request);
     if (response && response.ok) await cache.put(cacheRequest, response.clone());
     return response;
-  })();
+  });
   event.waitUntil(refreshPromise.then(() => undefined).catch(() => undefined));
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const cached = await cache.match(cacheRequest);
     if (cached) return cached;
+
     try {
       return await refreshPromise;
     } catch (_) {
