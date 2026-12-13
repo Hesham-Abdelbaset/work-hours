@@ -59,17 +59,17 @@ async function savePreferences(env, id, data) {
   const normalEnabled = data.enabled ? 1 : 0;
   const normalTime = validTime(data.time) ? data.time : null;
   const normalDays = Array.isArray(data.days) ? [...new Set(data.days.map(Number))].filter(day => Number.isInteger(day) && day >= 0 && day <= 6) : [];
-  const weeklyEnabled = data.weeklyReviewEnabled ? 1 : 0;
+  const weeklyEnabled = 1;
   const weeklyTime = validTime(data.weeklyReviewTime) && data.weeklyReviewTime >= "09:00" ? data.weeklyReviewTime : "10:00";
   const weeklyDays = Array.isArray(data.weeklyRestDays) ? [...new Set(data.weeklyRestDays.map(Number))].filter(day => Number.isInteger(day) && day >= 0 && day <= 6) : [];
   const timezone = validTimezone(data.timezone) ? data.timezone : null;
-  if (!normalTime || !timezone || (weeklyEnabled && (!weeklyDays.length || weeklyTime === "10:00" && (!validTime(data.weeklyReviewTime) || data.weeklyReviewTime < "09:00"))) || (normalEnabled && !normalDays.length)) return false;
+  if (!normalTime || !timezone || (normalEnabled && !normalDays.length)) return false;
   const previous = await env.DB.prepare(
     "SELECT enabled, reminder_time, days_json, weekly_review_enabled, weekly_review_time, weekly_rest_days_json, timezone FROM reminder_subscriptions WHERE id = ?"
   ).bind(id).first();
   if (!previous) return false;
   const normalChanged = previous.reminder_time !== normalTime || previous.days_json !== JSON.stringify(normalDays) || Number(previous.enabled) !== normalEnabled;
-  const weeklyChanged = previous.weekly_review_time !== weeklyTime || previous.weekly_rest_days_json !== JSON.stringify(weeklyDays) || Number(previous.weekly_review_enabled) !== weeklyEnabled;
+  const weeklyChanged = previous.weekly_review_time !== weeklyTime || previous.weekly_rest_days_json !== JSON.stringify(weeklyDays) || Number(previous.weekly_review_enabled) !== 1;
   const timezoneChanged = previous.timezone !== timezone;
   await env.DB.prepare(
     "UPDATE reminder_subscriptions SET enabled = ?, reminder_time = ?, days_json = ?, weekly_review_enabled = ?, weekly_review_time = ?, weekly_rest_days_json = ?, timezone = ?, last_sent_date = CASE WHEN ? OR ? THEN NULL ELSE last_sent_date END, last_weekly_review_sent_date = CASE WHEN ? OR ? THEN NULL ELSE last_weekly_review_sent_date END, updated_at = ? WHERE id = ?"
@@ -112,7 +112,7 @@ async function handleReminderApi(request, env) {
     const weeklyDays = Array.isArray(data.weeklyRestDays) ? [...new Set(data.weeklyRestDays.map(Number))].filter(day => Number.isInteger(day) && day >= 0 && day <= 6) : [];
     const timezone = validTimezone(data.timezone) ? data.timezone : "UTC";
     const enabled = data.enabled && days.length ? 1 : 0;
-    const weeklyEnabled = data.weeklyReviewEnabled && weeklyDays.length ? 1 : 0;
+    const weeklyEnabled = 1;
     await env.DB.prepare(
       "INSERT INTO reminder_subscriptions (id, token_hash, endpoint, p256dh, auth, enabled, reminder_time, days_json, weekly_review_enabled, weekly_review_time, weekly_rest_days_json, timezone, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(endpoint) DO UPDATE SET token_hash = excluded.token_hash, p256dh = excluded.p256dh, auth = excluded.auth, enabled = excluded.enabled, reminder_time = excluded.reminder_time, days_json = excluded.days_json, weekly_review_enabled = excluded.weekly_review_enabled, weekly_review_time = excluded.weekly_review_time, weekly_rest_days_json = excluded.weekly_rest_days_json, timezone = excluded.timezone, updated_at = excluded.updated_at"
     ).bind(id, tokenHash, endpoint.href, subscription.keys.p256dh, subscription.keys.auth, enabled, time, JSON.stringify(days), weeklyEnabled, weeklyTime, JSON.stringify(weeklyDays), timezone, now, now).run();
@@ -133,7 +133,7 @@ async function handleReminderApi(request, env) {
 
   if (action === "settings") {
     if (!await savePreferences(env, owned.id, data)) return json({ error: "تحقق من وقت التذكير والأيام والمنطقة الزمنية." }, 400);
-    return json({ ok: true, enabled: Boolean(data.enabled) });
+    return json({ ok: true, enabled: Boolean(data.enabled), weeklyReviewEnabled: true });
   }
   if (action === "complete" || action === "incomplete") {
     if (!validDate(data.date)) return json({ error: "تاريخ السجل غير صالح." }, 400);
