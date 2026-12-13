@@ -2387,8 +2387,8 @@ input[type="date"]::-webkit-clear-button{
 .work-entry-frame input,
 .work-entry-frame select,
 .work-entry-frame .fixed-date-display{
-  font-size:16px!important;
-  font-weight:700;
+  font-size:14px!important;
+  font-weight:600;
 }
 .work-entry-frame .break-duration-control{
   background:#fbfcff;
@@ -2397,8 +2397,8 @@ input[type="date"]::-webkit-clear-button{
 .work-entry-frame .break-duration-control select{
   width:100%;
   min-height:46px;
-  font-size:16px!important;
-  font-weight:700!important;
+  font-size:14px!important;
+  font-weight:600!important;
   color:var(--ink);
   background-color:transparent!important;
 }
