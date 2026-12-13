@@ -63,6 +63,24 @@ function newLicenseKey() {
   const hex = [...data].map(x => x.toString(16).padStart(2, "0").toUpperCase()).join("");
   return "WHG-" + hex.match(/.{1,4}/g).join("-");
 }
+async function encryptionKey(env) {
+  if (!env.LICENSE_KEY_ENCRYPTION_SECRET || env.LICENSE_KEY_ENCRYPTION_SECRET.length < 32) {
+    throw new Error("مفتاح تشفير التراخيص غير مهيأ على الخادم.");
+  }
+  const raw = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(env.LICENSE_KEY_ENCRYPTION_SECRET));
+  return crypto.subtle.importKey("raw", raw, {name:"AES-GCM"}, false, ["encrypt","decrypt"]);
+}
+async function encryptLicenseKey(env, value) {
+  const key = await encryptionKey(env);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ciphertext = await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, new TextEncoder().encode(value));
+  return {iv:bytesToBase64Url(iv), ciphertext:bytesToBase64Url(new Uint8Array(ciphertext))};
+}
+async function decryptLicenseKey(env, iv, ciphertext) {
+  const key = await encryptionKey(env);
+  const plain = await crypto.subtle.decrypt({name:"AES-GCM", iv:base64UrlToBytes(iv)}, key, base64UrlToBytes(ciphertext));
+  return new TextDecoder().decode(plain);
+}
 async function audit(env, action, subject = null) {
   await env.DB.prepare("INSERT INTO admin_audit_log (action, subject, created_at) VALUES (?, ?, ?)")
     .bind(action, subject, Date.now()).run();
@@ -152,6 +170,8 @@ async function handle(request, env) {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
     let data;
     try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
+    const requestId = typeof data.requestId === "string" ? data.requestId : "";
+    if (!/^[0-9a-f-]{36}$/i.test(requestId)) return json({error:"معرّف عملية الإصدار غير صالح. أعد تحميل الصفحة وحاول مرة أخرى."}, 400);
     const recipient = typeof data.recipient === "string" ? data.recipient.trim().slice(0, 80) : "";
     const phone = typeof data.phone === "string" ? data.phone.trim().slice(0, 30) : "";
     const email = typeof data.email === "string" ? data.email.trim().slice(0, 120) : "";
@@ -162,17 +182,38 @@ async function handle(request, env) {
     const orderReference = typeof data.orderReference === "string" ? data.orderReference.trim().slice(0, 80) : "";
     const customerNotes = typeof data.customerNotes === "string" ? data.customerNotes.trim().slice(0, 500) : "";
     if (!recipient) return json({error:"اكتب اسم العميل أو المستلم."}, 400);
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({error:"تحقق من صحة البريد الإلكتروني."}, 400);
+    if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return json({error:"تحقق من صحة البريد الإلكتروني."}, 400);
     if (amount !== null && (!Number.isFinite(amount) || amount < 0 || amount > 999999)) return json({error:"المبلغ المدفوع غير صالح."}, 400);
     if (issueType !== "gift" && (amount === null || amount <= 0)) return json({error:"أدخل المبلغ المدفوع لعملية البيع."}, 400);
+    if (!env.LICENSE_KEY_ENCRYPTION_SECRET || env.LICENSE_KEY_ENCRYPTION_SECRET.length < 32) return json({error:"خدمة حفظ مفاتيح التراخيص غير مهيأة. أضف سر التشفير إلى إعدادات الخادم."}, 503);
     const licenseKey = newLicenseKey();
     const licenseHash = await digest(licenseKey);
+    const encrypted = await encryptLicenseKey(env, licenseKey);
     const now = Date.now();
-    await env.DB.prepare(
-      "INSERT INTO licenses (license_hash, status, max_devices, created_at, note, source, recipient_label, recipient_phone, recipient_email, issue_type, amount, currency, order_reference, customer_notes) VALUES (?, 'active', 1, ?, ?, 'gift', ?, ?, ?, ?, ?, ?, ?, ?)"
-    ).bind(licenseHash, now, issueType === "gift" ? "هدية مجانية من المطور" : "بيع يدوي عبر لوحة المطور", recipient, phone, email, issueType, amount, currency, orderReference, customerNotes).run();
-    await audit(env, "gift_license_issued", recipient + (phone ? " | " + phone : ""));
-    return json({ok:true, licenseKey, recipient, maxDevices:1});
+    await env.DB.batch([
+      env.DB.prepare("INSERT OR IGNORE INTO admin_gift_issue_requests (request_id, license_hash, encrypted_key, key_iv, created_at) VALUES (?, ?, ?, ?, ?)")
+        .bind(requestId, licenseHash, encrypted.ciphertext, encrypted.iv, now),
+      env.DB.prepare("INSERT INTO licenses (license_hash, status, max_devices, created_at, note, source, recipient_label, recipient_phone, recipient_email, issue_type, amount, currency, order_reference, customer_notes) SELECT ?, 'active', 1, ?, ?, 'gift', ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM admin_gift_issue_requests WHERE request_id = ? AND license_hash = ?)")
+        .bind(licenseHash, now, issueType === "gift" ? "هدية مجانية من المطور" : "بيع يدوي عبر لوحة المطور", recipient, phone, email, issueType, amount, currency, orderReference, customerNotes, requestId, licenseHash)
+    ]);
+    const saved = await env.DB.prepare("SELECT license_hash, encrypted_key, key_iv FROM admin_gift_issue_requests WHERE request_id = ?").bind(requestId).first();
+    if (!saved) return json({error:"تعذر تأكيد عملية الإصدار. أعد المحاولة بنفس الطلب."}, 503);
+    const recoveredKey = await decryptLicenseKey(env, saved.key_iv, saved.encrypted_key);
+    if (saved.license_hash === licenseHash) await audit(env, "gift_license_issued", recipient + (phone ? " | " + phone : ""));
+    else await audit(env, "gift_license_issue_retried", saved.license_hash.slice(-12));
+    return json({ok:true, licenseKey:recoveredKey, recipient, maxDevices:1, reusedRequest:saved.license_hash !== licenseHash});
+  }
+  if (action === "key" && request.method === "POST") {
+    if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
+    let data;
+    try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
+    const id = typeof data.id === "string" ? data.id : "";
+    if (!/^[a-f0-9]{64}$/.test(id)) return json({error:"الترخيص المحدد غير صالح."}, 400);
+    const row = await env.DB.prepare("SELECT r.encrypted_key, r.key_iv FROM admin_gift_issue_requests r JOIN licenses l ON l.license_hash = r.license_hash WHERE r.license_hash = ? AND l.source = 'gift' LIMIT 1").bind(id).first();
+    if (!row) return json({error:"لا توجد نسخة قابلة للاسترجاع لهذا الترخيص. قد يكون صادراً قبل تفعيل خاصية الحفظ الآمن."}, 404);
+    const licenseKey = await decryptLicenseKey(env, row.key_iv, row.encrypted_key);
+    await audit(env, "gift_license_key_revealed", id.slice(-12));
+    return json({ok:true, licenseKey});
   }
   if (action === "update-customer" && request.method === "POST") {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
