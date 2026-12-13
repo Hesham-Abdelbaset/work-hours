@@ -534,6 +534,7 @@ body{
   <script>
     (() => {
       const SETTINGS_KEY = "work-hours-settings-v1";
+      const SETUP_KEY = "work-hours-setup-complete-v1";
       const slides = [...document.querySelectorAll(".slide")];
       const dots = [...document.querySelectorAll(".progress-dot")];
       const previous = document.getElementById("previousSlide");
@@ -545,8 +546,24 @@ body{
       let current = 0;
       const creatorIndex = slides.length - 1;
 
-      // The explicit start action always opens the calculator, regardless of the last visited tab.
-      startButton.href = "index.html?from-intro=1";
+      // First-time visitors must complete the initial settings before opening the calculator.
+      // Returning visitors who already saved setup data can go straight to the calculator.
+      function getStartDestination() {
+        try {
+          const setupComplete = localStorage.getItem(SETUP_KEY) === "true";
+          const savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
+          return setupComplete && savedSettings
+            ? "index.html?from-intro=1"
+            : "settings.html";
+        } catch (_) {
+          // If storage is unavailable, do not skip the required first-time setup.
+          return "settings.html";
+        }
+      }
+      startButton.href = getStartDestination();
+      startButton.addEventListener("click", () => {
+        startButton.href = getStartDestination();
+      });
 
       function showSlide(index) {
         const previousIndex = current;
