@@ -12,22 +12,33 @@
   (() => {
     const params = new URLSearchParams(window.location.search);
     const navigationKey = "work-hours-intro-navigation-v1";
-    let arrivedFromIntro = false;
+    const appSessionKey = "work-hours-app-session-v1";
+    let allowedEntry = false;
 
     try {
-      arrivedFromIntro =
+      const hasIntroParameter = params.has("from-intro");
+      const validIntroNavigation =
         params.get("from-intro") === "1" &&
         sessionStorage.getItem(navigationKey) === "allowed";
 
-      // The permission is one-time: a copied or reopened URL cannot reuse it.
+      // A valid welcome-page entry authorizes this tab for the rest of its session.
+      // Reloading the app after the URL is cleaned must not send the user back to welcome.
+      allowedEntry = hasIntroParameter
+        ? validIntroNavigation
+        : sessionStorage.getItem(appSessionKey) === "allowed";
+
       sessionStorage.removeItem(navigationKey);
+
+      if (allowedEntry) {
+        sessionStorage.setItem(appSessionKey, "allowed");
+      }
     } catch (_) {
-      arrivedFromIntro = false;
+      allowedEntry = false;
     }
 
-    if (!arrivedFromIntro) {
+    if (!allowedEntry) {
       window.location.replace("./welcome.html");
-    } else {
+    } else if (params.has("from-intro")) {
       // Keep the address clean after the welcome page has authorized navigation.
       window.history.replaceState({}, document.title, window.location.pathname);
     }
