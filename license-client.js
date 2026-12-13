@@ -49,7 +49,7 @@
   async function useEnvelope(envelope) {
     if (!await verify(envelope)) return false;
     const p = envelope.payload;
-    if (!["creator", "lifetime", "trial"].includes(p.kind) || p.deviceHash !== await hashDeviceId(deviceId()) || p.expiresAt <= Date.now() || !Number.isFinite(p.issuedAt) || p.issuedAt + OFFLINE_WINDOW_MS <= Date.now()) return false;
+    if (!["creator", "lifetime", "trial"].includes(p.kind) || p.deviceHash !== await hashDeviceId(deviceId()) || (p.expiresAt != null && p.expiresAt <= Date.now()) || !Number.isFinite(p.issuedAt) || (p.kind !== "creator" && p.issuedAt + OFFLINE_WINDOW_MS <= Date.now())) return false;
     state = p.kind === "creator" ? "creator" : p.kind === "lifetime" ? "licensed" : "trial";
     detail = p;
     saveEnvelope(envelope);
@@ -223,9 +223,9 @@
             const p = envelope && envelope.payload;
             const accepted = await useEnvelope(envelope);
             cachedEntitlementExpired = !accepted && !!p && (
-              p.expiresAt <= Date.now() ||
+              (p.expiresAt != null && p.expiresAt <= Date.now()) ||
               !Number.isFinite(p.issuedAt) ||
-              p.issuedAt + OFFLINE_WINDOW_MS <= Date.now()
+              (p.kind !== "creator" && p.issuedAt + OFFLINE_WINDOW_MS <= Date.now())
             );
             if (accepted && p.kind === "creator") return;
             if (p?.kind === "creator" && cachedEntitlementExpired) {
