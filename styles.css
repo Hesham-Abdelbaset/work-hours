@@ -82,6 +82,25 @@ input[type=time],input[type=date],input[type=month]{direction:ltr;text-align:rig
 .monthly-rate-panel .input-with-unit{border:1px solid #d8e2ef;background:#fff;box-shadow:0 1px 3px rgba(25,55,95,.03)}
 .monthly-rate-panel .input-with-unit input{min-width:0;min-height:50px;padding:10px 12px;font-size:16px;font-weight:700}
 .monthly-rate-panel .input-with-unit span{padding-inline:10px;font-size:12px;font-weight:800}
+
+/* The month-day value is a display, not an editable input. Keep its background distinct. */
+.monthly-rate-panel .input-with-unit.month-days-value{
+  background:#cbd9e9!important;
+  border:1px solid #8da6c2!important;
+  box-shadow:inset 0 1px 3px rgba(25,55,95,.12)!important;
+  color:#173f66!important;
+}
+.monthly-rate-panel .input-with-unit.month-days-value strong{color:#174f80!important}
+.monthly-rate-panel .input-with-unit.month-days-value small{color:#496b8d!important}
+:root[data-app-theme="premium"] .monthly-rate-panel .input-with-unit.month-days-value{
+  background:#1d3b52!important;
+  border:1px solid #52738d!important;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.2)!important;
+  color:#d5e8f7!important;
+}
+:root[data-app-theme="premium"] .monthly-rate-panel .input-with-unit.month-days-value strong{color:#91d9ff!important}
+:root[data-app-theme="premium"] .monthly-rate-panel .input-with-unit.month-days-value small{color:#c2d8e9!important}
+
 .monthly-rate-panel .calculated-rate{border-color:#b9dfcc;background:#f0faf4}
 .monthly-rate-panel .calculated-rate input{font-weight:900;color:#087b4b;background:transparent}
 .monthly-rate-panel .field-help{display:flex;align-items:flex-start;gap:7px;margin:0;padding:11px 12px;border:1px solid #e3ebf5;border-radius:10px;background:#f6f9fd;color:#718096;font-size:11px;line-height:1.8}
