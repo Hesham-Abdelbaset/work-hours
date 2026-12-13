@@ -139,11 +139,13 @@ async function handle(request, env) {
   }
   if (action === "licenses" && request.method === "GET") {
     const result = await env.DB.prepare(
-      "SELECT l.license_hash, l.status, l.max_devices, l.created_at, l.recipient_label, COUNT(a.device_hash) AS activated_devices FROM licenses l LEFT JOIN activations a ON a.license_hash = l.license_hash WHERE l.source = 'gift' GROUP BY l.license_hash ORDER BY l.created_at DESC LIMIT 200"
-    ).all();
+      "SELECT l.license_hash, l.status, l.max_devices, l.created_at, l.recipient_label, l.recipient_phone, l.recipient_email, l.issue_type, l.amount, l.currency, l.order_reference, l.customer_notes, COUNT(a.device_hash) AS activated_devices FROM licenses l LEFT JOIN activations a ON a.license_hash = l.license_hash WHERE l.source = 'gift' AND (? = '' OR l.recipient_label LIKE ? OR l.recipient_phone LIKE ? OR l.recipient_email LIKE ? OR l.order_reference LIKE ? OR l.customer_notes LIKE ?) GROUP BY l.license_hash ORDER BY l.created_at DESC LIMIT 200"
+    ).bind(url.searchParams.get("q")?.trim().slice(0,120) || "", ...Array(5).fill("%" + (url.searchParams.get("q")?.trim().slice(0,120) || "") + "%")).all();
     return json({licenses:(result.results || []).map(row => ({
       id:row.license_hash, status:row.status, maxDevices:row.max_devices,
-      createdAt:row.created_at, recipient:row.recipient_label || "", activatedDevices:row.activated_devices || 0
+      createdAt:row.created_at, recipient:row.recipient_label || "", phone:row.recipient_phone || "", email:row.recipient_email || "",
+      issueType:row.issue_type || "gift", amount:row.amount, currency:row.currency || "AED", orderReference:row.order_reference || "", customerNotes:row.customer_notes || "",
+      activatedDevices:row.activated_devices || 0
     }))});
   }
   if (action === "issue" && request.method === "POST") {
@@ -151,14 +153,25 @@ async function handle(request, env) {
     let data;
     try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
     const recipient = typeof data.recipient === "string" ? data.recipient.trim().slice(0, 80) : "";
-    if (!recipient) return json({error:"اكتب اسم المستلم أو وصفاً يميز الترخيص."}, 400);
+    const phone = typeof data.phone === "string" ? data.phone.trim().slice(0, 30) : "";
+    const email = typeof data.email === "string" ? data.email.trim().slice(0, 120) : "";
+    const issueType = ["gift","whatsapp_sale","direct_sale"].includes(data.issueType) ? data.issueType : "gift";
+    const amountText = data.amount == null ? "" : String(data.amount).trim();
+    const amount = amountText === "" ? null : Number(amountText);
+    const currency = ["AED","USD","EGP","SAR","EUR"].includes(data.currency) ? data.currency : "AED";
+    const orderReference = typeof data.orderReference === "string" ? data.orderReference.trim().slice(0, 80) : "";
+    const customerNotes = typeof data.customerNotes === "string" ? data.customerNotes.trim().slice(0, 500) : "";
+    if (!recipient) return json({error:"اكتب اسم العميل أو المستلم."}, 400);
+    if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return json({error:"تحقق من صحة البريد الإلكتروني."}, 400);
+    if (amount !== null && (!Number.isFinite(amount) || amount < 0 || amount > 999999)) return json({error:"المبلغ المدفوع غير صالح."}, 400);
+    if (issueType !== "gift" && (amount === null || amount <= 0)) return json({error:"أدخل المبلغ المدفوع لعملية البيع."}, 400);
     const licenseKey = newLicenseKey();
     const licenseHash = await digest(licenseKey);
     const now = Date.now();
     await env.DB.prepare(
-      "INSERT INTO licenses (license_hash, status, max_devices, created_at, note, source, recipient_label) VALUES (?, 'active', 1, ?, 'هدية مجانية من المطور', 'gift', ?)"
-    ).bind(licenseHash, now, recipient).run();
-    await audit(env, "gift_license_issued", recipient);
+      "INSERT INTO licenses (license_hash, status, max_devices, created_at, note, source, recipient_label, recipient_phone, recipient_email, issue_type, amount, currency, order_reference, customer_notes) VALUES (?, 'active', 1, ?, ?, 'gift', ?, ?, ?, ?, ?, ?, ?, ?)"
+    ).bind(licenseHash, now, issueType === "gift" ? "هدية مجانية من المطور" : "بيع يدوي عبر لوحة المطور", recipient, phone, email, issueType, amount, currency, orderReference, customerNotes).run();
+    await audit(env, "gift_license_issued", recipient + (phone ? " | " + phone : ""));
     return json({ok:true, licenseKey, recipient, maxDevices:1});
   }
   if (action === "revoke" && request.method === "POST") {
