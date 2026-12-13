@@ -509,6 +509,25 @@ function populateCarryOvertimeOptions(maxMinutes){
   select.value=String(selected);
   if(select.value==="")select.value="0";
 }
+function breakDurationLabel(minutes){
+  const value=Math.max(0,Number(minutes)||0);
+  const hours=Math.floor(value/60),mins=value%60;
+  const hourLabel=hours===1?"ساعة واحدة":hours===2?"ساعتان":hours>2?hours+" ساعات":"";
+  if(!hours)return mins+" دقيقة";
+  return mins?hourLabel+" و"+mins+" دقيقة":hourLabel;
+}
+function setBreakDurationValue(minutes){
+  const select=$("breakMinutes"),value=String(Number(minutes)||0);
+  if(!select)return;
+  let option=Array.from(select.options).find(item=>item.value===value);
+  if(!option){
+    option=document.createElement("option");
+    option.value=value;
+    option.textContent=breakDurationLabel(value)+" (تسجيل سابق)";
+    select.appendChild(option);
+  }
+  select.value=value;
+}
 function calculate(){
   $("validation").textContent="";$("validation").style.color="";
   const start=timeToMinutes($("startTime").value),end0=timeToMinutes($("endTime").value);
@@ -745,7 +764,7 @@ function renderHistory(){
         const note=r.notes?'<div class="record-meta">'+escapeHtml(r.notes)+'</div>':'';
         const carried=Number(r.carryOvertimeMinutes)||0;
         const carryNote=carried>0?'<div class="record-meta">ساعات مرحّلة: <strong>'+minutesToTime(carried)+'</strong></div>':'';
-        return '<div class="weekly-rest-work-entry"><div class="record-meta"><strong>تسجيل العمل:</strong> '+escapeHtml(r.start)+' – '+escapeHtml(r.end)+' · صافي '+minutesToTime(r.netMinutes)+' · استراحة '+(Number(r.breakMinutes)||0)+' د</div><div class="record-meta">الساعات الإضافية: <strong>'+minutesToTime(r.overtimeMinutes||0)+'</strong> · أجرها: <strong>'+money(r.overtimePay||0)+'</strong></div>'+carryNote+note+'<div class="record-actions"><button class="small-btn" data-edit="'+escapeHtml(r.id)+'">تعديل التسجيل</button><button class="small-btn" data-edit-multiplier="'+escapeHtml(r.id)+'">تعديل السعر</button><button class="small-btn delete" data-delete="'+escapeHtml(r.id)+'">حذف التسجيل</button></div></div>';
+        return '<div class="weekly-rest-work-entry"><div class="record-meta"><strong>تسجيل العمل:</strong> '+escapeHtml(r.start)+' – '+escapeHtml(r.end)+' · صافي '+minutesToTime(r.netMinutes)+' · استراحة '+escapeHtml(breakDurationLabel(r.breakMinutes))+'</div><div class="record-meta">الساعات الإضافية: <strong>'+minutesToTime(r.overtimeMinutes||0)+'</strong> · أجرها: <strong>'+money(r.overtimePay||0)+'</strong></div>'+carryNote+note+'<div class="record-actions"><button class="small-btn" data-edit="'+escapeHtml(r.id)+'">تعديل التسجيل</button><button class="small-btn" data-edit-multiplier="'+escapeHtml(r.id)+'">تعديل السعر</button><button class="small-btn delete" data-delete="'+escapeHtml(r.id)+'">حذف التسجيل</button></div></div>';
       }).join(""):'<div class="weekly-rest-no-work">لا يوجد تسجيل دوام في هذا اليوم. تمت إضافة الساعات الأساسية تلقائيًا.</div>';
       return '<article class="record weekly-rest-record"><div class="weekly-rest-heading"><div><div class="record-date">'+weekday+' · '+escapeHtml(date)+'</div><div class="weekly-rest-paid-label">✓ عطلة محسوبة الأجر ضمن الشهر</div></div><div class="record-pay">'+money(baseAmount+dayRecords.reduce((sum,r)=>sum+Number(r.pay||0),0))+'</div></div><div class="weekly-rest-summary"><span>الساعات الأساسية <strong>'+minutesToTime(normalMinutes)+'</strong></span><span>الساعات الإضافية <strong>'+minutesToTime(overtimeMinutes)+'</strong></span></div><button class="weekly-rest-details-btn" type="button" data-rest-details="'+escapeHtml(date)+'" aria-expanded="false">عرض تفاصيل هذا اليوم <span aria-hidden="true">⌄</span></button><div class="weekly-rest-details hidden" data-rest-details-panel="'+escapeHtml(date)+'"><div class="weekly-rest-detail-line"><span>أجر ساعات العطلة الأساسية</span><strong>'+money(baseAmount)+'</strong></div><div class="weekly-rest-detail-line"><span>أجر ساعات العمل الإضافية</span><strong>'+money(overtimePay)+'</strong></div>'+detailRows+'</div></article>';
     }
@@ -754,7 +773,7 @@ function renderHistory(){
       const multiplier=recordOvertimeMultiplier(r);
       const carried=Number(r.carryOvertimeMinutes)||0;
       const carryNote=carried>0?'<div class="record-meta">ساعات مرحّلة: <strong>'+minutesToTime(carried)+'</strong></div>':'';
-      return '<article class="record"><div><div class="record-date">'+weekday+' · '+escapeHtml(r.date)+'</div><div class="record-meta">'+escapeHtml(r.start)+' – '+escapeHtml(r.end)+' · صافي '+minutesToTime(r.netMinutes)+' · استراحة '+(Number(r.breakMinutes)||0)+' د · سعر الساعة '+money(r.rate)+'</div><div class="record-meta">سعر أجر الساعة الإضافية: <strong>'+escapeHtml(overtimeMultiplierLabel(multiplier))+'</strong></div>'+carryNote+note+'</div><div class="record-pay">'+money(r.pay)+'</div><div class="record-actions"><button class="small-btn" data-edit="'+escapeHtml(r.id)+'">تعديل</button><button class="small-btn" data-edit-multiplier="'+escapeHtml(r.id)+'">تعديل السعر</button><button class="small-btn delete" data-delete="'+escapeHtml(r.id)+'">حذف</button></div></article>';
+      return '<article class="record"><div><div class="record-date">'+weekday+' · '+escapeHtml(r.date)+'</div><div class="record-meta">'+escapeHtml(r.start)+' – '+escapeHtml(r.end)+' · صافي '+minutesToTime(r.netMinutes)+' · استراحة '+escapeHtml(breakDurationLabel(r.breakMinutes))+' · سعر الساعة '+money(r.rate)+'</div><div class="record-meta">سعر أجر الساعة الإضافية: <strong>'+escapeHtml(overtimeMultiplierLabel(multiplier))+'</strong></div>'+carryNote+note+'</div><div class="record-pay">'+money(r.pay)+'</div><div class="record-actions"><button class="small-btn" data-edit="'+escapeHtml(r.id)+'">تعديل</button><button class="small-btn" data-edit-multiplier="'+escapeHtml(r.id)+'">تعديل السعر</button><button class="small-btn delete" data-delete="'+escapeHtml(r.id)+'">حذف</button></div></article>';
     }).join("");
   }).join("");
   $("emptyState").style.display=allDates.length?"none":"block";
@@ -789,7 +808,7 @@ $("recordsList").addEventListener("click",e=>{
     if(!requireWriteAccess())return;
     const r=records.find(x=>x.id===edit);if(!r)return;
     showTab("home");isEditingRecord=true;$("recordId").value=r.id;$("workDate").value=r.date;updateWorkDateDisplay();
-    $("startTime").value=r.start;$("endTime").value=r.end;$("breakMinutes").value=r.breakMinutes;
+    $("startTime").value=r.start;$("endTime").value=r.end;setBreakDurationValue(r.breakMinutes);
     editingOriginalRate=Number(r.rate);editingOriginalMultiplier=recordOvertimeMultiplier(r);
     const recordMonth=monthKey(r.date);
     if(!$("salaryMonth").querySelector(`option[value="${recordMonth}"]`))populateSalaryMonths(recordMonth);
@@ -829,7 +848,7 @@ $("exportCsv").addEventListener("click",()=>{
   const exportEnd=$("historyFilterMode").value==="range"?$("historyEndDate").value:(selectedCycle?selectedCycle+"-"+String(daysInMonth(selectedCycle)).padStart(2,"0"):"");
   const weeklyRest=getWeeklyRestSummary(exportStart,exportEnd,selectedRecords);
   const recordsPay=selectedRecords.reduce((sum,r)=>sum+Number(r.pay||0),0)+weeklyRest.amount;
-  const rows=[["العملة",settings.currency||"AED"],["أيام العطلة الأسبوعية المضافة تلقائيًا",weeklyRest.days,minutesToTime(weeklyRest.minutes),weeklyRest.amount],["التاريخ","الحضور","الانصراف","الاستراحة بالدقائق","ساعات العمل بالدقائق","الساعات العادية بالدقائق","إجمالي الإضافي بالدقائق","الساعات المرحّلة بالدقائق","الإضافي المستحق للصرف بالدقائق","سعر أجر الساعة الإضافية","أجر الإضافي المصروف","سعر الساعة","الأجر اليومي","ملاحظات"],...selectedRecords.map(r=>[r.date,r.start,r.end,r.breakMinutes,r.netMinutes,r.regularMinutes,r.overtimeMinutes,Number(r.carryOvertimeMinutes)||0,Math.max(0,(Number(r.overtimeMinutes)||0)-(Number(r.carryOvertimeMinutes)||0)),recordOvertimeMultiplier(r),r.overtimePay,r.rate,r.pay,r.notes||""]),[],["تسوية الترحيل الوارد","الساعات","القيمة"],...carryIn.entries.map(entry=>[entry.date,minutesToTime(entry.minutes),entry.amount]),["إجمالي المرحل من الشهر السابق",minutesToTime(carryIn.minutes),carryIn.amount],["إجمالي الشهر الحالي", "",recordsPay],["الإجمالي بعد إضافة الترحيل","","",recordsPay+carryIn.amount]];
+  const rows=[["العملة",settings.currency||"AED"],["أيام العطلة الأسبوعية المضافة تلقائيًا",weeklyRest.days,minutesToTime(weeklyRest.minutes),weeklyRest.amount],["التاريخ","الحضور","الانصراف","الاستراحة بالساعات","ساعات العمل بالدقائق","الساعات العادية بالدقائق","إجمالي الإضافي بالدقائق","الساعات المرحّلة بالدقائق","الإضافي المستحق للصرف بالدقائق","سعر أجر الساعة الإضافية","أجر الإضافي المصروف","سعر الساعة","الأجر اليومي","ملاحظات"],...selectedRecords.map(r=>[r.date,r.start,r.end,(Number(r.breakMinutes)||0)/60,r.netMinutes,r.regularMinutes,r.overtimeMinutes,Number(r.carryOvertimeMinutes)||0,Math.max(0,(Number(r.overtimeMinutes)||0)-(Number(r.carryOvertimeMinutes)||0)),recordOvertimeMultiplier(r),r.overtimePay,r.rate,r.pay,r.notes||""]),[],["تسوية الترحيل الوارد","الساعات","القيمة"],...carryIn.entries.map(entry=>[entry.date,minutesToTime(entry.minutes),entry.amount]),["إجمالي المرحل من الشهر السابق",minutesToTime(carryIn.minutes),carryIn.amount],["إجمالي الشهر الحالي", "",recordsPay],["الإجمالي بعد إضافة الترحيل","","",recordsPay+carryIn.amount]];
   const csv="\uFEFF"+rows.map(row=>row.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n");
   download("work-hours-report.csv",csv,"text/csv;charset=utf-8");
 });
