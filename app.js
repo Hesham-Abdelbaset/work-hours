@@ -92,9 +92,12 @@ window.WorkHoursBackup = {
       if(result?.saved){
         localStorage.setItem(BACKUP_SYNC_KEY,String(result.updatedAt||Date.now()));
         localStorage.removeItem(BACKUP_DIRTY_KEY);
+      } else {
+        throw new Error("لم يؤكد الخادم حفظ النسخة الاحتياطية.");
       }
     }catch(error){
-      console.warn("Cloud backup was deferred:",error);
+      console.warn("Cloud backup failed:",error);
+      showToast("تعذر رفع النسخة الاحتياطية: "+(error?.message||"خطأ غير معروف"),"error");
     }
   },
   async offerRestore(){
