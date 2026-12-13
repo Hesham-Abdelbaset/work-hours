@@ -1,4 +1,5 @@
 import { onRequest as handleLicenseRequest } from "./functions/api/license/[[path]].js";
+import { onRequest as handleBackupRequest } from "./functions/api/backup/[[path]].js";
 import { onRequest as handleAdminRequest } from "./functions/api/admin/[[path]].js";
 import { onRequest as handlePaddleWebhook } from "./functions/api/paddle/webhook.js";
 import { onReminderRequest, sendDueReminders } from "./functions/api/reminders.js";
@@ -25,6 +26,9 @@ export default {
     }
     if (url.pathname === "/api/paddle/webhook") {
       return handlePaddleWebhook({ request, env, waitUntil: promise => ctx.waitUntil(promise) });
+    }
+    if (url.pathname === "/api/backup" || url.pathname.startsWith("/api/backup/")) {
+      return handleBackupRequest({ request, env, waitUntil: promise => ctx.waitUntil(promise) });
     }
     if (url.pathname === "/api/license" || url.pathname.startsWith("/api/license/")) {
       return handleLicenseRequest({ request, env, waitUntil: promise => ctx.waitUntil(promise) });
