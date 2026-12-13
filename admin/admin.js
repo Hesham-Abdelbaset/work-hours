@@ -104,6 +104,23 @@
     try { await navigator.clipboard.writeText(issuedKey.textContent); message(giftMessage, "تم نسخ مفتاح الترخيص."); }
     catch { message(giftMessage, "تعذر النسخ التلقائي. حدد المفتاح وانسخه يدوياً.", true); }
   });
+  $("#activateCreatorDevice").addEventListener("click", async () => {
+    const button = $("#activateCreatorDevice");
+    const status = $("#creatorDeviceMessage");
+    button.disabled = true; message(status, "جارٍ تفعيل هذا الجهاز...");
+    try {
+      let deviceId = localStorage.getItem("work-hours-license-device-v1");
+      if (!deviceId) {
+        deviceId = crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(24))).map(x => x.toString(16).padStart(2, "0")).join("");
+        localStorage.setItem("work-hours-license-device-v1", deviceId);
+      }
+      const data = await api("creator", {method:"POST", body:{deviceId}});
+      if (!data.entitlement) throw new Error("لم يصل تصريح المطور من الخادم.");
+      localStorage.setItem("work-hours-license-entitlement-v1", JSON.stringify(data.entitlement));
+      message(status, "تم تفعيل هذا المتصفح كجهاز المطور لمدة خمسة أيام. افتح التطبيق أو حدّث صفحته.");
+    } catch (error) { message(status, error.message || "تعذر تفعيل الجهاز.", true); }
+    finally { button.disabled = false; }
+  });
   $("#logoutButton").addEventListener("click", async () => {
     try { await api("logout", {method:"POST", body:{}}); } catch {}
     showDashboard(false);
