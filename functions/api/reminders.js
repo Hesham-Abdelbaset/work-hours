@@ -60,10 +60,10 @@ async function savePreferences(env, id, data) {
   const normalTime = validTime(data.time) ? data.time : null;
   const normalDays = Array.isArray(data.days) ? [...new Set(data.days.map(Number))].filter(day => Number.isInteger(day) && day >= 0 && day <= 6) : [];
   const weeklyEnabled = data.weeklyReviewEnabled ? 1 : 0;
-  const weeklyTime = validTime(data.weeklyReviewTime) && data.weeklyReviewTime >= "09:00" ? data.weeklyReviewTime : null;
+  const weeklyTime = validTime(data.weeklyReviewTime) && data.weeklyReviewTime >= "09:00" ? data.weeklyReviewTime : "10:00";
   const weeklyDays = Array.isArray(data.weeklyRestDays) ? [...new Set(data.weeklyRestDays.map(Number))].filter(day => Number.isInteger(day) && day >= 0 && day <= 6) : [];
   const timezone = validTimezone(data.timezone) ? data.timezone : null;
-  if (!normalTime || !weeklyTime || !timezone || (normalEnabled && !normalDays.length) || (weeklyEnabled && !weeklyDays.length)) return false;
+  if (!normalTime || !timezone || (weeklyEnabled && (!weeklyDays.length || weeklyTime === "10:00" && (!validTime(data.weeklyReviewTime) || data.weeklyReviewTime < "09:00"))) || (normalEnabled && !normalDays.length)) return false;
   const previous = await env.DB.prepare(
     "SELECT enabled, reminder_time, days_json, weekly_review_enabled, weekly_review_time, weekly_rest_days_json, timezone FROM reminder_subscriptions WHERE id = ?"
   ).bind(id).first();
