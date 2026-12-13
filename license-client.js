@@ -97,6 +97,47 @@
       if (message) message.textContent = "تعذر تحديد السعر المحلي الآن؛ سيظهر السعر النهائي داخل نافذة الدفع.";
     }
   }
+  function renderOfflineGate(show) {
+    if (!document.body) return;
+    let gate = document.getElementById("offlineAccessGate");
+    if (!gate) {
+      if (!document.getElementById("offlineAccessGateStyles")) {
+        const style = document.createElement("style");
+        style.id = "offlineAccessGateStyles";
+        style.textContent = `
+          #offlineAccessGate{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:22px;background:linear-gradient(145deg,#eef4ff,#f5fbff);font-family:inherit;direction:rtl}
+          #offlineAccessGate[hidden]{display:none!important}
+          #offlineAccessGate .offline-gate-card{width:min(100%,440px);padding:30px 24px;text-align:center;background:#fff;border:1px solid #dce7f7;border-radius:24px;box-shadow:0 18px 55px rgba(27,66,125,.14)}
+          #offlineAccessGate .offline-gate-icon{width:76px;height:76px;display:grid;place-items:center;margin:0 auto 18px;border-radius:23px;background:#eaf2ff;color:#2164c5;font-size:36px}
+          #offlineAccessGate h1{margin:0 0 12px;color:#183b70;font-size:22px;line-height:1.5}
+          #offlineAccessGate p{margin:0 0 20px;color:#60718b;font-size:14px;line-height:2}
+          #offlineAccessGate button{width:100%;min-height:50px;border:0;border-radius:14px;background:#1764d8;color:#fff;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+          #offlineAccessGate button:disabled{opacity:.65;cursor:wait}
+          #offlineAccessGate .offline-gate-help{display:block;margin-top:13px;color:#8290a5;font-size:11px;line-height:1.8}
+        `;
+        document.head.appendChild(style);
+      }
+      gate = document.createElement("section");
+      gate.id = "offlineAccessGate";
+      gate.hidden = true;
+      gate.innerHTML = '<div class="offline-gate-card"><div class="offline-gate-icon" aria-hidden="true">↻</div><h1>يلزم الاتصال بالإنترنت</h1><p>انتهت مدة الاستخدام دون اتصال، وهي خمسة أيام من آخر تحقق ناجح. اتصل بالإنترنت للتحقق من الترخيص وتحميل آخر تحديثات ومزايا التطبيق، ثم يمكنك متابعة استخدامه بشكل طبيعي. سجلاتك وإعداداتك محفوظة على هذا الجهاز.</p><button type="button" id="offlineAccessRetry">الاتصال والتحقق الآن</button><small class="offline-gate-help" id="offlineAccessHelp">تأكد من اتصال جهازك بالإنترنت ثم اضغط على الزر.</small></div>';
+      document.body.appendChild(gate);
+      gate.querySelector("#offlineAccessRetry").addEventListener("click", async () => {
+        const button = gate.querySelector("#offlineAccessRetry");
+        const help = gate.querySelector("#offlineAccessHelp");
+        button.disabled = true;
+        button.textContent = "جارٍ التحقق...";
+        help.textContent = "يتم الاتصال بالخادم والتحقق من حالة التطبيق.";
+        await initialize();
+        if (state === "verification_required") {
+          button.disabled = false;
+          button.textContent = "إعادة المحاولة";
+          help.textContent = navigator.onLine ? "تعذر إكمال التحقق. حاول مرة أخرى بعد قليل." : "لا يوجد اتصال بالإنترنت حاليًا.";
+        }
+      });
+    }
+    gate.hidden = !show;
+  }
   function render() {
     const el = document.getElementById("licenseStatus");
     if (!el) return;
@@ -105,11 +146,12 @@
       trial: "التجربة المجانية نشطة",
       licensed: "الترخيص مدى الحياة نشط",
       expired: "انتهت التجربة المجانية.",
-      verification_required: "انتهت مهلة التحقق الأسبوعي. اتصل بالإنترنت للمتابعة.",
+      verification_required: "انتهت مهلة العمل دون اتصال. اتصل بالإنترنت للمتابعة.",
       error: "تعذر التحقق من الترخيص. تحقق من اتصال الإنترنت."
     };
     el.textContent = labels[state] || labels.error;
     el.dataset.state = state;
+    renderOfflineGate(state === "verification_required");
     const purchaseButton = document.getElementById("licensePurchaseButton");
     if (purchaseButton) purchaseButton.hidden = state === "licensed";
     document.querySelectorAll("[data-license-action]").forEach(node => {
@@ -133,7 +175,7 @@
         const envelope = JSON.parse(cached);
         const accepted = await useEnvelope(envelope);
         if (!accepted && envelope?.payload?.expiresAt <= Date.now()) {
-          state = envelope.payload.kind === "lifetime" ? "verification_required" : "expired";
+          state = "verification_required";
           detail = envelope.payload;
           render();
         }
@@ -230,5 +272,9 @@
       } catch (error) { msg.textContent = error.message; }
     });
     initialize();
+    window.addEventListener("online", initialize);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && navigator.onLine) initialize();
+    });
   });
 })();
