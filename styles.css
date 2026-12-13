@@ -216,7 +216,7 @@ input[type=time],input[type=date],input[type=month]{direction:ltr;text-align:rig
   top:2px;
   right:2px;
   width:38px;
-  height:52px;
+  height:39px;
   border-radius:0 10px 10px 0;
   background:#fbfcff;
   pointer-events:none;
