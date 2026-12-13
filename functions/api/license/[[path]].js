@@ -1,5 +1,5 @@
 const TRIAL_MS = 7 * 24 * 60 * 60 * 1000;
-const OFFLINE_MS = 7 * 24 * 60 * 60 * 1000;
+const OFFLINE_MS = 5 * 24 * 60 * 60 * 1000;
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
