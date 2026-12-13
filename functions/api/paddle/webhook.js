@@ -105,7 +105,7 @@ async function sendCustomerLicenseEmail(env, transactionId, customerEmail, licen
         "<p style=\"font-family:monospace;font-size:16px;padding:14px;background:#f3f4f6;border-radius:8px;overflow-wrap:anywhere\">" + safeLicenseKey + "</p>",
         "<p>Keep this key in a safe place.</p>",
         "<h3>Your recovery code</h3>",
-        "<p style=\\"font-family:monospace;font-size:16px;padding:14px;background:#eaf8f0;border-radius:8px;overflow-wrap:anywhere\\">" + safeRecoveryCode + "</p>",
+        "<p style='font-family:monospace;font-size:16px;padding:14px;background:#eaf8f0;border-radius:8px;overflow-wrap:anywhere'>" + safeRecoveryCode + "</p>",
         "<p>Use this one-time code to move your license to another device. It changes after use, so keep the newest code safe.</p>",
         "<p style=\"color:#666;font-size:13px\">Transaction: " + safeTransactionId + "</p>",
         "</div>"
