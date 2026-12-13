@@ -174,6 +174,33 @@ async function handle(request, env) {
     await audit(env, "gift_license_issued", recipient + (phone ? " | " + phone : ""));
     return json({ok:true, licenseKey, recipient, maxDevices:1});
   }
+  if (action === "update-customer" && request.method === "POST") {
+    if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
+    let data;
+    try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
+    const id = typeof data.id === "string" ? data.id : "";
+    const recipient = typeof data.recipient === "string" ? data.recipient.trim().slice(0, 80) : "";
+    const phone = typeof data.phone === "string" ? data.phone.trim().slice(0, 30) : "";
+    const email = typeof data.email === "string" ? data.email.trim().slice(0, 120) : "";
+    const issueType = ["gift","whatsapp_sale","direct_sale"].includes(data.issueType) ? data.issueType : "";
+    const amountText = data.amount == null ? "" : String(data.amount).trim();
+    const amount = amountText === "" ? null : Number(amountText);
+    const currency = ["AED","USD","EGP","SAR","EUR"].includes(data.currency) ? data.currency : "AED";
+    const orderReference = typeof data.orderReference === "string" ? data.orderReference.trim().slice(0, 80) : "";
+    const customerNotes = typeof data.customerNotes === "string" ? data.customerNotes.trim().slice(0, 500) : "";
+    if (!/^[a-f0-9]{64}$/.test(id)) return json({error:"الترخيص المحدد غير صالح."}, 400);
+    if (!recipient) return json({error:"اكتب اسم العميل أو المستلم."}, 400);
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({error:"تحقق من صحة البريد الإلكتروني."}, 400);
+    if (!issueType) return json({error:"نوع الإصدار غير صالح."}, 400);
+    if (amount !== null && (!Number.isFinite(amount) || amount < 0 || amount > 999999)) return json({error:"المبلغ المدفوع غير صالح."}, 400);
+    if (issueType !== "gift" && (amount === null || amount <= 0)) return json({error:"أدخل المبلغ المدفوع لعملية البيع."}, 400);
+    const result = await env.DB.prepare(
+      "UPDATE licenses SET recipient_label = ?, recipient_phone = ?, recipient_email = ?, issue_type = ?, amount = ?, currency = ?, order_reference = ?, customer_notes = ? WHERE license_hash = ? AND source = 'gift'"
+    ).bind(recipient, phone, email, issueType, amount, currency, orderReference, customerNotes, id).run();
+    if (!result.meta?.changes) return json({error:"لم يتم العثور على الترخيص المطلوب."}, 404);
+    await audit(env, "gift_license_customer_updated", id.slice(-12));
+    return json({ok:true});
+  }
   if (action === "revoke" && request.method === "POST") {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
     let data;
