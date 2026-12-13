@@ -2438,3 +2438,42 @@ input[type="date"]::-webkit-clear-button{
   background-color:transparent!important;
   box-shadow:none!important;
 }
+
+/* Final alignment: equal visible control heights in the rate and work-entry panels. */
+.rate-settings-panel input:not([type="checkbox"]):not([type="radio"]),
+.rate-settings-panel select,
+.work-entry-frame input:not([type="checkbox"]):not([type="radio"]),
+.work-entry-frame select{
+  box-sizing:border-box!important;
+  height:46px!important;
+  min-height:46px!important;
+}
+.work-entry-frame .fixed-date-field{
+  box-sizing:border-box!important;
+  height:46px!important;
+  min-height:46px!important;
+}
+.work-entry-frame .fixed-date-display{
+  box-sizing:border-box!important;
+  height:44px!important;
+  min-height:44px!important;
+  padding:0 14px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+.work-entry-frame .fixed-date-field input[type="date"]{
+  height:100%!important;
+  min-height:0!important;
+}
+.work-entry-frame .break-duration-control{
+  box-sizing:border-box!important;
+  height:46px!important;
+  min-height:46px!important;
+}
+.work-entry-frame .break-duration-control select{
+  box-sizing:border-box!important;
+  height:44px!important;
+  min-height:44px!important;
+}
+
