@@ -267,7 +267,7 @@ async function updateReminderPermissionStatus(){
   if(!status||!button)return;
   if(!("Notification" in window)){status.textContent="هذا المتصفح لا يدعم إشعارات الهاتف.";button.disabled=true;button.textContent="غير مدعوم";return;}
   if(Notification.permission==="denied"){status.textContent="الإشعارات محظورة. اسمح بها من إعدادات الموقع في المتصفح.";button.disabled=true;button.textContent="الإشعارات محظورة";return;}
-  if(Notification.permission!=="granted"){status.textContent="اسمح بالإشعارات لربط هاتفك بخدمة التذكير.";button.disabled=false;button.textContent="السماح بالإشعارات";return;}
+  if(Notification.permission!=="granted"){status.textContent="اسمح بالإشعارات لربط هاتفك بخدمة إشعارات الهاتف.";button.disabled=false;button.textContent="السماح بالإشعارات";return;}
   try{
     const registration=await getPushRegistration();
     const subscription=await registration.pushManager.getSubscription();
@@ -275,7 +275,7 @@ async function updateReminderPermissionStatus(){
       status.textContent="إشعارات الهاتف مرتبطة بهذا الجهاز وجاهزة للاستقبال.";
       button.disabled=false;button.textContent="تحديث ربط الإشعارات";
     }else{
-      status.textContent="تم السماح بالإشعارات، لكن هذا الجهاز غير مرتبط بخدمة التذكير.";
+      status.textContent="تم السماح بالإشعارات، لكن هذا الجهاز غير مرتبط بخدمة إشعارات الهاتف.";
       button.disabled=false;button.textContent="تفعيل إشعارات الهاتف";
     }
   }catch(error){
