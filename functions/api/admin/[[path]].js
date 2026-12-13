@@ -162,7 +162,7 @@ async function handle(request, env) {
     const orderReference = typeof data.orderReference === "string" ? data.orderReference.trim().slice(0, 80) : "";
     const customerNotes = typeof data.customerNotes === "string" ? data.customerNotes.trim().slice(0, 500) : "";
     if (!recipient) return json({error:"اكتب اسم العميل أو المستلم."}, 400);
-    if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return json({error:"تحقق من صحة البريد الإلكتروني."}, 400);
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({error:"تحقق من صحة البريد الإلكتروني."}, 400);
     if (amount !== null && (!Number.isFinite(amount) || amount < 0 || amount > 999999)) return json({error:"المبلغ المدفوع غير صالح."}, 400);
     if (issueType !== "gift" && (amount === null || amount <= 0)) return json({error:"أدخل المبلغ المدفوع لعملية البيع."}, 400);
     const licenseKey = newLicenseKey();
