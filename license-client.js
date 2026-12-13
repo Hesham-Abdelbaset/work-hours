@@ -336,6 +336,9 @@
           state = "error";
           render();
         }
+        if (state === "licensed" && navigator.onLine) {
+          window.WorkHoursBackup?.sync?.();
+        }
       } catch (_) {
         if (cachedEntitlementExpired) {
           state = "verification_required";
@@ -343,9 +346,6 @@
         } else if (state !== "trial" && state !== "licensed" && state !== "creator" && state !== "expired") {
           state = "error";
           render();
-        }
-        if (state === "licensed" && navigator.onLine) {
-          window.WorkHoursBackup?.sync?.();
         }
       } finally {
         document.documentElement.classList.remove("license-checking");
