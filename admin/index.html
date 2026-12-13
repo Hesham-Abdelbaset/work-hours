@@ -291,6 +291,119 @@
       #recordsPanel .search-row.search-expanded .search-clear{display:block}
       #recordsPanel .search-row.search-collapsed .search-clear{display:none}
     }
+
+    /* Mobile-first license register: native app-style cards */
+    @media(max-width:700px){
+      body{background:#f2f5fa}
+      .shell{width:100%;margin:0 auto 24px;padding:0 10px}
+      #recordsPanel{
+        margin:9px 0 14px;padding:15px 12px 18px;
+        border:1px solid #e8edf5;border-radius:22px;
+        background:linear-gradient(180deg,#fff 0%,#fbfcff 100%);
+        box-shadow:0 7px 24px rgba(27,55,91,.055)
+      }
+      #recordsPanel .page-heading{
+        align-items:center;gap:9px;margin:0 -1px 12px;padding:1px 1px 11px;
+        border-bottom:1px solid #edf1f6
+      }
+      #recordsPanel .page-heading>div{min-width:0;flex:1}
+      #recordsPanel .page-heading h2{font-size:18px;font-weight:900;line-height:1.4;margin:0 0 3px;color:#173957}
+      #recordsPanel .page-heading .muted{font-size:11px;line-height:1.5;margin:0;color:#8997a9}
+      #recordsPanel #refreshLicenses{flex:0 0 auto;min-height:35px;padding:6px 10px;border-radius:11px;font-size:11px}
+      #recordsPanel .table-toolbar{margin:10px 0 13px}
+      #recordsPanel .search-row{gap:8px}
+      #recordsPanel .search-toggle{width:40px;height:40px;flex-basis:40px;background:#eef4ff;color:#2868c9;border:1px solid #dce8fa}
+      #recordsPanel .search-row input{height:40px;min-height:40px;border-radius:12px;background:#f7f9fc}
+      #recordsPanel .table-wrap{width:100%;border:0;border-radius:0;overflow:visible;box-shadow:none}
+      #recordsPanel table{width:100%;min-width:0;display:block}
+      #recordsPanel tbody{
+        display:grid;grid-template-columns:minmax(0,1fr);gap:11px;
+        width:100%;margin:0;padding:0
+      }
+      #recordsPanel tbody tr{
+        position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:0 10px;width:100%;min-width:0;margin:0;padding:12px 12px 10px;
+        border:1px solid #e5ebf3;border-radius:17px;
+        background:#fff;box-shadow:0 4px 13px rgba(24,53,88,.055);
+        transition:transform .16s ease,box-shadow .16s ease
+      }
+      #recordsPanel tbody tr:active{transform:scale(.992)}
+      #recordsPanel tbody td{
+        display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+        gap:3px;min-width:0;min-height:48px;padding:7px 2px;
+        border:0;border-bottom:1px solid #f0f3f7;
+        color:#29435f;font-size:12px;line-height:1.45;
+        white-space:normal;overflow-wrap:anywhere;text-align:start
+      }
+      #recordsPanel tbody td::before{
+        content:attr(data-label);display:block;margin:0;
+        color:#98a4b4;font-size:10px;font-weight:700;line-height:1.3
+      }
+      /* Customer name is the card title; status is a compact corner badge. */
+      #recordsPanel tbody td:first-child{
+        grid-column:1/-1;min-height:40px;padding:0 0 11px;
+        padding-left:70px;border-bottom:1px solid #edf1f6;
+        color:#183b5d;font-size:14px;font-weight:900;line-height:1.45
+      }
+      #recordsPanel tbody td:first-child::before{font-size:9px;color:#9aa7b7}
+      #recordsPanel tbody td:nth-child(8){
+        position:absolute;top:13px;left:12px;display:block;
+        min-height:0;padding:0;border:0
+      }
+      #recordsPanel tbody td:nth-child(8)::before{display:none}
+      #recordsPanel .status-badge{
+        display:inline-flex;align-items:center;justify-content:center;
+        min-width:52px;padding:5px 9px;border-radius:20px;
+        font-size:10px;font-weight:900;line-height:1.2
+      }
+      #recordsPanel tbody td:nth-child(2),
+      #recordsPanel tbody td:nth-child(3),
+      #recordsPanel tbody td:nth-child(4),
+      #recordsPanel tbody td:nth-child(5),
+      #recordsPanel tbody td:nth-child(6),
+      #recordsPanel tbody td:nth-child(7){min-height:52px}
+      #recordsPanel tbody td:nth-child(3){direction:ltr;unicode-bidi:plaintext;text-align:right}
+      #recordsPanel tbody td:nth-child(3)::before{direction:rtl;align-self:flex-end}
+      #recordsPanel tbody td:nth-child(7){border-bottom:0}
+      #recordsPanel tbody td:last-child{
+        grid-column:1/-1;display:block;min-height:0;padding:10px 0 0;
+        margin-top:2px;border:0;border-top:1px solid #edf1f6
+      }
+      #recordsPanel tbody td:last-child::before{margin:0 0 8px;font-size:10px}
+      #recordsPanel .record-actions{
+        display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:7px;width:100%;max-width:none
+      }
+      #recordsPanel .record-actions button{
+        display:flex;align-items:center;justify-content:center;
+        width:100%;min-width:0;min-height:40px;margin:0!important;padding:8px 6px;
+        border:1px solid transparent;border-radius:11px;
+        font-size:11px;font-weight:800;line-height:1.35;
+        white-space:normal;overflow-wrap:anywhere;text-align:center
+      }
+      #recordsPanel .record-actions .edit{background:#edf4ff;color:#245fae;border-color:#dce8fa}
+      #recordsPanel .record-actions .key-action{background:#eaf8f1;color:#16734f;border-color:#d4eee1}
+      #recordsPanel .record-actions .danger{background:#fff0f1;color:#bd4058;border-color:#f6dce1}
+      #recordsPanel .record-actions button:only-child{grid-column:1/-1}
+      #recordsPanel .record-actions button:last-child:nth-child(3){grid-column:1/-1}
+      #recordsPanel tbody td.empty-cell{
+        display:block!important;grid-column:1/-1;min-height:100px;
+        padding:30px 12px!important;border:1px dashed #dce5f0!important;
+        border-radius:15px;background:#f9fbfe;text-align:center!important;
+        color:#8292a5;font-size:12px
+      }
+      #recordsPanel tbody td.empty-cell::before{display:none}
+      #recordsPanel>.footnote{padding:0 3px;font-size:10px;line-height:1.7}
+      #recordsPanel .edit-panel{padding:13px;border-radius:15px;margin:12px 0}
+      #recordsPanel .key-reveal{padding:13px;border-radius:15px;margin:12px 0}
+    }
+    @media(max-width:370px){
+      #recordsPanel{padding:13px 9px}
+      #recordsPanel tbody tr{padding:10px 10px 9px;gap:0 7px}
+      #recordsPanel tbody td{font-size:11px}
+      #recordsPanel tbody td:first-child{font-size:13px}
+      #recordsPanel .record-actions button{font-size:10px;min-height:38px}
+    }
   </style>
 </head>
 <body>
