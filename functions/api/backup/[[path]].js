@@ -65,7 +65,14 @@ async function handle(request, env) {
     const key = await encryptionKey(env);
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plain);
-    const toB64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes)));
+    const toB64 = bytes => {
+      const view = new Uint8Array(bytes);
+      let binary = "";
+      for (let i = 0; i < view.length; i += 0x8000) {
+        binary += String.fromCharCode(...view.subarray(i, i + 0x8000));
+      }
+      return btoa(binary);
+    };
     const updatedAt = Date.now();
     await env.BACKUPS.put(objectKey, JSON.stringify({
       iv: toB64(iv), data: toB64(cipher), updatedAt
