@@ -231,6 +231,43 @@
       #recordsPanel .record-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
     }
 
+
+    /* Mobile navigation drawer */
+    .mobile-menu-toggle,.mobile-nav-backdrop{display:none}
+    @media(max-width:700px){
+      .admin-header{position:relative;z-index:40;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+      .admin-header .brand{margin:0;min-width:0}
+      .mobile-menu-toggle{
+        display:flex;flex:0 0 46px;width:46px;height:44px;padding:10px;
+        flex-direction:column;align-items:center;justify-content:center;gap:5px;
+        background:linear-gradient(145deg,#2868d7,#6654d7);border-radius:13px;
+        box-shadow:0 6px 15px #4269d52b
+      }
+      .mobile-menu-toggle span{display:block;width:20px;height:2px;border-radius:2px;background:#fff}
+      .admin-header .admin-nav{
+        position:fixed;z-index:1002;top:0;right:0;bottom:0;
+        width:min(82vw,310px);max-width:310px;height:100dvh;margin:0;padding:88px 17px 22px;
+        display:flex;flex-direction:column;align-items:stretch;gap:10px;
+        overflow-y:auto;background:#fff;border:0;border-radius:0 0 0 22px;
+        box-shadow:-18px 0 45px #102b4e26;
+        transform:translateX(110%);visibility:hidden;pointer-events:none;
+        transition:transform .24s ease,visibility .24s ease
+      }
+      html[dir="rtl"] .admin-header .admin-nav{right:auto;left:0;border-radius:0 0 22px 0;transform:translateX(-110%);box-shadow:18px 0 45px #102b4e26}
+      .admin-header .admin-nav.mobile-open{transform:translateX(0);visibility:visible;pointer-events:auto}
+      .admin-header .admin-nav button{width:100%;min-height:52px;justify-content:flex-start;padding:12px 15px;font-size:14px;background:#f4f7fc;border:1px solid #e7edf5}
+      .admin-header .admin-nav button[aria-current="page"]{background:#edf4ff;border-color:#d8e7fa;color:#245fc2}
+      .mobile-nav-backdrop{
+        display:block;position:fixed;inset:0;z-index:1001;width:100%;height:100%;
+        padding:0;border:0;border-radius:0;background:rgba(12,29,49,.48);
+        opacity:0;visibility:hidden;pointer-events:none;transition:opacity .24s,visibility .24s
+      }
+      .mobile-nav-backdrop.visible{opacity:1;visibility:visible;pointer-events:auto}
+      body.mobile-nav-open{overflow:hidden}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .admin-header .admin-nav,.mobile-nav-backdrop{transition:none!important}
+    }
   </style>
 </head>
 <body>
@@ -249,13 +286,15 @@
     <section id="adminDashboardView" hidden>
       <header class="admin-header">
         <div class="brand"><div class="brand-mark">WH</div><div><strong>Work Hours</strong><small>منطقة إدارة المطور</small></div></div>
-        <nav class="admin-nav" aria-label="التنقل داخل لوحة المطور">
+        <button id="mobileMenuToggle" class="mobile-menu-toggle" type="button" aria-label="فتح قائمة التنقل" aria-expanded="false" aria-controls="adminNavigation"><span></span><span></span><span></span></button>
+        <nav id="adminNavigation" class="admin-nav" aria-label="التنقل داخل لوحة المطور">
           <button type="button" data-page="overviewPanel" aria-current="page">الرئيسية</button>
           <button type="button" data-page="recordsPanel">سجل التراخيص</button>
           <button type="button" data-page="giftPanel">إصدار ترخيص</button>
           <button type="button" data-page="creatorPanel">جهاز المطور</button>
         </nav>
       </header>
+      <button id="mobileNavBackdrop" class="mobile-nav-backdrop" type="button" aria-label="إغلاق قائمة التنقل" tabindex="-1"></button>
       <section id="overviewPanel" class="panel admin-page" data-admin-page="overviewPanel">
         <div class="page-heading"><div><h2>نظرة عامة</h2><p class="muted">ملخص سريع لحالة التراخيص الصادرة من لوحة المطور.</p></div><button id="overviewRefresh" class="secondary" type="button">تحديث البيانات</button></div>
         <div class="overview-grid">
