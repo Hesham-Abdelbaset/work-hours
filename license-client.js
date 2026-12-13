@@ -344,6 +344,9 @@
           state = "error";
           render();
         }
+        if (state === "licensed" && navigator.onLine) {
+          window.WorkHoursBackup?.sync?.();
+        }
       } finally {
         document.documentElement.classList.remove("license-checking");
       }
@@ -365,13 +368,27 @@
       }
       if (downloadButton) downloadButton.hidden = false;
     }
+    window.WorkHoursBackup?.offerRestore?.();
+    return data;
+  }
+  async function backupRequest(action, backup) {
+    if (state !== "licensed" || !detail?.licenseHash) throw new Error("لا يوجد ترخيص نشط للمزامنة.");
+    const response = await fetch("/api/backup", {
+      method: "POST",
+      headers: {"content-type":"application/json"},
+      cache: "no-store",
+      body: JSON.stringify({action, backup, licenseHash: detail.licenseHash, deviceId: deviceId()})
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Backup request failed");
     return data;
   }
   window.WorkHoursLicense = {
     canWrite: () => state === "trial" || state === "licensed" || state === "creator",
     getState: () => state,
     activate,
-    refresh: initialize
+    refresh: initialize,
+    backupRequest
   };
   document.addEventListener("DOMContentLoaded", () => {
     render();
