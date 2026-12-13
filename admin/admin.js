@@ -121,7 +121,6 @@
       if (button.dataset.page === pageId) button.setAttribute("aria-current", "page");
       else button.removeAttribute("aria-current");
     });
-    if (pageId === "recordsPanel") $("#licenseSearch").focus({preventScroll:true});
     window.scrollTo({top:0,behavior:"smooth"});
   }
   const mobileMenuToggle = $("#mobileMenuToggle");
@@ -296,9 +295,26 @@
     showDashboard(false);
     notify("تم تسجيل الخروج بأمان.");
   });
+  const licenseSearchRow = $("#licenseSearchRow");
+  const toggleLicenseSearch = $("#toggleLicenseSearch");
+  toggleLicenseSearch?.addEventListener("click", () => {
+    const expanded = licenseSearchRow.classList.toggle("search-expanded");
+    licenseSearchRow.classList.toggle("search-collapsed", !expanded);
+    toggleLicenseSearch.setAttribute("aria-expanded", String(expanded));
+    toggleLicenseSearch.setAttribute("aria-label", expanded ? "إغلاق البحث" : "فتح البحث");
+    if (expanded) $("#licenseSearch").focus({preventScroll:true});
+    else {
+      $("#licenseSearch").value = "";
+      $("#clearSearch").hidden = true;
+      loadLicenses().catch(error => notify(error.message, "error"));
+    }
+  });
+  $("#licenseSearch").addEventListener("input", () => {
+    $("#clearSearch").hidden = !$("#licenseSearch").value;
+  });
   let searchTimer;
   $("#licenseSearch").addEventListener("input", () => { clearTimeout(searchTimer); searchTimer=setTimeout(() => loadLicenses().catch(error => notify(error.message, "error")), 250); });
-  $("#clearSearch").addEventListener("click", () => { $("#licenseSearch").value=""; loadLicenses().catch(error => notify(error.message, "error")); });
+  $("#clearSearch").addEventListener("click", () => { $("#licenseSearch").value=""; $("#clearSearch").hidden=true; loadLicenses().catch(error => notify(error.message, "error")); });
   $("#refreshLicenses").addEventListener("click", async () => {
     try { await loadLicenses(); notify("تم تحديث سجل التراخيص."); } catch (error) { notify(error.message, "error"); }
   });
