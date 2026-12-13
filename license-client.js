@@ -143,7 +143,6 @@
   }
   function render() {
     renderOfflineGate(state === "verification_required");
-    document.documentElement.classList.remove("license-checking");
     const el = document.getElementById("licenseStatus");
     if (!el) return;
     const labels = {
