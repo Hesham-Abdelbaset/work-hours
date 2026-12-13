@@ -31,6 +31,8 @@
     .setup-save-btn{display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;margin-top:18px}
     .setup-save-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
     .setup-note{font-size:11px;color:var(--muted);line-height:1.8;margin-top:14px;text-align:center}
+    .setup-field-card:has([aria-invalid="true"]){border-color:#ef7777;border-right-color:#e54848;background:linear-gradient(145deg,#fff1f1,#fffafa)}
+    .setup-field-card [aria-invalid="true"]{border-color:#e54848!important;box-shadow:0 0 0 3px rgba(229,72,72,.12)!important;background:#fffafa!important}
     @media(max-width:430px){.setup-wrap{margin:20px auto}.setup-card{padding:17px}.setup-field-card{padding:12px}.setup-heading h2{font-size:19px}}
   </style>
 </head>
@@ -45,6 +47,7 @@
     </div>
   </header>
 
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="false"></div>
   <main class="setup-wrap">
     <form id="firstSettingsForm" class="setup-card">
       <div class="setup-heading">
@@ -165,6 +168,53 @@
       }
     } catch (_) {}
 
+    function showSetupToast(message) {
+      const region = document.getElementById("toastRegion");
+      const item = document.createElement("div");
+      item.className = "app-toast app-toast-error";
+      item.setAttribute("role", "alert");
+      const icon = document.createElement("span");
+      icon.className = "app-toast-icon";
+      icon.textContent = "!";
+      icon.setAttribute("aria-hidden", "true");
+      const copy = document.createElement("span");
+      copy.className = "app-toast-message";
+      copy.textContent = message;
+      const close = document.createElement("button");
+      close.type = "button";
+      close.className = "app-toast-close";
+      close.setAttribute("aria-label", "إغلاق الإشعار");
+      close.textContent = "×";
+      close.addEventListener("click", () => {
+        clearTimeout(item._toastTimer);
+        item.classList.remove("is-visible");
+        item.classList.add("is-leaving");
+        setTimeout(() => item.remove(), 240);
+      });
+      item.append(icon, copy, close);
+      region.appendChild(item);
+      requestAnimationFrame(() => item.classList.add("is-visible"));
+      item._toastTimer = setTimeout(() => {
+        item.classList.remove("is-visible");
+        item.classList.add("is-leaving");
+        setTimeout(() => item.remove(), 240);
+      }, 6000);
+    }
+
+    const setupFields = [
+      { element: document.getElementById("setupCurrency"), invalid: () => !document.getElementById("setupCurrency").value, message: "اختر العملة", description: "يرجى اختيار العملة المستخدمة قبل حفظ الإعدادات." },
+      { element: document.getElementById("setupNormalHours"), invalid: () => { const value = document.getElementById("setupNormalHours").value.trim(); const number = Number(value); return !value || !Number.isFinite(number) || number <= 0 || number > 24; }, message: "تحقق من ساعات العمل", description: "أدخل عدد ساعات صحيحًا أكبر من صفر ولا يتجاوز 24 ساعة." },
+      { element: document.getElementById("setupOvertimeMultiplier"), invalid: () => { const value = document.getElementById("setupOvertimeMultiplier").value.trim(); const number = Number(value); return !value || !Number.isFinite(number) || number < 0.5 || number > 10; }, message: "تحقق من معامل الإضافي", description: "أدخل معاملًا إضافيًا بين 0.5 و10." }
+    ];
+
+    function clearSetupFieldError(element) {
+      element.removeAttribute("aria-invalid");
+    }
+    setupFields.forEach(field => {
+      field.element.addEventListener("change", () => clearSetupFieldError(field.element));
+      field.element.addEventListener("input", () => clearSetupFieldError(field.element));
+    });
+
     function saveAndStart() {
       const normalHoursInput = document.getElementById("setupNormalHours");
       const overtimeInput = document.getElementById("setupOvertimeMultiplier");
@@ -174,18 +224,13 @@
       const error = document.getElementById("setupError");
       error.textContent = "";
 
-      if (
-        normalHoursInput.value.trim() === "" ||
-        overtimeInput.value.trim() === "" ||
-        !Number.isFinite(normalHours) ||
-        !Number.isFinite(overtimeMultiplier) ||
-        normalHours <= 0 ||
-        normalHours > 24 ||
-        overtimeMultiplier < 0.5 ||
-        overtimeMultiplier > 10 ||
-        !currency
-      ) {
-        error.textContent = "يرجى إدخال عدد ساعات صحيح، ومعامل إضافي بين 0.5 و10، واختيار العملة.";
+      setupFields.forEach(field => clearSetupFieldError(field.element));
+      const invalidField = setupFields.find(field => field.invalid());
+      if (invalidField) {
+        invalidField.element.setAttribute("aria-invalid", "true");
+        showSetupToast(invalidField.description);
+        invalidField.element.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => invalidField.element.focus({ preventScroll: true }), 250);
         return;
       }
 
