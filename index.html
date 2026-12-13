@@ -604,7 +604,15 @@
               </label>
               <label>
                 <span class="label-with-icon"><img src="icons/clock.png" alt="">مدة الاستراحة</span>
-                <div class="input-with-unit"><input id="breakMinutes" type="number" min="0" step="5" value="60" inputmode="numeric"><span>دقيقة</span></div>
+                <div class="input-with-unit break-duration-control">
+                  <select id="breakMinutes" aria-label="مدة الاستراحة">
+                    <option value="60" selected>ساعة واحدة</option>
+                    <option value="120">ساعتان</option>
+                    <option value="180">3 ساعات</option>
+                    <option value="240">4 ساعات</option>
+                    <option value="300">5 ساعات</option>
+                  </select>
+                </div>
               </label>
               <label class="notes-field">
                 <span class="label-with-icon"><img src="icons/report.png" alt="">ملاحظات اليوم (اختياري)</span>
