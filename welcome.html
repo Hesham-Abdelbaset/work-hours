@@ -560,9 +560,27 @@ body{
           return "settings.html";
         }
       }
+      const INTRO_NAVIGATION_KEY = "work-hours-intro-navigation-v1";
+
       startButton.href = getStartDestination();
-      startButton.addEventListener("click", () => {
-        startButton.href = getStartDestination();
+      startButton.addEventListener("click", event => {
+        const destination = getStartDestination();
+        startButton.href = destination;
+
+        try {
+          if (destination.startsWith("index.html?from-intro=1")) {
+            // Authorize only this immediate navigation from the welcome page.
+            sessionStorage.setItem(INTRO_NAVIGATION_KEY, "allowed");
+          } else {
+            sessionStorage.removeItem(INTRO_NAVIGATION_KEY);
+          }
+        } catch (_) {
+          // If session storage is unavailable, fail safely and show the welcome page.
+          if (destination.startsWith("index.html?from-intro=1")) {
+            event.preventDefault();
+            window.location.href = "welcome.html";
+          }
+        }
       });
 
       function showSlide(index) {
