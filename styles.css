@@ -2365,7 +2365,7 @@ input[type="date"]::-webkit-clear-button{
 .input-with-unit.break-duration-control select{
   min-height:46px;
   padding:10px 12px 10px 38px;
-  border:0;
+  border:0!important;
   border-radius:11px;
   background-color:transparent;
   box-shadow:none;
@@ -2375,6 +2375,8 @@ input[type="date"]::-webkit-clear-button{
   text-align:right;
 }
 .input-with-unit.break-duration-control select:focus{
-  box-shadow:none;
+  border:0!important;
+  outline:none!important;
+  box-shadow:none!important;
   background-color:transparent;
 }
