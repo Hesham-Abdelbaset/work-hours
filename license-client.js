@@ -189,6 +189,12 @@
     renderTrialDays();
     const keyField = document.getElementById("licenseKeyField");
     if (keyField) keyField.hidden = state === "licensed" || state === "creator";
+    const licenseFormButton = document.querySelector("#licenseForm .license-activate-btn");
+    const licenseFormHelp = document.getElementById("licenseFormHelp");
+    if (licenseFormButton) licenseFormButton.textContent = state === "licensed" ? "نقل الترخيص باستخدام رمز الاسترداد" : "تفعيل الترخيص";
+    if (licenseFormHelp) licenseFormHelp.textContent = state === "licensed"
+      ? "أدخل رمز الاسترداد المحفوظ في بريدك الإلكتروني أو أحدث رمز استرداد لديك لنقل الترخيص إلى جهاز آخر. بعد الاستخدام سيصدر رمز جديد."
+      : "أدخل مفتاح الترخيص لتفعيله على هذا الجهاز. سيصلك رمز الاسترداد أيضاً إلى بريد الشراء، ويمكن استخدامه لاحقاً لنقل الترخيص.";
     const el = document.getElementById("licenseStatus");
     if (!el) return;
     const labels = {
