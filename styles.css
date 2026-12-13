@@ -2323,6 +2323,10 @@ input[type="date"]::-webkit-clear-button{
 :root[data-app-theme="premium"] #licensePanel .license-top-status[data-state="error"]{color:#a33b3b!important}
 :root[data-app-theme="premium"] #licensePanel .license-top-status[data-state="pending"]{color:#58718a!important}
 
+:root[data-app-theme="premium"] .date-range-picker-field{
+  background:none!important;
+}
+
 /* Premium settings: weekly rest-days heading in white. */
 :root[data-app-theme="premium"] .weekly-rest-card > .setup-field-title {
   color: #ffffff !important;
