@@ -129,7 +129,7 @@ async function handleReminderApi(request, env) {
   }
 
   const owned = await getOwnedSubscription(request, env);
-  if (!owned) return json({ error: "اشتراك التذكير غير موجود على هذا الجهاز. أعد السماح بالإشعارات." }, 404);
+  if (!owned) return json({ error: "اشتراك إشعارات الهاتف غير موجود على هذا الجهاز. أعد ربط الإشعارات." }, 404);
 
   if (action === "settings") {
     if (!await savePreferences(env, owned.id, data)) return json({ error: "تحقق من وقت التذكير والأيام والمنطقة الزمنية." }, 400);
@@ -143,7 +143,7 @@ async function handleReminderApi(request, env) {
     try {
       const response = await sendWebPush(owned, {
         title: "Work Hours — إشعار تجريبي",
-        body: "نجح اختبار الإشعارات! سيصلك التذكير الأسبوعي في يوم إجازتك.",
+        body: "تم اختبار إشعارات الهاتف بنجاح. هذا إشعار تجريبي للتأكد من وصول الإشعارات إلى جهازك.",
         url: "/index.html",
         tag: "work-hours-push-test"
       }, env);
@@ -247,7 +247,7 @@ async function sendWebPush(row, payload, env) {
 }
 export async function onReminderRequest(context) {
   try { return await handleReminderApi(context.request, context.env); }
-  catch (error) { console.error("Reminder API error", error); return json({ error: "تعذر حفظ إعدادات التذكير حاليًا." }, 500); }
+  catch (error) { console.error("Reminder API error", error); return json({ error: "تعذر إتمام طلب الإشعارات حاليًا." }, 500); }
 }
 export async function sendDueReminders(env) {
   if (!env.DB || !env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) {
