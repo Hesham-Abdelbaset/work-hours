@@ -1070,6 +1070,9 @@ input[type="date"]::-webkit-clear-button{
 .reminder-notification-row>div{display:grid;gap:3px}
 .reminder-notification-row .secondary-btn{margin:0;white-space:nowrap}
 .reminder-save-btn{margin-top:14px}
+.reminder-test-row{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-top:12px}
+.reminder-test-row .secondary-btn{min-width:190px}
+.reminder-test-row small{font-size:11px;color:var(--muted)}
 .reminder-note,.reminder-feedback{font-size:11px;line-height:1.8;margin:10px 2px 0;color:var(--muted)}
 .reminder-feedback{color:var(--green);font-weight:700}
 @media(max-width:430px){.reminder-settings-card{padding:14px}.reminder-days-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.reminder-notification-row{align-items:flex-start;flex-direction:column}.reminder-notification-row .secondary-btn{width:100%}}
