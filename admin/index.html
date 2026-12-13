@@ -22,9 +22,34 @@
     .edit-actions button{min-width:130px}
     .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}th,td{text-align:right;padding:13px 10px;border-bottom:1px solid #edf1f6}th{color:#71839a;font-weight:700}.status-badge{display:inline-block;border-radius:20px;padding:3px 10px;font-size:12px}.status-badge.active{background:#e8f7ef;color:#20744a}.status-badge.revoked{background:#fff0ef;color:#b83b35}.empty-cell{text-align:center;color:#8291a4;padding:28px}
     .footnote{font-size:12px;color:#8090a4;margin:14px 0 0}@media(max-width:620px){.shell{margin:22px auto}.panel{padding:18px}.gift-grid{grid-template-columns:1fr}.gift-grid .wide{grid-column:auto}.gift-grid button{width:100%}.topline{align-items:flex-start}.search-row{flex-direction:column}}
+
+    body{background:radial-gradient(circle at 90% 0%,#e3efff 0,transparent 34%),linear-gradient(180deg,#f5f8fc,#edf3fa)}
+    .shell{width:min(100% - 34px,1180px);margin:30px auto 56px}.brand{padding:5px 4px 17px;border-bottom:1px solid #dce6f1}
+    .brand-mark{background:linear-gradient(145deg,#1976d2,#123c70);box-shadow:0 8px 20px #1767c52b}
+    .brand strong{font-size:20px}.panel{border-radius:22px;padding:26px;border-color:#e1e9f3;box-shadow:0 14px 36px rgba(23,54,91,.055)}
+    .topline h1{font-size:25px}.admin-nav{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 18px}
+    .admin-nav a{padding:9px 14px;border-radius:12px;background:#e8f0fa;color:#28557f;text-decoration:none;font-size:13px;font-weight:800;border:1px solid #d9e5f2}
+    .admin-nav a:hover{background:#dceafd}.panel:target{outline:3px solid #2c7bd22a}
+    label{color:#29445f}input,select,textarea{transition:border-color .18s,box-shadow .18s}
+    input:hover,select:hover,textarea:hover{border-color:#b9cce1}button{transition:transform .16s,filter .16s,box-shadow .16s}
+    button:not(:disabled):hover{filter:brightness(1.04);box-shadow:0 5px 14px #174b7c1b}
+    button:not(:disabled):active{transform:translateY(1px)}.primary{box-shadow:0 7px 16px #1767c525}
+    .gift-grid{gap:15px}.table-wrap{border:1px solid #e7edf5;border-radius:15px;margin-top:10px}
+    table{min-width:900px}th{background:#f7f9fc;position:sticky;top:0;z-index:1}tbody tr:hover{background:#f8fbff}
+    .text-button{white-space:nowrap;border:1px solid transparent}.text-button.key-action{background:#eaf8f1;color:#176b46;border-color:#cdebdc;margin-inline-start:5px}
+    .status-badge{font-weight:800}.footnote{line-height:1.8}
+    .key-reveal{margin-top:16px;padding:18px;border:1px solid #c8d9ef;background:linear-gradient(135deg,#f4f8ff,#edf5ff);border-radius:18px}
+    .key-reveal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+    .key-reveal code{display:block;direction:ltr;unicode-bidi:plaintext;overflow-wrap:anywhere;background:#fff;border:1px solid #d8e5f3;border-radius:12px;padding:14px;font-size:15px}
+    .key-reveal-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+    .toast{position:fixed;z-index:1000;top:18px;left:50%;transform:translate(-50%,-18px);width:min(92vw,560px);padding:14px 18px;border-radius:15px;background:#173a5d;color:#fff;box-shadow:0 14px 35px #0d29453d;font-size:14px;font-weight:700;opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s;text-align:center}
+    .toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}.toast[data-state=error]{background:#9f302d}.toast[data-state=success]{background:#176b49}
+    .feedback{min-height:1.5em}
+    @media(max-width:620px){.shell{width:min(100% - 22px,1180px);margin:16px auto 35px}.panel{padding:17px;border-radius:18px}.brand{margin-bottom:15px}.topline h1{font-size:21px}.admin-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.admin-nav a{text-align:center;padding:10px 6px;font-size:12px}.key-reveal{padding:14px}.toast{top:10px}}
   </style>
 </head>
 <body>
+  <div id="adminToast" class="toast" role="status" aria-live="polite"></div>
   <main class="shell">
     <div class="brand"><div class="brand-mark">WH</div><div><strong>Work Hours</strong><small>منطقة إدارة المطور</small></div></div>
     <section id="adminLoginView" class="panel" style="max-width:440px;margin:50px auto">
@@ -38,15 +63,16 @@
     </section>
     <section id="adminDashboardView" hidden>
       <section class="panel">
-        <div class="topline"><div><h1>لوحة التحكم</h1><p class="muted">إصدار تراخيص هدايا وإدارة التراخيص التي أصدرتها.</p></div><button id="logoutButton" class="secondary" type="button">تسجيل الخروج</button></div>
+        <div class="topline"><div><h1>لوحة المطور المتقدمة</h1><p class="muted">إصدار تراخيص هدايا وإدارة التراخيص التي أصدرتها.</p></div><button id="logoutButton" class="secondary" type="button">تسجيل الخروج</button></div>
       </section>
-      <section class="panel">
+      <nav class="admin-nav" aria-label="التنقل داخل لوحة المطور"><a href="#creatorPanel">جهاز المطور</a><a href="#giftPanel">إصدار ترخيص</a><a href="#recordsPanel">سجل التراخيص</a></nav>
+      <section id="creatorPanel" class="panel">
         <h2>تفعيل جهاز المطور</h2>
-        <p class="muted">استخدم هذا الخيار على أجهزتك ومتصفحاتك أنت. يمنح الجهاز الحالي صلاحية المطور لمدة خمسة أيام، ثم يمكنك تجديدها من هذه اللوحة. لا ترسل بيانات دخول اللوحة لأي شخص.</p>
+        <p class="muted">استخدم هذا الخيار على أجهزتك ومتصفحاتك أنت. يمنح الجهاز الحالي صلاحية المطور مدى الحياة. لا ترسل بيانات دخول اللوحة لأي شخص.</p>
         <button id="activateCreatorDevice" type="button">تفعيل هذا الجهاز كجهاز المطور</button>
         <p id="creatorDeviceMessage" class="feedback" role="status" aria-live="polite"></p>
       </section>
-      <section class="panel">
+      <section id="giftPanel" class="panel">
         <h2>إصدار ترخيص</h2><p class="muted">سجّل بيانات العميل أو المستلم لتسهيل الرجوع إليه والبحث عنه لاحقاً. المفتاح سيظهر مرة واحدة فقط.</p>
         <form id="giftForm">
           <div class="gift-grid">
@@ -61,10 +87,16 @@
             <button class="wide" type="submit">إصدار الترخيص</button>
           </div>
           <p id="giftMessage" class="feedback" role="status" aria-live="polite"></p>
-          <div id="issuedKeyBox" class="issued" hidden><strong>مفتاح الترخيص — انسخه وأرسله لصاحبه</strong><div class="keyline"><code id="issuedKey"></code><button id="copyGiftKey" class="secondary" type="button">نسخ المفتاح</button></div><p class="footnote">لا يظهر المفتاح الكامل في سجل التراخيص، ولا يمكن استعادته من قاعدة البيانات. إذا فقدته، أصدر ترخيصاً جديداً وألغِ القديم.</p></div>
+          <div id="issuedKeyBox" class="issued" hidden><strong>مفتاح الترخيص — انسخه وأرسله لصاحبه</strong><div class="keyline"><code id="issuedKey"></code><button id="copyGiftKey" class="secondary" type="button">نسخ المفتاح</button></div><p class="footnote">يُحفظ المفتاح مشفّراً على الخادم، ويمكن استرجاعه لاحقاً من سجل التراخيص بعد تسجيل الدخول. لا يُخزّن كنص مكشوف.</p></div>
         </form>
       </section>
-      <section class="panel">
+      <section id="recordsPanel" class="panel">
+        <div id="revealedKeyBox" class="key-reveal" hidden>
+          <div class="key-reveal-head"><strong id="revealedKeyTitle">مفتاح الترخيص</strong><button id="closeRevealedKey" class="secondary" type="button">إخفاء المفتاح</button></div>
+          <code id="revealedKey"></code>
+          <div class="key-reveal-actions"><button id="copyRevealedKey" type="button">نسخ المفتاح</button></div>
+          <p class="footnote">تعامل مع المفتاح باعتباره بيانات حساسة. سيتم تسجيل عملية استرجاعه في سجل أمان لوحة المطور.</p>
+        </div>
         <div id="editCustomerBox" class="edit-panel" hidden>
           <h3 id="editCustomerTitle">تعديل بيانات العميل</h3>
           <form id="editCustomerForm">
