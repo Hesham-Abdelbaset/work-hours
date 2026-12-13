@@ -40,7 +40,7 @@ function showToast(message,type){
   close.addEventListener("click",()=>dismissToast(item));
   item.append(icon,copy,close);region.appendChild(item);
   requestAnimationFrame(()=>item.classList.add("is-visible"));
-  const duration=kind==="error"?6500:5000;
+  const duration=kind==="error"?6000:4800;
   item._toastTimer=setTimeout(()=>dismissToast(item),duration);
 }
 function dismissToast(item){
