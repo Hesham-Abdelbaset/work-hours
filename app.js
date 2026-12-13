@@ -211,7 +211,7 @@ function getReminderSettings(){
 }
 function getWeeklyReviewSettings(){
   const saved=settings.weeklyReview||(settings.reminder||{});
-  const candidate=validReminderTime(saved.time)?saved.time:"10:00";
+  const candidate=validWeeklyReminderTime(saved.time)?saved.time:"10:00";
   const days=getWeeklyRestDays();
   return {enabled:Boolean(saved.enabled)&&days.length>0,time:candidate,days};
 }
