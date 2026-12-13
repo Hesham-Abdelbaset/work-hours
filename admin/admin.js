@@ -202,7 +202,7 @@
       sessionStorage.removeItem(pendingKey);
       message(giftMessage, data.reusedRequest ? "تم استرجاع المفتاح للعملية السابقة دون إصدار ترخيص مكرر." : "تم إصدار الترخيص وحفظ نسخة مشفرة منه. يمكنك استرجاعه لاحقاً من السجل.");
       if (!data.reusedRequest) giftForm.reset();
-      await loadLicenses();
+      loadLicenses().catch(error => notify("تم الإصدار، لكن تعذر تحديث السجل: " + error.message, "error"));
     } catch (error) {
       message(giftMessage, error.message + " إذا كان الاتصال قد انقطع أثناء الإصدار، أعد المحاولة دون تغيير بيانات العميل لضمان عدم إنشاء ترخيص مكرر.", true);
     } finally { button.disabled = false; }
