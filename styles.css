@@ -2336,7 +2336,7 @@ input[type="date"]::-webkit-clear-button{
   color:#ffffff!important;
 }
 :root[data-app-theme="premium"] .monthly-rate-panel .month-days-field > .input-with-unit.month-days-value{
-  background:#29485f!important;
+  background:#0f2638!important;
   background-image:none!important;
   border:1px solid #58758c!important;
   box-shadow:inset 0 1px 3px rgba(0,0,0,.16)!important;
