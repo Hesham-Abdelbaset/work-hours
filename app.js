@@ -485,7 +485,8 @@ populateSalaryMonths(monthKey(todayISO()));
 // Restore the requested page only after all report filters have valid values.
 let savedTab="home";
 try{const candidate=localStorage.getItem(ACTIVE_TAB_KEY);if(VALID_TABS.has(candidate))savedTab=candidate;}catch{}
-showTab(new URLSearchParams(location.search).has("weekly-review")?"history":savedTab);
+const launchParams = new URLSearchParams(location.search);
+showTab(launchParams.has("weekly-review") ? "history" : launchParams.get("from-intro") === "1" ? "home" : savedTab);
 
 function populateCarryOvertimeOptions(maxMinutes){
   const select=$("carryOvertimeHours");
