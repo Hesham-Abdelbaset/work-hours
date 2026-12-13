@@ -24,3 +24,7 @@ migrations_dir = "migrations"
 
 [triggers]
 crons = ["* * * * *"]
+
+[[r2_buckets]]
+binding = "BACKUPS"
+bucket_name = "work-hours-backups-preview"
