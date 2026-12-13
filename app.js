@@ -199,8 +199,9 @@ function getCycleCarryIn(targetKey){
 const REMINDER_TOKEN_KEY = "work-hours-reminder-device-token-v1";
 const WEEKDAY_NAMES = ["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 function validReminderTime(value){
-  return typeof value==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(value)&&value>="09:00";
+  return typeof value==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 }
+function validWeeklyReminderTime(value){return validReminderTime(value)&&value>="09:00";}
 function getReminderSettings(){
   const saved=settings.reminder||{};
   const isLegacyWeekly=!settings.weeklyReview;
@@ -332,12 +333,12 @@ async function saveReminderSchedules(which){
   let weekly={enabled:currentWeekly.enabled,time:currentWeekly.time};
   if(which==="normal"){
     normal={enabled:$("reminderEnabled").checked,time:$("reminderTime").value||"10:00",days:[...document.querySelectorAll("[data-reminder-day]:checked")].map(input=>Number(input.dataset.reminderDay))};
-    if(normal.enabled&&(!validReminderTime(normal.time)||!normal.days.length)){
-      showToast(!normal.days.length?"اختر يومًا واحدًا على الأقل للتنبيه العادي.":"اختر وقتًا من 09:00 صباحًا أو بعده.","error");return;
+    if(normal.enabled&&!normal.days.length){
+      showToast("اختر يومًا واحدًا على الأقل للتنبيه العادي.","error");return;
     }
   }else{
     weekly={enabled:$("weeklyReviewEnabled").checked,time:$("weeklyReviewTime").value||"10:00"};
-    if(weekly.enabled&&(!validReminderTime(weekly.time)||!getWeeklyRestDays().length)){
+    if(weekly.enabled&&(!validWeeklyReminderTime(weekly.time)||!getWeeklyRestDays().length)){
       showToast(!getWeeklyRestDays().length?"حدد أيام الإجازة الأسبوعية أولًا من إعدادات الحساب.":"اختر وقتًا من 09:00 صباحًا أو بعده.","error");return;
     }
   }
