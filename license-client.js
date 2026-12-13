@@ -2,7 +2,6 @@
 (() => {
   const DEVICE_KEY = "work-hours-license-device-v1";
   const CACHE_KEY = "work-hours-license-entitlement-v1";
-  const CREATOR_KEY = "work-hours-creator-access-key-v1";
   const API = "./api/license";
   const OFFLINE_WINDOW_MS = 5 * 24 * 60 * 60 * 1000;
   // Public Ed25519 SPKI key; the matching private key stays in Cloudflare Secrets.
@@ -50,8 +49,8 @@
   async function useEnvelope(envelope) {
     if (!await verify(envelope)) return false;
     const p = envelope.payload;
-    if ((p.kind !== "creator" && p.deviceHash !== await hashDeviceId(deviceId())) || p.expiresAt <= Date.now() || !Number.isFinite(p.issuedAt) || p.issuedAt + OFFLINE_WINDOW_MS <= Date.now()) return false;
-    state = p.kind === "creator" ? "creator" : p.kind === "lifetime" ? "licensed" : "trial";
+    if ((p.kind !== "lifetime" && p.kind !== "trial") || p.deviceHash !== await hashDeviceId(deviceId()) || p.expiresAt <= Date.now() || !Number.isFinite(p.issuedAt) || p.issuedAt + OFFLINE_WINDOW_MS <= Date.now()) return false;
+    state = p.kind === "lifetime" ? "licensed" : "trial";
     detail = p;
     saveEnvelope(envelope);
     render();
@@ -150,7 +149,6 @@
       pending: "جارٍ التحقق من الترخيص…",
       trial: "التجربة المجانية نشطة",
       licensed: "الترخيص مدى الحياة نشط",
-      creator: "ترخيص صانع التطبيق نشط على جميع أجهزتك",
       expired: "انتهت التجربة المجانية.",
       verification_required: "انتهت مهلة العمل دون اتصال. اتصل بالإنترنت للمتابعة.",
       error: "تعذر التحقق من الترخيص. تحقق من اتصال الإنترنت."
@@ -162,7 +160,6 @@
       const topLabels = {
         pending: "جارٍ التحقق",
         trial: "نسخة مجانية نشطة",
-        creator: "صانع التطبيق",
         licensed: "مدى الحياة",
         expired: "انتهت التجربة",
         verification_required: "يلزم التحقق",
@@ -173,9 +170,9 @@
       if (label) label.textContent = topLabels[state] || topLabels.error;
     }
     const purchaseButton = document.getElementById("licensePurchaseButton");
-    if (purchaseButton) purchaseButton.hidden = state === "licensed" || state === "creator";
+    if (purchaseButton) purchaseButton.hidden = state === "licensed";
     document.querySelectorAll("[data-license-action]").forEach(node => {
-      node.disabled = state !== "trial" && state !== "licensed" && state !== "creator";
+      node.disabled = state !== "trial" && state !== "licensed";
     });
   }
   async function request(path, body) {
@@ -194,6 +191,8 @@
       let cached = null;
       cachedEntitlementExpired = false;
       try {
+        // Remove the old developer access key from this browser; credentials must never be stored client-side.
+        localStorage.removeItem("work-hours-creator-access-key-v1");
         // Keep storage access inside the guarded block: if the browser blocks
         // localStorage, the page must still leave its startup-checking state.
         cached = localStorage.getItem(CACHE_KEY);
@@ -214,19 +213,7 @@
             }
           } catch (_) {}
         }
-
-        const savedCreatorKey = localStorage.getItem(CREATOR_KEY);
-      if (savedCreatorKey) {
-        try {
-          const creatorData = await request("creator", {creatorKey: savedCreatorKey});
-          if (creatorData.entitlement && await useEnvelope(creatorData.entitlement)) return;
-        } catch (error) {
-          if (error.message && /غير صحيح/.test(error.message)) localStorage.removeItem(CREATOR_KEY);
-          else if (state === "creator") return;
-        }
-      }
-
-      const controller = new AbortController();
+const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 12000);
         let response;
         try {
@@ -262,7 +249,7 @@
         if (cachedEntitlementExpired) {
           state = "verification_required";
           render();
-        } else if (state !== "trial" && state !== "licensed" && state !== "creator" && state !== "expired") {
+        } else if (state !== "trial" && state !== "licensed" && state !== "expired") {
           state = "error";
           render();
         }
@@ -289,7 +276,7 @@
     return data;
   }
   window.WorkHoursLicense = {
-    canWrite: () => state === "trial" || state === "licensed" || state === "creator",
+    canWrite: () => state === "trial" || state === "licensed",
     getState: () => state,
     activate,
     refresh: initialize
@@ -338,23 +325,6 @@
         }
       });
     }
-    const creatorForm = document.getElementById("creatorForm");
-    if (creatorForm) creatorForm.addEventListener("submit", async event => {
-      event.preventDefault();
-      const input = document.getElementById("creatorAccessKey");
-      const msg = document.getElementById("creatorAccessMessage");
-      const key = input?.value.trim() || "";
-      if (!key) { if (msg) msg.textContent = "أدخل رمز صانع التطبيق."; return; }
-      if (msg) msg.textContent = "جارٍ التحقق من صلاحية صانع التطبيق…";
-      try {
-        const data = await request("creator", {creatorKey: key});
-        if (!data.entitlement || !await useEnvelope(data.entitlement)) throw new Error("تعذر التحقق من ترخيص صانع التطبيق.");
-        localStorage.setItem(CREATOR_KEY, key);
-        if (input) input.value = "";
-        if (msg) msg.textContent = "تم تفعيل صلاحية صانع التطبيق على هذا المتصفح. استخدم الرمز نفسه على أجهزتك الأخرى.";
-      } catch (error) { if (msg) msg.textContent = error.message || "تعذر تفعيل صلاحية صانع التطبيق."; }
-    });
-
     const form = document.getElementById("licenseForm");
     if (form) form.addEventListener("submit", async event => {
       event.preventDefault();
