@@ -38,7 +38,7 @@
     if (!items.length) {
       const row = document.createElement("tr");
       const cell = document.createElement("td");
-      cell.colSpan = 5;
+      cell.colSpan = 8;
       cell.className = "empty-cell";
       cell.textContent = "لم تصدر أي تراخيص هدايا بعد.";
       row.append(cell); tableBody.append(row); return;
@@ -46,6 +46,9 @@
     for (const item of items) {
       const row = document.createElement("tr");
       const recipient = document.createElement("td"); recipient.textContent = item.recipient || "بدون اسم";
+      const phone = document.createElement("td"); phone.textContent = item.phone || "—";
+      const type = document.createElement("td"); type.textContent = item.issueType === "whatsapp_sale" ? "بيع واتساب" : item.issueType === "direct_sale" ? "بيع مباشر" : "هدية";
+      const amount = document.createElement("td"); amount.textContent = item.amount == null ? "—" : Number(item.amount).toLocaleString("en-US") + " " + (item.currency || "AED");
       const created = document.createElement("td"); created.textContent = date(item.createdAt);
       const devices = document.createElement("td"); devices.textContent = item.activatedDevices + " / " + item.maxDevices;
       const status = document.createElement("td");
@@ -61,12 +64,13 @@
         });
         actions.append(button);
       } else actions.textContent = "—";
-      row.append(recipient, created, devices, status, actions);
+      row.append(recipient, phone, type, amount, created, devices, status, actions);
       tableBody.append(row);
     }
   }
   async function loadLicenses() {
-    const data = await api("licenses");
+    const query = $("#licenseSearch").value.trim();
+    const data = await api("licenses" + (query ? "?q=" + encodeURIComponent(query) : ""));
     renderLicenses(data.licenses || []);
   }
   async function checkSession() {
@@ -96,7 +100,7 @@
     button.disabled = true; message(giftMessage, "جارٍ إصدار الترخيص...");
     issuedBox.hidden = true;
     try {
-      const data = await api("issue", {method:"POST", body:{recipient:$("#giftRecipient").value}});
+      const data = await api("issue", {method:"POST", body:{recipient:$("#giftRecipient").value,phone:$("#giftPhone").value,email:$("#giftEmail").value,issueType:$("#giftType").value,amount:$("#giftAmount").value,currency:$("#giftCurrency").value,orderReference:$("#giftOrder").value,customerNotes:$("#giftNotes").value}});
       issuedKey.textContent = data.licenseKey;
       issuedBox.hidden = false;
       message(giftMessage, "تم إصدار ترخيص الهدية. انسخ المفتاح وأرسله إلى صاحبه؛ لن يظهر مرة أخرى.");
@@ -130,6 +134,9 @@
     try { await api("logout", {method:"POST", body:{}}); } catch {}
     showDashboard(false);
   });
+  let searchTimer;
+  $("#licenseSearch").addEventListener("input", () => { clearTimeout(searchTimer); searchTimer=setTimeout(() => loadLicenses().catch(error => message(giftMessage,error.message,true)), 250); });
+  $("#clearSearch").addEventListener("click", () => { $("#licenseSearch").value=""; loadLicenses().catch(error => alert(error.message)); });
   $("#refreshLicenses").addEventListener("click", async () => {
     try { await loadLicenses(); } catch (error) { alert(error.message); }
   });
