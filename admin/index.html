@@ -13,10 +13,10 @@
     label{display:block;font-weight:700;font-size:13px;margin:14px 0 7px}input{width:100%;min-height:48px;border:1px solid #d5e0ec;border-radius:12px;padding:10px 13px;font:inherit;outline:none}input:focus{border-color:#2674d1;box-shadow:0 0 0 3px #2674d11a}
     button{border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:800;cursor:pointer;background:#1767c5;color:#fff}button:disabled{opacity:.6;cursor:wait}.primary{width:100%;margin-top:16px}.secondary{background:#eaf2fc;color:#1b5ca7}.danger{background:#fff0ef;color:#b83b35}.text-button{padding:6px 10px;font-size:12px;background:#fff0ef;color:#b83b35}
     [hidden]{display:none!important}.feedback{font-size:13px;margin:10px 0 0;color:#21734d}.feedback[data-state=error]{color:#b83b35}
-    .topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.topline h1{font-size:22px}.gift-grid{display:grid;grid-template-columns:1fr auto;align-items:end;gap:12px}.gift-grid label{margin:0}.gift-grid button{min-height:48px}
+    .topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.topline h1{font-size:22px}.gift-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.gift-grid label{margin:0}.gift-grid .wide{grid-column:1/-1}.gift-grid button{min-height:48px;align-self:end}.gift-grid input,.gift-grid select,.gift-grid textarea{width:100%;min-height:48px;border:1px solid #d5e0ec;border-radius:12px;padding:10px 13px;font:inherit;background:#fff;color:inherit}.gift-grid textarea{min-height:82px;resize:vertical}.search-row{display:flex;gap:10px;margin:14px 0}.search-row input{flex:1;min-width:0}
     .issued{margin-top:16px;padding:16px;border:1px solid #b9dfcc;background:#f1fbf5;border-radius:14px}.issued strong{display:block;margin-bottom:8px}.keyline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.keyline code{direction:ltr;unicode-bidi:plaintext;overflow-wrap:anywhere;background:#fff;padding:10px;border-radius:9px;border:1px solid #d7eadf;flex:1;font-size:14px}
     .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}th,td{text-align:right;padding:13px 10px;border-bottom:1px solid #edf1f6}th{color:#71839a;font-weight:700}.status-badge{display:inline-block;border-radius:20px;padding:3px 10px;font-size:12px}.status-badge.active{background:#e8f7ef;color:#20744a}.status-badge.revoked{background:#fff0ef;color:#b83b35}.empty-cell{text-align:center;color:#8291a4;padding:28px}
-    .footnote{font-size:12px;color:#8090a4;margin:14px 0 0}@media(max-width:620px){.shell{margin:22px auto}.panel{padding:18px}.gift-grid{grid-template-columns:1fr}.gift-grid button{width:100%}.topline{align-items:flex-start}}
+    .footnote{font-size:12px;color:#8090a4;margin:14px 0 0}@media(max-width:620px){.shell{margin:22px auto}.panel{padding:18px}.gift-grid{grid-template-columns:1fr}.gift-grid .wide{grid-column:auto}.gift-grid button{width:100%}.topline{align-items:flex-start}.search-row{flex-direction:column}}
   </style>
 </head>
 <body>
@@ -42,16 +42,27 @@
         <p id="creatorDeviceMessage" class="feedback" role="status" aria-live="polite"></p>
       </section>
       <section class="panel">
-        <h2>إصدار ترخيص هدية</h2><p class="muted">سيصدر مفتاح مدى الحياة لجهاز واحد. المفتاح سيظهر مرة واحدة فقط، لذا انسخه واحتفظ به قبل مغادرة الصفحة.</p>
+        <h2>إصدار ترخيص</h2><p class="muted">سجّل بيانات العميل أو المستلم لتسهيل الرجوع إليه والبحث عنه لاحقاً. المفتاح سيظهر مرة واحدة فقط.</p>
         <form id="giftForm">
-          <div class="gift-grid"><div><label for="giftRecipient">اسم الصديق أو وصف المستلم</label><input id="giftRecipient" maxlength="80" placeholder="مثال: أحمد - صديق" required></div><button type="submit">إصدار ترخيص مجاني</button></div>
+          <div class="gift-grid">
+            <div><label for="giftRecipient">اسم العميل / المستلم *</label><input id="giftRecipient" maxlength="80" placeholder="الاسم الكامل" required></div>
+            <div><label for="giftPhone">رقم واتساب</label><input id="giftPhone" type="tel" inputmode="tel" maxlength="30" placeholder="+9715xxxxxxxx"></div>
+            <div><label for="giftEmail">البريد الإلكتروني</label><input id="giftEmail" type="email" maxlength="120" placeholder="name@example.com"></div>
+            <div><label for="giftType">نوع الإصدار</label><select id="giftType"><option value="gift">هدية مجانية</option><option value="whatsapp_sale">بيع عبر واتساب</option><option value="direct_sale">بيع مباشر</option></select></div>
+            <div><label for="giftAmount">المبلغ المدفوع</label><input id="giftAmount" type="number" min="0" max="999999" step="0.01" placeholder="مثال: 25"></div>
+            <div><label for="giftCurrency">العملة</label><select id="giftCurrency"><option value="AED">AED - درهم</option><option value="USD">USD - دولار</option><option value="EGP">EGP - جنيه</option><option value="SAR">SAR - ريال</option><option value="EUR">EUR - يورو</option></select></div>
+            <div><label for="giftOrder">رقم الطلب / مرجع التحويل</label><input id="giftOrder" maxlength="80" placeholder="اختياري"></div>
+            <div class="wide"><label for="giftNotes">ملاحظات عن العميل أو البيع</label><textarea id="giftNotes" maxlength="500" placeholder="مثال: تم الدفع عبر واتساب بتاريخ ..."></textarea></div>
+            <button class="wide" type="submit">إصدار الترخيص</button>
+          </div>
           <p id="giftMessage" class="feedback" role="status" aria-live="polite"></p>
           <div id="issuedKeyBox" class="issued" hidden><strong>مفتاح الترخيص — انسخه وأرسله لصاحبه</strong><div class="keyline"><code id="issuedKey"></code><button id="copyGiftKey" class="secondary" type="button">نسخ المفتاح</button></div><p class="footnote">لا يظهر المفتاح الكامل في سجل التراخيص، ولا يمكن استعادته من قاعدة البيانات. إذا فقدته، أصدر ترخيصاً جديداً وألغِ القديم.</p></div>
         </form>
       </section>
       <section class="panel">
-        <div class="topline"><h2>تراخيص الهدايا الصادرة</h2><button id="refreshLicenses" class="secondary" type="button">تحديث القائمة</button></div>
-        <div class="table-wrap"><table><thead><tr><th>المستلم</th><th>تاريخ الإصدار</th><th>الأجهزة</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody id="licensesTableBody"><tr><td class="empty-cell" colspan="5">جارٍ تحميل البيانات...</td></tr></tbody></table></div>
+        <div class="topline"><h2>سجل التراخيص الصادرة</h2><button id="refreshLicenses" class="secondary" type="button">تحديث القائمة</button></div>
+        <div class="search-row"><input id="licenseSearch" type="search" placeholder="ابحث بالاسم أو رقم واتساب أو البريد أو رقم الطلب..."><button id="clearSearch" class="secondary" type="button">مسح</button></div>
+        <div class="table-wrap"><table><thead><tr><th>العميل</th><th>واتساب</th><th>نوع الإصدار</th><th>المبلغ</th><th>تاريخ الإصدار</th><th>الأجهزة</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody id="licensesTableBody"><tr><td class="empty-cell" colspan="8">جارٍ تحميل البيانات...</td></tr></tbody></table></div>
         <p class="footnote">يمكنك إلغاء أي ترخيص هدية. سيُرفض التحقق التالي على جهاز صاحبه بعد الاتصال بالخادم.</p>
       </section>
     </section>
