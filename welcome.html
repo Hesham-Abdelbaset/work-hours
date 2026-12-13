@@ -585,7 +585,7 @@ body{
 
       next.addEventListener("click", () => showSlide(current + 1));
       previous.addEventListener("click", () => showSlide(current - 1));
-      skip.addEventListener("click", () => showSlide(creatorIndex));
+      skip.addEventListener("click", () => { window.location.href = startButton.href; });
       dots.forEach(dot => dot.addEventListener("click", () => showSlide(Number(dot.dataset.go))));
       document.addEventListener("keydown", event => {
         if (event.key === "ArrowRight") showSlide(current + 1);
