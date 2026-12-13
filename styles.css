@@ -2034,3 +2034,196 @@ input[type="date"]::-webkit-clear-button{
   #settings .reminder-push-card .reminder-notification-row{align-items:stretch;flex-direction:column}
   #settings .reminder-push-card .reminder-notification-row .secondary-btn{width:100%}
 }
+
+
+/* Refined inner layout for phone notifications and normal reminders. */
+#settings .reminder-push-card .reminder-push-content{
+  display:grid;
+  gap:14px;
+  padding:4px 18px 18px;
+}
+#settings .reminder-push-card .reminder-notification-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:14px;
+  padding:14px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--surface-soft,rgba(120,145,180,.055));
+}
+#settings .reminder-push-card .reminder-notification-row>div{
+  display:grid;
+  gap:5px;
+  min-width:0;
+}
+#settings .reminder-push-card .reminder-notification-row strong,
+#settings .reminder-settings-card .reminder-enable-row strong{
+  display:block;
+  font-size:13px;
+  font-weight:800;
+  line-height:1.5;
+}
+#settings .reminder-push-card .reminder-notification-row small,
+#settings .reminder-settings-card .reminder-enable-row small{
+  display:block;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.7;
+}
+#settings .reminder-push-card .reminder-notification-row .secondary-btn{
+  min-width:154px;
+  min-height:42px;
+  margin:0;
+  white-space:normal;
+}
+#settings .reminder-push-card .reminder-test-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:7px;
+  margin:0;
+  padding:13px 14px;
+  border:1px solid var(--line);
+  border-radius:14px;
+}
+#settings .reminder-push-card .reminder-test-row .secondary-btn{
+  width:100%;
+  min-height:42px;
+  margin:0;
+}
+#settings .reminder-push-card .reminder-test-row small{
+  font-size:11px;
+  line-height:1.7;
+  color:var(--muted);
+  text-align:center;
+}
+#settings .reminder-push-card .reminder-note{
+  margin:0;
+  padding:10px 12px;
+  border-radius:10px;
+  font-size:11px;
+  line-height:1.8;
+}
+#settings .reminder-push-card .reminder-feedback:empty{display:none}
+#settings .reminder-push-card .reminder-feedback:not(:empty){
+  margin:0;
+  padding:9px 12px;
+  border-radius:10px;
+  background:rgba(35,160,112,.09);
+}
+
+/* Normal reminder controls: clear hierarchy, even spacing and full-width save. */
+#settings .reminder-settings-card .reminder-settings-content{
+  display:grid;
+  gap:15px;
+  padding:4px 18px 18px;
+}
+#settings .reminder-settings-card .reminder-enable-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  min-height:68px;
+  margin:0;
+  padding:13px 14px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--surface-soft,rgba(120,145,180,.055));
+}
+#settings .reminder-settings-card .reminder-enable-row>span{
+  display:grid;
+  gap:4px;
+  min-width:0;
+}
+#settings .reminder-settings-card .reminder-switch{
+  width:23px;
+  height:23px;
+  margin:0;
+  flex:0 0 23px;
+  cursor:pointer;
+}
+#settings .reminder-settings-card .reminder-options{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:14px;
+  margin:0;
+}
+#settings .reminder-settings-card .reminder-days{
+  min-width:0;
+  margin:0;
+  padding:13px;
+  border:1px solid var(--line);
+  border-radius:14px;
+}
+#settings .reminder-settings-card .reminder-days legend{
+  padding:0 5px;
+  margin:0 0 8px;
+  font-size:12px;
+  font-weight:800;
+}
+#settings .reminder-settings-card .reminder-days-grid{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+}
+#settings .reminder-settings-card .reminder-days-grid span{
+  min-height:42px;
+  border-radius:11px;
+  font-size:12px;
+}
+#settings .reminder-settings-card .reminder-time-field{
+  display:grid;
+  gap:8px;
+  width:100%;
+  max-width:none;
+  padding:13px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  font-size:12px;
+  font-weight:800;
+}
+#settings .reminder-settings-card .reminder-time-field input{
+  width:100%;
+  min-height:43px;
+  margin:0;
+  border-radius:10px;
+}
+#settings .reminder-settings-card .reminder-save-btn{
+  width:100%;
+  min-height:46px;
+  margin:0;
+  border-radius:12px;
+}
+:root[data-app-theme="premium"] #settings .reminder-push-card .reminder-test-row,
+:root[data-app-theme="premium"] #settings .reminder-settings-card .reminder-days,
+:root[data-app-theme="premium"] #settings .reminder-settings-card .reminder-time-field{
+  border-color:#3b5c75!important;
+  background:#1a354a!important;
+}
+:root[data-app-theme="premium"] #settings .reminder-push-card .reminder-test-row small,
+:root[data-app-theme="premium"] #settings .reminder-settings-card .reminder-time-field{
+  color:#d4e3ef!important;
+}
+@media(max-width:520px){
+  #settings .reminder-push-card>.reminder-push-content,
+  #settings .reminder-settings-card .reminder-settings-content{
+    padding:3px 13px 14px;
+    gap:12px;
+  }
+  #settings .reminder-push-card .reminder-notification-row{
+    grid-template-columns:minmax(0,1fr);
+    gap:11px;
+    padding:12px;
+  }
+  #settings .reminder-push-card .reminder-notification-row .secondary-btn{
+    width:100%;
+    min-width:0;
+  }
+  #settings .reminder-settings-card .reminder-enable-row{
+    min-height:0;
+    padding:12px;
+  }
+  #settings .reminder-settings-card .reminder-days-grid{
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:7px;
+  }
+}
