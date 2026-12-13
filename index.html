@@ -192,6 +192,26 @@
 #licensePanel .license-top-status[data-state="pending"]{color:#64748b;background:#f3f6fa;border-color:#e1e7ef}
 @media(max-width:430px){#licensePanel .license-top-status{gap:4px;padding:6px 8px;font-size:10px}#licensePanel .license-top-status svg{width:14px;height:14px;flex-basis:14px}.license-toggle-title{gap:6px}}
 #licensePurchaseButton{width:100%;min-height:48px;margin:0 0 8px}#licensePurchaseButton[hidden]{display:none!important}#licensePurchaseMessage{margin:0 0 12px;color:#53647d;font-size:12px;line-height:1.8}
+#licensePanel .trial-days-card{margin:14px 0 16px;padding:15px 16px;border:1px solid #d9e7fb;border-radius:17px;background:linear-gradient(135deg,#f2f7ff 0%,#fff 72%);box-shadow:0 6px 18px rgba(36,91,163,.07)}
+#licensePanel .trial-days-card[hidden],#licensePanel .license-key-field[hidden]{display:none!important}
+#licensePanel .trial-days-head{display:flex;align-items:center;gap:11px}
+#licensePanel .trial-days-icon{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border-radius:13px;background:#e1edff;color:#2165c5;font-size:23px}
+#licensePanel .trial-days-copy{display:grid;gap:3px;min-width:0;flex:1}
+#licensePanel .trial-days-copy strong{color:#24446f;font-size:13px;font-weight:900}
+#licensePanel .trial-days-copy small{color:#7586a0;font-size:11px}
+#licensePanel .trial-days-count{display:grid;justify-items:center;min-width:54px;padding:5px 9px;border-radius:12px;background:#e8f1ff;color:#1d5db5}
+#licensePanel .trial-days-count strong{font-size:23px;line-height:1.1;font-weight:900;font-variant-numeric:tabular-nums}
+#licensePanel .trial-days-count small{font-size:10px;font-weight:800}
+#licensePanel .trial-progress-track{height:9px;margin:14px 0 8px;overflow:hidden;border-radius:20px;background:#e4ebf5;direction:rtl}
+#licensePanel .trial-progress-track span{display:block;width:100%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#22b879,#2583e8);transition:width .5s ease,background .3s ease}
+#licensePanel .trial-days-foot{display:flex;justify-content:space-between;gap:10px;color:#8391a6;font-size:10px;font-weight:700}
+#licensePanel .trial-days-card[data-level="warning"]{border-color:#f4dfb4;background:linear-gradient(135deg,#fff9eb,#fff)}
+#licensePanel .trial-days-card[data-level="warning"] .trial-days-icon,#licensePanel .trial-days-card[data-level="warning"] .trial-days-count{background:#fff0cf;color:#a76808}
+#licensePanel .trial-days-card[data-level="warning"] .trial-progress-track span{background:linear-gradient(90deg,#f3b33c,#e58a27)}
+#licensePanel .trial-days-card[data-level="critical"]{border-color:#f2caca;background:linear-gradient(135deg,#fff1f1,#fff)}
+#licensePanel .trial-days-card[data-level="critical"] .trial-days-icon,#licensePanel .trial-days-card[data-level="critical"] .trial-days-count{background:#ffe2e2;color:#b42318}
+#licensePanel .trial-days-card[data-level="critical"] .trial-progress-track span{background:linear-gradient(90deg,#ef7777,#c93636)}
+@media(max-width:430px){#licensePanel .trial-days-card{padding:13px}#licensePanel .trial-days-icon{width:38px;height:38px;flex-basis:38px}}
 </style>
 <style>
     /* Internal settings page: match the first-run settings visual design. */
@@ -407,12 +427,17 @@
       </button>
       <div id="licenseDetails" hidden>
       <p id="licenseStatus" role="status" aria-live="polite">جارٍ التحقق من الترخيص…</p>
+       <section id="trialDaysCard" class="trial-days-card" hidden aria-label="الأيام المتبقية من التجربة المجانية">
+         <div class="trial-days-head"><span class="trial-days-icon" aria-hidden="true">⌛</span><span class="trial-days-copy"><strong>رصيد التجربة المجانية</strong><small id="trialDaysCaption">متبقي من الفترة المجانية</small></span><span class="trial-days-count"><strong id="trialDaysRemaining">7</strong><small>أيام</small></span></div>
+         <div class="trial-progress-track" role="progressbar" aria-label="الوقت المتبقي من التجربة المجانية" aria-valuemin="0" aria-valuemax="7" aria-valuenow="7" id="trialProgressTrack"><span id="trialProgressFill"></span></div>
+         <div class="trial-days-foot"><span id="trialDaysElapsed">التجربة مستمرة</span><span id="trialDaysPercent">100%</span></div>
+       </section>
       <button type="button" id="licensePurchaseButton" class="primary-btn license-purchase-btn">شراء الترخيص مدى الحياة — عرض السعر عند الدفع</button>
       <p id="licensePurchaseMessage" role="status" aria-live="polite"></p>
       <form id="licenseForm">
-        <label for="licenseKey" class="license-field-label license-key-label">مفتاح الترخيص</label>
-        <div class="license-code-row">
-          <input id="licenseKey" type="text" autocomplete="off" placeholder="أدخل مفتاح الترخيص">
+        <div id="licenseKeyField" class="license-key-field">
+          <label for="licenseKey" class="license-field-label license-key-label">مفتاح الترخيص</label>
+          <div class="license-code-row"><input id="licenseKey" type="text" autocomplete="off" placeholder="أدخل مفتاح الترخيص"></div>
         </div>
         <label for="recoveryCode" class="license-field-label recovery-key-label">رمز الاسترداد (عند نقل الترخيص إلى جهاز آخر)</label>
         <div class="license-code-row">
