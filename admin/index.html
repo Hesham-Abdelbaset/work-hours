@@ -46,6 +46,54 @@
     .toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}.toast[data-state=error]{background:#9f302d}.toast[data-state=success]{background:#176b49}
     .feedback{min-height:1.5em}
     @media(max-width:620px){.shell{width:min(100% - 22px,1180px);margin:16px auto 35px}.panel{padding:17px;border-radius:18px}.brand{margin-bottom:15px}.topline h1{font-size:21px}.admin-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.admin-nav a{text-align:center;padding:10px 6px;font-size:12px}.key-reveal{padding:14px}.toast{top:10px}}
+
+    /* Organized developer workspace */
+    .admin-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:8px;background:#e9f0f8;border:1px solid #dce6f1;border-radius:17px;position:sticky;top:10px;z-index:20}
+    .admin-nav button{min-height:48px;padding:10px 12px;background:transparent;color:#49627e;border:1px solid transparent;border-radius:12px;font-size:13px}
+    .admin-nav button[aria-current="page"]{background:#fff;color:#155da8;border-color:#d8e6f6;box-shadow:0 5px 16px #163f6814}
+    .admin-page{animation:pageIn .2s ease both}.admin-page[hidden]{display:none!important}
+    @keyframes pageIn{from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:none}}
+    .page-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+    .page-heading h2{margin:0 0 5px}.page-heading .muted{margin:0}
+    .overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .metric-card{padding:19px;border:1px solid #e2eaf4;border-radius:17px;background:linear-gradient(145deg,#fff,#f8fbff);min-width:0}
+    .metric-card span{display:block;color:#74869b;font-size:13px;font-weight:700}.metric-card strong{display:block;color:#173d65;font-size:30px;line-height:1.3;margin-top:7px;font-variant-numeric:tabular-nums}
+    .metric-card small{color:#8b9aae;font-size:12px}
+    .section-intro{padding:15px 17px;background:#f5f8fc;border:1px solid #e6edf5;border-radius:14px;color:#5c7188;font-size:13px;margin:0 0 18px}
+    .table-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+    .table-toolbar .search-row{flex:1;min-width:min(100%,320px);margin:0}
+    .table-wrap{overflow:auto;border:1px solid #e3eaf2;border-radius:17px;background:#fff}
+    table{width:100%;min-width:980px;border-collapse:separate;border-spacing:0;font-size:13px}
+    thead th{padding:15px 13px;background:#f5f8fc;color:#637991;font-size:12px;letter-spacing:.1px;border-bottom:1px solid #e5ecf4}
+    tbody td{padding:14px 13px;border-bottom:1px solid #edf1f6;vertical-align:middle}
+    tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#f8fbff}
+    tbody td:first-child{font-weight:800;color:#234563}
+    .record-actions{display:flex;gap:6px;flex-wrap:wrap;max-width:230px}
+    .record-actions button{font-size:11px;padding:7px 9px;border-radius:9px}
+    .record-actions .text-button{margin:0!important}
+    .status-badge{padding:5px 11px;min-width:58px;text-align:center}
+    .status-badge.revoked{background:#fff0ef;color:#b83b35}
+    .status-badge.active{background:#e8f7ef;color:#20744a}
+    .admin-nav button:focus-visible,.record-actions button:focus-visible{outline:3px solid #2c7bd255;outline-offset:2px}
+    @media(max-width:700px){
+      .admin-nav{grid-template-columns:repeat(2,minmax(0,1fr));position:static}
+      .overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+      .metric-card{padding:14px}.metric-card strong{font-size:25px}
+      .table-wrap{overflow:visible;border:0;background:transparent}
+      table{min-width:0;display:block}thead{display:none}tbody{display:grid;gap:11px}
+      tbody tr{display:block;background:#fff;border:1px solid #e2eaf3;border-radius:15px;padding:7px 13px;box-shadow:0 5px 16px #193d6010}
+      tbody td{display:grid;grid-template-columns:minmax(94px,35%) minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px dashed #e9eef4;white-space:normal;overflow-wrap:anywhere;text-align:start}
+      tbody td::before{content:attr(data-label);font-size:11px;color:#8292a5;font-weight:700}
+      tbody td:last-child{border:0;display:block;padding-top:12px}
+      tbody td:last-child::before{display:block;margin-bottom:8px}
+      .record-actions{max-width:none}
+      .record-actions button{font-size:11px}
+      .empty-cell{display:block!important;text-align:center!important;padding:24px!important}
+      .empty-cell::before{display:none}
+      .table-toolbar{align-items:stretch}.table-toolbar .search-row{min-width:100%}
+    }
+    @media(max-width:380px){.overview-grid{grid-template-columns:1fr}.admin-nav button{font-size:12px}}
+
   </style>
 </head>
 <body>
@@ -65,15 +113,30 @@
       <section class="panel">
         <div class="topline"><div><h1>لوحة المطور المتقدمة</h1><p class="muted">إصدار تراخيص هدايا وإدارة التراخيص التي أصدرتها.</p></div><button id="logoutButton" class="secondary" type="button">تسجيل الخروج</button></div>
       </section>
-      <nav class="admin-nav" aria-label="التنقل داخل لوحة المطور"><a href="#creatorPanel">جهاز المطور</a><a href="#giftPanel">إصدار ترخيص</a><a href="#recordsPanel">سجل التراخيص</a></nav>
-      <section id="creatorPanel" class="panel">
-        <h2>تفعيل جهاز المطور</h2>
+      <nav class="admin-nav" aria-label="التنقل داخل لوحة المطور">
+        <button type="button" data-page="overviewPanel" aria-current="page">الرئيسية</button>
+        <button type="button" data-page="recordsPanel">سجل التراخيص</button>
+        <button type="button" data-page="giftPanel">إصدار ترخيص</button>
+        <button type="button" data-page="creatorPanel">جهاز المطور</button>
+      </nav>
+      <section id="overviewPanel" class="panel admin-page" data-admin-page="overviewPanel">
+        <div class="page-heading"><div><h2>نظرة عامة</h2><p class="muted">ملخص سريع لحالة التراخيص الصادرة من لوحة المطور.</p></div><button id="overviewRefresh" class="secondary" type="button">تحديث البيانات</button></div>
+        <div class="overview-grid">
+          <article class="metric-card"><span>إجمالي التراخيص</span><strong id="metricTotal">—</strong><small>كل التراخيص المسجلة</small></article>
+          <article class="metric-card"><span>التراخيص النشطة</span><strong id="metricActive">—</strong><small>صالحة للاستخدام</small></article>
+          <article class="metric-card"><span>التراخيص الملغاة</span><strong id="metricRevoked">—</strong><small>تم إيقافها</small></article>
+        </div>
+        <p class="section-intro" style="margin-top:18px">استخدم شريط التنقل للانتقال بين السجل وإصدار التراخيص وإدارة جهاز المطور. بيانات التراخيص لا تتغير عند التنقل بين الصفحات.</p>
+        <button id="goToRecords" type="button">عرض سجل التراخيص</button>
+      </section>
+      <section id="creatorPanel" class="panel admin-page" data-admin-page="creatorPanel" hidden>
+        <div class="page-heading"><div><h2>إدارة جهاز المطور</h2><p class="muted">تفعيل جهازك الشخصي بصلاحية المطور الدائمة.</p></div></div>
         <p class="muted">استخدم هذا الخيار على أجهزتك ومتصفحاتك أنت. يمنح الجهاز الحالي صلاحية المطور مدى الحياة. لا ترسل بيانات دخول اللوحة لأي شخص.</p>
         <button id="activateCreatorDevice" type="button">تفعيل هذا الجهاز كجهاز المطور</button>
         <p id="creatorDeviceMessage" class="feedback" role="status" aria-live="polite"></p>
       </section>
-      <section id="giftPanel" class="panel">
-        <h2>إصدار ترخيص</h2><p class="muted">سجّل بيانات العميل أو المستلم لتسهيل الرجوع إليه والبحث عنه لاحقاً. يمكنك استرجاع المفتاح لاحقاً من سجل التراخيص بعد تسجيل الدخول.</p>
+      <section id="giftPanel" class="panel admin-page" data-admin-page="giftPanel" hidden>
+        <div class="page-heading"><div><h2>إصدار ترخيص جديد</h2><p class="muted">سجّل بيانات العميل أو المستلم لتسهيل الرجوع إليه والبحث عنه لاحقاً. يمكنك استرجاع المفتاح لاحقاً من سجل التراخيص بعد تسجيل الدخول.</p></div></div>
         <form id="giftForm">
           <div class="gift-grid">
             <div><label for="giftRecipient">اسم العميل / المستلم *</label><input id="giftRecipient" maxlength="80" placeholder="الاسم الكامل" required></div>
@@ -90,7 +153,7 @@
           <div id="issuedKeyBox" class="issued" hidden><strong>مفتاح الترخيص — انسخه وأرسله لصاحبه</strong><div class="keyline"><code id="issuedKey"></code><button id="copyGiftKey" class="secondary" type="button">نسخ المفتاح</button></div><p class="footnote">يُحفظ المفتاح مشفّراً على الخادم، ويمكن استرجاعه لاحقاً من سجل التراخيص بعد تسجيل الدخول. لا يُخزّن كنص مكشوف.</p></div>
         </form>
       </section>
-      <section id="recordsPanel" class="panel">
+      <section id="recordsPanel" class="panel admin-page" data-admin-page="recordsPanel" hidden>
         <div id="revealedKeyBox" class="key-reveal" hidden>
           <div class="key-reveal-head"><strong id="revealedKeyTitle">مفتاح الترخيص</strong><button id="closeRevealedKey" class="secondary" type="button">إخفاء المفتاح</button></div>
           <code id="revealedKey"></code>
@@ -115,8 +178,8 @@
             <p id="editCustomerMessage" class="feedback" role="status" aria-live="polite"></p>
           </form>
         </div>
-        <div class="topline"><h2>سجل التراخيص الصادرة</h2><button id="refreshLicenses" class="secondary" type="button">تحديث القائمة</button></div>
-        <div class="search-row"><input id="licenseSearch" type="search" placeholder="ابحث بالاسم أو رقم واتساب أو البريد أو رقم الطلب..."><button id="clearSearch" class="secondary" type="button">مسح</button></div>
+        <div class="page-heading"><div><h2>سجل التراخيص الصادرة</h2><p class="muted">ابحث في التراخيص، راجع بيانات العملاء، واسترجع المفاتيح عند الحاجة.</p></div><button id="refreshLicenses" class="secondary" type="button">تحديث القائمة</button></div>
+        <div class="table-toolbar"><div class="search-row"><input id="licenseSearch" type="search" placeholder="ابحث بالاسم أو رقم واتساب أو البريد أو رقم الطلب..."><button id="clearSearch" class="secondary" type="button">مسح</button></div></div>
         <div class="table-wrap"><table><thead><tr><th>العميل</th><th>واتساب</th><th>البريد الإلكتروني</th><th>نوع الإصدار</th><th>المبلغ</th><th>تاريخ الإصدار</th><th>الأجهزة</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody id="licensesTableBody"><tr><td class="empty-cell" colspan="8">جارٍ تحميل البيانات...</td></tr></tbody></table></div>
         <p class="footnote">يمكنك إلغاء أي ترخيص هدية. سيُرفض التحقق التالي على جهاز صاحبه بعد الاتصال بالخادم.</p>
       </section>
