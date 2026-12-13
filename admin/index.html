@@ -25,9 +25,10 @@
     <section id="adminLoginView" class="panel" style="max-width:440px;margin:50px auto">
       <h1>تسجيل دخول المطور</h1><p class="muted">هذه المنطقة خاصة بإدارة التراخيص والهدايا. لا تشارك كلمة المرور مع أي شخص.</p>
       <form id="adminLoginForm">
-        <label for="adminPassword">كلمة مرور الإدارة</label>
-        <input id="adminPassword" type="password" autocomplete="current-password" required>
-        <button class="primary" type="submit">دخول آمن</button><p id="loginMessage" class="feedback" role="status" aria-live="polite"></p>
+        <p class="muted">سنرسل رمز دخول مؤقتاً إلى بريدك المعتمد.</p>
+        <button class="primary" id="requestLoginCode" type="button">إرسال رمز الدخول إلى بريدي</button>
+        <div id="codeEntry" hidden><label for="adminCode">رمز الدخول المكوّن من 6 أرقام</label><input id="adminCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"><button class="primary" type="submit">تأكيد الرمز والدخول</button></div>
+        <p id="loginMessage" class="feedback" role="status" aria-live="polite"></p>
       </form>
     </section>
     <section id="adminDashboardView" hidden>
