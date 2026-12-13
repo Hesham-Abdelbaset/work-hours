@@ -2227,3 +2227,22 @@ input[type="date"]::-webkit-clear-button{
     gap:7px;
   }
 }
+
+/* Improve touch targets for the main navigation on mobile and desktop. */
+.tabs.app-tabs{
+  align-items:stretch;
+  isolation:isolate;
+}
+.tabs.app-tabs .tab{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-width:0;
+  min-height:52px;
+  padding:12px 7px;
+  line-height:1.45;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+  position:relative;
+  z-index:1;
+}
