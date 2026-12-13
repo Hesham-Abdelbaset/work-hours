@@ -75,6 +75,25 @@
     .status-badge.revoked{background:#fff0ef;color:#b83b35}
     .status-badge.active{background:#e8f7ef;color:#20744a}
     .admin-nav button:focus-visible,.record-actions button:focus-visible{outline:3px solid #2c7bd255;outline-offset:2px}
+
+    /* Desktop license-row actions */
+    @media(min-width:701px){
+      table{min-width:1120px}
+      thead th:last-child,tbody td:last-child{width:320px;min-width:320px}
+      .record-actions{display:flex;flex-wrap:nowrap;align-items:center;gap:7px;width:100%;max-width:none}
+      .record-actions button{
+        flex:1 1 0;min-width:0;min-height:38px;padding:8px 9px;
+        display:inline-flex;align-items:center;justify-content:center;
+        border-radius:10px;font-size:11px;font-weight:800;line-height:1.3;
+        white-space:nowrap;border:1px solid transparent;margin:0!important;
+      }
+      .record-actions .edit{background:#edf4ff;color:#205d9c;border-color:#d8e7fa}
+      .record-actions .key-action{background:#eaf8f1;color:#176b46;border-color:#cdebdc}
+      .record-actions .danger{background:#fff1f0;color:#ad3933;border-color:#f5d8d5}
+      .record-actions button:hover{filter:brightness(.97);box-shadow:0 4px 10px #183d6014}
+      .record-actions button:focus-visible{outline:3px solid #2c7bd255;outline-offset:2px}
+    }
+
     @media(max-width:700px){
       .admin-nav{grid-template-columns:repeat(2,minmax(0,1fr));position:static}
       .overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
@@ -180,7 +199,7 @@
         </div>
         <div class="page-heading"><div><h2>سجل التراخيص الصادرة</h2><p class="muted">ابحث في التراخيص، راجع بيانات العملاء، واسترجع المفاتيح عند الحاجة.</p></div><button id="refreshLicenses" class="secondary" type="button">تحديث القائمة</button></div>
         <div class="table-toolbar"><div class="search-row"><input id="licenseSearch" type="search" placeholder="ابحث بالاسم أو رقم واتساب أو البريد أو رقم الطلب..."><button id="clearSearch" class="secondary" type="button">مسح</button></div></div>
-        <div class="table-wrap"><table><thead><tr><th>العميل</th><th>واتساب</th><th>البريد الإلكتروني</th><th>نوع الإصدار</th><th>المبلغ</th><th>تاريخ الإصدار</th><th>الأجهزة</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody id="licensesTableBody"><tr><td class="empty-cell" colspan="8">جارٍ تحميل البيانات...</td></tr></tbody></table></div>
+        <div class="table-wrap"><table><thead><tr><th>العميل</th><th>واتساب</th><th>البريد الإلكتروني</th><th>نوع الإصدار</th><th>المبلغ</th><th>تاريخ الإصدار</th><th>الأجهزة</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody id="licensesTableBody"><tr><td class="empty-cell" colspan="8">جارٍ تحميل البيانات...</td></tr></tbody></table></div>
         <p class="footnote">يمكنك إلغاء أي ترخيص هدية. سيُرفض التحقق التالي على جهاز صاحبه بعد الاتصال بالخادم.</p>
       </section>
     </section>
