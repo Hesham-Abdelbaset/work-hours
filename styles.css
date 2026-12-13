@@ -2020,3 +2020,17 @@ input[type="date"]::-webkit-clear-button{
 :root[data-app-theme="premium"] .reminder-settings-content .reminder-days legend{color:#e7f1f8!important}
 :root[data-app-theme="premium"] .reminder-settings-content .reminder-days-grid span{background:#142c3f!important;border-color:#456780!important;color:#d4e3ef!important}
 :root[data-app-theme="premium"] .reminder-settings-content .reminder-days-grid input:checked+span{background:#285675!important;border-color:#75b9e8!important;color:#f0f8ff!important}
+
+
+/* Keep phone notification controls inside their own aligned settings accordion. */
+#settings .reminder-push-card{margin:0 0 12px;padding:0!important}
+#settings .reminder-push-card>.reminder-push-content{padding:0 16px 16px}
+#settings .reminder-push-card .reminder-notification-row{align-items:center;gap:12px}
+#settings .reminder-push-card .reminder-notification-row>div{flex:1;min-width:0}
+#settings .reminder-push-card .reminder-notification-row .secondary-btn{flex:0 0 auto;min-width:145px}
+#settings .reminder-push-card .reminder-test-row{margin-top:12px}
+@media(max-width:430px){
+  #settings .reminder-push-card>.reminder-push-content{padding:0 13px 14px}
+  #settings .reminder-push-card .reminder-notification-row{align-items:stretch;flex-direction:column}
+  #settings .reminder-push-card .reminder-notification-row .secondary-btn{width:100%}
+}
