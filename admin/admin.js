@@ -46,7 +46,11 @@
     for (const item of items) {
       const row = document.createElement("tr");
       const recipient = document.createElement("td"); recipient.textContent = item.recipient || "بدون اسم";
-      const phone = document.createElement("td"); phone.textContent = item.phone || "—";
+      const phone = document.createElement("td");
+      phone.textContent = item.phone == null || item.phone === "" ? "—" : String(item.phone);
+      phone.dir = "ltr";
+      phone.style.unicodeBidi = "plaintext";
+      phone.style.whiteSpace = "nowrap";
       const email = document.createElement("td"); email.textContent = item.email || "—";
       const type = document.createElement("td"); type.textContent = item.issueType === "whatsapp_sale" ? "بيع واتساب" : item.issueType === "direct_sale" ? "بيع مباشر" : "هدية";
       const amount = document.createElement("td"); amount.textContent = item.amount == null ? "—" : Number(item.amount).toLocaleString("en-US") + " " + (item.currency || "AED");
