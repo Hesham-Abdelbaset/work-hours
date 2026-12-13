@@ -2385,3 +2385,27 @@ input[type="date"]::-webkit-clear-button{
 :root[data-app-theme="premium"] .monthly-rate-panel .month-days-field > .input-with-unit.month-days-value small {
   color: #607b9f !important;
 }
+
+
+/* Mobile-friendly break duration dropdown. Values remain stored as minutes. */
+.input-with-unit.break-duration-control{
+  min-height:48px;
+  padding:0 10px 0 0;
+  background:#fbfcff;
+}
+.input-with-unit.break-duration-control select{
+  min-height:46px;
+  padding:10px 12px 10px 38px;
+  border:0;
+  border-radius:11px;
+  background-color:transparent;
+  box-shadow:none;
+  font-weight:800;
+  color:var(--ink);
+  direction:rtl;
+  text-align:right;
+}
+.input-with-unit.break-duration-control select:focus{
+  box-shadow:none;
+  background-color:transparent;
+}
