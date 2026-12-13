@@ -213,7 +213,7 @@ function getWeeklyReviewSettings(){
   const saved=settings.weeklyReview||(settings.reminder||{});
   const candidate=validWeeklyReminderTime(saved.time)?saved.time:"10:00";
   const days=getWeeklyRestDays();
-  return {enabled:Boolean(saved.enabled)&&days.length>0,time:candidate,days};
+  return {enabled:true,time:candidate,days};
 }
 function fillReminderSettings(){
   const reminder=getReminderSettings(),weekly=getWeeklyReviewSettings();
@@ -221,11 +221,11 @@ function fillReminderSettings(){
   $("reminderTime").value=reminder.time;
   document.querySelectorAll("[data-reminder-day]").forEach(input=>{input.checked=reminder.days.includes(Number(input.dataset.reminderDay));});
   $("reminderOptions").classList.toggle("is-disabled",!reminder.enabled);
-  $("weeklyReviewEnabled").checked=weekly.enabled;
+  
   $("weeklyReviewTime").value=weekly.time;
   const daysLabel=$("holidayReviewDays");
   if(daysLabel)daysLabel.textContent=weekly.days.length?weekly.days.slice().sort((a,b)=>((a+1)%7)-((b+1)%7)).map(day=>WEEKDAY_NAMES[day]).join("، "):"لم تحدد أيام إجازة بعد؛ اخترها من إعدادات أيام العطلة الأسبوعية.";
-  $("weeklyReviewOptions").classList.toggle("is-disabled",!weekly.enabled);
+  $("weeklyReviewOptions").classList.toggle("is-disabled",!weekly.days.length);
   updateReminderPermissionStatus();
 }
 function reminderTimezone(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";}catch{return "UTC";}}
@@ -277,8 +277,8 @@ async function updateReminderPermissionStatus(){
     const registration=await getPushRegistration();
     const subscription=await registration.pushManager.getSubscription();
     if(subscription){
-      status.textContent="إشعارات الهاتف مفعّلة لهذا الجهاز. يمكنك إيقافها في أي وقت.";
-      button.disabled=false;button.textContent="إيقاف إشعارات الهاتف";
+      status.textContent="إشعارات الهاتف مرتبطة بهذا الجهاز، والتنبيه الأسبوعي الإلزامي جاهز للإرسال.";
+      button.disabled=false;button.textContent="تحديث ربط الإشعارات";
     }else{
       status.textContent="تم السماح بالإشعارات، لكن هذا الجهاز غير مرتبط بخدمة التذكير.";
       button.disabled=false;button.textContent="تفعيل إشعارات الهاتف";
@@ -289,7 +289,7 @@ async function updateReminderPermissionStatus(){
   }
 }
 $("reminderEnabled").addEventListener("change",()=>{$("reminderOptions").classList.toggle("is-disabled",!$("reminderEnabled").checked);});
-$("weeklyReviewEnabled").addEventListener("change",()=>{$("weeklyReviewOptions").classList.toggle("is-disabled",!$("weeklyReviewEnabled").checked);});
+
 $("enableReminderNotifications").addEventListener("click",async()=>{
   const button=$("enableReminderNotifications");
   if(button.disabled)return;
@@ -300,14 +300,8 @@ $("enableReminderNotifications").addEventListener("click",async()=>{
     const registration=await getPushRegistration();
     let subscription=await registration.pushManager.getSubscription();
     if(subscription){
-      const token=localStorage.getItem(REMINDER_TOKEN_KEY);
-      if(token){
-        try{await reminderApi("unsubscribe",{},token);}catch(error){
-          if(!String(error.message||"").includes("غير موجود"))throw error;
-        }
-      }
-      await subscription.unsubscribe();
-      showToast("تم إيقاف إشعارات الهاتف لهذا الجهاز.","success");
+      await syncPushSubscription(subscription);
+      showToast("تم تحديث ربط الإشعارات. التنبيه الأسبوعي الإلزامي محفوظ.","success");
     }else{
       if(!("Notification" in window))throw new Error("هذا المتصفح لا يدعم إشعارات الهاتف.");
       let permission=Notification.permission;
@@ -337,15 +331,15 @@ async function saveReminderSchedules(which){
       showToast("اختر يومًا واحدًا على الأقل للتنبيه العادي.","error");return;
     }
   }else{
-    weekly={enabled:$("weeklyReviewEnabled").checked,time:$("weeklyReviewTime").value||"10:00"};
-    if(weekly.enabled&&(!validWeeklyReminderTime(weekly.time)||!getWeeklyRestDays().length)){
+    weekly={enabled:true,time:$("weeklyReviewTime").value||"10:00"};
+    if(!validWeeklyReminderTime(weekly.time)||!getWeeklyRestDays().length){
       showToast(!getWeeklyRestDays().length?"حدد أيام الإجازة الأسبوعية أولًا من إعدادات الحساب.":"اختر وقتًا من 09:00 صباحًا أو بعده.","error");return;
     }
   }
   settings={...settings,reminder:normal,weeklyReview:weekly};
   saveSettings();
   $("reminderOptions").classList.toggle("is-disabled",!normal.enabled);
-  $("weeklyReviewOptions").classList.toggle("is-disabled",!weekly.enabled);
+  $("weeklyReviewOptions").classList.toggle("is-disabled",!getWeeklyRestDays().length);
   try{
     const token=localStorage.getItem(REMINDER_TOKEN_KEY);
     if(token&&"serviceWorker" in navigator){
