@@ -1512,7 +1512,7 @@ input[type="date"]::-webkit-clear-button{
 }
 :root[data-app-theme="premium"] .rate-settings-panel{border-right:4px solid #4b9bd3!important}
 :root[data-app-theme="premium"] .month-days-value{
-  background:#1d3b52!important;border:1px solid #52738d!important;color:#d5e8f7!important;
+  background:#355a74!important;border:1px solid #6688a2!important;color:#edf6fc!important;
 }
 :root[data-app-theme="premium"] .month-days-value strong{color:#91d9ff!important}
 :root[data-app-theme="premium"] .month-days-value small,
