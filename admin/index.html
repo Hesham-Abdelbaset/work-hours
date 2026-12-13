@@ -15,6 +15,11 @@
     [hidden]{display:none!important}.feedback{font-size:13px;margin:10px 0 0;color:#21734d}.feedback[data-state=error]{color:#b83b35}
     .topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.topline h1{font-size:22px}.gift-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.gift-grid label{margin:0}.gift-grid .wide{grid-column:1/-1}.gift-grid button{min-height:48px;align-self:end}.gift-grid input,.gift-grid select,.gift-grid textarea{width:100%;min-height:48px;border:1px solid #d5e0ec;border-radius:12px;padding:10px 13px;font:inherit;background:#fff;color:inherit}.gift-grid textarea{min-height:82px;resize:vertical}.search-row{display:flex;gap:10px;margin:14px 0}.search-row input{flex:1;min-width:0}
     .issued{margin-top:16px;padding:16px;border:1px solid #b9dfcc;background:#f1fbf5;border-radius:14px}.issued strong{display:block;margin-bottom:8px}.keyline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.keyline code{direction:ltr;unicode-bidi:plaintext;overflow-wrap:anywhere;background:#fff;padding:10px;border-radius:9px;border:1px solid #d7eadf;flex:1;font-size:14px}
+    .text-button.edit{background:#eaf2fc;color:#1b5ca7;margin-bottom:5px}
+    .edit-panel{border:1px solid #cbdcf0;background:#f7faff;border-radius:16px;padding:18px;margin:18px 0}
+    .edit-panel h3{margin:0 0 12px}
+    .edit-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    .edit-actions button{min-width:130px}
     .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}th,td{text-align:right;padding:13px 10px;border-bottom:1px solid #edf1f6}th{color:#71839a;font-weight:700}.status-badge{display:inline-block;border-radius:20px;padding:3px 10px;font-size:12px}.status-badge.active{background:#e8f7ef;color:#20744a}.status-badge.revoked{background:#fff0ef;color:#b83b35}.empty-cell{text-align:center;color:#8291a4;padding:28px}
     .footnote{font-size:12px;color:#8090a4;margin:14px 0 0}@media(max-width:620px){.shell{margin:22px auto}.panel{padding:18px}.gift-grid{grid-template-columns:1fr}.gift-grid .wide{grid-column:auto}.gift-grid button{width:100%}.topline{align-items:flex-start}.search-row{flex-direction:column}}
   </style>
@@ -60,6 +65,24 @@
         </form>
       </section>
       <section class="panel">
+        <div id="editCustomerBox" class="edit-panel" hidden>
+          <h3 id="editCustomerTitle">تعديل بيانات العميل</h3>
+          <form id="editCustomerForm">
+            <input type="hidden" name="id">
+            <div class="gift-grid">
+              <div><label for="editRecipient">اسم العميل *</label><input id="editRecipient" name="recipient" maxlength="80" required></div>
+              <div><label for="editPhone">رقم واتساب</label><input id="editPhone" name="phone" type="tel" inputmode="tel" maxlength="30"></div>
+              <div><label for="editEmail">البريد الإلكتروني</label><input id="editEmail" name="email" type="email" maxlength="120"></div>
+              <div><label for="editType">نوع الإصدار</label><select id="editType" name="issueType"><option value="gift">هدية مجانية</option><option value="whatsapp_sale">بيع عبر واتساب</option><option value="direct_sale">بيع مباشر</option></select></div>
+              <div><label for="editAmount">المبلغ المدفوع</label><input id="editAmount" name="amount" type="number" min="0" max="999999" step="0.01"></div>
+              <div><label for="editCurrency">العملة</label><select id="editCurrency" name="currency"><option value="AED">AED - درهم</option><option value="USD">USD - دولار</option><option value="EGP">EGP - جنيه</option><option value="SAR">SAR - ريال</option><option value="EUR">EUR - يورو</option></select></div>
+              <div><label for="editOrder">رقم الطلب / مرجع التحويل</label><input id="editOrder" name="orderReference" maxlength="80"></div>
+              <div class="wide"><label for="editNotes">ملاحظات</label><textarea id="editNotes" name="customerNotes" maxlength="500"></textarea></div>
+            </div>
+            <div class="edit-actions"><button type="submit">حفظ التعديلات</button><button id="cancelCustomerEdit" class="secondary" type="button">إلغاء</button></div>
+            <p id="editCustomerMessage" class="feedback" role="status" aria-live="polite"></p>
+          </form>
+        </div>
         <div class="topline"><h2>سجل التراخيص الصادرة</h2><button id="refreshLicenses" class="secondary" type="button">تحديث القائمة</button></div>
         <div class="search-row"><input id="licenseSearch" type="search" placeholder="ابحث بالاسم أو رقم واتساب أو البريد أو رقم الطلب..."><button id="clearSearch" class="secondary" type="button">مسح</button></div>
         <div class="table-wrap"><table><thead><tr><th>العميل</th><th>واتساب</th><th>البريد الإلكتروني</th><th>نوع الإصدار</th><th>المبلغ</th><th>تاريخ الإصدار</th><th>الأجهزة</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody id="licensesTableBody"><tr><td class="empty-cell" colspan="8">جارٍ تحميل البيانات...</td></tr></tbody></table></div>
