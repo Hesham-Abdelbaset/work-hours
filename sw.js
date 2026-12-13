@@ -1,4 +1,4 @@
-const CACHE = "work-hours-cache-v100";
+const CACHE = "work-hours-cache-v101";
 const ASSETS = [
   "./welcome.html", "./index.html", "./settings.html", "./styles.css",
   "./app.js", "./install.js", "./license-client.js", "./manifest.webmanifest", "./icon.svg"
@@ -78,27 +78,33 @@ self.addEventListener("fetch", event => {
   const cacheRequest = new Request(cacheUrl.href, { method: "GET" });
 
   if (request.mode === "navigate") {
-    const updatePromise = caches.open(CACHE).then(async cache => {
-      const response = await fetch(request);
-      if (response && response.ok) await cache.put(cacheRequest, response.clone());
-      return response;
-    });
-
-    // Extend the event for the background refresh, but serve the cached page
-    // immediately so an offline app launch never waits for the network.
-    event.waitUntil(updatePromise.then(() => undefined).catch(() => undefined));
+    // Navigation is network-first: this prevents an old cached HTML page from
+    // being served after an update, while preserving an offline fallback.
     event.respondWith((async () => {
-      const cache = await caches.open(CACHE);
-      const cached = await cache.match(cacheRequest);
-      if (cached) return cached;
+      let cache = null;
+      try { cache = await caches.open(CACHE); } catch (_) {}
 
       try {
-        return await updatePromise;
+        const response = await fetch(request);
+        if (response && response.ok && cache) {
+          try { await cache.put(cacheRequest, response.clone()); } catch (_) {}
+        }
+        return response;
       } catch (_) {
-        const indexPage = await cache.match(new URL("./index.html", self.registration.scope).href);
-        if (indexPage) return indexPage;
-        const welcomePage = await cache.match(new URL("./welcome.html", self.registration.scope).href);
-        if (welcomePage) return welcomePage;
+        if (cache) {
+          try {
+            const cached = await cache.match(cacheRequest);
+            if (cached) return cached;
+          } catch (_) {}
+          try {
+            const indexPage = await cache.match(new URL("./index.html", self.registration.scope).href);
+            if (indexPage) return indexPage;
+          } catch (_) {}
+          try {
+            const welcomePage = await cache.match(new URL("./welcome.html", self.registration.scope).href);
+            if (welcomePage) return welcomePage;
+          } catch (_) {}
+        }
         return new Response("لا يوجد اتصال بالإنترنت ولم يتم تخزين التطبيق على هذا الجهاز بعد.", {
           status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" }
         });
