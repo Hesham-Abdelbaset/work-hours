@@ -545,15 +545,8 @@ body{
       let current = 0;
       const creatorIndex = slides.length - 1;
 
-      function startUrl() {
-        try {
-          const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
-          return saved && typeof saved === "object" ? "index.html?from-intro=1" : "settings.html";
-        } catch (_) {
-          return "settings.html";
-        }
-      }
-      startButton.href = startUrl();
+      // The explicit start action always opens the calculator, regardless of the last visited tab.
+      startButton.href = "index.html?from-intro=1";
 
       function showSlide(index) {
         const previousIndex = current;
@@ -587,7 +580,8 @@ body{
 
       next.addEventListener("click", () => showSlide(current + 1));
       previous.addEventListener("click", () => showSlide(current - 1));
-      skip.addEventListener("click", () => { window.location.href = startButton.href; });
+      // Skip the feature tour, but still show the developer page before the user starts the app.
+      skip.addEventListener("click", () => showSlide(creatorIndex));
       dots.forEach(dot => dot.addEventListener("click", () => showSlide(Number(dot.dataset.go))));
       document.addEventListener("keydown", event => {
         if (event.key === "ArrowRight") showSlide(current + 1);
