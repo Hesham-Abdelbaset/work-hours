@@ -220,6 +220,27 @@
 #licensePanel .license-top-status[data-state="error"]{color:#b42318;background:#fff0ef;border-color:#f5d0cd}
 #licensePanel .license-top-status[data-state="pending"]{color:#64748b;background:#f3f6fa;border-color:#e1e7ef}
 @media(max-width:430px){#licensePanel .license-top-status{gap:4px;padding:6px 8px;font-size:10px}#licensePanel .license-top-status svg{width:14px;height:14px;flex-basis:14px}.license-toggle-title{gap:6px}}
+
+/* Final premium overrides: these live in index.html because its inline styles load after styles.css. */
+:root[data-app-theme="premium"] #licensePanel .license-top-status{
+  background:#eaf3fb!important;
+  border-color:#dce9f5!important;
+  box-shadow:inset 0 1px 2px rgba(25,55,95,.025)!important;
+}
+:root[data-app-theme="premium"] #licensePanel .license-top-status[data-state="trial"],
+:root[data-app-theme="premium"] #licensePanel .license-top-status[data-state="licensed"]{color:#28734f!important}
+:root[data-app-theme="premium"] #licensePanel .license-top-status[data-state="expired"],
+:root[data-app-theme="premium"] #licensePanel .license-top-status[data-state="verification_required"]{color:#95601d!important}
+:root[data-app-theme="premium"] #licensePanel .license-top-status[data-state="error"]{color:#a33b3b!important}
+:root[data-app-theme="premium"] #licensePanel .license-top-status[data-state="pending"]{color:#58718a!important}
+:root[data-app-theme="premium"] .monthly-rate-panel .input-with-unit.month-days-value{
+  background:#eaf3fb!important;
+  border:1px solid #dce9f5!important;
+  box-shadow:inset 0 1px 2px rgba(25,55,95,.025)!important;
+  color:#315f88!important;
+}
+:root[data-app-theme="premium"] .monthly-rate-panel .input-with-unit.month-days-value strong{color:#315f88!important}
+:root[data-app-theme="premium"] .monthly-rate-panel .input-with-unit.month-days-value small{color:#7892ad!important}
 #licensePurchaseButton{width:100%;min-height:48px;margin:0 0 8px}#licensePurchaseButton[hidden]{display:none!important}#licensePurchaseMessage{margin:0 0 12px;color:#53647d;font-size:12px;line-height:1.8}
 #licensePanel .trial-days-card{margin:14px 0 16px;padding:15px 16px;border:1px solid #d9e7fb;border-radius:17px;background:linear-gradient(135deg,#f2f7ff 0%,#fff 72%);box-shadow:0 6px 18px rgba(36,91,163,.07)}
 #licensePanel .trial-days-card[hidden],#licensePanel .license-key-field[hidden]{display:none!important}
