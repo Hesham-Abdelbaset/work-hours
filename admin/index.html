@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#102b4e">
+  <title>لوحة المطور | Work Hours</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f2f6fb;color:#18324f;font-family:Arial,Tahoma,sans-serif;line-height:1.7}
+    .shell{width:min(100% - 32px,980px);margin:42px auto}.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}.brand-mark{width:46px;height:46px;border-radius:15px;background:#1767c5;color:#fff;display:grid;place-items:center;font-weight:900;font-size:20px}.brand strong{display:block;font-size:18px}.brand small{color:#72839a}
+    .panel{background:#fff;border:1px solid #e0e8f2;border-radius:20px;padding:24px;box-shadow:0 12px 35px rgba(23,54,91,.06);margin-bottom:18px}.panel h1,.panel h2{margin:0 0 8px}.muted{color:#71839a;font-size:13px;margin:0 0 20px}
+    label{display:block;font-weight:700;font-size:13px;margin:14px 0 7px}input{width:100%;min-height:48px;border:1px solid #d5e0ec;border-radius:12px;padding:10px 13px;font:inherit;outline:none}input:focus{border-color:#2674d1;box-shadow:0 0 0 3px #2674d11a}
+    button{border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:800;cursor:pointer;background:#1767c5;color:#fff}button:disabled{opacity:.6;cursor:wait}.primary{width:100%;margin-top:16px}.secondary{background:#eaf2fc;color:#1b5ca7}.danger{background:#fff0ef;color:#b83b35}.text-button{padding:6px 10px;font-size:12px;background:#fff0ef;color:#b83b35}
+    [hidden]{display:none!important}.feedback{font-size:13px;margin:10px 0 0;color:#21734d}.feedback[data-state=error]{color:#b83b35}
+    .topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.topline h1{font-size:22px}.gift-grid{display:grid;grid-template-columns:1fr auto;align-items:end;gap:12px}.gift-grid label{margin:0}.gift-grid button{min-height:48px}
+    .issued{margin-top:16px;padding:16px;border:1px solid #b9dfcc;background:#f1fbf5;border-radius:14px}.issued strong{display:block;margin-bottom:8px}.keyline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.keyline code{direction:ltr;unicode-bidi:plaintext;overflow-wrap:anywhere;background:#fff;padding:10px;border-radius:9px;border:1px solid #d7eadf;flex:1;font-size:14px}
+    .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}th,td{text-align:right;padding:13px 10px;border-bottom:1px solid #edf1f6}th{color:#71839a;font-weight:700}.status-badge{display:inline-block;border-radius:20px;padding:3px 10px;font-size:12px}.status-badge.active{background:#e8f7ef;color:#20744a}.status-badge.revoked{background:#fff0ef;color:#b83b35}.empty-cell{text-align:center;color:#8291a4;padding:28px}
+    .footnote{font-size:12px;color:#8090a4;margin:14px 0 0}@media(max-width:620px){.shell{margin:22px auto}.panel{padding:18px}.gift-grid{grid-template-columns:1fr}.gift-grid button{width:100%}.topline{align-items:flex-start}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="brand"><div class="brand-mark">WH</div><div><strong>Work Hours</strong><small>منطقة إدارة المطور</small></div></div>
+    <section id="adminLoginView" class="panel" style="max-width:440px;margin:50px auto">
+      <h1>تسجيل دخول المطور</h1><p class="muted">هذه المنطقة خاصة بإدارة التراخيص والهدايا. لا تشارك كلمة المرور مع أي شخص.</p>
+      <form id="adminLoginForm">
+        <label for="adminPassword">كلمة مرور الإدارة</label>
+        <input id="adminPassword" type="password" autocomplete="current-password" required>
+        <button class="primary" type="submit">دخول آمن</button><p id="loginMessage" class="feedback" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <section id="adminDashboardView" hidden>
+      <section class="panel">
+        <div class="topline"><div><h1>لوحة التحكم</h1><p class="muted">إصدار تراخيص هدايا وإدارة التراخيص التي أصدرتها.</p></div><button id="logoutButton" class="secondary" type="button">تسجيل الخروج</button></div>
+      </section>
+      <section class="panel">
+        <h2>إصدار ترخيص هدية</h2><p class="muted">سيصدر مفتاح مدى الحياة لجهاز واحد. المفتاح سيظهر مرة واحدة فقط، لذا انسخه واحتفظ به قبل مغادرة الصفحة.</p>
+        <form id="giftForm">
+          <div class="gift-grid"><div><label for="giftRecipient">اسم الصديق أو وصف المستلم</label><input id="giftRecipient" maxlength="80" placeholder="مثال: أحمد - صديق" required></div><button type="submit">إصدار ترخيص مجاني</button></div>
+          <p id="giftMessage" class="feedback" role="status" aria-live="polite"></p>
+          <div id="issuedKeyBox" class="issued" hidden><strong>مفتاح الترخيص — انسخه وأرسله لصاحبه</strong><div class="keyline"><code id="issuedKey"></code><button id="copyGiftKey" class="secondary" type="button">نسخ المفتاح</button></div><p class="footnote">لا يظهر المفتاح الكامل في سجل التراخيص، ولا يمكن استعادته من قاعدة البيانات. إذا فقدته، أصدر ترخيصاً جديداً وألغِ القديم.</p></div>
+        </form>
+      </section>
+      <section class="panel">
+        <div class="topline"><h2>تراخيص الهدايا الصادرة</h2><button id="refreshLicenses" class="secondary" type="button">تحديث القائمة</button></div>
+        <div class="table-wrap"><table><thead><tr><th>المستلم</th><th>تاريخ الإصدار</th><th>الأجهزة</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody id="licensesTableBody"><tr><td class="empty-cell" colspan="5">جارٍ تحميل البيانات...</td></tr></tbody></table></div>
+        <p class="footnote">يمكنك إلغاء أي ترخيص هدية. سيُرفض التحقق التالي على جهاز صاحبه بعد الاتصال بالخادم.</p>
+      </section>
+    </section>
+  </main>
+  <script src="./admin.js" defer></script>
+</body>
+</html>
