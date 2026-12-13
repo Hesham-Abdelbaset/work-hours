@@ -9,6 +9,8 @@
   const issuedBox = $("#issuedKeyBox");
   const issuedKey = $("#issuedKey");
   const tableBody = $("#licensesTableBody");
+  const toast = $("#adminToast");
+  let toastTimer;
 
   async function api(action, options = {}) {
     const response = await fetch("/api/admin/" + action, {
@@ -26,9 +28,18 @@
     loginView.hidden = show;
     dashboardView.hidden = !show;
   }
+  function notify(text, type = "success") {
+    if (!toast) return;
+    toast.textContent = text;
+    toast.dataset.state = type;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 4200);
+  }
   function message(element, text, error = false) {
     element.textContent = text;
     element.dataset.state = error ? "error" : "success";
+    if (text && !text.startsWith("جارٍ")) notify(text, error ? "error" : "success");
   }
   function date(value) {
     return new Intl.DateTimeFormat("ar", {dateStyle:"medium"}).format(new Date(value));
@@ -66,6 +77,12 @@
       editButton.textContent = "تعديل البيانات";
       editButton.addEventListener("click", () => openEditForm(item));
       actions.append(editButton);
+      const keyButton = document.createElement("button");
+      keyButton.className = "text-button key-action";
+      keyButton.type = "button";
+      keyButton.textContent = "استرجاع المفتاح";
+      keyButton.addEventListener("click", () => revealLicenseKey(item));
+      actions.append(keyButton);
       if (item.status === "active") {
         const revokeButton = document.createElement("button");
         revokeButton.className = "text-button danger";
@@ -74,14 +91,25 @@
         revokeButton.style.marginInlineStart = "6px";
         revokeButton.addEventListener("click", async () => {
           if (!confirm("هل تريد إلغاء ترخيص " + (item.recipient || "هذا المستلم") + "؟")) return;
-          try { await api("revoke", {method:"POST", body:{id:item.id}}); await loadLicenses(); }
-          catch (error) { alert(error.message); }
+          try { await api("revoke", {method:"POST", body:{id:item.id}}); notify("تم إلغاء الترخيص بنجاح."); await loadLicenses(); }
+          catch (error) { notify(error.message, "error"); }
         });
         actions.append(revokeButton);
       }
       row.append(recipient, phone, email, type, amount, created, devices, status, actions);
       tableBody.append(row);
     }
+  }
+  async function revealLicenseKey(item) {
+    if (!confirm("سيتم تسجيل عملية استرجاع المفتاح في سجل أمان المطور. هل تريد المتابعة؟")) return;
+    try {
+      const data = await api("key", {method:"POST", body:{id:item.id}});
+      $("#revealedKey").textContent = data.licenseKey;
+      $("#revealedKeyBox").hidden = false;
+      $("#revealedKeyTitle").textContent = "مفتاح ترخيص: " + (item.recipient || "العميل");
+      $("#revealedKeyBox").scrollIntoView({behavior:"smooth",block:"center"});
+      notify("تم استرجاع المفتاح بأمان. يمكنك نسخه وإرساله للعميل.");
+    } catch (error) { notify(error.message, "error"); }
   }
   function openEditForm(item) {
     const form = $("#editCustomerForm");
@@ -152,22 +180,42 @@
   giftForm.addEventListener("submit", async event => {
     event.preventDefault();
     const button = giftForm.querySelector("button[type=submit]");
-    button.disabled = true; message(giftMessage, "جارٍ إصدار الترخيص...");
+    button.disabled = true; message(giftMessage, "جارٍ إصدار الترخيص أو استرجاع نتيجة الطلب السابق...");
     issuedBox.hidden = true;
+    const pendingKey = "wh-admin-pending-gift-issue-v1";
     try {
-      const data = await api("issue", {method:"POST", body:{recipient:$("#giftRecipient").value,phone:$("#giftPhone").value,email:$("#giftEmail").value,issueType:$("#giftType").value,amount:$("#giftAmount").value,currency:$("#giftCurrency").value,orderReference:$("#giftOrder").value,customerNotes:$("#giftNotes").value}});
+      let pending = null;
+      try { pending = JSON.parse(sessionStorage.getItem(pendingKey) || "null"); } catch {}
+      if (!pending) {
+        pending = {
+          requestId: crypto.randomUUID(),
+          recipient:$("#giftRecipient").value, phone:$("#giftPhone").value,
+          email:$("#giftEmail").value, issueType:$("#giftType").value,
+          amount:$("#giftAmount").value, currency:$("#giftCurrency").value,
+          orderReference:$("#giftOrder").value, customerNotes:$("#giftNotes").value
+        };
+        sessionStorage.setItem(pendingKey, JSON.stringify(pending));
+      }
+      const data = await api("issue", {method:"POST", body:pending});
       issuedKey.textContent = data.licenseKey;
       issuedBox.hidden = false;
-      message(giftMessage, "تم إصدار ترخيص الهدية. انسخ المفتاح وأرسله إلى صاحبه؛ لن يظهر مرة أخرى.");
-      giftForm.reset();
+      sessionStorage.removeItem(pendingKey);
+      message(giftMessage, data.reusedRequest ? "تم استرجاع المفتاح للعملية السابقة دون إصدار ترخيص مكرر." : "تم إصدار الترخيص وحفظ نسخة مشفرة منه. يمكنك استرجاعه لاحقاً من السجل.");
+      if (!data.reusedRequest) giftForm.reset();
       await loadLicenses();
-    } catch (error) { message(giftMessage, error.message, true); }
-    finally { button.disabled = false; }
+    } catch (error) {
+      message(giftMessage, error.message + " إذا كان الاتصال قد انقطع أثناء الإصدار، أعد المحاولة دون تغيير بيانات العميل لضمان عدم إنشاء ترخيص مكرر.", true);
+    } finally { button.disabled = false; }
   });
   $("#copyGiftKey").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(issuedKey.textContent); message(giftMessage, "تم نسخ مفتاح الترخيص."); }
-    catch { message(giftMessage, "تعذر النسخ التلقائي. حدد المفتاح وانسخه يدوياً.", true); }
+    catch { notify("تعذر النسخ التلقائي. حدد المفتاح وانسخه يدوياً.", "error"); }
   });
+  $("#copyRevealedKey").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("#revealedKey").textContent); notify("تم نسخ المفتاح إلى الحافظة."); }
+    catch { notify("تعذر النسخ التلقائي. حدد المفتاح وانسخه يدوياً.", "error"); }
+  });
+  $("#closeRevealedKey").addEventListener("click", () => { $("#revealedKeyBox").hidden = true; $("#revealedKey").textContent = ""; });
   $("#activateCreatorDevice").addEventListener("click", async () => {
     const button = $("#activateCreatorDevice");
     const status = $("#creatorDeviceMessage");
@@ -188,12 +236,13 @@
   $("#logoutButton").addEventListener("click", async () => {
     try { await api("logout", {method:"POST", body:{}}); } catch {}
     showDashboard(false);
+    notify("تم تسجيل الخروج بأمان.");
   });
   let searchTimer;
-  $("#licenseSearch").addEventListener("input", () => { clearTimeout(searchTimer); searchTimer=setTimeout(() => loadLicenses().catch(error => message(giftMessage,error.message,true)), 250); });
-  $("#clearSearch").addEventListener("click", () => { $("#licenseSearch").value=""; loadLicenses().catch(error => alert(error.message)); });
+  $("#licenseSearch").addEventListener("input", () => { clearTimeout(searchTimer); searchTimer=setTimeout(() => loadLicenses().catch(error => notify(error.message, "error")), 250); });
+  $("#clearSearch").addEventListener("click", () => { $("#licenseSearch").value=""; loadLicenses().catch(error => notify(error.message, "error")); });
   $("#refreshLicenses").addEventListener("click", async () => {
-    try { await loadLicenses(); } catch (error) { alert(error.message); }
+    try { await loadLicenses(); notify("تم تحديث سجل التراخيص."); } catch (error) { notify(error.message, "error"); }
   });
   checkSession();
 })();
