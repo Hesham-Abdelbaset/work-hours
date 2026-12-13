@@ -290,6 +290,29 @@ async function updateReminderPermissionStatus(){
 }
 $("reminderEnabled").addEventListener("change",()=>{$("reminderOptions").classList.toggle("is-disabled",!$("reminderEnabled").checked);});
 
+$("testReminderNotification").addEventListener("click",async()=>{
+  const button=$("testReminderNotification");
+  if(button.disabled)return;
+  button.disabled=true;
+  const originalText=button.textContent;
+  button.textContent="جارٍ إرسال الاختبار...";
+  try{
+    if(!("Notification" in window)||Notification.permission!=="granted")throw new Error("اسمح بإشعارات المتصفح واربط الهاتف أولًا.");
+    const registration=await getPushRegistration();
+    const subscription=await registration.pushManager.getSubscription();
+    if(!subscription)throw new Error("اربط إشعارات الهاتف أولًا من الزر الموجود أعلاه.");
+    const token=getReminderToken();
+    await syncPushSubscription(subscription);
+    await reminderApi("test",{},token);
+    showToast("تم قبول الإشعار التجريبي للإرسال. تحقق من ظهور التنبيه على جهازك.","success");
+  }catch(error){
+    showToast(error.message||"تعذر إرسال الإشعار التجريبي.","error");
+  }finally{
+    button.disabled=false;
+    button.textContent=originalText;
+  }
+});
+
 $("enableReminderNotifications").addEventListener("click",async()=>{
   const button=$("enableReminderNotifications");
   if(button.disabled)return;
