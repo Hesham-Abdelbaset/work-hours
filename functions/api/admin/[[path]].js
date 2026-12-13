@@ -83,6 +83,7 @@ async function sendLoginCode(request, env) {
   if(!env.DB||!env.ADMIN_EMAIL||!env.RESEND_API_KEY||!env.ADMIN_SESSION_SECRET||env.ADMIN_SESSION_SECRET.length<32) return json({error:"تسجيل الدخول بالبريد غير مهيأ بالكامل على الخادم."},503);
   const ip=request.headers.get("CF-Connecting-IP")||"unknown", s=await checkLoginLimit(env,ip);
   if(s.blocked) return json({error:"تم إيقاف محاولات الدخول مؤقتاً. حاول بعد 15 دقيقة."},429,{"retry-after":"900"});
+  if(await recordLoginFailure(env,s)) return json({error:"تم تجاوز عدد طلبات الرموز. حاول بعد 15 دقيقة."},429,{"retry-after":"900"});
   const code=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,"0"), now=Date.now(), email=env.ADMIN_EMAIL.toLowerCase();
   const hash=await digest(env.ADMIN_SESSION_SECRET+":admin-otp:"+email+":"+code);
   await env.DB.prepare("DELETE FROM admin_email_codes WHERE email = ?").bind(email).run();
