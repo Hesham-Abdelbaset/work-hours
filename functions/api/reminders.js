@@ -243,8 +243,8 @@ export async function sendDueReminders(env) {
         daysJson: row.days_json,
         lastDate: row.last_sent_date,
         guardColumn: "last_sent_date",
-        title: "Work Hours — تذكير ساعات العمل",
-        body: "هذا تذكيرك المجدول. افتح التطبيق لمراجعة تسجيلات ساعات العمل.",
+        title: "Work Hours — تذكير بتسجيل اليوم",
+        body: "حان وقت تسجيل يومك! افتح التطبيق وسجّل ساعات عملك لهذا اليوم.",
         url: "/index.html",
         tag: "work-hours-normal-reminder"
       },
