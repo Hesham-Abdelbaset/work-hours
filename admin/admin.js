@@ -46,6 +46,12 @@
   }
   function renderLicenses(items) {
     tableBody.replaceChildren();
+    const total = items.length;
+    const activeCount = items.filter(item => item.status === "active").length;
+    const revokedCount = total - activeCount;
+    $("#metricTotal").textContent = total.toLocaleString("ar");
+    $("#metricActive").textContent = activeCount.toLocaleString("ar");
+    $("#metricRevoked").textContent = revokedCount.toLocaleString("ar");
     if (!items.length) {
       const row = document.createElement("tr");
       const cell = document.createElement("td");
@@ -71,18 +77,21 @@
       const badge = document.createElement("span"); badge.className = "status-badge " + (item.status === "active" ? "active" : "revoked");
       badge.textContent = item.status === "active" ? "نشط" : "ملغي"; status.append(badge);
       const actions = document.createElement("td");
+      actions.className = "record-actions-cell";
+      const actionGroup = document.createElement("div");
+      actionGroup.className = "record-actions";
       const editButton = document.createElement("button");
       editButton.className = "text-button edit";
       editButton.type = "button";
       editButton.textContent = "تعديل البيانات";
       editButton.addEventListener("click", () => openEditForm(item));
-      actions.append(editButton);
+      actionGroup.append(editButton);
       const keyButton = document.createElement("button");
       keyButton.className = "text-button key-action";
       keyButton.type = "button";
       keyButton.textContent = "استرجاع المفتاح";
       keyButton.addEventListener("click", () => revealLicenseKey(item));
-      actions.append(keyButton);
+      actionGroup.append(keyButton);
       if (item.status === "active") {
         const revokeButton = document.createElement("button");
         revokeButton.className = "text-button danger";
@@ -94,12 +103,35 @@
           try { await api("revoke", {method:"POST", body:{id:item.id}}); notify("تم إلغاء الترخيص بنجاح."); await loadLicenses(); }
           catch (error) { notify(error.message, "error"); }
         });
-        actions.append(revokeButton);
+        actionGroup.append(revokeButton);
       }
-      row.append(recipient, phone, email, type, amount, created, devices, status, actions);
+      actions.append(actionGroup);
+      const cells = [recipient, phone, email, type, amount, created, devices, status, actions];
+      const labels = ["العميل","واتساب","البريد الإلكتروني","نوع الإصدار","المبلغ","تاريخ الإصدار","الأجهزة","الحالة","الإجراءات"];
+      cells.forEach((cell, index) => { cell.dataset.label = labels[index]; });
+      row.append(...cells);
       tableBody.append(row);
     }
   }
+  function showPage(pageId) {
+    document.querySelectorAll("[data-admin-page]").forEach(page => {
+      page.hidden = page.dataset.adminPage !== pageId;
+    });
+    document.querySelectorAll(".admin-nav [data-page]").forEach(button => {
+      if (button.dataset.page === pageId) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    });
+    if (pageId === "recordsPanel") $("#licenseSearch").focus({preventScroll:true});
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  document.querySelectorAll(".admin-nav [data-page]").forEach(button => {
+    button.addEventListener("click", () => showPage(button.dataset.page));
+  });
+  $("#goToRecords").addEventListener("click", () => showPage("recordsPanel"));
+  $("#overviewRefresh").addEventListener("click", async () => {
+    try { await loadLicenses(); notify("تم تحديث ملخص لوحة المطور."); }
+    catch(error) { notify(error.message,"error"); }
+  });
   async function revealLicenseKey(item) {
     if (!confirm("سيتم تسجيل عملية استرجاع المفتاح في سجل أمان المطور. هل تريد المتابعة؟")) return;
     try {
@@ -157,7 +189,7 @@
     renderLicenses(data.licenses || []);
   }
   async function checkSession() {
-    try { await api("session"); showDashboard(true); await loadLicenses(); }
+    try { await api("session"); showDashboard(true); showPage("overviewPanel"); await loadLicenses(); }
     catch { showDashboard(false); }
   }
   $("#requestLoginCode").addEventListener("click", async () => {
@@ -172,7 +204,7 @@
     try {
       await api("verify-code", {method:"POST", body:{code:$("#adminCode").value}});
       $("#adminCode").value = "";
-      showDashboard(true); message(loginMessage, "");
+      showDashboard(true); showPage("overviewPanel"); message(loginMessage, "");
       await loadLicenses();
     } catch (error) { message(loginMessage, error.message, true); }
     finally { button.disabled = false; }
