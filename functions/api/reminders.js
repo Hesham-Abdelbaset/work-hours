@@ -57,7 +57,7 @@ async function getOwnedSubscription(request, env) {
 }
 async function savePreferences(env, id, data) {
   const normalEnabled = data.enabled ? 1 : 0;
-  const normalTime = validTime(data.time) && data.time >= "09:00" ? data.time : null;
+  const normalTime = validTime(data.time) ? data.time : null;
   const normalDays = Array.isArray(data.days) ? [...new Set(data.days.map(Number))].filter(day => Number.isInteger(day) && day >= 0 && day <= 6) : [];
   const weeklyEnabled = data.weeklyReviewEnabled ? 1 : 0;
   const weeklyTime = validTime(data.weeklyReviewTime) && data.weeklyReviewTime >= "09:00" ? data.weeklyReviewTime : null;
@@ -106,7 +106,7 @@ async function handleReminderApi(request, env) {
     const tokenHash = await sha256(token);
     const now = Date.now();
     const id = randomId();
-    const time = validTime(data.time) && data.time >= "09:00" ? data.time : "10:00";
+    const time = validTime(data.time) ? data.time : "10:00";
     const days = Array.isArray(data.days) ? [...new Set(data.days.map(Number))].filter(day => Number.isInteger(day) && day >= 0 && day <= 6) : [];
     const weeklyTime = validTime(data.weeklyReviewTime) && data.weeklyReviewTime >= "09:00" ? data.weeklyReviewTime : "10:00";
     const weeklyDays = Array.isArray(data.weeklyRestDays) ? [...new Set(data.weeklyRestDays.map(Number))].filter(day => Number.isInteger(day) && day >= 0 && day <= 6) : [];
