@@ -77,8 +77,47 @@ function requireWriteAccess(){
   return false;
 }
 function load(key, fallback){try{return JSON.parse(localStorage.getItem(key)) ?? fallback}catch{return fallback}}
-function persist(){localStorage.setItem(STORAGE_KEY, JSON.stringify(records));}
-function saveSettings(){localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))}
+const BACKUP_DIRTY_KEY = "work-hours-cloud-backup-dirty-v1";
+const BACKUP_SYNC_KEY = "work-hours-cloud-backup-sync-v1";
+function persist(){localStorage.setItem(STORAGE_KEY, JSON.stringify(records));try{localStorage.setItem(BACKUP_DIRTY_KEY,"1")}catch{}}
+function saveSettings(){localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));try{localStorage.setItem(BACKUP_DIRTY_KEY,"1")}catch{}}
+window.WorkHoursBackup = {
+  async sync(){
+    if(!navigator.onLine || window.WorkHoursLicense?.getState?.()!=="licensed") return;
+    const last=Number(localStorage.getItem(BACKUP_SYNC_KEY)||0);
+    const dirty=localStorage.getItem(BACKUP_DIRTY_KEY)==="1";
+    if(!dirty && Date.now()-last<7*24*60*60*1000) return;
+    try{
+      const result=await window.WorkHoursLicense.backupRequest("save",{records,settings});
+      if(result?.saved){
+        localStorage.setItem(BACKUP_SYNC_KEY,String(result.updatedAt||Date.now()));
+        localStorage.removeItem(BACKUP_DIRTY_KEY);
+      }
+    }catch(error){
+      console.warn("Cloud backup was deferred:",error);
+    }
+  },
+  async offerRestore(){
+    if(!navigator.onLine || window.WorkHoursLicense?.getState?.()!=="licensed") return;
+    try{
+      const result=await window.WorkHoursLicense.backupRequest("restore");
+      if(!result?.exists) return;
+      const date=result.updatedAt?new Date(result.updatedAt).toLocaleString():"";
+      if(!confirm("عثرنا على نسخة احتياطية من جهازك السابق"+(date?" بتاريخ "+date:"")+".\nهل تريد استعادة سجلات العمل والإعدادات؟\nستُستبدل البيانات الحالية على هذا الجهاز.")) return;
+      if(!Array.isArray(result.backup?.records) || !result.backup?.settings) throw new Error("Invalid backup");
+      records=result.backup.records;
+      settings={...DEFAULT_SETTINGS,...result.backup.settings,rateMode:"monthly"};
+      settings.monthlyRates=settings.monthlyRates||{};
+      settings.monthlyOvertimeSettlements=settings.monthlyOvertimeSettlements||{};
+      persist();saveSettings();fillSettings();renderHistory();renderMiniSummary();
+      localStorage.removeItem(BACKUP_DIRTY_KEY);
+      localStorage.setItem(BACKUP_SYNC_KEY,String(result.updatedAt||Date.now()));
+      showToast("تم استعادة سجلاتك وإعداداتك بنجاح.","success");
+    }catch(error){
+      showToast("تعذر استعادة النسخة الاحتياطية الآن. بيانات هذا الجهاز لم تتغير.","error");
+    }
+  }
+};
 function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
 function minutesToTime(mins){const h=Math.floor(mins/60),m=mins%60;return `${h}:${String(m).padStart(2,"0")}`}
 function money(n){try{return new Intl.NumberFormat("en-US",{style:"currency",currency:settings.currency||"AED"}).format(Number(n||0))}catch{return Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}}
