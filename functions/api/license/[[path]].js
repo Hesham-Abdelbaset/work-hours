@@ -57,7 +57,6 @@ async function entitlement(env, kind, deviceHash, expiresAt, licenseHash = null)
   return signEntitlement(env, payload);
 }
 async function handle(request, env) {
-  if (!env.DB) return json({ error: "D1 database binding DB is missing." }, 503);
   const url = new URL(request.url);
   const action = url.pathname.split("/").filter(Boolean).pop();
   let data = {};
@@ -74,6 +73,24 @@ async function handle(request, env) {
   catch { return json({ error: "معرّف الجهاز غير صالح." }, 400); }
 
   const now = Date.now();
+
+  // Creator access is a server-verified, device-independent entitlement.
+  // The high-entropy creator key is stored only as a Cloudflare Worker secret.
+  if (action === "creator" && request.method === "POST") {
+    if (!env.CREATOR_ACCESS_KEY) return json({ error: "ترخيص صانع التطبيق غير مهيأ على الخادم." }, 503);
+    if (typeof data.creatorKey !== "string" || data.creatorKey.length !== env.CREATOR_ACCESS_KEY.length) {
+      return json({ error: "رمز صانع التطبيق غير صحيح." }, 403);
+    }
+    let difference = 0;
+    for (let i = 0; i < env.CREATOR_ACCESS_KEY.length; i++) {
+      difference |= data.creatorKey.charCodeAt(i) ^ env.CREATOR_ACCESS_KEY.charCodeAt(i);
+    }
+    if (difference !== 0) return json({ error: "رمز صانع التطبيق غير صحيح." }, 403);
+    const signed = await entitlement(env, "creator", null, now + OFFLINE_MS);
+    return json({ status: "creator", entitlement: signed });
+  }
+
+  if (!env.DB) return json({ error: "D1 database binding DB is missing." }, 503);
 
   if (action === "trial" && request.method === "POST") {
     await env.DB.prepare(
