@@ -73,13 +73,18 @@
     try { await api("session"); showDashboard(true); await loadLicenses(); }
     catch { showDashboard(false); }
   }
+  $("#requestLoginCode").addEventListener("click", async () => {
+    const button=$("#requestLoginCode"); button.disabled=true; message(loginMessage,"جارٍ إرسال رمز الدخول...");
+    try { await api("request-code",{method:"POST",body:{}}); $("#codeEntry").hidden=false; $("#adminCode").focus(); message(loginMessage,"تم إرسال الرمز إلى بريدك. تحقق من صندوق الوارد والرسائل غير المرغوب فيها."); }
+    catch(error){message(loginMessage,error.message,true);} finally{button.disabled=false;}
+  });
   loginForm.addEventListener("submit", async event => {
     event.preventDefault();
     const button = loginForm.querySelector("button[type=submit]");
     button.disabled = true; message(loginMessage, "جارٍ التحقق...");
     try {
-      await api("login", {method:"POST", body:{password:$("#adminPassword").value}});
-      $("#adminPassword").value = "";
+      await api("verify-code", {method:"POST", body:{code:$("#adminCode").value}});
+      $("#adminCode").value = "";
       showDashboard(true); message(loginMessage, "");
       await loadLicenses();
     } catch (error) { message(loginMessage, error.message, true); }
@@ -117,7 +122,7 @@
       const data = await api("creator", {method:"POST", body:{deviceId}});
       if (!data.entitlement) throw new Error("لم يصل تصريح المطور من الخادم.");
       localStorage.setItem("work-hours-license-entitlement-v1", JSON.stringify(data.entitlement));
-      message(status, "تم تفعيل هذا المتصفح كجهاز المطور لمدة خمسة أيام. افتح التطبيق أو حدّث صفحته.");
+      message(status, "تم تفعيل هذا المتصفح كجهاز المطور مدى الحياة. افتح التطبيق أو حدّث صفحته.");
     } catch (error) { message(status, error.message || "تعذر تفعيل الجهاز.", true); }
     finally { button.disabled = false; }
   });
