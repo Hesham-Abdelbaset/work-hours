@@ -38,7 +38,7 @@
     if (!items.length) {
       const row = document.createElement("tr");
       const cell = document.createElement("td");
-      cell.colSpan = 8;
+      cell.colSpan = 9;
       cell.className = "empty-cell";
       cell.textContent = "لم تصدر أي تراخيص هدايا بعد.";
       row.append(cell); tableBody.append(row); return;
@@ -47,6 +47,7 @@
       const row = document.createElement("tr");
       const recipient = document.createElement("td"); recipient.textContent = item.recipient || "بدون اسم";
       const phone = document.createElement("td"); phone.textContent = item.phone || "—";
+      const email = document.createElement("td"); email.textContent = item.email || "—";
       const type = document.createElement("td"); type.textContent = item.issueType === "whatsapp_sale" ? "بيع واتساب" : item.issueType === "direct_sale" ? "بيع مباشر" : "هدية";
       const amount = document.createElement("td"); amount.textContent = item.amount == null ? "—" : Number(item.amount).toLocaleString("en-US") + " " + (item.currency || "AED");
       const created = document.createElement("td"); created.textContent = date(item.createdAt);
@@ -64,7 +65,7 @@
         });
         actions.append(button);
       } else actions.textContent = "—";
-      row.append(recipient, phone, type, amount, created, devices, status, actions);
+      row.append(recipient, phone, email, type, amount, created, devices, status, actions);
       tableBody.append(row);
     }
   }
