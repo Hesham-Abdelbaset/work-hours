@@ -594,43 +594,54 @@ function setBreakDurationValue(minutes){
   function updateWheelScale(wheel){
     const center=wheel.scrollTop/rowHeight;
     wheel.querySelectorAll(".time-wheel-item").forEach((item,i)=>{
-      const distance=Math.abs(i-center);
-      const scale=Math.max(.68,1.22-distance*.19);
-      const opacity=Math.max(.3,1-distance*.22);
-      item.style.transform="scale("+scale.toFixed(3)+")";
+      const distance=i-center,absolute=Math.abs(distance);
+      const scale=Math.max(.54,1.24-absolute*.19),opacity=Math.max(.12,1-absolute*.24);
+      const rotate=Math.max(-48,Math.min(48,distance*11));
+      item.style.transform="perspective(420px) rotateX("+rotate.toFixed(2)+"deg) scale("+scale.toFixed(3)+")";
       item.style.opacity=opacity.toFixed(3);
+      item.style.filter="blur("+Math.max(0,absolute-1.2)*.45+"px)";
     });
   }
   function highlightWheel(wheel,values){
-    const items=wheel.querySelectorAll(".time-wheel-item");
-    const center=wheel.scrollTop/rowHeight;
-    const index=Math.max(0,Math.min(items.length-1,Math.round(center)));
-    items.forEach((item,i)=>{item.classList.toggle("is-selected",i===index);item.setAttribute("aria-pressed",String(i===index));});
+    const items=wheel.querySelectorAll(".time-wheel-item"),rawIndex=Math.round(wheel.scrollTop/rowHeight);
+    const index=((rawIndex%values.length)+values.length)%values.length;
+    items.forEach((item,i)=>{const selected=i===rawIndex;item.classList.toggle("is-selected",selected);item.setAttribute("aria-pressed",String(selected));});
     updateWheelScale(wheel);
     const value=values[index];
-    if(wheel===hourWheel)selectedHour=value;
-    else if(wheel===minuteWheel)selectedMinute=value;
-    else selectedPeriod=value;
+    if(wheel===hourWheel)selectedHour=value;else if(wheel===minuteWheel)selectedMinute=value;else selectedPeriod=value;
   }
-  function highlightWheelAt(wheel,index){wheel.querySelectorAll(".time-wheel-item").forEach((item,i)=>{item.classList.toggle("is-selected",i===index);item.setAttribute("aria-pressed",String(i===index));});updateWheelScale(wheel);}
   function makeWheel(wheel,values,formatter){
-    wheel.innerHTML='<div class="time-wheel-spacer"></div>'+values.map((value,index)=>'<button type="button" class="time-wheel-item" data-value="'+index+'">'+formatter(value)+'</button>').join("")+'<div class="time-wheel-spacer"></div>';
-    wheel.querySelectorAll(".time-wheel-item").forEach(item=>item.addEventListener("click",()=>{const index=Number(item.dataset.value);const value=values[index];if(wheel===hourWheel)selectedHour=value;else if(wheel===minuteWheel)selectedMinute=value;else selectedPeriod=value;highlightWheelAt(wheel,index);wheel.scrollTo({top:index*rowHeight,behavior:"smooth"});}));
-    wheel.addEventListener("scroll",()=>requestAnimationFrame(()=>highlightWheel(wheel,values)),{passive:true});
+    const count=values.length,repeated=Array.from({length:5},()=>values).flat();
+    wheel.innerHTML='<div class="time-wheel-spacer"></div>'+repeated.map((value,index)=>
+      '<button type="button" class="time-wheel-item" data-value="'+(index%count)+'" tabindex="-1">'+formatter(value)+'</button>'
+    ).join("")+'<div class="time-wheel-spacer"></div>';
+    wheel.addEventListener("click",event=>{
+      const item=event.target.closest(".time-wheel-item");if(!item)return;
+      const base=Number(item.dataset.value),center=wheel.scrollTop/rowHeight;
+      let target=0,distance=Infinity;
+      wheel.querySelectorAll(".time-wheel-item").forEach((candidate,i)=>{if(Number(candidate.dataset.value)!==base)return;const d=Math.abs(i-center);if(d<distance){distance=d;target=i;}});
+      if(wheel===hourWheel)selectedHour=values[base];else if(wheel===minuteWheel)selectedMinute=values[base];else selectedPeriod=values[base];
+      wheel.scrollTo({top:target*rowHeight,behavior:"smooth"});
+    });
+    let recentering=false;
+    wheel.addEventListener("scroll",()=>{
+      if(!recentering){const center=wheel.scrollTop/rowHeight;
+        if(center<count){recentering=true;wheel.scrollTop+=count*2*rowHeight;recentering=false;}
+        else if(center>=count*4){recentering=true;wheel.scrollTop-=count*2*rowHeight;recentering=false;}
+      }
+      requestAnimationFrame(()=>highlightWheel(wheel,values));
+    },{passive:true});
     wheel.addEventListener("keydown",event=>{
       if(event.key!=="ArrowUp"&&event.key!=="ArrowDown")return;
-      event.preventDefault();
-      const current=Math.round(wheel.scrollTop/rowHeight);
-      wheel.scrollTo({top:Math.max(0,Math.min(values.length-1,current+(event.key==="ArrowDown"?1:-1)))*rowHeight,behavior:"smooth"});
+      event.preventDefault();const current=Math.round(wheel.scrollTop/rowHeight);
+      wheel.scrollTo({top:(current+(event.key==="ArrowDown"?1:-1))*rowHeight,behavior:"smooth"});
     });
   }
-  const hourValues=Array.from({length:12},(_,i)=>i+1);
-  const minuteValues=Array.from({length:60},(_,i)=>i);
-  const periodValues=["AM","PM"];
+  const hourValues=Array.from({length:12},(_,i)=>i+1),minuteValues=Array.from({length:60},(_,i)=>i),periodValues=["AM","PM"];
   makeWheel(hourWheel,hourValues,value=>String(value).padStart(2,"0"));
   makeWheel(minuteWheel,minuteValues,value=>String(value).padStart(2,"0"));
   makeWheel(periodWheel,periodValues,value=>value==="AM"?"صباحًا":"مساءً");
-  function setWheel(wheel,index,values){wheel.scrollTop=index*rowHeight;highlightWheel(wheel,values);}
+  function setWheel(wheel,index,values){wheel.scrollTop=(values.length*2+index)*rowHeight;highlightWheel(wheel,values);}
   function unlockPageScroll(){
     if(!bodyStyleSnapshot)return;
     const body=document.body,html=document.documentElement;
