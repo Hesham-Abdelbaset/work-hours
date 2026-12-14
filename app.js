@@ -595,7 +595,7 @@ function setBreakDurationValue(minutes){
     const center=wheel.scrollTop/rowHeight;
     wheel.querySelectorAll(".time-wheel-item").forEach((item,i)=>{
       const distance=i-center,absolute=Math.abs(distance);
-      const scale=Math.max(.54,1.24-absolute*.19),opacity=Math.max(.12,1-absolute*.24);
+      const scale=Math.max(.34,1.28-absolute*.25),opacity=Math.max(.08,1-absolute*.29);
       const rotate=Math.max(-48,Math.min(48,distance*11));
       item.style.transform="perspective(420px) rotateX("+rotate.toFixed(2)+"deg) scale("+scale.toFixed(3)+")";
       item.style.opacity=opacity.toFixed(3);
@@ -640,7 +640,19 @@ function setBreakDurationValue(minutes){
   const hourValues=Array.from({length:12},(_,i)=>i+1),minuteValues=Array.from({length:60},(_,i)=>i),periodValues=["AM","PM"];
   makeWheel(hourWheel,hourValues,value=>String(value).padStart(2,"0"));
   makeWheel(minuteWheel,minuteValues,value=>String(value).padStart(2,"0"));
-  makeWheel(periodWheel,periodValues,value=>value==="AM"?"صباحًا":"مساءً");
+  periodWheel.innerHTML=periodValues.map(value=>'<button type="button" class="time-period-option" data-period="'+value+'">'+(value==="AM"?"صباحًا":"مساءً")+'</button>').join("");
+  function setPeriodOption(value){
+    selectedPeriod=value;
+    periodWheel.querySelectorAll(".time-period-option").forEach(option=>{
+      const selected=option.dataset.period===value;
+      option.classList.toggle("is-selected",selected);
+      option.setAttribute("aria-pressed",String(selected));
+    });
+  }
+  periodWheel.addEventListener("click",event=>{
+    const option=event.target.closest(".time-period-option");
+    if(option)setPeriodOption(option.dataset.period);
+  });
   function setWheel(wheel,index,values){wheel.scrollTop=(values.length*2+index)*rowHeight;highlightWheel(wheel,values);}
   function unlockPageScroll(){
     if(!bodyStyleSnapshot)return;
@@ -684,7 +696,7 @@ function setBreakDurationValue(minutes){
     overlay.hidden=false;
     setWheel(hourWheel,hour12-1,hourValues);
     setWheel(minuteWheel,selectedMinute,minuteValues);
-    setWheel(periodWheel,selectedPeriod==="PM"?1:0,periodValues);
+    setPeriodOption(selectedPeriod);
     closeButton.focus();
   }
   fields.forEach(input=>{
