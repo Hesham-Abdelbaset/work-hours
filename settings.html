@@ -21,6 +21,11 @@
     .setup-intro{color:var(--muted);font-size:13px;line-height:1.9;margin:0 0 20px}
     .setup-fields{display:grid;gap:13px}
     .setup-field-card{padding:14px;border:1px solid #dce7f7;border-right:4px solid var(--blue);border-radius:15px;background:linear-gradient(145deg,#f3f7ff,#fbfdff);gap:9px}
+    .setup-rest-days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;border:0;padding:0;margin:2px 0 0}
+    .setup-rest-days label{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:7px 5px;border:1px solid #d5e2f4;border-radius:11px;background:#fff;color:#29415f;font-size:13px;font-weight:700}
+    .setup-rest-days input{width:17px;min-height:17px;height:17px;accent-color:var(--blue)}
+    .setup-rest-days label:has(input:checked){border-color:var(--blue);background:#e8f1ff;color:#124fae}
+    @media(max-width:360px){.setup-rest-days{grid-template-columns:repeat(3,minmax(0,1fr))}}
     .setup-field-title{display:flex;align-items:center;gap:9px;color:#263b5b;font-weight:800}
     .setup-field-icon{width:34px;height:34px;display:grid;place-items:center;flex:0 0 34px;border-radius:11px;background:#e4eeff;color:var(--blue)}
     .setup-field-card input,.setup-field-card select{min-height:48px;background:#fff;font-size:17px;font-weight:700}
@@ -56,6 +61,14 @@
       </div>
       <p class="setup-intro">أدخل القيم الأساسية لحساب ساعات عملك وأجرك الإضافي. يمكنك تعديلها لاحقًا من داخل التطبيق.</p>
       <div class="setup-fields">
+        <label class="setup-field-card">
+          <span class="setup-field-title">
+            <span class="setup-field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+            اسم العامل
+          </span>
+          <input id="setupWorkerName" type="text" maxlength="80" autocomplete="name" placeholder="اكتب اسم العامل (اختياري)">
+          <small class="field-help">يظهر الاسم في بيانات وتقارير العمل، ويمكنك تغييره لاحقًا.</small>
+        </label>
         <label class="setup-field-card">
           <span class="setup-field-title">العملة المستخدمة</span>
           <select id="setupCurrency" required>
@@ -113,6 +126,22 @@
           <input id="setupNormalHours" type="number" min="0.25" max="24" step="0.25" inputmode="decimal" value="8" required>
           <small class="field-help">عدد الساعات اليومية قبل احتساب الوقت الإضافي.</small>
         </label>
+        <div class="setup-field-card">
+          <span class="setup-field-title">
+            <span class="setup-field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 9h18"/></svg></span>
+            أيام الإجازة الأسبوعية
+          </span>
+          <fieldset class="setup-rest-days" aria-label="اختيار أيام الإجازة الأسبوعية">
+            <label><input type="checkbox" value="6" data-setup-rest-day><span>السبت</span></label>
+            <label><input type="checkbox" value="0" data-setup-rest-day><span>الأحد</span></label>
+            <label><input type="checkbox" value="1" data-setup-rest-day><span>الإثنين</span></label>
+            <label><input type="checkbox" value="2" data-setup-rest-day><span>الثلاثاء</span></label>
+            <label><input type="checkbox" value="3" data-setup-rest-day><span>الأربعاء</span></label>
+            <label><input type="checkbox" value="4" data-setup-rest-day><span>الخميس</span></label>
+            <label><input type="checkbox" value="5" data-setup-rest-day><span>الجمعة</span></label>
+          </fieldset>
+          <small class="field-help">حدد يومًا واحدًا أو أكثر، أو اتركها دون تحديد إذا لم تكن لديك إجازة أسبوعية ثابتة.</small>
+        </div>
         <label class="setup-field-card">
           <span class="setup-field-title">
             <span class="setup-field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h18M5 7V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2"/><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M12 11v6m-3-3h6"/></svg></span>
@@ -158,8 +187,13 @@
     try {
       const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
       if (saved) {
+        document.getElementById("setupWorkerName").value = saved.workerName ?? "";
         document.getElementById("setupNormalHours").value = saved.normalHours ?? 8;
         document.getElementById("setupOvertimeMultiplier").value = saved.overtimeMultiplier ?? 1;
+        const restDays = Array.isArray(saved.weeklyRestDays) ? saved.weeklyRestDays.map(Number) : [];
+        document.querySelectorAll("[data-setup-rest-day]").forEach(input => {
+          input.checked = restDays.includes(Number(input.value));
+        });
         document.getElementById("setupCurrency").value = saved.currency ?? "AED";
         if (saved.currency && !document.getElementById("setupCurrency").value) {
           const option = document.createElement("option"); option.value = saved.currency; option.textContent = saved.currency;
@@ -237,7 +271,9 @@
       try {
         // دمج القيم الجديدة مع الإعدادات الموجودة للحفاظ على الرواتب الشهرية والتسويات وباقي البيانات.
         const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
-        const updated = { ...saved, normalHours, overtimeMultiplier, currency };
+        const workerName = document.getElementById("setupWorkerName").value.trim();
+        const weeklyRestDays = [...document.querySelectorAll("[data-setup-rest-day]:checked")].map(input => Number(input.value));
+        const updated = { ...saved, workerName, weeklyRestDays, normalHours, overtimeMultiplier, currency };
         localStorage.setItem(SETTINGS_KEY, JSON.stringify(updated));
         localStorage.setItem(SETUP_KEY, "true");
 
