@@ -572,7 +572,8 @@ function setBreakDurationValue(minutes){
   select.value=value;
 }
 
-/* Scroll-wheel digital time picker for attendance and departure fields. */
+
+/* 12-hour scroll-wheel time picker with Arabic AM/PM labels. */
 (function initScrollTimePicker(){
   const fields=[$("startTime"),$("endTime")].filter(Boolean);
   if(!fields.length)return;
@@ -581,41 +582,56 @@ function setBreakDurationValue(minutes){
   overlay.className="time-wheel-overlay";overlay.hidden=true;
   overlay.innerHTML='<section class="time-wheel-dialog" role="dialog" aria-modal="true" aria-labelledby="timeWheelTitle">'+
     '<header class="time-wheel-header"><div><h2 id="timeWheelTitle">اختيار الوقت</h2><p>اسحب الأرقام للأعلى أو للأسفل</p></div><button type="button" class="time-wheel-close" aria-label="إغلاق">×</button></header>'+
-    '<div class="time-wheel-labels"><span>الساعة</span><span>الدقائق</span></div>'+
-    '<div class="time-wheel-columns"><div class="time-wheel-column" data-wheel="hour" aria-label="اختيار الساعة" tabindex="0"></div><div class="time-wheel-separator">:</div><div class="time-wheel-column" data-wheel="minute" aria-label="اختيار الدقائق" tabindex="0"></div></div>'+
+    '<div class="time-wheel-labels"><span>الساعة</span><span>الدقائق</span><span>الفترة</span></div>'+
+    '<div class="time-wheel-columns"><div class="time-wheel-column" data-wheel="hour" aria-label="اختيار الساعة" tabindex="0"></div><div class="time-wheel-separator">:</div><div class="time-wheel-column" data-wheel="minute" aria-label="اختيار الدقائق" tabindex="0"></div><div class="time-wheel-column time-wheel-period" data-wheel="period" aria-label="صباحًا أو مساءً" tabindex="0"></div></div>'+
     '<footer class="time-wheel-actions"><button type="button" class="time-wheel-cancel">إلغاء</button><button type="button" class="time-wheel-confirm">تأكيد الوقت</button></footer></section>';
   document.body.appendChild(overlay);
   const hourWheel=overlay.querySelector('[data-wheel="hour"]');
   const minuteWheel=overlay.querySelector('[data-wheel="minute"]');
+  const periodWheel=overlay.querySelector('[data-wheel="period"]');
   const closeButton=overlay.querySelector(".time-wheel-close");
-  let activeInput=null,selectedHour=8,selectedMinute=0,previousFocus=null;
-  function highlightWheel(wheel){
+  let activeInput=null,selectedHour=8,selectedMinute=0,selectedPeriod="AM",previousFocus=null;
+  function highlightWheel(wheel,values){
     const items=wheel.querySelectorAll(".time-wheel-item");
     const index=Math.max(0,Math.min(items.length-1,Math.round(wheel.scrollTop/rowHeight)));
     items.forEach((item,i)=>{item.classList.toggle("is-selected",i===index);item.setAttribute("aria-pressed",String(i===index));});
-    if(wheel===hourWheel)selectedHour=index;else selectedMinute=index;
+    const value=values[index];
+    if(wheel===hourWheel)selectedHour=value;
+    else if(wheel===minuteWheel)selectedMinute=value;
+    else selectedPeriod=value;
   }
-  function makeWheel(wheel,count){
-    wheel.innerHTML='<div class="time-wheel-spacer"></div>'+Array.from({length:count},(_,n)=>'<button type="button" class="time-wheel-item" data-value="'+n+'">'+String(n).padStart(2,"0")+'</button>').join("")+'<div class="time-wheel-spacer"></div>';
+  function makeWheel(wheel,values,formatter){
+    wheel.innerHTML='<div class="time-wheel-spacer"></div>'+values.map((value,index)=>'<button type="button" class="time-wheel-item" data-value="'+index+'">'+formatter(value)+'</button>').join("")+'<div class="time-wheel-spacer"></div>';
     wheel.querySelectorAll(".time-wheel-item").forEach(item=>item.addEventListener("click",()=>wheel.scrollTo({top:Number(item.dataset.value)*rowHeight,behavior:"smooth"})));
-    wheel.addEventListener("scroll",()=>requestAnimationFrame(()=>highlightWheel(wheel)),{passive:true});
+    wheel.addEventListener("scroll",()=>requestAnimationFrame(()=>highlightWheel(wheel,values)),{passive:true});
     wheel.addEventListener("keydown",event=>{
       if(event.key!=="ArrowUp"&&event.key!=="ArrowDown")return;
       event.preventDefault();
       const current=Math.round(wheel.scrollTop/rowHeight);
-      wheel.scrollTo({top:Math.max(0,Math.min(count-1,current+(event.key==="ArrowDown"?1:-1)))*rowHeight,behavior:"smooth"});
+      wheel.scrollTo({top:Math.max(0,Math.min(values.length-1,current+(event.key==="ArrowDown"?1:-1)))*rowHeight,behavior:"smooth"});
     });
   }
-  function setWheel(wheel,value){wheel.scrollTop=value*rowHeight;highlightWheel(wheel);}
+  const hourValues=Array.from({length:12},(_,i)=>i+1);
+  const minuteValues=Array.from({length:60},(_,i)=>i);
+  const periodValues=["AM","PM"];
+  makeWheel(hourWheel,hourValues,value=>String(value).padStart(2,"0"));
+  makeWheel(minuteWheel,minuteValues,value=>String(value).padStart(2,"0"));
+  makeWheel(periodWheel,periodValues,value=>value==="AM"?"صباحًا":"مساءً");
+  function setWheel(wheel,index,values){wheel.scrollTop=index*rowHeight;highlightWheel(wheel,values);}
   function closePicker(){overlay.hidden=true;if(previousFocus&&previousFocus.isConnected)previousFocus.focus();activeInput=null;}
   function openPicker(input){
     activeInput=input;previousFocus=document.activeElement;
     const parts=(input.value||"08:00").split(":").map(Number);
-    selectedHour=Number.isFinite(parts[0])?Math.max(0,Math.min(23,parts[0])):8;
+    const hour24=Number.isFinite(parts[0])?Math.max(0,Math.min(23,parts[0])):8;
+    const hour12=(hour24%12)||12;
     selectedMinute=Number.isFinite(parts[1])?Math.max(0,Math.min(59,parts[1])):0;
-    overlay.hidden=false;setWheel(hourWheel,selectedHour);setWheel(minuteWheel,selectedMinute);closeButton.focus();
+    selectedHour=hour12;selectedPeriod=hour24>=12?"PM":"AM";
+    overlay.hidden=false;
+    setWheel(hourWheel,hour12-1,hourValues);
+    setWheel(minuteWheel,selectedMinute,minuteValues);
+    setWheel(periodWheel,selectedPeriod==="PM"?1:0,periodValues);
+    closeButton.focus();
   }
-  makeWheel(hourWheel,24);makeWheel(minuteWheel,60);
   fields.forEach(input=>{
     input.readOnly=true;input.setAttribute("aria-haspopup","dialog");
     input.setAttribute("aria-label",input.id==="startTime"?"اختيار وقت الحضور":"اختيار وقت الانصراف");
@@ -627,7 +643,9 @@ function setBreakDurationValue(minutes){
   overlay.addEventListener("click",event=>{if(event.target===overlay)closePicker();});
   overlay.querySelector(".time-wheel-confirm").addEventListener("click",()=>{
     if(!activeInput)return;
-    activeInput.value=String(selectedHour).padStart(2,"0")+":"+String(selectedMinute).padStart(2,"0");
+    let hour24=selectedHour%12;
+    if(selectedPeriod==="PM")hour24+=12;
+    activeInput.value=String(hour24).padStart(2,"0")+":"+String(selectedMinute).padStart(2,"0");
     activeInput.dispatchEvent(new Event("input",{bubbles:true}));
     activeInput.dispatchEvent(new Event("change",{bubbles:true}));
     closePicker();
