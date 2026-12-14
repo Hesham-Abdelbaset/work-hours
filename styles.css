@@ -2650,3 +2650,37 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
 :root[data-app-theme="premium"] .time-wheel-confirm{background:linear-gradient(135deg,#3198e5,#1765ad);box-shadow:0 8px 22px rgba(20,111,185,.3)}
 @media(max-width:380px){.time-wheel-dialog{padding:18px 13px 15px;border-radius:23px}.time-wheel-labels{grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr) 72px;gap:5px}.time-wheel-columns{grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr) 72px;gap:5px;padding:6px 2px}.time-wheel-column{height:204px;scroll-padding-block:80px}.time-wheel-spacer{height:80px}.time-wheel-period{padding-left:5px}}
 @media(prefers-reduced-motion:reduce){.time-wheel-item,.time-wheel-actions button{transition:none!important}}
+
+
+/* Keep AM/PM controls above the clock highlight layer and vertically separated. */
+.time-wheel-columns{isolation:isolate}
+.time-wheel-columns::after{z-index:0}
+.time-wheel-period{
+  position:relative;
+  z-index:3;
+  height:220px;
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  align-items:stretch;
+  gap:0;
+  padding:12px 0 12px 8px;
+  overflow:visible;
+  mask-image:none!important;
+  -webkit-mask-image:none!important;
+}
+.time-period-option{
+  position:relative;
+  z-index:4;
+  display:block;
+  flex:0 0 48px;
+  order:initial;
+  pointer-events:auto;
+}
+.time-period-option[data-period="AM"]{order:0}
+.time-period-option[data-period="PM"]{order:1}
+@media(max-width:380px){
+  .time-wheel-period{height:204px;padding-top:10px;padding-bottom:10px}
+  .time-period-option{flex-basis:44px}
+}
