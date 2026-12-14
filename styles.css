@@ -2554,6 +2554,17 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
 :root[data-app-theme="premium"] .time-wheel-item.is-selected{color:#8bcaff}
 :root[data-app-theme="premium"] .time-wheel-columns::after{background:#1a3c56;border-color:#315a78}
 :root[data-app-theme="premium"] .time-wheel-separator{color:#8bcaff}
+/* Progressive wheel depth: the centered value leads, nearby values recede smoothly. */
+.time-wheel-item{
+  transform:scale(.68);
+  transform-origin:center center;
+  transition:color .12s ease,font-size .12s ease;
+  will-change:transform,opacity;
+}
+.time-wheel-period{border-right:1px solid #d5e0eb;padding-right:6px}
+.time-wheel-labels>span:last-child{border-right:1px solid #d5e0eb;padding-right:6px}
+:root[data-app-theme="premium"] .time-wheel-period{border-right-color:#42647e}
+:root[data-app-theme="premium"] .time-wheel-labels>span:last-child{border-right-color:#42647e}
 :root[data-app-theme="premium"] .time-wheel-confirm{background:#2878c8;color:#fff}
 @media(max-width:380px){
   .time-wheel-dialog{padding:16px;border-radius:18px}
