@@ -2489,7 +2489,7 @@ input[type="date"]::-webkit-clear-button{
 /* Keep the monthly salary example compact so the native control overlay
    does not obscure the placeholder on narrow Android screens. */
 #monthlySalary::placeholder{
-  font-size:10px!important;
+  font-size:11px!important;
   letter-spacing:-.2px;
   opacity:1;
 }
