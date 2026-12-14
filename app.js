@@ -619,7 +619,7 @@ function setBreakDurationValue(minutes){
   fields.forEach(input=>{
     input.readOnly=true;input.setAttribute("aria-haspopup","dialog");
     input.setAttribute("aria-label",input.id==="startTime"?"اختيار وقت الحضور":"اختيار وقت الانصراف");
-    input.addEventListener("click",()=>openPicker(input));
+    input.addEventListener("click",event=>{event.preventDefault();openPicker(input);});
     input.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openPicker(input);}});
   });
   closeButton.addEventListener("click",closePicker);
