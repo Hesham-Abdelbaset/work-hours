@@ -2494,44 +2494,6 @@ input[type="date"]::-webkit-clear-button{
   opacity:1;
 }
 
-/* Digital clock-card style for attendance and departure time fields. */
-.time-picker-field{
-  overflow:hidden;
-  min-height:54px;
-  border:1px solid #2878c8;
-  border-radius:13px;
-  background:linear-gradient(135deg,#1264e8 0%,#2788e8 55%,#1457b5 100%);
-  box-shadow:0 5px 13px rgba(18,100,232,.18),inset 0 1px 0 rgba(255,255,255,.2);
-  transition:box-shadow .2s ease,border-color .2s ease;
-}
-.time-picker-field:focus-within{
-  border-color:#8bc8ff;
-  box-shadow:0 0 0 3px rgba(39,136,232,.2),0 6px 16px rgba(18,100,232,.2);
-}
-.time-picker-field input[type="time"]{
-  min-height:52px;
-  padding-top:8px;
-  padding-bottom:8px;
-  border:0!important;
-  border-radius:0;
-  outline:0;
-  background:transparent!important;
-  color:#fff!important;
-  font-size:21px;
-  font-weight:800;
-  letter-spacing:.4px;
-  color-scheme:dark;
-  font-variant-numeric:tabular-nums;
-}
-.time-picker-field::after{
-  background:linear-gradient(135deg,#2788e8 0%,#1457b5 100%)!important;
-}
-.time-picker-arrow svg{stroke:#fff!important}
-@media(max-width:430px){
-  .time-picker-field{min-height:51px}
-  .time-picker-field input[type="time"]{min-height:49px;font-size:20px}
-}
-
 /* Native-feeling vertical number wheels for selecting attendance times. */
 .time-wheel-overlay{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;background:rgba(7,18,32,.58);backdrop-filter:blur(4px)}
 .time-wheel-overlay[hidden]{display:none!important}
@@ -2540,8 +2502,8 @@ input[type="date"]::-webkit-clear-button{
 .time-wheel-header h2{margin:0;font-size:19px;font-weight:800}
 .time-wheel-header p{margin:5px 0 0;color:#718096;font-size:13px}
 .time-wheel-close{width:34px;height:34px;border:0;border-radius:50%;background:#edf2f7;color:#334155;font-size:24px;line-height:1;cursor:pointer}
-.time-wheel-labels{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:20px 30px 7px;text-align:center;color:#64748b;font-size:12px;font-weight:700}
-.time-wheel-columns{position:relative;display:grid;grid-template-columns:1fr 22px 1fr;align-items:center;gap:8px;direction:ltr}
+.time-wheel-labels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 72px;gap:8px;margin:20px 30px 7px;text-align:center;color:#64748b;font-size:12px;font-weight:700}
+.time-wheel-columns{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr) 72px;align-items:center;gap:5px;direction:ltr}
 .time-wheel-columns::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%);border-radius:12px;background:rgba(18,100,232,.09);border-top:1px solid rgba(18,100,232,.18);border-bottom:1px solid rgba(18,100,232,.18);pointer-events:none}
 .time-wheel-column{height:220px;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;position:relative;z-index:1}
 .time-wheel-column::-webkit-scrollbar{display:none}
@@ -2563,3 +2525,6 @@ input[type="date"]::-webkit-clear-button{
 :root[data-app-theme="premium"] .time-wheel-separator{color:#62aaff}
 :root[data-app-theme="premium"] .time-wheel-confirm{background:#2878c8;color:#fff}
 @media(max-width:380px){.time-wheel-dialog{padding:16px}.time-wheel-column{height:204px}.time-wheel-spacer{height:80px}}
+
+.time-wheel-period .time-wheel-item{font-size:14px;white-space:nowrap}
+.time-wheel-period .time-wheel-item.is-selected{font-size:15px}
