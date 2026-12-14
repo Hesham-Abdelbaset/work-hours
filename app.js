@@ -88,7 +88,8 @@ window.WorkHoursBackup = {
     const dirty=localStorage.getItem(BACKUP_DIRTY_KEY)==="1";
     if(!dirty && Date.now()-last<7*24*60*60*1000) return;
     try{
-      const result=await window.WorkHoursLicense.backupRequest("save",{records,settings});
+      const baseUpdatedAt=Number(localStorage.getItem(BACKUP_SYNC_KEY)||0);
+      const result=await window.WorkHoursLicense.backupRequest("save",{records,settings},baseUpdatedAt);
       if(result?.saved){
         localStorage.setItem(BACKUP_SYNC_KEY,String(result.updatedAt||Date.now()));
         localStorage.removeItem(BACKUP_DIRTY_KEY);
