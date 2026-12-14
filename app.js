@@ -591,16 +591,28 @@ function setBreakDurationValue(minutes){
   const periodWheel=overlay.querySelector('[data-wheel="period"]');
   const closeButton=overlay.querySelector(".time-wheel-close");
   let activeInput=null,selectedHour=8,selectedMinute=0,selectedPeriod="AM",previousFocus=null,lockedScrollY=0,bodyStyleSnapshot=null,htmlOverflowSnapshot="";
+  function updateWheelScale(wheel){
+    const center=wheel.scrollTop/rowHeight;
+    wheel.querySelectorAll(".time-wheel-item").forEach((item,i)=>{
+      const distance=Math.abs(i-center);
+      const scale=Math.max(.68,1.22-distance*.19);
+      const opacity=Math.max(.3,1-distance*.22);
+      item.style.transform="scale("+scale.toFixed(3)+")";
+      item.style.opacity=opacity.toFixed(3);
+    });
+  }
   function highlightWheel(wheel,values){
     const items=wheel.querySelectorAll(".time-wheel-item");
-    const index=Math.max(0,Math.min(items.length-1,Math.round(wheel.scrollTop/rowHeight)));
+    const center=wheel.scrollTop/rowHeight;
+    const index=Math.max(0,Math.min(items.length-1,Math.round(center)));
     items.forEach((item,i)=>{item.classList.toggle("is-selected",i===index);item.setAttribute("aria-pressed",String(i===index));});
+    updateWheelScale(wheel);
     const value=values[index];
     if(wheel===hourWheel)selectedHour=value;
     else if(wheel===minuteWheel)selectedMinute=value;
     else selectedPeriod=value;
   }
-  function highlightWheelAt(wheel,index){wheel.querySelectorAll(".time-wheel-item").forEach((item,i)=>{item.classList.toggle("is-selected",i===index);item.setAttribute("aria-pressed",String(i===index));});}
+  function highlightWheelAt(wheel,index){wheel.querySelectorAll(".time-wheel-item").forEach((item,i)=>{item.classList.toggle("is-selected",i===index);item.setAttribute("aria-pressed",String(i===index));});updateWheelScale(wheel);}
   function makeWheel(wheel,values,formatter){
     wheel.innerHTML='<div class="time-wheel-spacer"></div>'+values.map((value,index)=>'<button type="button" class="time-wheel-item" data-value="'+index+'">'+formatter(value)+'</button>').join("")+'<div class="time-wheel-spacer"></div>';
     wheel.querySelectorAll(".time-wheel-item").forEach(item=>item.addEventListener("click",()=>{const index=Number(item.dataset.value);const value=values[index];if(wheel===hourWheel)selectedHour=value;else if(wheel===minuteWheel)selectedMinute=value;else selectedPeriod=value;highlightWheelAt(wheel,index);wheel.scrollTo({top:index*rowHeight,behavior:"smooth"});}));
