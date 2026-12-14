@@ -2486,8 +2486,10 @@ input[type="date"]::-webkit-clear-button{
   margin-top:5px;
 }
 
-/* Keep the monthly salary example placeholder readable on narrow screens. */
+/* Keep the monthly salary example compact so the native control overlay
+   does not obscure the placeholder on narrow Android screens. */
 #monthlySalary::placeholder{
-  font-size:12px!important;
+  font-size:10px!important;
+  letter-spacing:-.2px;
   opacity:1;
 }
