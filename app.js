@@ -750,7 +750,7 @@ function renderWeeklyReview(start,end,selectedRecords){
     });
     weekRows.push('<tr><td><strong>'+escapeHtml(label)+'</strong><small class="weekly-totals-meta"><span class="weekly-count-logged">'+logged+' أيام مسجلة</span><span class="weekly-count-rest">'+restCount+' عطلات</span></small></td><td>'+minutesToTime(regular)+'</td><td>'+minutesToTime(overtime)+'</td><td><strong>'+minutesToTime(regular+overtime)+'</strong></td><td><strong><span class="weekly-pay-icon" aria-hidden="true">💰</span> '+moneyAmount(pay)+' '+escapeHtml(settings.currency||"AED")+'</strong></td></tr>');
   });
-  totals.innerHTML='<div class="weekly-totals-table-wrap"><table class="weekly-totals-table"><thead><tr><th>الأسبوع</th><th>الساعات الأساسية</th><th>الساعات الإضافية</th><th>إجمالي ساعات الأسبوع</th><th>الأجر</th></tr></thead><tbody>'+weekRows.join("")+'</tbody></table></div>';
+  totals.innerHTML='<div class="weekly-totals-table-wrap"><table class="weekly-totals-table"><thead><tr><th>الأسبوع</th><th>الساعات الأساسية</th><th>الساعات الإضافية</th><th>ساعات الأسبوع</th><th>الأجر</th></tr></thead><tbody>'+weekRows.join("")+'</tbody></table></div>';
 }
 function renderHistory(){
   const isRange=$("historyFilterMode").value==="range";
