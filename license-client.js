@@ -371,13 +371,15 @@
     window.WorkHoursBackup?.offerRestore?.();
     return data;
   }
-  async function backupRequest(action, backup) {
+  async function backupRequest(action, backup, baseUpdatedAt) {
     if (state !== "licensed" || !detail?.licenseHash) throw new Error("لا يوجد ترخيص نشط للمزامنة.");
+    const payload = {action, backup, licenseHash: detail.licenseHash, deviceId: deviceId()};
+    if (action === "save") payload.baseUpdatedAt = baseUpdatedAt;
     const response = await fetch("/api/backup", {
       method: "POST",
       headers: {"content-type":"application/json"},
       cache: "no-store",
-      body: JSON.stringify({action, backup, licenseHash: detail.licenseHash, deviceId: deviceId()})
+      body: JSON.stringify(payload)
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Backup request failed");
