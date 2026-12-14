@@ -582,7 +582,7 @@ function setBreakDurationValue(minutes){
   overlay.className="time-wheel-overlay";overlay.hidden=true;
   overlay.innerHTML='<section class="time-wheel-dialog" role="dialog" aria-modal="true" aria-labelledby="timeWheelTitle">'+
     '<header class="time-wheel-header"><div><h2 id="timeWheelTitle">اختيار الوقت</h2><p>اسحب الأرقام للأعلى أو للأسفل</p></div><button type="button" class="time-wheel-close" aria-label="إغلاق">×</button></header>'+
-    '<div class="time-wheel-labels"><span>الساعة</span><span>الدقائق</span><span>الفترة</span></div>'+
+    '<div class="time-wheel-labels"><span>الساعة</span><span aria-hidden="true"></span><span>الدقائق</span><span>الفترة</span></div>'+
     '<div class="time-wheel-columns"><div class="time-wheel-column" data-wheel="hour" aria-label="اختيار الساعة" tabindex="0"></div><div class="time-wheel-separator">:</div><div class="time-wheel-column" data-wheel="minute" aria-label="اختيار الدقائق" tabindex="0"></div><div class="time-wheel-column time-wheel-period" data-wheel="period" aria-label="صباحًا أو مساءً" tabindex="0"></div></div>'+
     '<footer class="time-wheel-actions"><button type="button" class="time-wheel-cancel">إلغاء</button><button type="button" class="time-wheel-confirm">تأكيد الوقت</button></footer></section>';
   document.body.appendChild(overlay);
@@ -600,9 +600,10 @@ function setBreakDurationValue(minutes){
     else if(wheel===minuteWheel)selectedMinute=value;
     else selectedPeriod=value;
   }
+  function highlightWheelAt(wheel,index){wheel.querySelectorAll(".time-wheel-item").forEach((item,i)=>{item.classList.toggle("is-selected",i===index);item.setAttribute("aria-pressed",String(i===index));});}
   function makeWheel(wheel,values,formatter){
     wheel.innerHTML='<div class="time-wheel-spacer"></div>'+values.map((value,index)=>'<button type="button" class="time-wheel-item" data-value="'+index+'">'+formatter(value)+'</button>').join("")+'<div class="time-wheel-spacer"></div>';
-    wheel.querySelectorAll(".time-wheel-item").forEach(item=>item.addEventListener("click",()=>wheel.scrollTo({top:Number(item.dataset.value)*rowHeight,behavior:"smooth"})));
+    wheel.querySelectorAll(".time-wheel-item").forEach(item=>item.addEventListener("click",()=>{const index=Number(item.dataset.value);const value=values[index];if(wheel===hourWheel)selectedHour=value;else if(wheel===minuteWheel)selectedMinute=value;else selectedPeriod=value;highlightWheelAt(wheel,index);wheel.scrollTo({top:index*rowHeight,behavior:"smooth"});}));
     wheel.addEventListener("scroll",()=>requestAnimationFrame(()=>highlightWheel(wheel,values)),{passive:true});
     wheel.addEventListener("keydown",event=>{
       if(event.key!=="ArrowUp"&&event.key!=="ArrowDown")return;
