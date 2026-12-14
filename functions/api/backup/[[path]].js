@@ -64,6 +64,32 @@ async function handle(request, env) {
       createdAt: Date.now()
     }));
     if (plain.byteLength > 2 * 1024 * 1024) return json({ error: "BACKUP_TOO_LARGE" }, 413);
+    const baseUpdatedAt = Number(data.baseUpdatedAt);
+    if (!Number.isSafeInteger(baseUpdatedAt) || baseUpdatedAt < 0) {
+      return json({ error: "إصدار النسخة الاحتياطية غير صالح. حدّث التطبيق ثم أعد المحاولة." }, 400);
+    }
+    const existingObject = await env.BACKUPS.get(objectKey);
+    let onlyIf;
+    if (existingObject) {
+      let existingEnvelope;
+      try { existingEnvelope = await existingObject.json(); } catch {
+        return json({ error: "تعذر التحقق من النسخة الاحتياطية الحالية؛ لم يتم استبدالها." }, 500);
+      }
+      const currentUpdatedAt = Number(existingEnvelope?.updatedAt);
+      if (!Number.isSafeInteger(currentUpdatedAt) || currentUpdatedAt !== baseUpdatedAt) {
+        return json({
+          error: "توجد نسخة احتياطية أحدث من النسخة التي يعمل عليها هذا الجهاز. استعد النسخة الأحدث أولاً ثم أعد التعديل.",
+          conflict: true,
+          updatedAt: Number.isSafeInteger(currentUpdatedAt) ? currentUpdatedAt : null
+        }, 409);
+      }
+      onlyIf = { etagMatches: existingObject.etag };
+    } else {
+      if (baseUpdatedAt !== 0) {
+        return json({ error: "النسخة الاحتياطية السابقة لم تعد موجودة. أعد تحميل بيانات المزامنة قبل الحفظ.", conflict: true }, 409);
+      }
+      onlyIf = { etagDoesNotMatch: "*" };
+    }
     const key = await encryptionKey(env);
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plain);
@@ -76,9 +102,18 @@ async function handle(request, env) {
       return btoa(binary);
     };
     const updatedAt = Date.now();
-    await env.BACKUPS.put(objectKey, JSON.stringify({
+    const stored = await env.BACKUPS.put(objectKey, JSON.stringify({
       iv: toB64(iv), data: toB64(cipher), updatedAt
-    }), { httpMetadata: { contentType: "application/json" } });
+    }), {
+      onlyIf,
+      httpMetadata: { contentType: "application/json" }
+    });
+    if (!stored) {
+      return json({
+        error: "تم تحديث النسخة الاحتياطية من جهاز آخر أثناء الحفظ. لم يتم استبدالها؛ استعد النسخة الأحدث ثم أعد المحاولة.",
+        conflict: true
+      }, 409);
+    }
     return json({ saved: true, updatedAt });
   }
   return json({ error: "Unknown backup action." }, 400);
