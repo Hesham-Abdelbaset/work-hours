@@ -766,21 +766,26 @@ function renderHistory(){
   $("emptyState").textContent=isRange?"لا توجد سجلات ضمن الفترة المحددة.":"لا توجد سجلات لهذا الشهر بعد.";
   $("totalHours").textContent=minutesToTime(mins);$("recordsCount").textContent=list.length+" سجل · "+weeklyRest.days+" عطلة";
   const recordsPay=list.reduce((sum,r)=>sum+Number(r.pay||0),0)+weeklyRest.amount;
-  const carryIn=!isRange&&$("monthFilter").value?getCycleCarryIn($("monthFilter").value):{sourceKey:"",entries:[],minutes:0,amount:0};
+  const carryIn=isRange
+    ? {sourceKey:"",entries:list.map(record=>({date:normalizeRecordDate(record.date),minutes:Math.max(0,Number(record.carryOvertimeMinutes)||0),amount:Math.max(0,Number(record.carryOvertimeMinutes)||0)/60*(Number(record.rate)||0)*recordOvertimeMultiplier(record)})).filter(entry=>entry.minutes>0),minutes:0,amount:0}
+    : ($("monthFilter").value?getCycleCarryIn($("monthFilter").value):{sourceKey:"",entries:[],minutes:0,amount:0});
+  carryIn.minutes=carryIn.entries.reduce((sum,entry)=>sum+entry.minutes,0);
+  carryIn.amount=carryIn.entries.reduce((sum,entry)=>sum+entry.amount,0);
   const finalPay=recordsPay+carryIn.amount;
   $("totalPay").textContent=moneyAmount(finalPay);
   const carryPanel=$("carrySettlementPanel");
   if(carryPanel){
-    carryPanel.classList.toggle("hidden",isRange);
-    if(!isRange){
-      const currentKey=$("monthFilter").value;
+    const validRange=!isRange||(restRange[0]&&restRange[1]&&restRange[0]<=restRange[1]);
+    carryPanel.classList.toggle("hidden",!validRange);
+    if(validRange){
       const entryRows=carryIn.entries.map(entry=>'<tr><td>'+escapeHtml(entry.date)+'</td><td>'+minutesToTime(entry.minutes)+'</td><td>'+moneyAmount(entry.amount)+'</td></tr>').join("");
+      const carryTitle=isRange?"إجمالي الساعات المرحلة ضمن الفترة":"إجمالي المرحل من الشهر السابق";
+      const carryEmpty=isRange?"لا توجد ساعات أوفر تايم مرحلة ضمن الفترة المحددة.":"لا توجد ساعات مرحلة من الشهر السابق.";
       $("carrySettlementContent").innerHTML=
-
         '<div class="carry-table-wrap"><table class="carry-settlement-table"><thead><tr><th>تاريخ الترحيل</th><th>الساعات المرحلة</th><th>المبلغ</th></tr></thead><tbody>'+
-        (entryRows||'<tr><td colspan="3" class="carry-empty">لا توجد ساعات مرحلة من الشهر السابق.</td></tr>')+
-        '<tr class="carry-subtotal"><th>إجمالي المرحل من الشهر السابق</th><td>'+minutesToTime(carryIn.minutes)+'</td><td><span class="carry-money-total"><span class="carry-money-icon" aria-hidden="true">💰</span>'+moneyAmount(carryIn.amount)+'</span></td></tr>'+
-        '<tr class="carry-current-total"><th>إجمالي الشهر الحالي</th><td>—</td><td><span class="carry-money-total"><span class="carry-money-icon" aria-hidden="true">💰</span>'+moneyAmount(recordsPay)+'</span></td></tr>'+
+        (entryRows||'<tr><td colspan="3" class="carry-empty">'+carryEmpty+'</td></tr>')+
+        '<tr class="carry-subtotal"><th>'+carryTitle+'</th><td>'+minutesToTime(carryIn.minutes)+'</td><td><span class="carry-money-total"><span class="carry-money-icon" aria-hidden="true">💰</span>'+moneyAmount(carryIn.amount)+'</span></td></tr>'+
+        '<tr class="carry-current-total"><th>'+(isRange?"إجمالي الفترة المحددة":"إجمالي الشهر الحالي")+'</th><td>—</td><td><span class="carry-money-total"><span class="carry-money-icon" aria-hidden="true">💰</span>'+moneyAmount(recordsPay)+'</span></td></tr>'+
         '<tr class="carry-grand-total"><th>الإجمالي بعد إضافة الترحيل</th><td>—</td><td><span class="carry-money-total"><span class="carry-money-icon" aria-hidden="true">💰</span>'+moneyAmount(finalPay)+'</span></td></tr>'+
         '</tbody></table></div>';
     }
