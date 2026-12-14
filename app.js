@@ -590,7 +590,7 @@ function setBreakDurationValue(minutes){
   const minuteWheel=overlay.querySelector('[data-wheel="minute"]');
   const periodWheel=overlay.querySelector('[data-wheel="period"]');
   const closeButton=overlay.querySelector(".time-wheel-close");
-  let activeInput=null,selectedHour=8,selectedMinute=0,selectedPeriod="AM",previousFocus=null;
+  let activeInput=null,selectedHour=8,selectedMinute=0,selectedPeriod="AM",previousFocus=null,lockedScrollY=0,bodyStyleSnapshot=null,htmlOverflowSnapshot="";
   function highlightWheel(wheel,values){
     const items=wheel.querySelectorAll(".time-wheel-item");
     const index=Math.max(0,Math.min(items.length-1,Math.round(wheel.scrollTop/rowHeight)));
@@ -619,9 +619,40 @@ function setBreakDurationValue(minutes){
   makeWheel(minuteWheel,minuteValues,value=>String(value).padStart(2,"0"));
   makeWheel(periodWheel,periodValues,value=>value==="AM"?"صباحًا":"مساءً");
   function setWheel(wheel,index,values){wheel.scrollTop=index*rowHeight;highlightWheel(wheel,values);}
-  function closePicker(){overlay.hidden=true;if(previousFocus&&previousFocus.isConnected)previousFocus.focus();activeInput=null;}
+  function unlockPageScroll(){
+    if(!bodyStyleSnapshot)return;
+    const body=document.body,html=document.documentElement;
+    body.style.position=bodyStyleSnapshot.position;
+    body.style.top=bodyStyleSnapshot.top;
+    body.style.left=bodyStyleSnapshot.left;
+    body.style.right=bodyStyleSnapshot.right;
+    body.style.width=bodyStyleSnapshot.width;
+    body.style.overflow=bodyStyleSnapshot.overflow;
+    html.style.overflow=htmlOverflowSnapshot;
+    bodyStyleSnapshot=null;
+    window.scrollTo(0,lockedScrollY);
+  }
+  function lockPageScroll(){
+    if(bodyStyleSnapshot)return;
+    const body=document.body,html=document.documentElement;
+    lockedScrollY=window.scrollY||window.pageYOffset||0;
+    bodyStyleSnapshot={position:body.style.position,top:body.style.top,left:body.style.left,right:body.style.right,width:body.style.width,overflow:body.style.overflow};
+    htmlOverflowSnapshot=html.style.overflow;
+    html.style.overflow="hidden";
+    body.style.position="fixed";
+    body.style.top="-"+lockedScrollY+"px";
+    body.style.left="0";body.style.right="0";body.style.width="100%";body.style.overflow="hidden";
+  }
+  function closePicker(){
+    if(overlay.hidden)return;
+    overlay.hidden=true;
+    unlockPageScroll();
+    if(previousFocus&&previousFocus.isConnected)previousFocus.focus();
+    activeInput=null;
+  }
   function openPicker(input){
     activeInput=input;previousFocus=document.activeElement;
+    lockPageScroll();
     const parts=(input.value||"08:00").split(":").map(Number);
     const hour24=Number.isFinite(parts[0])?Math.max(0,Math.min(23,parts[0])):8;
     const hour12=(hour24%12)||12;
@@ -642,6 +673,7 @@ function setBreakDurationValue(minutes){
   closeButton.addEventListener("click",closePicker);
   overlay.querySelector(".time-wheel-cancel").addEventListener("click",closePicker);
   overlay.addEventListener("click",event=>{if(event.target===overlay)closePicker();});
+  overlay.addEventListener("touchmove",event=>{if(!event.target.closest(".time-wheel-column"))event.preventDefault();},{passive:false});
   overlay.querySelector(".time-wheel-confirm").addEventListener("click",()=>{
     if(!activeInput)return;
     let hour24=selectedHour%12;
