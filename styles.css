@@ -2554,6 +2554,76 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
 :root[data-app-theme="premium"] .time-wheel-item.is-selected{color:#8bcaff}
 :root[data-app-theme="premium"] .time-wheel-columns::after{background:#1a3c56;border-color:#315a78}
 :root[data-app-theme="premium"] .time-wheel-separator{color:#8bcaff}
+
+/* Stronger focus contrast and two explicit day-period choices. */
+.time-wheel-item{
+  font-size:17px;
+  color:#9aabba;
+  text-shadow:0 1px 2px rgba(17,49,76,.08);
+}
+.time-wheel-item.is-selected{
+  position:relative;
+  z-index:2;
+  color:#064f91;
+  text-shadow:0 2px 0 rgba(255,255,255,.8),0 0 10px rgba(52,153,226,.48),0 5px 18px rgba(5,75,137,.28);
+  filter:drop-shadow(0 5px 5px rgba(13,85,145,.24));
+}
+.time-wheel-columns::after{
+  border:1px solid rgba(40,139,211,.48);
+  background:linear-gradient(110deg,rgba(80,177,239,.12),rgba(76,169,231,.24),rgba(80,177,239,.12));
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.72),0 0 0 1px rgba(45,143,212,.08),0 5px 24px rgba(24,112,180,.18);
+}
+.time-wheel-period{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:center;
+  gap:13px;
+  overflow:hidden;
+  padding:12px 0 12px 9px;
+  border-left:1px solid rgba(69,111,150,.3);
+  mask-image:none;
+  -webkit-mask-image:none;
+}
+.time-period-option{
+  flex:0 0 48px;
+  width:100%;
+  border:1px solid rgba(100,133,162,.22);
+  border-radius:13px;
+  background:rgba(105,137,164,.09);
+  color:#71869a;
+  font-size:13px;
+  font-weight:750;
+  transition:all .18s ease;
+}
+.time-period-option.is-selected{
+  color:#fff;
+  border-color:#258bd0;
+  background:linear-gradient(145deg,#38a4ed,#0863aa);
+  box-shadow:0 5px 15px rgba(12,100,168,.3),inset 0 1px 0 rgba(255,255,255,.32);
+  transform:scale(1.04);
+}
+.time-wheel-labels>span:last-child{border-left:1px solid rgba(69,111,150,.3);padding-left:9px}
+:root[data-app-theme="premium"] .time-wheel-item.is-selected{
+  color:#d8f1ff;
+  text-shadow:0 0 8px rgba(102,202,255,.9),0 0 22px rgba(46,158,232,.68),0 5px 18px rgba(0,0,0,.75);
+  filter:drop-shadow(0 5px 7px rgba(0,0,0,.48));
+}
+:root[data-app-theme="premium"] .time-wheel-columns::after{
+  border-color:rgba(105,201,255,.58);
+  background:linear-gradient(100deg,rgba(31,127,190,.16),rgba(45,153,220,.29),rgba(31,127,190,.16));
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.13),0 0 18px rgba(37,151,219,.22),0 5px 24px rgba(0,0,0,.25);
+}
+:root[data-app-theme="premium"] .time-wheel-period{border-left-color:#42647e}
+:root[data-app-theme="premium"] .time-period-option{
+  color:#a4bacb;background:rgba(0,0,0,.16);border-color:rgba(117,157,186,.25);
+}
+:root[data-app-theme="premium"] .time-period-option.is-selected{
+  color:#fff;border-color:#5ab8f4;
+  background:linear-gradient(145deg,#319de4,#1263a3);
+  box-shadow:0 0 0 1px rgba(113,199,255,.2),0 6px 18px rgba(0,0,0,.35),0 0 15px rgba(42,151,218,.25);
+}
+@media(max-width:380px){.time-wheel-period{padding-left:6px;gap:10px}.time-period-option{flex-basis:44px;font-size:12px}}
 /* Premium 3D clock drum: depth, focus glow and seamless cyclic wheels. */
 .time-wheel-dialog{width:min(100%,410px);padding:24px 20px 20px;border-radius:28px;background:linear-gradient(155deg,#f9fcff,#eaf2fa);border:1px solid rgba(255,255,255,.8);box-shadow:0 30px 90px rgba(0,0,0,.38),inset 0 1px 0 #fff}
 .time-wheel-header{padding:0 2px 3px}.time-wheel-header h2{font-size:20px;letter-spacing:-.35px}.time-wheel-header p{font-size:11px}
