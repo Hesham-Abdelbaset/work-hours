@@ -2493,3 +2493,41 @@ input[type="date"]::-webkit-clear-button{
   letter-spacing:-.2px;
   opacity:1;
 }
+
+/* Digital clock-card style for attendance and departure time fields. */
+.time-picker-field{
+  overflow:hidden;
+  min-height:54px;
+  border:1px solid #2878c8;
+  border-radius:13px;
+  background:linear-gradient(135deg,#1264e8 0%,#2788e8 55%,#1457b5 100%);
+  box-shadow:0 5px 13px rgba(18,100,232,.18),inset 0 1px 0 rgba(255,255,255,.2);
+  transition:box-shadow .2s ease,border-color .2s ease;
+}
+.time-picker-field:focus-within{
+  border-color:#8bc8ff;
+  box-shadow:0 0 0 3px rgba(39,136,232,.2),0 6px 16px rgba(18,100,232,.2);
+}
+.time-picker-field input[type="time"]{
+  min-height:52px;
+  padding-top:8px;
+  padding-bottom:8px;
+  border:0!important;
+  border-radius:0;
+  outline:0;
+  background:transparent!important;
+  color:#fff!important;
+  font-size:21px;
+  font-weight:800;
+  letter-spacing:.4px;
+  color-scheme:dark;
+  font-variant-numeric:tabular-nums;
+}
+.time-picker-field::after{
+  background:linear-gradient(135deg,#2788e8 0%,#1457b5 100%)!important;
+}
+.time-picker-arrow svg{stroke:#fff!important}
+@media(max-width:430px){
+  .time-picker-field{min-height:51px}
+  .time-picker-field input[type="time"]{min-height:49px;font-size:20px}
+}
