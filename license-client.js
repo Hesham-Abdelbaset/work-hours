@@ -207,6 +207,16 @@
   function render() {
     renderOfflineGate(state === "verification_required");
     renderTrialDays();
+    const expiredNotice = document.getElementById("licenseExpiredNotice");
+    if (expiredNotice) expiredNotice.hidden = state !== "expired";
+    if (state === "expired") {
+      const toggle = document.getElementById("licenseToggle");
+      const details = document.getElementById("licenseDetails");
+      if (toggle && details) {
+        toggle.setAttribute("aria-expanded", "true");
+        details.hidden = false;
+      }
+    }
     const keyField = document.getElementById("licenseKeyField");
     const licenseForm = document.getElementById("licenseForm");
     const licenseMessage = document.getElementById("licenseMessage");
@@ -219,9 +229,11 @@
     const licenseFormButton = document.querySelector("#licenseForm .license-activate-btn");
     const licenseFormHelp = document.getElementById("licenseFormHelp");
     if (licenseFormButton) licenseFormButton.textContent = state === "licensed" ? "نقل الترخيص باستخدام رمز الاسترداد" : "تفعيل الترخيص";
-    if (licenseFormHelp) licenseFormHelp.textContent = state === "licensed"
-      ? "أدخل رمز الاسترداد المحفوظ في بريدك الإلكتروني أو أحدث رمز استرداد لديك لنقل الترخيص إلى جهاز آخر. بعد الاستخدام سيصدر رمز جديد."
-      : "أدخل مفتاح الترخيص لتفعيله على هذا الجهاز. سيصلك رمز الاسترداد أيضاً إلى بريد الشراء، ويمكن استخدامه لاحقاً لنقل الترخيص.";
+    if (licenseFormHelp) licenseFormHelp.textContent = state === "expired"
+      ? "انسخ مفتاح التفعيل الذي وصلك والصقه في خانة «مفتاح الترخيص» أعلاه، ثم اضغط «تفعيل الترخيص». لا تحتاج إلى رمز الاسترداد عند التفعيل لأول مرة."
+      : state === "licensed"
+        ? "أدخل رمز الاسترداد المحفوظ في بريدك الإلكتروني أو أحدث رمز استرداد لديك لنقل الترخيص إلى جهاز آخر. بعد الاستخدام سيصدر رمز جديد."
+        : "أدخل مفتاح الترخيص لتفعيله على هذا الجهاز. سيصلك رمز الاسترداد أيضاً إلى بريد الشراء، ويمكن استخدامه لاحقاً لنقل الترخيص.";
     const el = document.getElementById("licenseStatus");
     if (!el) return;
     const labels = {
@@ -229,7 +241,7 @@
       trial: "التجربة المجانية نشطة",
       creator: "ترخيص المطور نشط على هذا الجهاز",
       licensed: "الترخيص مدى الحياة نشط",
-      expired: "انتهت التجربة المجانية.",
+      expired: "انتهت الفترة المجانية. التطبيق الآن في وضع العرض فقط؛ أدخل مفتاح التفعيل لمتابعة إضافة السجلات وتعديلها.",
       verification_required: "انتهت مهلة العمل دون اتصال. اتصل بالإنترنت للمتابعة.",
       error: "تعذر التحقق من الترخيص. تحقق من اتصال الإنترنت."
     };
@@ -436,6 +448,18 @@
         }
       });
     }
+    const expiredAction = document.getElementById("licenseExpiredAction");
+    if (expiredAction) expiredAction.addEventListener("click", () => {
+      const toggle = document.getElementById("licenseToggle");
+      const details = document.getElementById("licenseDetails");
+      const keyInput = document.getElementById("licenseKey");
+      if (toggle && details) {
+        toggle.setAttribute("aria-expanded", "true");
+        details.hidden = false;
+      }
+      document.getElementById("licensePanel")?.scrollIntoView({behavior:"smooth", block:"start"});
+      window.setTimeout(() => keyInput?.focus({preventScroll:true}), 350);
+    });
     const form = document.getElementById("licenseForm");
     if (form) form.addEventListener("submit", async event => {
       event.preventDefault();
