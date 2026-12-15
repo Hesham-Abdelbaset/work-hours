@@ -3183,3 +3183,30 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
   #workForm.panel{padding:11px}
 }
 
+
+
+/* Clearer hierarchy for monthly-period totals. */
+.weekly-totals-table{table-layout:fixed}
+.weekly-totals-table th{text-align:center;white-space:normal;line-height:1.55}
+.weekly-totals-table th:first-child,.weekly-totals-table td:first-child{text-align:right}
+.weekly-totals-table th:nth-child(1),.weekly-totals-table td:nth-child(1){width:25%}
+.weekly-totals-table th:nth-child(2),.weekly-totals-table td:nth-child(2),
+.weekly-totals-table th:nth-child(3),.weekly-totals-table td:nth-child(3){width:17%}
+.weekly-totals-table th:nth-child(4),.weekly-totals-table td:nth-child(4){width:19%}
+.weekly-totals-table th:nth-child(5),.weekly-totals-table td:nth-child(5){width:22%}
+.weekly-totals-table td:nth-child(n+2){text-align:center;font-variant-numeric:tabular-nums}
+.weekly-totals-table td:nth-child(4) strong{color:#167a55;font-weight:900}
+.weekly-totals-table td:last-child strong{color:#176b4d;font-weight:900}
+.weekly-totals-meta{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.weekly-totals-table tbody tr{transition:background-color .18s ease}
+.weekly-totals-table tbody tr:hover{background:#eef7f2}
+:root[data-app-theme="premium"] .weekly-totals-table td:nth-child(4) strong,
+:root[data-app-theme="premium"] .weekly-totals-table td:last-child strong{color:#9ce8bf}
+:root[data-app-theme="premium"] .weekly-totals-table tbody tr:hover{background:#23483f}
+@media(max-width:430px){
+  .weekly-totals-table{font-size:10px}
+  .weekly-totals-table th{font-size:9px;line-height:1.45;padding:9px 5px}
+  .weekly-totals-table td{padding:10px 5px}
+  .weekly-totals-table td:first-child{min-width:0}
+  .weekly-totals-table td:last-child strong{overflow-wrap:anywhere}
+}
