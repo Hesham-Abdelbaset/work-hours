@@ -3146,3 +3146,28 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
 @media(prefers-reduced-motion:reduce){
   #licensePanel .license-manage-toggle,#licensePanel .license-manage-chevron{transition:none!important}
 }
+
+
+/* Collapsible hourly-rate settings: compact when configured, accessible on mobile. */
+.rate-settings-toggle{
+  width:100%;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:9px 12px;border:1px solid #cbdcf8;border-radius:12px;background:#fff;color:#203a59;
+  text-align:right;cursor:pointer;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+.rate-settings-toggle-copy{min-width:0;display:flex;flex-direction:column;gap:3px}
+.rate-settings-toggle .label-with-icon{align-items:center;margin:0;font-size:14px}
+.rate-settings-toggle .label-with-icon img{width:22px;height:22px}
+.rate-settings-toggle small{padding-right:30px;color:#71849b;font-size:11px;font-weight:600;line-height:1.5}
+.rate-settings-chevron{width:20px;height:20px;flex:0 0 20px;fill:none;stroke:#2674c8;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease}
+.rate-settings-toggle[aria-expanded="true"] .rate-settings-chevron{transform:rotate(180deg)}
+.rate-settings-toggle:focus-visible{outline:3px solid #80b8f2;outline-offset:2px}
+.rate-settings-toggle:active{transform:translateY(1px)}
+.monthly-rate-panel[hidden]{display:none!important}
+:root[data-app-theme="premium"] .rate-settings-toggle{
+  background:linear-gradient(145deg,#203d54,#193449)!important;border-color:#42627b!important;color:#e8f1f9!important;
+}
+:root[data-app-theme="premium"] .rate-settings-toggle small{color:#b6c9d9!important}
+:root[data-app-theme="premium"] .rate-settings-chevron{stroke:#83c5ff}
+@media(prefers-reduced-motion:reduce){
+  .rate-settings-toggle,.rate-settings-chevron{transition:none}
+}
