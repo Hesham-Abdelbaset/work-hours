@@ -2865,3 +2865,65 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
   #licensePanel .license-choice-block,#licensePanel .license-activation-form{padding:13px}
   #licensePanel .license-section-heading strong{font-size:13px}
 }
+
+
+/* Collapsible existing-license activation section */
+#licensePanel .license-existing-details {
+  margin-top: 16px;
+  border: 1px solid var(--border-color, rgba(120, 150, 180, .28));
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--panel-soft, rgba(120, 150, 180, .06));
+}
+#licensePanel .license-existing-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 16px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#licensePanel .license-existing-summary::-webkit-details-marker { display: none; }
+#licensePanel .license-existing-summary-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+#licensePanel .license-existing-summary-copy strong {
+  font-size: 14px;
+  font-weight: 850;
+}
+#licensePanel .license-existing-summary-copy small {
+  font-size: 12px;
+  opacity: .76;
+}
+#licensePanel .license-existing-chevron {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(40, 120, 200, .14);
+  color: var(--primary, #2878c8);
+  font-size: 23px;
+  line-height: 1;
+  transition: transform .2s ease;
+}
+#licensePanel .license-existing-details[open] .license-existing-chevron {
+  transform: rotate(180deg);
+}
+#licensePanel .license-existing-details[open] .license-activation-form {
+  padding: 4px 16px 16px;
+}
+#licensePanel .license-existing-details:not([open]) .license-activation-form {
+  display: none;
+}
+:root[data-app-theme="premium"] #licensePanel .license-existing-details {
+  background: rgba(15, 38, 56, .72);
+  border-color: rgba(80, 145, 195, .32);
+}
