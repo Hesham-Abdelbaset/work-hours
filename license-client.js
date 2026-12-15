@@ -448,6 +448,14 @@
         }
       });
     }
+    const recoveryToggle = document.getElementById("recoveryCodeToggle");
+    const recoveryField = document.getElementById("recoveryCodeField");
+    if (recoveryToggle && recoveryField) recoveryToggle.addEventListener("click", () => {
+      const willShow = recoveryField.hidden;
+      recoveryField.hidden = !willShow;
+      recoveryToggle.setAttribute("aria-expanded", String(willShow));
+      if (willShow) document.getElementById("recoveryCode")?.focus();
+    });
     const expiredAction = document.getElementById("licenseExpiredAction");
     if (expiredAction) expiredAction.addEventListener("click", () => {
       const toggle = document.getElementById("licenseToggle");
