@@ -2684,3 +2684,10 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
   .time-wheel-period{height:204px;padding-top:10px;padding-bottom:10px}
   .time-period-option{flex-basis:44px}
 }
+
+/* Slightly larger headings for the custom time wheel. */
+.time-wheel-labels{
+  font-size:12px!important;
+  font-weight:850!important;
+  letter-spacing:0!important;
+}
