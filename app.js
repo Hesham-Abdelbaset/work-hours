@@ -474,6 +474,7 @@ function updateCalculatedRate(){
   const valid=$("monthlySalary").value!=="" && Number.isFinite(salary) && salary>=0 && days>0 && hours>0;
   const rate=valid ? salary/(days*hours) : NaN;
   $("calculatedRate").value=Number.isFinite(rate)?money(rate):"—";
+  updateRateSettingsSummary();
   return rate;
 }
 function storeMonthlySalary(){
@@ -525,6 +526,29 @@ $("monthFilter").value=monthKey(todayISO());
 $("historyStartDate").value=todayISO().slice(0,8)+"01";
 $("historyEndDate").value=todayISO();
 populateSalaryMonths(monthKey(todayISO()));
+
+function setRateSettingsOpen(open){
+  const toggle=$("rateSettingsToggle"),panel=$("monthlyRateGroup");
+  if(!toggle||!panel)return;
+  toggle.setAttribute("aria-expanded",String(Boolean(open)));
+  panel.hidden=!open;
+}
+function updateRateSettingsSummary(){
+  const summary=$("rateSettingsSummary");
+  if(!summary)return;
+  const raw=$("monthlySalary").value;
+  const rate=updateCalculatedRate();
+  summary.textContent=raw!==""&&Number.isFinite(rate)
+    ? "سعر الساعة: "+$("calculatedRate").value
+    : "لم يتم تحديد سعر الساعة بعد";
+}
+$("rateSettingsToggle").addEventListener("click",()=>{
+  setRateSettingsOpen($("rateSettingsToggle").getAttribute("aria-expanded")!=="true");
+});
+const initialRateKey=$("salaryMonth").value;
+const initialSavedRate=settings.monthlyRates[initialRateKey];
+setRateSettingsOpen(!(initialSavedRate&&initialSavedRate.salary!==undefined));
+updateRateSettingsSummary();
 
 // Restore the requested page only after all report filters have valid values.
 let savedTab="home";
