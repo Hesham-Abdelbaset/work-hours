@@ -3171,3 +3171,10 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
 @media(prefers-reduced-motion:reduce){
   .rate-settings-toggle,.rate-settings-chevron{transition:none}
 }
+
+/* Slightly tighten the outer whitespace inside the daily work form. */
+#workForm.panel{padding:13px}
+@media(max-width:600px){
+  #workForm.panel{padding:11px}
+}
+
