@@ -508,8 +508,15 @@
         <button type="button" id="licensePurchaseButton" class="primary-btn license-purchase-btn">شراء الترخيص مدى الحياة</button>
         <p id="licensePurchaseMessage" role="status" aria-live="polite"></p>
       </section>
-      <div class="license-section-divider" aria-hidden="true"><span>أو إذا كان لديك مفتاح بالفعل</span></div>
-      <form id="licenseForm" class="license-activation-form">
+      <details class="license-existing-details">
+        <summary class="license-existing-summary">
+          <span class="license-existing-summary-copy">
+            <strong>أو إذا كان لديك مفتاح بالفعل</strong>
+            <small>اضغط هنا لفتح خانة إدخال مفتاح التفعيل</small>
+          </span>
+          <span class="license-existing-chevron" aria-hidden="true">⌄</span>
+        </summary>
+        <form id="licenseForm" class="license-activation-form">
         <div class="license-section-heading license-activation-heading">
           <span class="license-section-icon" aria-hidden="true">✓</span>
           <div><strong>تفعيل الترخيص</strong><small>الصق مفتاح التفعيل الذي وصلك بعد الشراء.</small></div>
@@ -535,7 +542,8 @@
             </div>
           </div>
         </div>
-      </form>
+        </form>
+      </details>
       <p id="licenseMessage" role="status" aria-live="polite"></p>
       <p id="recoveryCodeResult" class="recovery-code-result" hidden>
         <span id="recoveryCodeResultText"></span>
