@@ -4,7 +4,7 @@
   const CACHE_KEY = "work-hours-license-entitlement-v1";
   const RECOVERY_CODE_KEY = "work-hours-license-recovery-code-v1";
   const API = "./api/license";
-  const OFFLINE_WINDOW_MS = 5 * 24 * 60 * 60 * 1000;
+  const OFFLINE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
   // Public Ed25519 SPKI key; the matching private key stays in Cloudflare Secrets.
   const PUBLIC_KEY_SPKI_BASE64 = "MCowBQYDK2VwAyEA2Ttl2IiRfd9sPQN6FQzbQG6Kx+sXMX+aawcOlGUQAFw=";
   let state = "pending";
@@ -313,6 +313,20 @@
             }
           } catch (_) {}
         }
+
+        // When the device is offline, do not wait for the API timeout.
+        // A previously verified and still-valid signed entitlement is enough
+        // to unlock local work for the configured offline window.
+        if (!navigator.onLine) {
+          if (cachedEntitlementExpired) {
+            state = "verification_required";
+          } else if (state !== "trial" && state !== "licensed" && state !== "creator" && state !== "expired") {
+            state = "error";
+          }
+          render();
+          return;
+        }
+
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 12000);
         let response;
