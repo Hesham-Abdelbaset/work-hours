@@ -3,6 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>
+    // Register the offline worker as early as possible on every app entry page.
+    // Bypass the browser HTTP cache when checking for a newer worker script.
+    if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+      navigator.serviceWorker.register(new URL("./sw.js", location.href), {
+        updateViaCache: "none"
+      }).then(registration => {
+        registration.update().catch(error => console.warn("Work Hours worker update:", error));
+      }).catch(error => {
+        console.error("Work Hours offline setup failed:", error);
+      });
+    }
+  </script>
   <script>document.documentElement.classList.add("license-checking");</script>
   <style>html.license-checking body>*:not(#offlineAccessGate){visibility:hidden}html.license-checking body{background:#eef4ff}</style>
   <meta name="theme-color" content="#1264e8">
@@ -312,9 +325,6 @@
       saveAndStart();
     });
 
-    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
-    }
   </script>
 <script src="license-client.js"></script>
 </body>
