@@ -2982,3 +2982,47 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
 @media(prefers-reduced-motion:reduce){
   #licensePanel .license-field-icon,#licensePanel .license-field-icon svg{transition:none!important}
 }
+
+
+/* Replace the legacy pseudo-icons: show exactly one designed icon per label. */
+#licensePanel .license-field-label::before{content:none!important;display:none!important}
+#licensePanel .license-field-icon{
+  display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;
+  border-radius:11px;transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;
+}
+#licensePanel .license-field-icon svg{
+  display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease;
+}
+#licensePanel .license-key-icon{
+  color:#fff;
+  background:linear-gradient(145deg,#49a7f5 0%,#1764c5 100%);
+  box-shadow:0 4px 10px rgba(23,100,197,.25),inset 0 1px 0 rgba(255,255,255,.35);
+}
+#licensePanel .recovery-key-icon{
+  color:#fff;
+  background:linear-gradient(145deg,#b17af6 0%,#7040c8 100%);
+  box-shadow:0 4px 10px rgba(112,64,200,.24),inset 0 1px 0 rgba(255,255,255,.35);
+}
+#licensePanel .license-key-field:focus-within .license-key-icon,
+#licensePanel #recoveryCodeField:focus-within .recovery-key-icon{
+  transform:translateY(-2px) scale(1.08);filter:saturate(1.12);
+}
+#licensePanel .license-key-field:focus-within .license-key-icon{
+  box-shadow:0 0 0 3px rgba(54,145,235,.16),0 7px 15px rgba(23,100,197,.28);
+}
+#licensePanel #recoveryCodeField:focus-within .recovery-key-icon{
+  box-shadow:0 0 0 3px rgba(151,104,225,.16),0 7px 15px rgba(112,64,200,.27);
+}
+#licensePanel .license-field-label:active .license-field-icon{transform:scale(.94)}
+:root[data-app-theme="premium"] #licensePanel .license-key-icon{
+  color:#fff;background:linear-gradient(145deg,#3299e9,#14538f);
+  box-shadow:0 4px 12px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.24);
+}
+:root[data-app-theme="premium"] #licensePanel .recovery-key-icon{
+  color:#fff;background:linear-gradient(145deg,#9c69e8,#5934a6);
+  box-shadow:0 4px 12px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.24);
+}
+@media(prefers-reduced-motion:reduce){
+  #licensePanel .license-field-icon,#licensePanel .license-field-icon svg{transition:none!important}
+}
