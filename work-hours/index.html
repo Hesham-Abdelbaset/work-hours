@@ -20,7 +20,7 @@
     .site-header{padding:18px 0;background:#fff;border-bottom:1px solid var(--line)}
     .nav{display:flex;align-items:center;justify-content:space-between;gap:16px}
     .brand{display:flex;align-items:center;gap:11px;font-weight:900;font-size:19px}
-    .brand-mark{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#1768e8,#2a91dc);color:#fff;font-size:25px;box-shadow:0 7px 18px #1768e833}
+    .brand-mark{display:block;width:44px;height:44px;flex:0 0 44px;object-fit:cover;border-radius:14px;box-shadow:0 7px 18px #1768e833}
     .brand small{display:block;color:var(--muted);font-size:11px;font-weight:600;line-height:1.2}
     .nav-links{display:flex;align-items:center;gap:22px;color:#52647a;font-size:14px;font-weight:700}
     .nav-links a:hover{color:var(--blue)}
@@ -73,7 +73,7 @@
   <header class="site-header">
     <div class="wrap nav">
       <a class="brand" href="/work-hours/" aria-label="Work Hours - الصفحة التعريفية">
-        <span class="brand-mark" aria-hidden="true">◷</span>
+        <img class="brand-mark" src="/icon.svg" alt="" aria-hidden="true">
         <span>Work Hours<small>حساب ساعات العمل</small></span>
       </a>
       <nav class="nav-links" aria-label="التنقل الرئيسي">
