@@ -900,20 +900,24 @@ function renderWeeklyReview(start,end,selectedRecords){
   prevButton.addEventListener("click",()=>{if(currentPage>0){currentPage--;showPage("backward");}});
   nextButton.addEventListener("click",()=>{if(currentPage<pageCount-1){currentPage++;showPage("forward");}});
   showPage();
-  const weeks=new Map();
+  // Split totals into fixed monthly periods beginning on day 1: 1–7, 8–14, etc.
+  const periods=new Map();
   dates.forEach(date=>{
-    const current=new Date(date+"T00:00:00Z"),offset=(current.getUTCDay()+1)%7,weekStart=new Date(current);
-    weekStart.setUTCDate(weekStart.getUTCDate()-offset);
-    const key=weekStart.toISOString().slice(0,10);
-    if(!weeks.has(key))weeks.set(key,[]);
-    weeks.get(key).push(date);
+    const day=Number(date.slice(8,10));
+    const periodStart=Math.floor((day-1)/7)*7+1;
+    const key=date.slice(0,7)+"-"+String(periodStart).padStart(2,"0");
+    if(!periods.has(key))periods.set(key,[]);
+    periods.get(key).push(date);
   });
-  const groups=[...weeks.entries()].sort((a,b)=>b[0].localeCompare(a[0])),weekRows=[];
-  groups.forEach(([weekStart,weekDates])=>{
+  const groups=[...periods.entries()].sort((a,b)=>b[0].localeCompare(a[0])),weekRows=[];
+  groups.forEach(([periodKey,periodDates])=>{
     let regular=0,overtime=0,pay=0,logged=0,restCount=0;
-    const weekEnd=new Date(weekStart+"T00:00:00Z");weekEnd.setUTCDate(weekEnd.getUTCDate()+6);
-    const label=formatReportDate(weekStart)+" – "+formatReportDate(weekEnd.toISOString().slice(0,10));
-    weekDates.forEach(date=>{
+    const month=periodKey.slice(0,7),periodStart=Number(periodKey.slice(8,10));
+    const periodEnd=Math.min(periodStart+6,daysInMonth(month));
+    const periodStartDate=month+"-"+String(periodStart).padStart(2,"0");
+    const periodEndDate=month+"-"+String(periodEnd).padStart(2,"0");
+    const label=formatReportDate(periodStartDate)+" – "+formatReportDate(periodEndDate);
+    periodDates.forEach(date=>{
       const rows=selectedRecords.filter(record=>normalizeRecordDate(record.date)===date);
       const isRest=getWeeklyRestDays().includes(new Date(date+"T00:00:00Z").getUTCDay());
       const base=isRest?Math.round(Math.max(0,Number(settings.normalHours)||0)*60):0;
@@ -924,7 +928,7 @@ function renderWeeklyReview(start,end,selectedRecords){
     });
     weekRows.push('<tr><td><strong>'+escapeHtml(label)+'</strong><small class="weekly-totals-meta"><span class="weekly-count-logged">'+logged+' أيام مسجلة</span><span class="weekly-count-rest">'+restCount+' عطلات</span></small></td><td>'+minutesToTime(regular)+'</td><td>'+minutesToTime(overtime)+'</td><td><strong>'+minutesToTime(regular+overtime)+'</strong></td><td><strong><span class="weekly-pay-icon" aria-hidden="true">💰</span> '+moneyAmount(pay)+' '+escapeHtml(settings.currency||"AED")+'</strong></td></tr>');
   });
-  totals.innerHTML='<div class="weekly-totals-table-wrap"><table class="weekly-totals-table"><thead><tr><th>الأسبوع</th><th>الساعات الأساسية</th><th>الساعات الإضافية</th><th>ساعات الأسبوع</th><th>الأجر</th></tr></thead><tbody>'+weekRows.join("")+'</tbody></table></div>';
+  totals.innerHTML='<div class="weekly-totals-table-wrap"><table class="weekly-totals-table"><thead><tr><th>الفترة</th><th>ساعات عادية</th><th>ساعات إضافية</th><th>إجمالي الساعات</th><th>إجمالي الأجر</th></tr></thead><tbody>'+weekRows.join("")+'</tbody></table></div>';
 }
 function renderHistory(){
   const isRange=$("historyFilterMode").value==="range";
