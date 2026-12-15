@@ -500,22 +500,41 @@
          <div class="trial-progress-track" role="progressbar" aria-label="الوقت المتبقي من التجربة المجانية" aria-valuemin="0" aria-valuemax="7" aria-valuenow="7" id="trialProgressTrack"><span id="trialProgressFill"></span></div>
          <div class="trial-days-foot"><span id="trialDaysElapsed">التجربة مستمرة</span><span id="trialDaysPercent">100%</span></div>
        </section>
-      <button type="button" id="licensePurchaseButton" class="primary-btn license-purchase-btn">شراء الترخيص مدى الحياة — عرض السعر عند الدفع</button>
-      <p id="licensePurchaseMessage" role="status" aria-live="polite"></p>
-      <form id="licenseForm">
-        <div id="licenseKeyField" class="license-key-field">
-          <label for="licenseKey" class="license-field-label license-key-label">مفتاح التفعيل — الصقه هنا</label>
-          <div class="license-code-row"><input id="licenseKey" type="text" autocomplete="off" placeholder="الصق مفتاح التفعيل الذي وصلك"></div>
+      <section class="license-choice-block" aria-label="خيارات الترخيص">
+        <div class="license-section-heading">
+          <span class="license-section-icon" aria-hidden="true">★</span>
+          <div><strong>هل تريد تفعيل النسخة الكاملة؟</strong><small>اختر الطريقة المناسبة لك للمتابعة.</small></div>
         </div>
-        <button type="button" id="recoveryCodeToggle" class="recovery-code-toggle" aria-expanded="false" aria-controls="recoveryCodeField">اشتريت التطبيق وأريد نقل الترخيص إلى هذا الجهاز</button>
-        <div id="recoveryCodeField" hidden>
-          <label for="recoveryCode" class="license-field-label recovery-key-label">رمز الاسترداد لنقل الترخيص</label>
-          <div class="license-code-row">
-            <input id="recoveryCode" type="text" autocomplete="off" placeholder="أدخل رمز الاسترداد المحفوظ من الجهاز السابق">
+        <button type="button" id="licensePurchaseButton" class="primary-btn license-purchase-btn">شراء الترخيص مدى الحياة</button>
+        <p id="licensePurchaseMessage" role="status" aria-live="polite"></p>
+      </section>
+      <div class="license-section-divider" aria-hidden="true"><span>أو إذا كان لديك مفتاح بالفعل</span></div>
+      <form id="licenseForm" class="license-activation-form">
+        <div class="license-section-heading license-activation-heading">
+          <span class="license-section-icon" aria-hidden="true">✓</span>
+          <div><strong>تفعيل الترخيص</strong><small>الصق مفتاح التفعيل الذي وصلك بعد الشراء.</small></div>
+        </div>
+        <div id="licenseKeyField" class="license-key-field">
+          <label for="licenseKey" class="license-field-label license-key-label">مفتاح التفعيل</label>
+          <div class="license-code-row"><input id="licenseKey" type="text" autocomplete="off" placeholder="الصق مفتاح التفعيل هنا"></div>
+        </div>
+        <button class="secondary-btn license-activate-btn" type="submit">تفعيل الترخيص</button>
+        <p id="licenseFormHelp" class="license-help-text">أدخل مفتاح التفعيل ثم اضغط على زر «تفعيل الترخيص».</p>
+        <div class="license-transfer-option">
+          <div class="license-transfer-copy">
+            <strong>اشتريت التطبيق على جهاز آخر؟</strong>
+            <small>يمكنك نقل ترخيصك إلى هذا الجهاز باستخدام رمز الاسترداد.</small>
+          </div>
+          <button type="button" id="recoveryCodeToggle" class="recovery-code-toggle" aria-expanded="false" aria-controls="recoveryCodeField">
+            <span>نقل الترخيص إلى هذا الجهاز</span><span class="license-transfer-arrow" aria-hidden="true">←</span>
+          </button>
+          <div id="recoveryCodeField" hidden>
+            <label for="recoveryCode" class="license-field-label recovery-key-label">رمز الاسترداد</label>
+            <div class="license-code-row">
+              <input id="recoveryCode" type="text" autocomplete="off" placeholder="أدخل رمز الاسترداد من الجهاز السابق">
+            </div>
           </div>
         </div>
-        <p id="licenseFormHelp" class="license-help-text">أدخل مفتاح الترخيص ورمز الاسترداد عند نقل الترخيص إلى جهاز آخر.</p>
-        <button class="secondary-btn license-activate-btn" type="submit">تفعيل الترخيص</button>
       </form>
       <p id="licenseMessage" role="status" aria-live="polite"></p>
       <p id="recoveryCodeResult" class="recovery-code-result" hidden>
