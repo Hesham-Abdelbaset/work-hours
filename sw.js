@@ -1,8 +1,11 @@
-const CACHE = "work-hours-cache-v112";
+const CACHE = "work-hours-cache-v113";
 const ASSETS = [
   "./welcome.html", "./index.html", "./settings.html", "./styles.css",
-  "./app.js", "./install.js", "./license-client.js", "./manifest.webmanifest", "./icon.svg", "./my-photo.jpg"
+  "./app.js", "./install.js", "./license-client.js", "./manifest.webmanifest", "./icon.svg"
 ];
+
+// The creator photo is decorative; its absence must never block offline app setup.
+const OPTIONAL_ASSETS = ["./my-photo.jpg"];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
@@ -11,6 +14,8 @@ self.addEventListener("install", event => {
     // Do not activate a partial offline cache. If any required local asset
     // cannot be downloaded, installation fails and the previous worker/cache
     // remains available.
+    // Cache the essential app shell first. A missing optional image must not
+    // prevent the service worker from installing and protecting offline access.
     await Promise.all(ASSETS.map(async asset => {
       const request = new Request(new URL(asset, self.registration.scope), { cache: "reload" });
       const response = await fetch(request);
@@ -18,6 +23,16 @@ self.addEventListener("install", event => {
         throw new Error(`Failed to cache required app asset: ${asset}`);
       }
       await cache.put(request, response);
+    }));
+
+    await Promise.all(OPTIONAL_ASSETS.map(async asset => {
+      try {
+        const request = new Request(new URL(asset, self.registration.scope), { cache: "reload" });
+        const response = await fetch(request);
+        if (response && response.ok) await cache.put(request, response);
+      } catch (_) {
+        // Continue: the application remains usable without decorative imagery.
+      }
     }));
 
     await self.skipWaiting();
