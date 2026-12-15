@@ -507,9 +507,12 @@
           <label for="licenseKey" class="license-field-label license-key-label">مفتاح التفعيل — الصقه هنا</label>
           <div class="license-code-row"><input id="licenseKey" type="text" autocomplete="off" placeholder="الصق مفتاح التفعيل الذي وصلك"></div>
         </div>
-        <label for="recoveryCode" class="license-field-label recovery-key-label">رمز الاسترداد (عند نقل الترخيص إلى جهاز آخر)</label>
-        <div class="license-code-row">
-          <input id="recoveryCode" type="text" autocomplete="off" placeholder="أدخل رمز الاسترداد المحفوظ من الجهاز السابق">
+        <button type="button" id="recoveryCodeToggle" class="recovery-code-toggle" aria-expanded="false" aria-controls="recoveryCodeField">اشتريت التطبيق وأريد نقل الترخيص إلى هذا الجهاز</button>
+        <div id="recoveryCodeField" hidden>
+          <label for="recoveryCode" class="license-field-label recovery-key-label">رمز الاسترداد لنقل الترخيص</label>
+          <div class="license-code-row">
+            <input id="recoveryCode" type="text" autocomplete="off" placeholder="أدخل رمز الاسترداد المحفوظ من الجهاز السابق">
+          </div>
         </div>
         <p id="licenseFormHelp" class="license-help-text">أدخل مفتاح الترخيص ورمز الاسترداد عند نقل الترخيص إلى جهاز آخر.</p>
         <button class="secondary-btn license-activate-btn" type="submit">تفعيل الترخيص</button>
