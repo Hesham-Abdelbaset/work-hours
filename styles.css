@@ -2801,7 +2801,7 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
 }
 #licensePanel .license-activation-heading{margin-bottom:2px}
 #licensePanel .license-activation-form .license-key-field{display:grid;gap:7px}
-#licensePanel .license-activation-form .license-field-label{display:block;margin:0;color:#314866;font-size:12px;font-weight:800}
+#licensePanel .license-activation-form .license-field-label{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;width:max-content;max-width:100%;min-height:25px;margin:0 0 2px;color:#314866;font-size:12px;font-weight:800;line-height:1.5}
 #licensePanel .license-activation-form .license-code-row input{
   width:100%;min-height:48px;box-sizing:border-box;padding:11px 13px;
   border:1px solid #ccd9e9;border-radius:11px;background:#f8fafd;
