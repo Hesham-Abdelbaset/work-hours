@@ -537,9 +537,9 @@ function updateRateSettingsSummary(){
   const summary=$("rateSettingsSummary");
   if(!summary)return;
   const raw=$("monthlySalary").value;
-  const rate=updateCalculatedRate();
-  summary.textContent=raw!==""&&Number.isFinite(rate)
-    ? "سعر الساعة: "+$("calculatedRate").value
+  const rateText=$("calculatedRate").value;
+  summary.textContent=raw!==""&&rateText!=="—"
+    ? "سعر الساعة: "+rateText
     : "لم يتم تحديد سعر الساعة بعد";
 }
 $("rateSettingsToggle").addEventListener("click",()=>{
