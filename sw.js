@@ -1,7 +1,7 @@
-const CACHE = "work-hours-cache-v111";
+const CACHE = "work-hours-cache-v112";
 const ASSETS = [
   "./welcome.html", "./index.html", "./settings.html", "./styles.css",
-  "./app.js", "./install.js", "./license-client.js", "./manifest.webmanifest", "./icon.svg"
+  "./app.js", "./install.js", "./license-client.js", "./manifest.webmanifest", "./icon.svg", "./my-photo.jpg"
 ];
 
 self.addEventListener("install", event => {
