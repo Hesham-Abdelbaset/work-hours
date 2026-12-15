@@ -488,10 +488,14 @@
   <main class="container">
   <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
     <section id="licensePanel" class="panel" aria-label="حالة الترخيص">
-      <button type="button" id="licenseToggle" class="license-toggle" aria-expanded="false" aria-controls="licenseDetails">
+      <div class="license-status-summary">
         <span class="license-toggle-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg>حالة الترخيص</span>
         <span class="license-top-status" id="licenseTopStatus" data-state="pending"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span>جارٍ التحقق</span></span>
-        <span class="license-toggle-arrow" aria-hidden="true">⌄</span>
+      </div>
+      <button type="button" id="licenseToggle" class="license-manage-toggle" aria-expanded="false" aria-controls="licenseDetails">
+        <span class="license-manage-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="3.5"/><path d="m10.5 13 8-8M15 8.5l2 2M17.5 6l2 2"/></svg></span>
+        <span class="license-manage-copy"><strong>إدارة الترخيص والتفعيل</strong><small>عرض التفاصيل وخيارات الشراء أو التفعيل</small></span>
+        <svg class="license-manage-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </button>
       <div id="licenseDetails" hidden>
       <p id="licenseStatus" role="status" aria-live="polite">جارٍ التحقق من الترخيص…</p>
