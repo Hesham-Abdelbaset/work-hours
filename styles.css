@@ -2691,3 +2691,47 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
   font-weight:850!important;
   letter-spacing:0!important;
 }
+
+/* Make the expired-trial activation path obvious without hiding saved records. */
+.license-expired-notice{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  margin:0 0 14px;
+  padding:15px;
+  border:1px solid #efc6a8;
+  border-right:4px solid #d97724;
+  border-radius:16px;
+  background:linear-gradient(135deg,#fff8ef,#fffdf9);
+  box-shadow:0 5px 16px rgba(130,75,25,.07);
+}
+.license-expired-notice[hidden]{display:none!important}
+.license-expired-copy{min-width:0}
+.license-expired-copy strong{display:block;color:#9b4d12;font-size:15px;font-weight:900}
+.license-expired-copy p{margin:5px 0 0;color:#795d48;font-size:12px;line-height:1.85}
+.license-expired-notice button{
+  flex:0 0 auto;
+  min-height:44px;
+  padding:9px 13px;
+  border:0;
+  border-radius:11px;
+  background:linear-gradient(135deg,#d97724,#b85a16);
+  color:#fff;
+  font:inherit;
+  font-size:12px;
+  font-weight:850;
+  cursor:pointer;
+}
+:root[data-app-theme="premium"] .license-expired-notice{
+  background:linear-gradient(145deg,#332b25,#242d35);
+  border-color:#8b633f;
+  border-right-color:#e39a52;
+  box-shadow:0 6px 18px rgba(0,0,0,.18);
+}
+:root[data-app-theme="premium"] .license-expired-copy strong{color:#ffc27e}
+:root[data-app-theme="premium"] .license-expired-copy p{color:#e0c9b4}
+@media(max-width:430px){
+  .license-expired-notice{align-items:stretch;flex-direction:column;gap:10px;padding:13px}
+  .license-expired-notice button{width:100%;min-height:46px}
+}
