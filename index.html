@@ -589,7 +589,13 @@
         <input type="hidden" id="recordId">
         <section class="rate-settings-panel" aria-label="احسب سعر الساعة">
           <div class="rate-section">
-            <span class="label-with-icon startTime"><img src="icons/select.png" alt="">احسب سعر الساعة</span>
+            <button id="rateSettingsToggle" class="rate-settings-toggle" type="button" aria-expanded="true" aria-controls="monthlyRateGroup">
+              <span class="rate-settings-toggle-copy">
+                <span class="label-with-icon startTime"><img src="icons/select.png" alt="">احسب سعر الساعة</span>
+                <small id="rateSettingsSummary">لم يتم تحديد سعر الساعة بعد</small>
+              </span>
+              <svg class="rate-settings-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
           </div>
 
           <div id="monthlyRateGroup" class="monthly-rate-panel">
