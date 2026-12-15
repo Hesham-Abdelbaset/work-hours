@@ -2735,3 +2735,24 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
   .license-expired-notice{align-items:stretch;flex-direction:column;gap:10px;padding:13px}
   .license-expired-notice button{width:100%;min-height:46px}
 }
+
+
+/* Keep the recovery-code transfer option compact until the user requests it. */
+#licenseForm .recovery-code-toggle{
+  display:inline-flex;
+  align-items:center;
+  justify-content:flex-start;
+  min-height:34px;
+  margin:5px 0 2px;
+  padding:4px 0;
+  border:0;
+  background:transparent;
+  color:var(--blue,#2563eb);
+  font:inherit;
+  font-size:12px;
+  font-weight:800;
+  text-align:right;
+  cursor:pointer;
+}
+#licenseForm #recoveryCodeField[hidden]{display:none!important}
+:root[data-app-theme="premium"] #licenseForm .recovery-code-toggle{color:#75b5ff}
