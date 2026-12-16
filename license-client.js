@@ -15,6 +15,7 @@
   let paddleReady = false;
   let initializePromise = null;
   let cachedEntitlementExpired = false;
+  let cachedLicensedDeviceMismatch = false;
 
   function base64Bytes(value) {
     const raw = atob(value);
@@ -24,11 +25,17 @@
     return value.replace(/-/g, "+").replace(/_/g, "/");
   }
   function deviceId() {
-    let id = localStorage.getItem(DEVICE_KEY);
+    let id = "";
+    try { id = localStorage.getItem(DEVICE_KEY) || ""; } catch (_) {}
     if (!id) {
-      id = crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(24))).map(x => x.toString(16).padStart(2,"0")).join("");
-      localStorage.setItem(DEVICE_KEY, id);
+      try {
+        const cookie = document.cookie.split(";").map(x => x.trim()).find(x => x.startsWith(DEVICE_KEY + "="));
+        if (cookie) id = decodeURIComponent(cookie.slice(DEVICE_KEY.length + 1));
+      } catch (_) {}
     }
+    if (!id) id = crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(24))).map(x => x.toString(16).padStart(2,"0")).join("");
+    try { localStorage.setItem(DEVICE_KEY, id); } catch (_) {}
+    try { document.cookie = DEVICE_KEY + "=" + encodeURIComponent(id) + "; Max-Age=31536000; Path=/; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : ""); } catch (_) {}
     return id;
   }
   async function hashDeviceId(id) {
@@ -255,6 +262,7 @@
       creator: "ترخيص المطور نشط على هذا الجهاز",
       licensed: "الترخيص مدى الحياة نشط",
       expired: "انتهت الفترة المجانية. التطبيق الآن في وضع العرض فقط؛ أدخل مفتاح التفعيل لمتابعة إضافة السجلات وتعديلها.",
+      device_mismatch: "تعذر مطابقة هذا الجهاز مع التفعيل المحفوظ. لم يتم إلغاء الترخيص؛ أدخل رمز الاسترداد لإعادة ربطه بهذا الجهاز.",
       verification_required: "انتهت مهلة العمل دون اتصال. اتصل بالإنترنت للمتابعة.",
       error: "تعذر التحقق من الترخيص. تحقق من اتصال الإنترنت."
     };
@@ -268,6 +276,7 @@
         creator: "المطور",
         licensed: "مدى الحياة",
         expired: "انتهت التجربة",
+        device_mismatch: "استعادة التفعيل",
         verification_required: "يلزم التحقق",
         error: "تعذر التحقق"
       };
@@ -296,6 +305,7 @@
     initializePromise = (async () => {
       let cached = null;
       cachedEntitlementExpired = false;
+      cachedLicensedDeviceMismatch = false;
       try {
         // Remove the legacy developer key if storage is available; never persist admin credentials in the browser.
         try { localStorage.removeItem("work-hours-creator-access-key-v1"); } catch (_) {}
@@ -306,6 +316,15 @@
           try {
             const envelope = JSON.parse(cached);
             const p = envelope && envelope.payload;
+            const signatureValid = await verify(envelope);
+            const currentDeviceHash = await hashDeviceId(deviceId());
+            if (signatureValid && p?.kind === "lifetime" && p.deviceHash !== currentDeviceHash && p.expiresAt > Date.now()) {
+              cachedLicensedDeviceMismatch = true;
+              state = "device_mismatch";
+              detail = p;
+              render();
+              return;
+            }
             const accepted = await useEnvelope(envelope);
             cachedEntitlementExpired = !accepted && !!p && (
               (p.expiresAt != null && p.expiresAt <= Date.now()) ||
@@ -356,7 +375,7 @@
         if (!response.ok) throw new Error(data.error || "License verification failed");
         // The server is authoritative: if this device no longer owns an active
         // lifetime activation, remove its locally cached recovery credential.
-        if (data.status !== "licensed") clearRecoveryCode();
+        if (data.status !== "licensed" && !cachedLicensedDeviceMismatch) clearRecoveryCode();
         if (data.status === "not_started") {
           const trialData = await request("trial", {});
           if (trialData.entitlement) await useEnvelope(trialData.entitlement);
