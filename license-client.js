@@ -14,6 +14,7 @@
   const PADDLE_PRICE_ID = "pri_01m95gas6p6ctd1cxmgde9knpk";
   let paddleReady = false;
   let pendingPurchaseClaimToken = "";
+  let purchaseClaimStarted = false;
   let initializePromise = null;
   let cachedEntitlementExpired = false;
   let cachedLicensedDeviceMismatch = false;
@@ -122,10 +123,10 @@
         throw new Error("Localized price is unavailable");
       }
       button.textContent = "شراء الترخيص مدى الحياة — " + localizedTotal;
-      if (message) message.textContent = "السعر حسب بلدك، وقد يتغير إذا اختلف بلد الفوترة عند الدفع.";
+      if (message && !purchaseClaimStarted) message.textContent = "السعر حسب بلدك، وقد يتغير إذا اختلف بلد الفوترة عند الدفع.";
     } catch (_) {
       button.textContent = "شراء الترخيص مدى الحياة — عرض السعر عند الدفع";
-      if (message) message.textContent = "تعذر تحديد السعر المحلي الآن؛ سيظهر السعر النهائي داخل نافذة الدفع.";
+      if (message && !purchaseClaimStarted) message.textContent = "تعذر تحديد السعر المحلي الآن؛ سيظهر السعر النهائي داخل نافذة الدفع.";
     }
   }
   function renderOfflineGate(show) {
@@ -441,6 +442,7 @@
     return data;
   }
   async function claimPurchase(transactionId, claimToken) {
+    purchaseClaimStarted = true;
     const id = String(transactionId || "").trim();
     const token = String(claimToken || "");
     if (!/^txn_[a-z0-9]{26}$/.test(id)) throw new Error("تعذر قراءة مرجع عملية الشراء من Paddle.");
