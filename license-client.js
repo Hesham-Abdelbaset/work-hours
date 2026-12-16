@@ -222,18 +222,31 @@
     const licenseMessage = document.getElementById("licenseMessage");
     const purchaseMessage = document.getElementById("licensePurchaseMessage");
     const isActivated = state === "licensed" || state === "creator";
+    const isLifetimeLicensed = state === "licensed";
+    const licenseChoiceBlock = document.getElementById("licenseChoiceBlock");
+    const trialDaysCard = document.getElementById("trialDaysCard");
+    const licenseStatus = document.getElementById("licenseStatus");
+    const existingDetails = document.getElementById("licenseExistingDetails");
+    const existingSummaryLabel = document.getElementById("licenseExistingSummaryLabel");
+    const activationHeading = document.getElementById("licenseActivationHeading");
+    const activateButton = document.getElementById("licenseActivateButton");
+    const licenseFormHelp = document.getElementById("licenseFormHelp");
+    const transferOption = document.querySelector("#licenseForm .license-transfer-option");
     if (keyField) keyField.hidden = isActivated;
-    if (licenseForm) licenseForm.hidden = isActivated;
+    if (licenseForm) licenseForm.hidden = state === "creator";
     if (licenseMessage && isActivated) { licenseMessage.textContent = ""; licenseMessage.hidden = true; }
     if (purchaseMessage) purchaseMessage.hidden = isActivated;
+    if (licenseChoiceBlock) licenseChoiceBlock.hidden = isLifetimeLicensed;
+    if (trialDaysCard && isLifetimeLicensed) trialDaysCard.hidden = true;
+    if (licenseStatus) licenseStatus.hidden = isLifetimeLicensed;
+    if (existingDetails) existingDetails.hidden = false;
+    if (existingSummaryLabel) existingSummaryLabel.textContent = isLifetimeLicensed ? "اشتريت التطبيق بالفعل" : "لديك مفتاح تفعيل بالفعل؟";
+    if (activationHeading) activationHeading.hidden = isLifetimeLicensed;
+    if (activateButton) activateButton.hidden = isLifetimeLicensed;
+    if (licenseFormHelp) licenseFormHelp.hidden = isLifetimeLicensed;
+    if (transferOption) transferOption.hidden = state === "creator";
     const licenseFormButton = document.querySelector("#licenseForm .license-activate-btn");
-    const licenseFormHelp = document.getElementById("licenseFormHelp");
-    if (licenseFormButton) licenseFormButton.textContent = state === "licensed" ? "نقل الترخيص باستخدام رمز الاسترداد" : "تفعيل الترخيص";
-    if (licenseFormHelp) licenseFormHelp.textContent = state === "expired"
-      ? "انسخ مفتاح التفعيل الذي وصلك والصقه في خانة «مفتاح الترخيص» أعلاه، ثم اضغط «تفعيل الترخيص». لا تحتاج إلى رمز الاسترداد عند التفعيل لأول مرة."
-      : state === "licensed"
-        ? "أدخل رمز الاسترداد المحفوظ في بريدك الإلكتروني أو أحدث رمز استرداد لديك لنقل الترخيص إلى جهاز آخر. بعد الاستخدام سيصدر رمز جديد."
-        : "أدخل مفتاح التفعيل الذي وصلك بعد الشراء، ثم اضغط «تفعيل الترخيص». إذا كنت تنقل الترخيص من جهاز سابق، افتح خيار «نقل الترخيص إلى هذا الجهاز» أدناه.";
+    if (licenseFormButton && !isLifetimeLicensed) licenseFormButton.textContent = "تفعيل الترخيص";
     const el = document.getElementById("licenseStatus");
     if (!el) return;
     const labels = {
