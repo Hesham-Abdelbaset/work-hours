@@ -44,6 +44,9 @@
   function date(value) {
     return new Intl.DateTimeFormat("ar", {dateStyle:"medium"}).format(new Date(value));
   }
+  function dateTime(value) {
+    return value ? new Intl.DateTimeFormat("ar", {dateStyle:"medium", timeStyle:"short"}).format(new Date(value)) : "لم يتم التحقق بعد";
+  }
   function renderLicenses(items) {
     tableBody.replaceChildren();
     const total = items.length;
@@ -55,7 +58,7 @@
     if (!items.length) {
       const row = document.createElement("tr");
       const cell = document.createElement("td");
-      cell.colSpan = 9;
+      cell.colSpan = 10;
       cell.className = "empty-cell";
       cell.textContent = "لم تصدر أي تراخيص هدايا بعد.";
       row.append(cell); tableBody.append(row); return;
@@ -73,6 +76,7 @@
       const amount = document.createElement("td"); amount.textContent = item.amount == null ? "—" : Number(item.amount).toLocaleString("en-US") + " " + (item.currency || "AED");
       const created = document.createElement("td"); created.textContent = date(item.createdAt);
       const devices = document.createElement("td"); devices.textContent = item.activatedDevices + " / " + item.maxDevices;
+      const lastSeen = document.createElement("td"); lastSeen.textContent = dateTime(item.lastSeenAt);
       const status = document.createElement("td");
       const badge = document.createElement("span"); badge.className = "status-badge " + (item.status === "active" ? "active" : "revoked");
       badge.textContent = item.status === "active" ? "نشط" : "ملغي"; status.append(badge);
@@ -106,8 +110,8 @@
         actionGroup.append(revokeButton);
       }
       actions.append(actionGroup);
-      const cells = [recipient, phone, email, type, amount, created, devices, status, actions];
-      const labels = ["العميل","واتساب","البريد الإلكتروني","نوع الإصدار","المبلغ","تاريخ الإصدار","الأجهزة","الحالة","الإجراءات"];
+      const cells = [recipient, phone, email, type, amount, created, devices, lastSeen, status, actions];
+      const labels = ["العميل","واتساب","البريد الإلكتروني","نوع الإصدار","المبلغ","تاريخ الإصدار","الأجهزة المسجلة","آخر تحقق من الجهاز","حالة الترخيص","الإجراءات"];
       cells.forEach((cell, index) => { cell.dataset.label = labels[index]; });
       row.append(...cells);
       tableBody.append(row);
