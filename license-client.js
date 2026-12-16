@@ -439,6 +439,51 @@
     window.WorkHoursBackup?.offerRestore?.();
     return data;
   }
+  async function claimPurchase(transactionId) {
+    const id = String(transactionId || "").trim();
+    if (!/^txn_[a-z0-9]{26}$/.test(id)) throw new Error("تعذر قراءة مرجع عملية الشراء من Paddle.");
+    const pendingKey = "work-hours-pending-paddle-transaction-v1";
+    try { sessionStorage.setItem(pendingKey, id); } catch (_) {}
+    let lastError = null;
+    for (let attempt = 0; attempt < 12; attempt++) {
+      try {
+        const response = await fetch("/api/paddle/claim", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          cache: "no-store",
+          body: JSON.stringify({ transactionId: id, deviceId: deviceId() })
+        });
+        const data = await response.json();
+        if (response.ok && data.status === "licensed" && await useEnvelope(data.entitlement)) {
+          try { sessionStorage.removeItem(pendingKey); } catch (_) {}
+          clearRecoveryCode();
+          const message = document.getElementById("licenseMessage");
+          if (message) { message.textContent = ""; message.hidden = true; }
+          const resultBox = document.getElementById("recoveryCodeResult");
+          if (resultBox) resultBox.hidden = true;
+          if (typeof window.showToast === "function") {
+            window.showToast("تم شراء Work Hours وتفعيله بنجاح. أرسلنا رمز نقل التفعيل السري إلى بريدك الإلكتروني.", "success");
+          }
+          window.WorkHoursBackup?.offerRestore?.();
+          return true;
+        }
+        const retryable = response.status === 409 &&
+          ["PURCHASE_NOT_READY", "PURCHASE_EMAIL_PENDING", "TRANSFER_CODE_NOT_READY"].includes(data.error);
+        if (!retryable) throw new Error(data.error || "تعذر تفعيل عملية الشراء تلقائيًا.");
+        lastError = new Error(data.error);
+      } catch (error) {
+        lastError = error;
+        if (!navigator.onLine) break;
+      }
+      if (attempt < 11) await new Promise(resolve => setTimeout(resolve, 1500));
+    }
+    const purchaseMessage = document.getElementById("licensePurchaseMessage");
+    if (purchaseMessage) {
+      purchaseMessage.hidden = false;
+      purchaseMessage.textContent = "تم استلام عملية الشراء، لكن تأكيد التفعيل أو إرسال رمز النقل لم يكتمل بعد. اترك التطبيق مفتوحًا قليلًا ثم أعد المحاولة.";
+    }
+    throw lastError || new Error("تعذر إكمال التفعيل التلقائي.");
+  }
   async function backupRequest(action, backup, baseUpdatedAt) {
     if (state !== "licensed" || !detail?.licenseHash) throw new Error("لا يوجد ترخيص نشط للمزامنة.");
     const payload = {action, backup, licenseHash: detail.licenseHash, deviceId: deviceId()};
@@ -472,9 +517,19 @@
           window.Paddle.Initialize({
             token: PADDLE_CLIENT_TOKEN,
             eventCallback: event => {
-              if (event?.name === "checkout.completed" && purchaseMessage) {
-                purchaseMessage.textContent = "تم الدفع بنجاح. جارٍ تجهيز الترخيص وإرساله إلى بريدك الإلكتروني؛ يمكنك إدخال المفتاح هنا عند وصوله.";
-                window.setTimeout(initialize, 3000);
+              if (event?.name === "checkout.completed") {
+                const transactionId = event?.data?.transaction_id || event?.data?.transactionId;
+                if (purchaseMessage) {
+                  purchaseMessage.hidden = false;
+                  purchaseMessage.textContent = "اكتمل الدفع. جارٍ تأكيد الشراء وتفعيل التطبيق تلقائيًا…";
+                }
+                if (transactionId) {
+                  claimPurchase(transactionId).catch(error => {
+                    if (purchaseMessage) purchaseMessage.textContent = error.message || "تعذر إكمال التفعيل التلقائي الآن.";
+                  });
+                } else if (purchaseMessage) {
+                  purchaseMessage.textContent = "اكتمل الدفع، لكن لم نستلم مرجع العملية من خدمة الدفع. لا تشترِ مرة أخرى؛ حدّث التطبيق بعد لحظات.";
+                }
               }
               if (event?.name === "checkout.error" && purchaseMessage) {
                 purchaseMessage.textContent = "تعذر إكمال الدفع. يرجى المحاولة مرة أخرى أو التواصل معنا.";
@@ -544,6 +599,10 @@
       }
     });
     initialize();
+    try {
+      const pendingTransaction = sessionStorage.getItem("work-hours-pending-paddle-transaction-v1");
+      if (pendingTransaction) claimPurchase(pendingTransaction).catch(() => {});
+    } catch (_) {}
     window.setInterval(() => { if (state === "trial" || state === "expired") renderTrialDays(); }, 60000);
     window.addEventListener("online", initialize);
   });
