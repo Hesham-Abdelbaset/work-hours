@@ -194,7 +194,7 @@
   });
   $("#goToRecords").addEventListener("click", () => showPage("recordsPanel"));
   $("#overviewRefresh").addEventListener("click", async () => {
-    try { await Promise.all([loadLicenses(), loadFinance()]); notify("تم تحديث بيانات لوحة المطور."); }
+    try { await loadLicenses(); await loadFinance().catch(error => notify("تعذر تحديث الملخص المالي: " + error.message, "error")); notify("تم تحديث بيانات لوحة المطور."); }
     catch(error) { notify(error.message,"error"); }
   });
   async function revealLicenseKey(item) {
@@ -242,7 +242,7 @@
         customerNotes:form.elements.customerNotes.value
       }});
       message($("#editCustomerMessage"), "تم تحديث بيانات العميل بنجاح." + (form.elements.issueType.disabled ? " بيانات الدفع الأصلية محفوظة دون تغيير." : ""));
-      await loadLicenses();
+      await Promise.all([loadLicenses(), loadFinance()]);
       setTimeout(() => { $("#editCustomerBox").hidden = true; }, 700);
     } catch(error) { message($("#editCustomerMessage"), error.message, true); }
     finally { button.disabled = false; }
@@ -262,7 +262,7 @@
     applyLicenseFilters();
   }
   async function checkSession() {
-    try { await api("session"); showDashboard(true); showPage("overviewPanel"); await Promise.all([loadLicenses(), loadFinance()]); }
+    try { await api("session"); showDashboard(true); showPage("overviewPanel"); await loadLicenses(); loadFinance().catch(error => notify("تعذر تحميل الملخص المالي: " + error.message, "error")); }
     catch { showDashboard(false); }
   }
   $("#revenueCurrency")?.addEventListener("change",renderFinance);
@@ -294,6 +294,7 @@
       $("#adminCode").value = "";
       showDashboard(true); showPage("overviewPanel"); message(loginMessage, "");
       await loadLicenses();
+      loadFinance().catch(error => notify("تعذر تحميل الملخص المالي: " + error.message, "error"));
     } catch (error) { message(loginMessage, error.message, true); }
     finally { button.disabled = false; }
   });
@@ -322,7 +323,7 @@
       sessionStorage.removeItem(pendingKey);
       message(giftMessage, data.reusedRequest ? "تم استرجاع المفتاح للعملية السابقة دون إصدار ترخيص مكرر." : "تم إصدار الترخيص وحفظ نسخة مشفرة منه. يمكنك استرجاعه لاحقاً من السجل.");
       if (!data.reusedRequest) giftForm.reset();
-      loadLicenses().catch(error => notify("تم الإصدار، لكن تعذر تحديث السجل: " + error.message, "error"));
+      Promise.all([loadLicenses(), loadFinance()]).catch(error => notify("تم الإصدار، لكن تعذر تحديث بعض بيانات اللوحة: " + error.message, "error"));
     } catch (error) {
       message(giftMessage, error.message + " إذا كان الاتصال قد انقطع أثناء الإصدار، أعد المحاولة دون تغيير بيانات العميل لضمان عدم إنشاء ترخيص مكرر.", true);
     } finally { button.disabled = false; }
