@@ -156,15 +156,30 @@ async function handle(request, env) {
     return json({ok:true, entitlement});
   }
   if (action === "licenses" && request.method === "GET") {
+    const search = url.searchParams.get("q")?.trim().slice(0,120) || "";
+    const pattern = "%" + search + "%";
     const result = await env.DB.prepare(
-      "SELECT l.license_hash, l.status, l.max_devices, l.created_at, l.recipient_label, l.recipient_phone, l.recipient_email, l.issue_type, l.amount, l.currency, l.order_reference, l.customer_notes, COUNT(a.device_hash) AS activated_devices, MAX(a.last_seen_at) AS last_seen_at FROM licenses l LEFT JOIN activations a ON a.license_hash = l.license_hash WHERE l.source = 'gift' AND (? = '' OR l.recipient_label LIKE ? OR l.recipient_phone LIKE ? OR l.recipient_email LIKE ? OR l.order_reference LIKE ? OR l.customer_notes LIKE ?) GROUP BY l.license_hash ORDER BY l.created_at DESC LIMIT 200"
-    ).bind(url.searchParams.get("q")?.trim().slice(0,120) || "", ...Array(5).fill("%" + (url.searchParams.get("q")?.trim().slice(0,120) || "") + "%")).all();
-    return json({licenses:(result.results || []).map(row => ({
-      id:row.license_hash, status:row.status, maxDevices:row.max_devices,
-      createdAt:row.created_at, recipient:row.recipient_label || "", phone:row.recipient_phone || "", email:row.recipient_email || "",
-      issueType:row.issue_type || "gift", amount:row.amount, currency:row.currency || "AED", orderReference:row.order_reference || "", customerNotes:row.customer_notes || "",
-      activatedDevices:row.activated_devices || 0, lastSeenAt:row.last_seen_at || null
-    }))});
+      "SELECT l.license_hash, l.status, l.max_devices, l.created_at, l.source, l.recipient_label, l.recipient_phone, l.recipient_email, l.issue_type, l.amount, l.currency, l.order_reference, l.customer_notes, " +
+      "po.transaction_id, po.customer_email AS paddle_email, po.currency_code AS paddle_currency, po.total_amount AS paddle_total, " +
+      "COUNT(a.device_hash) AS activated_devices, MAX(a.last_seen_at) AS last_seen_at " +
+      "FROM licenses l LEFT JOIN activations a ON a.license_hash = l.license_hash " +
+      "LEFT JOIN paddle_orders po ON po.license_hash = l.license_hash " +
+      "WHERE (? = '' OR COALESCE(NULLIF(l.recipient_label,''), po.customer_email, '') LIKE ? OR COALESCE(l.recipient_phone,'') LIKE ? OR COALESCE(l.recipient_email, po.customer_email, '') LIKE ? OR COALESCE(l.order_reference, po.transaction_id, '') LIKE ? OR COALESCE(l.customer_notes,'') LIKE ? OR COALESCE(po.transaction_id,'') LIKE ?) " +
+      "GROUP BY l.license_hash ORDER BY l.created_at DESC LIMIT 500"
+    ).bind(search, pattern, pattern, pattern, pattern, pattern, pattern).all();
+    return json({licenses:(result.results || []).map(row => {
+      const paddle = row.source === "paddle";
+      const paddleAmount = row.paddle_total == null ? null : Number(row.paddle_total) / 100;
+      return {
+        id:row.license_hash, status:row.status, source:row.source || "paddle", maxDevices:row.max_devices,
+        createdAt:row.created_at, recipient:row.recipient_label || row.paddle_email || "", phone:row.recipient_phone || "",
+        email:row.recipient_email || row.paddle_email || "",
+        saleChannel:paddle ? "online_purchase" : (row.issue_type || "gift"),
+        amount:paddle ? paddleAmount : row.amount, currency:paddle ? (row.paddle_currency || "USD") : (row.currency || "AED"),
+        orderReference:row.order_reference || row.transaction_id || "", customerNotes:row.customer_notes || "",
+        activatedDevices:row.activated_devices || 0, lastSeenAt:row.last_seen_at || null
+      };
+    })});
   }
   if (action === "issue" && request.method === "POST") {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
@@ -248,9 +263,10 @@ async function handle(request, env) {
     try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
     const id = typeof data.id === "string" ? data.id : "";
     if (!/^[a-f0-9]{64}$/.test(id)) return json({error:"الترخيص المحدد غير صالح."}, 400);
-    const result = await env.DB.prepare("UPDATE licenses SET status = 'revoked' WHERE license_hash = ? AND source = 'gift' AND status = 'active'").bind(id).run();
-    if (!result.meta?.changes) return json({error:"لم يتم العثور على ترخيص هدية نشط."}, 404);
-    await audit(env, "gift_license_revoked", id.slice(-12));
+    const result = await env.DB.prepare("UPDATE licenses SET status = 'revoked' WHERE license_hash = ? AND status = 'active'").bind(id).run();
+    if (!result.meta?.changes) return json({error:"لم يتم العثور على ترخيص نشط."}, 404);
+    await env.DB.prepare("UPDATE paddle_orders SET license_status = 'revoked' WHERE license_hash = ?").bind(id).run();
+    await audit(env, "license_revoked", id.slice(-12));
     return json({ok:true});
   }
   return json({error:"المسار غير موجود."}, 404);
