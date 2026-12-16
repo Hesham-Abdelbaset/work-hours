@@ -11,6 +11,8 @@
   const tableBody = $("#licensesTableBody");
   const toast = $("#adminToast");
   let toastTimer;
+  let allLicenses = [];
+  let financeData = null;
 
   async function api(action, options = {}) {
     const response = await fetch("/api/admin/" + action, {
@@ -47,71 +49,108 @@
   function dateTime(value) {
     return value ? new Intl.DateTimeFormat("ar", {dateStyle:"medium", timeStyle:"short"}).format(new Date(value)) : "لم يتم التحقق بعد";
   }
+  function money(value, currency) {
+    try { return new Intl.NumberFormat("ar", {style:"currency",currency,maximumFractionDigits:2}).format(value); }
+    catch { return Number(value).toFixed(2) + " " + currency; }
+  }
+  function renderFinance() {
+    if (!financeData) return;
+    const target = $("#revenueCurrency")?.value || "AED";
+    const rates = financeData.rates;
+    let convertedTotal = 0, canConvert = !!rates && Number.isFinite(rates[target]);
+    let transactionCount = 0;
+    const breakdown = $("#revenueBreakdown");
+    if (breakdown) breakdown.replaceChildren();
+    for (const entry of financeData.revenue || []) {
+      const amount = Number(entry.total || 0);
+      transactionCount += Number(entry.transactions || 0);
+      const sourceRate = rates && Number(rates[entry.currency]);
+      if (canConvert && sourceRate > 0) convertedTotal += amount / sourceRate * rates[target];
+      else if (entry.currency !== target) canConvert = false;
+      if (breakdown) {
+        const line = document.createElement("div"); line.className = "revenue-breakdown-row";
+        const label = document.createElement("span");
+        label.textContent = entry.currency + " · " + Number(entry.transactions || 0).toLocaleString("ar") + " عملية";
+        const value = document.createElement("strong"); value.textContent = money(amount, entry.currency);
+        line.append(label, value); breakdown.append(line);
+      }
+    }
+    $("#revenueTotal").textContent = canConvert ? money(convertedTotal, target) : "تعذر التحويل";
+    $("#revenueCount").textContent = transactionCount.toLocaleString("ar");
+    $("#revenueRateNote").textContent = financeData.ratesUpdatedAt
+      ? "آخر تحديث لأسعار الصرف: " + financeData.ratesUpdatedAt
+      : "أسعار الصرف غير متاحة حالياً؛ تظهر المبالغ الأصلية لكل عملة.";
+  }
+  async function loadFinance() { financeData = await api("finance"); renderFinance(); }
+  function applyLicenseFilters() {
+    const status = $("#licenseStatusFilter")?.value || "all";
+    const activation = $("#licenseActivationFilter")?.value || "all";
+    const channel = $("#licenseChannelFilter")?.value || "all";
+    const filtered = allLicenses.filter(item =>
+      (status === "all" || item.status === status) &&
+      (activation === "all" || (activation === "activated" ? Number(item.activatedDevices) > 0 : Number(item.activatedDevices) === 0)) &&
+      (channel === "all" || (channel === "online_purchase" ? item.saleChannel === "online_purchase" : channel === "manual" ? item.source === "gift" : item.saleChannel === channel))
+    );
+    renderLicenses(filtered);
+  }
+
   function renderLicenses(items) {
     tableBody.replaceChildren();
-    const total = items.length;
-    const activeCount = items.filter(item => item.status === "active").length;
-    const revokedCount = total - activeCount;
-    $("#metricTotal").textContent = total.toLocaleString("ar");
-    $("#metricActive").textContent = activeCount.toLocaleString("ar");
-    $("#metricRevoked").textContent = revokedCount.toLocaleString("ar");
+    $("#metricTotal").textContent = items.length.toLocaleString("ar");
+    $("#metricActive").textContent = items.filter(item => item.status === "active").length.toLocaleString("ar");
+    $("#metricRevoked").textContent = items.filter(item => item.status !== "active").length.toLocaleString("ar");
     if (!items.length) {
-      const row = document.createElement("tr");
-      const cell = document.createElement("td");
-      cell.colSpan = 11;
-      cell.className = "empty-cell";
-      cell.textContent = "لا توجد تراخيص تطابق البحث.";
+      const row=document.createElement("tr"), cell=document.createElement("td");
+      cell.colSpan=11; cell.className="empty-cell"; cell.textContent="لا توجد سجلات تطابق عوامل التصفية.";
       row.append(cell); tableBody.append(row); return;
     }
     for (const item of items) {
-      const row = document.createElement("tr");
-      const recipient = document.createElement("td"); recipient.textContent = item.recipient || "لم يُسجل الاسم";
-      const phone = document.createElement("td"); phone.textContent = item.phone || "—";
-      phone.dir = "ltr"; phone.style.unicodeBidi = "plaintext"; phone.style.whiteSpace = "nowrap";
-      const email = document.createElement("td"); email.textContent = item.email || "—"; email.dir = "ltr"; email.style.unicodeBidi = "plaintext";
-      const channel = document.createElement("td");
-      channel.textContent = item.saleChannel === "online_purchase" ? "شراء أونلاين" :
-        item.saleChannel === "whatsapp_sale" ? "بيع عبر واتساب" :
-        item.saleChannel === "direct_sale" ? "بيع مباشر" : "هدية مجانية";
-      const amount = document.createElement("td");
-      amount.textContent = item.amount == null ? "—" : Number(item.amount).toLocaleString("en-US", {minimumFractionDigits:2,maximumFractionDigits:2}) + " " + (item.currency || "AED");
-      const created = document.createElement("td"); created.textContent = date(item.createdAt);
-      const devices = document.createElement("td"); devices.textContent = item.activatedDevices + " / " + item.maxDevices;
-      const lastSeen = document.createElement("td"); lastSeen.textContent = dateTime(item.lastSeenAt);
-      const activation = document.createElement("td");
-      const activationBadge = document.createElement("span");
-      const isActivated = Number(item.activatedDevices) > 0;
-      activationBadge.className = "status-badge " + (isActivated ? "active" : "pending");
-      activationBadge.textContent = isActivated ? "تم التفعيل" : "لم يفعّل بعد";
-      activation.append(activationBadge);
-      const status = document.createElement("td");
-      const badge = document.createElement("span"); badge.className = "status-badge " + (item.status === "active" ? "active" : "revoked");
-      badge.textContent = item.status === "active" ? "نشط" : "ملغي"; status.append(badge);
-      const actions = document.createElement("td"); actions.className = "record-actions-cell";
-      const actionGroup = document.createElement("div"); actionGroup.className = "record-actions";
-      if (item.source === "gift") {
-        const editButton = document.createElement("button");
-        editButton.className = "text-button edit"; editButton.type = "button"; editButton.textContent = "تعديل البيانات";
-        editButton.addEventListener("click", () => openEditForm(item)); actionGroup.append(editButton);
-        const keyButton = document.createElement("button");
-        keyButton.className = "text-button key-action"; keyButton.type = "button"; keyButton.textContent = "استرجاع المفتاح";
-        keyButton.addEventListener("click", () => revealLicenseKey(item)); actionGroup.append(keyButton);
+      const row=document.createElement("tr");
+      const recipient=document.createElement("td"); recipient.textContent=item.recipient||"لم يُسجل الاسم";
+      const phone=document.createElement("td"); phone.textContent=item.phone||"—"; phone.dir="ltr"; phone.style.unicodeBidi="plaintext"; phone.style.whiteSpace="nowrap";
+      const email=document.createElement("td"); email.textContent=item.email||"—"; email.dir="ltr"; email.style.unicodeBidi="plaintext";
+      const channel=document.createElement("td");
+      channel.textContent=item.saleChannel==="online_purchase"?"شراء أونلاين":item.saleChannel==="whatsapp_sale"?"بيع عبر واتساب":item.saleChannel==="direct_sale"?"بيع مباشر":"هدية مجانية";
+      const amount=document.createElement("td"); amount.textContent=item.amount==null?"—":money(Number(item.amount),item.currency||"AED");
+      const created=document.createElement("td"); created.textContent=date(item.createdAt);
+      const devices=document.createElement("td"); devices.textContent=item.activatedDevices+" / "+item.maxDevices;
+      const lastSeen=document.createElement("td"); lastSeen.textContent=dateTime(item.lastSeenAt);
+      const activation=document.createElement("td"), activationBadge=document.createElement("span");
+      const isActivated=Number(item.activatedDevices)>0;
+      activationBadge.className="status-badge "+(isActivated?"active":"pending");
+      activationBadge.textContent=isActivated?"تم التفعيل":"لم يفعّل بعد"; activation.append(activationBadge);
+      const status=document.createElement("td"), badge=document.createElement("span");
+      badge.className="status-badge "+(item.status==="active"?"active":"revoked");
+      badge.textContent=item.status==="active"?"نشط":"ملغي"; status.append(badge);
+      const actions=document.createElement("td"); actions.className="record-actions-cell";
+      const group=document.createElement("div"); group.className="record-actions";
+      const edit=document.createElement("button"); edit.className="text-button edit"; edit.type="button"; edit.textContent="تعديل";
+      edit.addEventListener("click",()=>openEditForm(item)); group.append(edit);
+      if(item.source==="gift"){
+        const key=document.createElement("button"); key.className="text-button key-action"; key.type="button"; key.textContent="المفتاح";
+        key.addEventListener("click",()=>revealLicenseKey(item)); group.append(key);
       }
-      if (item.status === "active") {
-        const revokeButton = document.createElement("button");
-        revokeButton.className = "text-button danger"; revokeButton.type = "button"; revokeButton.textContent = "إلغاء الترخيص";
-        revokeButton.addEventListener("click", async () => {
-          if (!confirm("هل تريد إلغاء ترخيص " + (item.recipient || "هذا العميل") + "؟")) return;
-          try { await api("revoke", {method:"POST", body:{id:item.id}}); notify("تم إلغاء الترخيص بنجاح."); await loadLicenses(); }
-          catch (error) { notify(error.message, "error"); }
-        });
-        actionGroup.append(revokeButton);
+      if(item.status==="active"&&!item.archived){
+        const revoke=document.createElement("button"); revoke.className="text-button danger"; revoke.type="button"; revoke.textContent="إلغاء";
+        revoke.addEventListener("click",async()=>{
+          if(!confirm("هل تريد إلغاء ترخيص "+(item.recipient||"هذا العميل")+"؟"))return;
+          try{await api("revoke",{method:"POST",body:{id:item.id}});notify("تم إلغاء الترخيص.");await loadLicenses();}
+          catch(error){notify(error.message,"error");}
+        }); group.append(revoke);
       }
-      actions.append(actionGroup);
-      const cells = [recipient, phone, email, channel, amount, created, devices, lastSeen, activation, status, actions];
-      const labels = ["العميل","واتساب","البريد الإلكتروني","طريقة البيع","المبلغ","تاريخ الإصدار","الأجهزة المسجلة","آخر تحقق من الجهاز","حالة التفعيل","حالة الترخيص","الإجراءات"];
-      cells.forEach((cell, index) => { cell.dataset.label = labels[index]; });
-      row.append(...cells); tableBody.append(row);
+      const archive=document.createElement("button"); archive.className="text-button "+(item.archived?"edit":"danger");
+      archive.type="button"; archive.textContent=item.archived?"استعادة":"حذف من السجل";
+      archive.addEventListener("click",async()=>{
+        const restore=item.archived;
+        if(!confirm(restore?"استعادة هذا السجل إلى القائمة؟":"حذف هذا السجل من العرض؟ ستبقى بيانات الدفع والتفعيل محفوظة ويمكن استعادته لاحقاً."))return;
+        try{await api(restore?"restore":"archive",{method:"POST",body:{id:item.id}});notify(restore?"تمت استعادة السجل.":"تم حذف السجل من العرض.");await loadLicenses();}
+        catch(error){notify(error.message,"error");}
+      }); group.append(archive);
+      actions.append(group);
+      const cells=[recipient,phone,email,channel,amount,created,devices,lastSeen,activation,status,actions];
+      const labels=["العميل","واتساب","البريد الإلكتروني","طريقة البيع","المبلغ","تاريخ الإصدار","الأجهزة المسجلة","آخر تحقق من الجهاز","حالة التفعيل","حالة الترخيص","الإجراءات"];
+      cells.forEach((cell,index)=>cell.dataset.label=labels[index]);
+      row.append(...cells);tableBody.append(row);
     }
   }
   function showPage(pageId) {
@@ -155,7 +194,7 @@
   });
   $("#goToRecords").addEventListener("click", () => showPage("recordsPanel"));
   $("#overviewRefresh").addEventListener("click", async () => {
-    try { await loadLicenses(); notify("تم تحديث ملخص لوحة المطور."); }
+    try { await Promise.all([loadLicenses(), loadFinance()]); notify("تم تحديث بيانات لوحة المطور."); }
     catch(error) { notify(error.message,"error"); }
   });
   async function revealLicenseKey(item) {
@@ -170,18 +209,21 @@
     } catch (error) { notify(error.message, "error"); }
   }
   function openEditForm(item) {
-    const form = $("#editCustomerForm");
-    form.elements.id.value = item.id;
-    form.elements.recipient.value = item.recipient || "";
-    form.elements.phone.value = item.phone || "";
-    form.elements.email.value = item.email || "";
-    form.elements.issueType.value = item.issueType || "gift";
-    form.elements.amount.value = item.amount == null ? "" : item.amount;
-    form.elements.currency.value = item.currency || "AED";
-    form.elements.orderReference.value = item.orderReference || "";
-    form.elements.customerNotes.value = item.customerNotes || "";
-    $("#editCustomerTitle").textContent = "تعديل بيانات: " + (item.recipient || "العميل");
-    $("#editCustomerBox").hidden = false;
+    const form=$("#editCustomerForm");
+    form.elements.id.value=item.id;
+    form.elements.recipient.value=item.recipient||"";
+    form.elements.phone.value=item.phone||"";
+    form.elements.email.value=item.email||"";
+    form.elements.issueType.value=item.issueType||"gift";
+    form.elements.amount.value=item.amount==null?"":item.amount;
+    form.elements.currency.value=item.currency||"AED";
+    form.elements.orderReference.value=item.orderReference||"";
+    form.elements.customerNotes.value=item.customerNotes||"";
+    const isOnline=item.source==="paddle";
+    ["issueType","amount","currency","orderReference"].forEach(name=>form.elements[name].disabled=isOnline);
+    $("#financialFieldsNote").hidden=!isOnline;
+    $("#editCustomerTitle").textContent="تعديل بيانات: "+(item.recipient||"العميل");
+    $("#editCustomerBox").hidden=false;
     $("#editCustomerBox").scrollIntoView({behavior:"smooth",block:"center"});
     form.elements.recipient.focus();
   }
@@ -199,7 +241,7 @@
         currency:form.elements.currency.value, orderReference:form.elements.orderReference.value,
         customerNotes:form.elements.customerNotes.value
       }});
-      message($("#editCustomerMessage"), "تم تحديث بيانات العميل بنجاح.");
+      message($("#editCustomerMessage"), "تم تحديث بيانات العميل بنجاح." + (form.elements.issueType.disabled ? " بيانات الدفع الأصلية محفوظة دون تغيير." : ""));
       await loadLicenses();
       setTimeout(() => { $("#editCustomerBox").hidden = true; }, 700);
     } catch(error) { message($("#editCustomerMessage"), error.message, true); }
@@ -210,14 +252,34 @@
     message($("#editCustomerMessage"), "");
   });
   async function loadLicenses() {
-    const query = $("#licenseSearch").value.trim();
-    const data = await api("licenses" + (query ? "?q=" + encodeURIComponent(query) : ""));
-    renderLicenses(data.licenses || []);
+    const query=$("#licenseSearch").value.trim();
+    const archived=$("#recordViewFilter")?.value==="archived";
+    const params=new URLSearchParams();
+    if(query)params.set("q",query);
+    if(archived)params.set("archived","1");
+    const data=await api("licenses"+(params.toString()?"?"+params.toString():""));
+    allLicenses=data.licenses||[];
+    applyLicenseFilters();
   }
   async function checkSession() {
-    try { await api("session"); showDashboard(true); showPage("overviewPanel"); await loadLicenses(); }
+    try { await api("session"); showDashboard(true); showPage("overviewPanel"); await Promise.all([loadLicenses(), loadFinance()]); }
     catch { showDashboard(false); }
   }
+  $("#revenueCurrency")?.addEventListener("change",renderFinance);
+  ["licenseStatusFilter","licenseActivationFilter","licenseChannelFilter","recordViewFilter"].forEach(id=>{
+    $("#"+id)?.addEventListener("change",()=>loadLicenses().catch(error=>notify(error.message,"error")));
+  });
+  $("#exportLicenses")?.addEventListener("click",()=>{
+    const rows=[["العميل","واتساب","البريد الإلكتروني","طريقة البيع","المبلغ","العملة","تاريخ الإصدار","الأجهزة","آخر تحقق","التفعيل","حالة الترخيص"]];
+    for(const item of allLicenses)rows.push([item.recipient,item.phone,item.email,
+      item.saleChannel==="online_purchase"?"شراء أونلاين":item.saleChannel==="whatsapp_sale"?"بيع عبر واتساب":item.saleChannel==="direct_sale"?"بيع مباشر":"هدية مجانية",
+      item.amount??"",item.currency||"",new Date(item.createdAt).toISOString(),item.activatedDevices+"/"+item.maxDevices,
+      item.lastSeenAt?new Date(item.lastSeenAt).toISOString():"",Number(item.activatedDevices)>0?"تم التفعيل":"لم يفعّل بعد",item.status]);
+    const csv="\uFEFF"+rows.map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+    const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob);
+    const link=document.createElement("a");link.href=url;link.download="work-hours-license-records.csv";link.click();URL.revokeObjectURL(url);
+    notify("تم تجهيز ملف السجل للتصدير.");
+  });
   $("#requestLoginCode").addEventListener("click", async () => {
     const button=$("#requestLoginCode"); button.disabled=true; message(loginMessage,"جارٍ إرسال رمز الدخول...");
     try { await api("request-code",{method:"POST",body:{}}); $("#codeEntry").hidden=false; $("#adminCode").focus(); message(loginMessage,"تم إرسال الرمز إلى بريدك. تحقق من صندوق الوارد والرسائل غير المرغوب فيها."); }
