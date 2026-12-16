@@ -318,7 +318,7 @@
             const p = envelope && envelope.payload;
             const signatureValid = await verify(envelope);
             const currentDeviceHash = await hashDeviceId(deviceId());
-            if (signatureValid && p?.kind === "lifetime" && p.deviceHash !== currentDeviceHash && p.expiresAt > Date.now()) {
+            if (signatureValid && p?.kind === "lifetime" && p.deviceHash !== currentDeviceHash) {
               cachedLicensedDeviceMismatch = true;
               state = "device_mismatch";
               detail = p;
