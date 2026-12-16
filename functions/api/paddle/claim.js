@@ -25,10 +25,44 @@ async function signEntitlement(env, payload) {
   return { payload, signature: bytesToBase64(signature) };
 }
 
+
+const CLAIM_ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
+const MAX_CLAIM_ATTEMPTS = 10;
+
+// Keep purchase-claim throttling separate from dashboard and manual-license attempts.
+async function allowClaimAttempt(env, request) {
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const ipHash = await sha256("work-hours-paddle-claim-v1:" + env.LICENSE_PRIVATE_KEY_PKCS8 + ":" + ip);
+  const now = Date.now();
+  const existing = await env.DB.prepare(
+    "SELECT locked_until FROM admin_login_attempts WHERE ip_hash = ?"
+  ).bind(ipHash).first();
+  if (existing?.locked_until && existing.locked_until > now) return false;
+
+  await env.DB.prepare(
+    "INSERT INTO admin_login_attempts (ip_hash, window_started_at, attempts, locked_until) VALUES (?, ?, 1, NULL) " +
+    "ON CONFLICT(ip_hash) DO UPDATE SET " +
+    "window_started_at = CASE WHEN ? - admin_login_attempts.window_started_at >= ? THEN ? ELSE admin_login_attempts.window_started_at END, " +
+    "attempts = CASE WHEN ? - admin_login_attempts.window_started_at >= ? THEN 1 ELSE admin_login_attempts.attempts + 1 END, " +
+    "locked_until = CASE WHEN ? - admin_login_attempts.window_started_at >= ? THEN NULL " +
+    "WHEN admin_login_attempts.attempts + 1 >= ? THEN ? + ? ELSE admin_login_attempts.locked_until END"
+  ).bind(ipHash, now, now, CLAIM_ATTEMPT_WINDOW_MS, now,
+    now, CLAIM_ATTEMPT_WINDOW_MS, now, CLAIM_ATTEMPT_WINDOW_MS,
+    MAX_CLAIM_ATTEMPTS, now, CLAIM_ATTEMPT_WINDOW_MS).run();
+
+  const updated = await env.DB.prepare(
+    "SELECT locked_until FROM admin_login_attempts WHERE ip_hash = ?"
+  ).bind(ipHash).first();
+  return !(updated?.locked_until && updated.locked_until > now);
+}
+
 export async function onRequest({ request, env }) {
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
   if (!env.DB || !env.PADDLE_PRICE_ID || !env.LICENSE_PRIVATE_KEY_PKCS8) {
     return json({ error: "Automatic purchase activation is not configured." }, 503);
+  }
+  if (!await allowClaimAttempt(env, request)) {
+    return json({ error: "تم إيقاف محاولات ربط الشراء مؤقتًا لحماية الترخيص. حاول بعد 15 دقيقة." }, 429);
   }
 
   let data;
