@@ -243,7 +243,8 @@
         customerNotes:form.elements.customerNotes.value
       }});
       message($("#editCustomerMessage"), "تم تحديث بيانات العميل بنجاح." + (form.elements.issueType.disabled ? " بيانات الدفع الأصلية محفوظة دون تغيير." : ""));
-      await Promise.all([loadLicenses(), loadFinance()]);
+      await loadLicenses();
+      loadFinance().catch(error => notify("تم حفظ التعديل، لكن تعذر تحديث الملخص المالي: " + error.message, "error"));
       setTimeout(() => { $("#editCustomerBox").hidden = true; }, 700);
     } catch(error) { message($("#editCustomerMessage"), error.message, true); }
     finally { button.disabled = false; }
