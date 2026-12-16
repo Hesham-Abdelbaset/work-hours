@@ -16,6 +16,40 @@ function fromB64(value) {
   const raw = atob(value);
   return Uint8Array.from(raw, c => c.charCodeAt(0));
 }
+
+const LICENSE_ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
+const MAX_LICENSE_ATTEMPTS = 10;
+
+// Reuse the existing D1 attempt table with a separate namespace so license
+// protection never changes or clears developer-dashboard login limits.
+async function allowLicenseAttempt(env, request) {
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const secret = env.LICENSE_PRIVATE_KEY_PKCS8 || env.LICENSE_ISSUANCE_SECRET;
+  if (!secret) return false;
+  const ipHash = await sha256("work-hours-license-attempt-v1:" + secret + ":" + ip);
+  const now = Date.now();
+  const existing = await env.DB.prepare(
+    "SELECT locked_until FROM admin_login_attempts WHERE ip_hash = ?"
+  ).bind(ipHash).first();
+  if (existing?.locked_until && existing.locked_until > now) return false;
+
+  await env.DB.prepare(
+    "INSERT INTO admin_login_attempts (ip_hash, window_started_at, attempts, locked_until) VALUES (?, ?, 1, NULL) " +
+    "ON CONFLICT(ip_hash) DO UPDATE SET " +
+    "window_started_at = CASE WHEN ? - admin_login_attempts.window_started_at >= ? THEN ? ELSE admin_login_attempts.window_started_at END, " +
+    "attempts = CASE WHEN ? - admin_login_attempts.window_started_at >= ? THEN 1 ELSE admin_login_attempts.attempts + 1 END, " +
+    "locked_until = CASE WHEN ? - admin_login_attempts.window_started_at >= ? THEN NULL " +
+    "WHEN admin_login_attempts.attempts + 1 >= ? THEN ? + ? ELSE admin_login_attempts.locked_until END"
+  ).bind(ipHash, now, now, LICENSE_ATTEMPT_WINDOW_MS, now,
+    now, LICENSE_ATTEMPT_WINDOW_MS, now, LICENSE_ATTEMPT_WINDOW_MS,
+    MAX_LICENSE_ATTEMPTS, now, LICENSE_ATTEMPT_WINDOW_MS).run();
+
+  const updated = await env.DB.prepare(
+    "SELECT locked_until FROM admin_login_attempts WHERE ip_hash = ?"
+  ).bind(ipHash).first();
+  return !(updated?.locked_until && updated.locked_until > now);
+}
+
 async function sha256(value) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, "0")).join("");
@@ -124,6 +158,12 @@ async function handle(request, env) {
   const now = Date.now();
 
   if (!env.DB) return json({ error: "D1 database binding DB is missing." }, 503);
+
+  if (action === "activate" && request.method === "POST") {
+    if (!await allowLicenseAttempt(env, request)) {
+      return json({ error: "تم إيقاف محاولات التفعيل مؤقتًا لحماية الترخيص. حاول بعد 15 دقيقة." }, 429);
+    }
+  }
 
   if (action === "trial" && request.method === "POST") {
     await env.DB.prepare(
