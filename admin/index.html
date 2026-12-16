@@ -404,6 +404,49 @@
       #recordsPanel tbody td:first-child{font-size:13px}
       #recordsPanel .record-actions button{font-size:10px;min-height:38px}
     }
+
+    /* Financial overview and advanced record tools */
+    .revenue-panel{margin-top:18px;padding:23px;border:1px solid #dfe8f3;border-radius:20px;background:linear-gradient(135deg,#142f50 0%,#1e4a76 58%,#275d89 100%);color:#fff;box-shadow:0 13px 32px #183b6020}
+    .revenue-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap}
+    .revenue-head .eyebrow{font-size:10px;font-weight:900;letter-spacing:1px;color:#9fc7f5}
+    .revenue-head h3{margin:5px 0;font-size:19px;color:#fff}
+    .revenue-head p{margin:0;color:#c0d2e4;font-size:12px}
+    .currency-picker{display:flex;align-items:center;gap:9px;color:#d4e2f0;font-size:12px;font-weight:700}
+    .currency-picker select{min-width:145px;min-height:40px;margin:0;padding:8px 12px;background:#ffffff16;color:#fff;border:1px solid #ffffff40;border-radius:11px}
+    .currency-picker option{color:#183957;background:#fff}
+    .revenue-total-row{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:19px 0 16px}
+    .revenue-total-row>strong{font-size:clamp(29px,4vw,42px);font-weight:900;letter-spacing:-1px;color:#fff;font-variant-numeric:tabular-nums}
+    .revenue-total-row>span{font-size:12px;color:#c5d8eb}
+    .revenue-total-row>span b{color:#fff;font-size:15px}
+    .revenue-breakdown{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:9px}
+    .revenue-breakdown-row{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:11px 13px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff0d}
+    .revenue-breakdown-row span{font-size:11px;color:#c4d7e9}
+    .revenue-breakdown-row strong{font-size:13px;color:#fff;white-space:nowrap}
+    .revenue-note{margin:12px 0 0;color:#b9cee2;font-size:10px}
+    .revenue-disclaimer{margin:8px 0 0;padding-top:9px;border-top:1px solid #ffffff20;color:#d3dfeb;font-size:10px;line-height:1.7}
+    .admin-record-tools{display:grid;grid-template-columns:minmax(220px,1fr);gap:11px}
+    .record-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .record-filters select{flex:1 1 150px;min-width:135px;min-height:40px;margin:0;padding:8px 11px;background:#f8fafd;border:1px solid #e1e8f1;border-radius:11px;color:#38536f;font-size:12px}
+    .record-filters button{min-height:40px;white-space:nowrap;background:#eaf2ff;color:#245fae;border:1px solid #d8e6fa;border-radius:11px}
+    #recordsPanel .record-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-width:250px}
+    #recordsPanel .record-actions button{min-width:0;min-height:35px;padding:7px 8px;font-size:10px;white-space:normal}
+    #recordsPanel .record-actions .edit{background:#edf4ff;color:#205d9c;border:1px solid #d8e7fa}
+    #recordsPanel .record-actions .key-action{background:#eaf8f1;color:#176b46;border:1px solid #cdebdc}
+    #recordsPanel .record-actions .danger{background:#fff1f0;color:#ad3933;border:1px solid #f5d8d5}
+    .status-badge.pending{background:#fff7e8;color:#9a6818;border:1px solid #f5e5bd}
+    @media(max-width:700px){
+      .revenue-panel{padding:17px;border-radius:17px}
+      .revenue-head{display:grid;grid-template-columns:1fr;gap:13px}
+      .currency-picker{justify-content:space-between}
+      .currency-picker select{flex:0 0 145px}
+      .revenue-total-row{margin:14px 0}
+      .revenue-breakdown{grid-template-columns:1fr}
+      .admin-record-tools{gap:9px}
+      .record-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+      .record-filters select{min-width:0;width:100%;font-size:11px}
+      .record-filters button{grid-column:1/-1}
+      #recordsPanel .record-actions{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}
+    }
   </style>
 </head>
 <body>
@@ -438,6 +481,18 @@
           <article class="metric-card metric-active"><div class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19.5 6.8"/><circle cx="12" cy="12" r="9"/></svg></div><span>التراخيص النشطة</span><strong id="metricActive">—</strong><small>صالحة للاستخدام</small></article>
           <article class="metric-card metric-revoked"><div class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7 17 17M17 7 7 17"/><circle cx="12" cy="12" r="9"/></svg></div><span>التراخيص الملغاة</span><strong id="metricRevoked">—</strong><small>تم إيقافها</small></article>
         </div>
+        <section class="revenue-panel" aria-labelledby="revenueHeading">
+          <div class="revenue-head">
+            <div><span class="eyebrow">الملخص المالي</span><h3 id="revenueHeading">إجمالي المدفوعات المسجلة</h3><p>مبيعات الشراء أونلاين والمبيعات المحلية، مع استبعاد التراخيص المجانية.</p></div>
+            <label class="currency-picker" for="revenueCurrency">عرض الإجمالي بـ
+              <select id="revenueCurrency"><option value="AED">AED · درهم</option><option value="USD">USD · دولار</option><option value="EGP">EGP · جنيه</option><option value="SAR">SAR · ريال</option><option value="EUR">EUR · يورو</option></select>
+            </label>
+          </div>
+          <div class="revenue-total-row"><strong id="revenueTotal">—</strong><span><b id="revenueCount">—</b> عملية مدفوعة</span></div>
+          <div id="revenueBreakdown" class="revenue-breakdown"><p class="muted">جارٍ تحميل البيانات المالية...</p></div>
+          <p id="revenueRateNote" class="revenue-note">يتم تحديث أسعار الصرف عند فتح اللوحة.</p>
+          <p class="revenue-disclaimer">هذا إجمالي المبيعات المسجلة قبل رسوم Paddle وأي استردادات أو تسويات؛ وليس صافي المبلغ المحوّل إلى حسابك البنكي.</p>
+        </section>
         <p class="section-intro" style="margin-top:18px">استخدم شريط التنقل للانتقال بين السجل وإصدار التراخيص وإدارة جهاز المطور. بيانات التراخيص لا تتغير عند التنقل بين الصفحات.</p>
         <button id="goToRecords" type="button">عرض سجل التراخيص</button>
       </section>
@@ -486,12 +541,22 @@
               <div><label for="editOrder">رقم الطلب / مرجع التحويل</label><input id="editOrder" name="orderReference" maxlength="80"></div>
               <div class="wide"><label for="editNotes">ملاحظات</label><textarea id="editNotes" name="customerNotes" maxlength="500"></textarea></div>
             </div>
+            <p id="financialFieldsNote" class="footnote" hidden>بيانات عملية الشراء ومبلغها وعملتها ورقمها محفوظة كما وردت من Paddle ولا يمكن تعديلها من لوحة المدير. يمكنك تعديل بيانات العميل والملاحظات.</p>
             <div class="edit-actions"><button type="submit">حفظ التعديلات</button><button id="cancelCustomerEdit" class="secondary" type="button">إلغاء</button></div>
             <p id="editCustomerMessage" class="feedback" role="status" aria-live="polite"></p>
           </form>
         </div>
         <div class="page-heading"><div><h2>سجل التراخيص الصادرة</h2><p class="muted">ابحث في التراخيص، راجع بيانات العملاء، واسترجع المفاتيح عند الحاجة.</p></div><button id="refreshLicenses" class="secondary" type="button">تحديث القائمة</button></div>
-        <div class="table-toolbar"><div class="search-row search-collapsed" id="licenseSearchRow"><button id="toggleLicenseSearch" class="secondary search-toggle" type="button" aria-label="فتح البحث" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button><input id="licenseSearch" type="search" placeholder="ابحث بالاسم أو واتساب أو البريد أو رقم الطلب..." aria-label="البحث في سجل التراخيص"><button id="clearSearch" class="secondary search-clear" type="button" hidden>مسح</button></div></div>
+        <div class="table-toolbar admin-record-tools">
+          <div class="search-row search-collapsed" id="licenseSearchRow"><button id="toggleLicenseSearch" class="secondary search-toggle" type="button" aria-label="فتح البحث" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button><input id="licenseSearch" type="search" placeholder="ابحث بالاسم أو واتساب أو البريد أو رقم الطلب..." aria-label="البحث في سجل التراخيص"><button id="clearSearch" class="secondary search-clear" type="button" hidden>مسح</button></div></div>
+          <div class="record-filters">
+            <select id="recordViewFilter" aria-label="نوع السجل"><option value="active">السجلات الحالية</option><option value="archived">السجلات المحذوفة من العرض</option></select>
+            <select id="licenseStatusFilter" aria-label="حالة الترخيص"><option value="all">كل حالات الترخيص</option><option value="active">نشط</option><option value="revoked">ملغي</option></select>
+            <select id="licenseActivationFilter" aria-label="حالة التفعيل"><option value="all">كل حالات التفعيل</option><option value="activated">تم التفعيل</option><option value="not-activated">لم يفعّل بعد</option></select>
+            <select id="licenseChannelFilter" aria-label="طريقة البيع"><option value="all">كل طرق البيع</option><option value="online_purchase">شراء أونلاين</option><option value="manual">إصدار محلي</option><option value="whatsapp_sale">بيع واتساب</option><option value="direct_sale">بيع مباشر</option><option value="gift">هدية مجانية</option></select>
+            <button id="exportLicenses" class="secondary" type="button">تصدير Excel / CSV</button>
+          </div>
+        </div>
         <div class="table-wrap"><table><thead><tr><th>العميل</th><th>واتساب</th><th>البريد الإلكتروني</th><th>طريقة البيع</th><th>المبلغ</th><th>تاريخ الإصدار</th><th>الأجهزة المسجلة</th><th>آخر تحقق من الجهاز</th><th>حالة التفعيل</th><th>حالة الترخيص</th><th>الإجراءات</th></tr></thead><tbody id="licensesTableBody"><tr><td class="empty-cell" colspan="11">جارٍ تحميل البيانات...</td></tr></tbody></table></div>
         <p class="footnote">حالة الترخيص لا تعني أن الجهاز متصل الآن. راجع وقت آخر تحقق مسجل لمعرفة آخر مرة تواصل فيها جهاز العميل مع الخادم.</p>
       </section>
