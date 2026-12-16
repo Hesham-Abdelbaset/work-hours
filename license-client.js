@@ -414,14 +414,24 @@
   async function activate(licenseKey, recoveryCode) {
     const data = await request("activate", {licenseKey, recoveryCode});
     if (!await useEnvelope(data.entitlement)) throw new Error("تعذر التحقق من تصريح الترخيص الموقع.");
-    if (data.recoveryCode) {
+    if (data.recoveryCodeEmailSent) {
+      clearRecoveryCode();
+      const box = document.getElementById("recoveryCodeResult");
+      const message = document.getElementById("recoveryCodeResultText");
+      const downloadButton = document.getElementById("downloadGeneratedRecoveryCode");
+      if (box && message) {
+        message.textContent = "تم إرسال رمز نقل التفعيل إلى جهاز آخر إلى بريد الشراء الإلكتروني.";
+        box.hidden = false;
+      }
+      if (downloadButton) downloadButton.hidden = true;
+    } else if (data.recoveryCode) {
       generatedRecoveryCode = data.recoveryCode;
       try { localStorage.setItem(RECOVERY_CODE_KEY, generatedRecoveryCode); } catch (_) {}
       const box = document.getElementById("recoveryCodeResult");
       const message = document.getElementById("recoveryCodeResultText");
       const downloadButton = document.getElementById("downloadGeneratedRecoveryCode");
       if (box && message) {
-        message.textContent = "احفظ رمز نقل التفعيل إلى جهاز آخر الآن في مكان آمن: " + data.recoveryCode;
+        message.textContent = "تعذر إرسال الرمز إلى البريد؛ احفظ رمز نقل التفعيل إلى جهاز آخر الآن في مكان آمن: " + data.recoveryCode;
         box.hidden = false;
       }
       if (downloadButton) downloadButton.hidden = false;
