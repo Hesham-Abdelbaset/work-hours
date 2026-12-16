@@ -612,6 +612,100 @@
       #adminLoginView{margin:8vh auto!important;padding:23px!important}
     }
 
+  
+    /* Mobile-first finishing pass: 360px–900px */
+    html,body{max-width:100%;overflow-x:hidden}
+    img,svg,canvas{max-width:100%}
+    button,input,select,textarea{font:inherit;touch-action:manipulation}
+    @media(max-width:900px){
+      #adminDashboardView{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%;min-width:0}
+      #adminDashboardView>.admin-page{width:100%;min-width:0;max-width:100%;margin:0!important}
+      .admin-header{width:100%;min-width:0}
+      .admin-header .brand{min-width:0;gap:9px}
+      .brand-mark{flex:0 0 44px;width:44px;height:44px}
+      .admin-header .brand strong{font-size:16px}
+      .admin-header .brand small{font-size:10px}
+      .admin-nav.mobile-open{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+      .admin-nav.mobile-open button{min-width:0;min-height:48px;padding:10px 8px!important;white-space:normal}
+      .mobile-nav-backdrop.visible{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important}
+      .page-heading{min-width:0}
+      .page-heading>div{min-width:0;flex:1 1 180px}
+      .page-heading>button{flex:0 0 auto;min-height:42px;padding:9px 12px!important}
+      .revenue-head{align-items:stretch!important}
+      .currency-picker{width:100%;min-width:0}
+      .currency-picker select{width:100%}
+      .revenue-total-row{align-items:flex-start!important;flex-direction:column!important;gap:8px!important;margin:19px 0 15px!important}
+      .revenue-breakdown{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+      .table-toolbar{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+      .table-toolbar>*{width:100%!important;min-width:0!important}
+      .search-row{display:flex!important;flex-direction:row!important;gap:8px!important}
+      .search-row input{min-width:0!important;width:100%}
+      .gift-grid,.edit-panel .gift-grid{grid-template-columns:minmax(0,1fr)!important}
+      .gift-grid>*{min-width:0!important}
+      .gift-grid .wide{grid-column:1/-1!important}
+      .gift-grid button,.edit-actions button{width:100%;min-height:46px}
+      .edit-actions{display:grid!important;grid-template-columns:1fr!important}
+      .keyline,.key-reveal-head,.key-reveal-actions{align-items:stretch!important;flex-direction:column!important}
+      .keyline code,.key-reveal code{width:100%;min-width:0;overflow-wrap:anywhere}
+      .record-actions{width:100%!important;max-width:none!important}
+      #adminLoginView{width:100%;max-width:480px!important}
+    }
+    @media(max-width:620px){
+      .shell{width:calc(100% - 16px)!important;margin:8px auto 18px!important}
+      .admin-header{padding:11px 12px!important;border-radius:15px!important;gap:8px!important}
+      .mobile-menu-toggle{width:42px!important;height:42px!important;flex:0 0 42px}
+      .admin-nav.mobile-open{top:68px!important;right:8px!important;left:8px!important;max-height:calc(100dvh - 84px)!important}
+      #adminDashboardView>.admin-page{padding:14px!important;border-radius:15px!important}
+      .page-heading{gap:9px!important;margin-bottom:16px!important;padding-bottom:14px!important}
+      .page-heading h2{font-size:18px!important}
+      .page-heading .muted{font-size:11px!important;line-height:1.6}
+      .page-heading>button{font-size:11px!important;white-space:nowrap}
+      .overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+      .metric-card{min-height:112px!important;padding:13px 58px 12px 10px!important;border-radius:13px!important}
+      .metric-card span{font-size:10px!important;line-height:1.5}
+      .metric-card strong{font-size:23px!important;overflow-wrap:anywhere}
+      .metric-card small{font-size:9px!important}
+      .metric-icon{width:36px!important;height:36px!important;right:10px!important;top:13px!important;border-radius:11px!important}
+      .metric-icon svg{width:19px!important;height:19px!important}
+      .revenue-panel{margin-top:12px!important;padding:14px!important;border-radius:15px!important}
+      .revenue-head h3{font-size:16px!important}
+      .revenue-head p{font-size:11px!important;line-height:1.6}
+      .revenue-total-row>strong{font-size:clamp(25px,8vw,34px)!important;overflow-wrap:anywhere}
+      .revenue-breakdown{grid-template-columns:1fr!important}
+      .section-intro{padding:12px!important;font-size:11px!important}
+      .table-toolbar .search-row{min-width:0!important}
+      #recordsPanel .table-wrap{overflow:visible!important}
+      #recordsPanel table{display:block!important;width:100%!important;min-width:0!important}
+      #recordsPanel tbody{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px!important;width:100%!important}
+      #recordsPanel tbody tr{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 10px!important;width:100%!important;min-width:0!important;padding:9px 10px!important;border-radius:13px!important}
+      #recordsPanel tbody td{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:3px!important;min-width:0!important;padding:7px 2px!important;border:0!important;border-bottom:1px dashed #2b4057!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;font-size:11px!important;line-height:1.5!important}
+      #recordsPanel tbody td::before{display:block!important;content:attr(data-label)!important;font-size:9px!important;line-height:1.4!important}
+      #recordsPanel tbody td:first-child{grid-column:1/-1!important;font-size:13px!important}
+      #recordsPanel tbody td:last-child{grid-column:1/-1!important;display:block!important;padding:9px 0 2px!important;border:0!important}
+      #recordsPanel tbody td:last-child::before{margin-bottom:7px!important}
+      #recordsPanel .record-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+      #recordsPanel .record-actions button{min-width:0!important;min-height:42px!important;padding:8px 5px!important;font-size:10px!important;white-space:normal!important;line-height:1.35!important}
+      #recordsPanel tbody .empty-cell{grid-column:1/-1!important;display:block!important;text-align:center!important}
+      #recordsPanel tbody .empty-cell::before{display:none!important}
+      .table-wrap{box-shadow:none!important}
+      #adminLoginView{margin:5vh auto!important;padding:18px!important}
+      #adminLoginView h1{font-size:20px!important}
+      .dashboard-footer{padding:15px!important}
+    }
+    @media(max-width:380px){
+      .overview-grid{grid-template-columns:1fr!important}
+      .metric-card{min-height:98px!important}
+      .page-heading{flex-direction:column!important;align-items:stretch!important}
+      .page-heading>button{width:100%!important}
+      .admin-nav.mobile-open{grid-template-columns:1fr!important}
+      #recordsPanel tbody tr{grid-template-columns:minmax(0,1fr)!important}
+      #recordsPanel tbody td:first-child,#recordsPanel tbody td:last-child{grid-column:1!important}
+      #recordsPanel .record-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+    }
+
   </style>
 </head>
 <body>
