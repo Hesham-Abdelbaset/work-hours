@@ -35,8 +35,10 @@ export async function onRequest({ request, env }) {
   try { data = await request.json(); } catch { return json({ error: "Invalid JSON." }, 400); }
   const transactionId = typeof data.transactionId === "string" ? data.transactionId.trim() : "";
   const deviceId = typeof data.deviceId === "string" ? data.deviceId : "";
+  const claimToken = typeof data.claimToken === "string" ? data.claimToken : "";
   if (!/^txn_[a-z0-9]{26}$/.test(transactionId)) return json({ error: "Invalid purchase reference." }, 400);
   if (deviceId.length < 16 || deviceId.length > 100) return json({ error: "Invalid device identifier." }, 400);
+  if (!/^[a-f0-9]{64}$/.test(claimToken)) return json({ error: "Invalid purchase claim." }, 403);
 
   const order = await env.DB.prepare(
     "SELECT license_hash, price_id, payment_status, email_status FROM paddle_orders WHERE transaction_id = ? LIMIT 1"
@@ -47,9 +49,14 @@ export async function onRequest({ request, env }) {
   if (order.email_status !== "sent") return json({ error: "PURCHASE_EMAIL_PENDING" }, 409);
 
   const license = await env.DB.prepare(
-    "SELECT status FROM licenses WHERE license_hash = ? LIMIT 1"
+    "SELECT status, note FROM licenses WHERE license_hash = ? LIMIT 1"
   ).bind(order.license_hash).first();
   if (!license || license.status !== "active") return json({ error: "LICENSE_NOT_ACTIVE" }, 403);
+  const expectedClaimHash = String(license.note || "").split("|claim_hash:")[1] || "";
+  const suppliedClaimHash = await sha256(claimToken);
+  if (!expectedClaimHash || expectedClaimHash !== suppliedClaimHash) {
+    return json({ error: "PURCHASE_CLAIM_MISMATCH" }, 403);
+  }
 
   const deviceHash = await sha256("work-hours-device-v1:" + deviceId);
   const now = Date.now();
