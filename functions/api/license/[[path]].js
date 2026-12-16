@@ -67,8 +67,8 @@ async function sendRecoveryCodeEmail(env, licenseHash, recoveryCode) {
       "SELECT transaction_id, customer_email FROM paddle_orders WHERE license_hash = ? AND customer_email IS NOT NULL ORDER BY purchased_at DESC LIMIT 1"
     ).bind(licenseHash).first();
     const recipient = String(order?.customer_email || "").trim().toLowerCase();
-    if (!recipient || recipient.length > 320 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(recipient)) return false;
-    const safeCode = recoveryCode.replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;","'":"&#39;"}[ch]));
+    if (!recipient || recipient.length > 320 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) return false;
+    const safeCode = recoveryCode.replace(/[&<>"']/g, ch => ch === "&" ? "&amp;" : ch === "<" ? "&lt;" : ch === ">" ? "&gt;" : ch === '"' ? "&quot;" : "&#39;");
     const idempotency = await sha256("work-hours-recovery-email:" + licenseHash + ":" + recoveryCode);
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -88,7 +88,7 @@ async function sendRecoveryCodeEmail(env, licenseHash, recoveryCode) {
           recoveryCode,
           "",
           "Use this one-time code to move your lifetime license to another device. It replaces any previous transfer code. Keep it safe."
-        ].join("\\n"),
+        ].join("\n"),
         html: [
           "<div style='font-family:Arial,sans-serif;line-height:1.7;color:#222;max-width:560px;margin:auto'>",
           "<h2>Your Work Hours license is active</h2>",
