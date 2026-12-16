@@ -58,63 +58,60 @@
     if (!items.length) {
       const row = document.createElement("tr");
       const cell = document.createElement("td");
-      cell.colSpan = 10;
+      cell.colSpan = 11;
       cell.className = "empty-cell";
-      cell.textContent = "لم تصدر أي تراخيص هدايا بعد.";
+      cell.textContent = "لا توجد تراخيص تطابق البحث.";
       row.append(cell); tableBody.append(row); return;
     }
     for (const item of items) {
       const row = document.createElement("tr");
-      const recipient = document.createElement("td"); recipient.textContent = item.recipient || "بدون اسم";
-      const phone = document.createElement("td");
-      phone.textContent = item.phone == null || item.phone === "" ? "—" : String(item.phone);
-      phone.dir = "ltr";
-      phone.style.unicodeBidi = "plaintext";
-      phone.style.whiteSpace = "nowrap";
-      const email = document.createElement("td"); email.textContent = item.email || "—";
-      const type = document.createElement("td"); type.textContent = item.issueType === "whatsapp_sale" ? "بيع واتساب" : item.issueType === "direct_sale" ? "بيع مباشر" : "هدية";
-      const amount = document.createElement("td"); amount.textContent = item.amount == null ? "—" : Number(item.amount).toLocaleString("en-US") + " " + (item.currency || "AED");
+      const recipient = document.createElement("td"); recipient.textContent = item.recipient || "لم يُسجل الاسم";
+      const phone = document.createElement("td"); phone.textContent = item.phone || "—";
+      phone.dir = "ltr"; phone.style.unicodeBidi = "plaintext"; phone.style.whiteSpace = "nowrap";
+      const email = document.createElement("td"); email.textContent = item.email || "—"; email.dir = "ltr"; email.style.unicodeBidi = "plaintext";
+      const channel = document.createElement("td");
+      channel.textContent = item.saleChannel === "online_purchase" ? "شراء أونلاين" :
+        item.saleChannel === "whatsapp_sale" ? "بيع عبر واتساب" :
+        item.saleChannel === "direct_sale" ? "بيع مباشر" : "هدية مجانية";
+      const amount = document.createElement("td");
+      amount.textContent = item.amount == null ? "—" : Number(item.amount).toLocaleString("en-US", {minimumFractionDigits:2,maximumFractionDigits:2}) + " " + (item.currency || "AED");
       const created = document.createElement("td"); created.textContent = date(item.createdAt);
       const devices = document.createElement("td"); devices.textContent = item.activatedDevices + " / " + item.maxDevices;
       const lastSeen = document.createElement("td"); lastSeen.textContent = dateTime(item.lastSeenAt);
+      const activation = document.createElement("td");
+      const activationBadge = document.createElement("span");
+      const isActivated = Number(item.activatedDevices) > 0;
+      activationBadge.className = "status-badge " + (isActivated ? "active" : "pending");
+      activationBadge.textContent = isActivated ? "تم التفعيل" : "لم يفعّل بعد";
+      activation.append(activationBadge);
       const status = document.createElement("td");
       const badge = document.createElement("span"); badge.className = "status-badge " + (item.status === "active" ? "active" : "revoked");
       badge.textContent = item.status === "active" ? "نشط" : "ملغي"; status.append(badge);
-      const actions = document.createElement("td");
-      actions.className = "record-actions-cell";
-      const actionGroup = document.createElement("div");
-      actionGroup.className = "record-actions";
-      const editButton = document.createElement("button");
-      editButton.className = "text-button edit";
-      editButton.type = "button";
-      editButton.textContent = "تعديل البيانات";
-      editButton.addEventListener("click", () => openEditForm(item));
-      actionGroup.append(editButton);
-      const keyButton = document.createElement("button");
-      keyButton.className = "text-button key-action";
-      keyButton.type = "button";
-      keyButton.textContent = "استرجاع المفتاح";
-      keyButton.addEventListener("click", () => revealLicenseKey(item));
-      actionGroup.append(keyButton);
+      const actions = document.createElement("td"); actions.className = "record-actions-cell";
+      const actionGroup = document.createElement("div"); actionGroup.className = "record-actions";
+      if (item.source === "gift") {
+        const editButton = document.createElement("button");
+        editButton.className = "text-button edit"; editButton.type = "button"; editButton.textContent = "تعديل البيانات";
+        editButton.addEventListener("click", () => openEditForm(item)); actionGroup.append(editButton);
+        const keyButton = document.createElement("button");
+        keyButton.className = "text-button key-action"; keyButton.type = "button"; keyButton.textContent = "استرجاع المفتاح";
+        keyButton.addEventListener("click", () => revealLicenseKey(item)); actionGroup.append(keyButton);
+      }
       if (item.status === "active") {
         const revokeButton = document.createElement("button");
-        revokeButton.className = "text-button danger";
-        revokeButton.type = "button";
-        revokeButton.textContent = "إلغاء الترخيص";
-        revokeButton.style.marginInlineStart = "6px";
+        revokeButton.className = "text-button danger"; revokeButton.type = "button"; revokeButton.textContent = "إلغاء الترخيص";
         revokeButton.addEventListener("click", async () => {
-          if (!confirm("هل تريد إلغاء ترخيص " + (item.recipient || "هذا المستلم") + "؟")) return;
+          if (!confirm("هل تريد إلغاء ترخيص " + (item.recipient || "هذا العميل") + "؟")) return;
           try { await api("revoke", {method:"POST", body:{id:item.id}}); notify("تم إلغاء الترخيص بنجاح."); await loadLicenses(); }
           catch (error) { notify(error.message, "error"); }
         });
         actionGroup.append(revokeButton);
       }
       actions.append(actionGroup);
-      const cells = [recipient, phone, email, type, amount, created, devices, lastSeen, status, actions];
-      const labels = ["العميل","واتساب","البريد الإلكتروني","نوع الإصدار","المبلغ","تاريخ الإصدار","الأجهزة المسجلة","آخر تحقق من الجهاز","حالة الترخيص","الإجراءات"];
+      const cells = [recipient, phone, email, channel, amount, created, devices, lastSeen, activation, status, actions];
+      const labels = ["العميل","واتساب","البريد الإلكتروني","طريقة البيع","المبلغ","تاريخ الإصدار","الأجهزة المسجلة","آخر تحقق من الجهاز","حالة التفعيل","حالة الترخيص","الإجراءات"];
       cells.forEach((cell, index) => { cell.dataset.label = labels[index]; });
-      row.append(...cells);
-      tableBody.append(row);
+      row.append(...cells); tableBody.append(row);
     }
   }
   function showPage(pageId) {
