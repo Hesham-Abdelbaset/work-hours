@@ -570,7 +570,7 @@
           const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
           const claimToken = Array.from(tokenBytes).map(byte => byte.toString(16).padStart(2, "0")).join("");
           pendingPurchaseClaimToken = claimToken;
-          sessionStorage.setItem("work-hours-pending-paddle-claim-v1", claimToken);
+          try { sessionStorage.setItem("work-hours-pending-paddle-claim-v1", claimToken); } catch (_) {}
           window.Paddle.Checkout.open({
             items: [{ priceId: PADDLE_PRICE_ID, quantity: 1 }],
             customData: { work_hours_claim_token: claimToken },
