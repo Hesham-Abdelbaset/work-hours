@@ -3478,3 +3478,79 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
   #recordsList .record-polished .record-info-chip{font-size:9px;padding:5px 7px}
   #recordsList .record-polished .record-actions{gap:5px}
 }
+
+
+/* Daily history card colors follow the active app theme. */
+#recordsList .record.record-polished{
+  border-color:#d7e5f4;
+  border-right-color:#2878c8;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(40,120,200,.09),transparent 44%),
+    linear-gradient(145deg,#ffffff 0%,#f1f6fc 100%);
+  box-shadow:0 5px 16px rgba(24,70,120,.08),inset 0 1px 0 rgba(255,255,255,.9);
+}
+#recordsList .record-polished .record-topline,
+#recordsList .record-polished .record-actions{
+  border-color:#dce7f2;
+}
+#recordsList .record-polished .record-date{color:#20364d}
+#recordsList .record-polished .record-pay{color:#087f67}
+#recordsList .record-polished .record-pay::before{color:#71869c}
+#recordsList .record-polished .record-time-range{color:#52677d}
+#recordsList .record-polished .record-time-range span:not(.record-time-separator){
+  background:#eaf2fb;
+  border-color:#d6e4f2;
+  color:#294b6b;
+}
+#recordsList .record-polished .record-time-separator{color:#2878c8}
+#recordsList .record-polished .record-hours-chip{
+  background:#e3f5ed;
+  border-color:#c8eadb;
+  color:#08745f;
+}
+#recordsList .record-polished .record-info-chip{
+  background:#eaf1f8;
+  border-color:#dce7f2;
+  color:#526780;
+}
+#recordsList .record-polished .record-overtime-meta,
+#recordsList .record-polished .record-meta{color:#71849a}
+#recordsList .record-polished .record-overtime-meta strong,
+#recordsList .record-polished .record-meta strong{color:#294b6b}
+
+:root[data-app-theme="premium"] #recordsList .record.record-polished{
+  border-color:#34516a;
+  border-right-color:#4a9bd2;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(74,155,210,.13),transparent 44%),
+    linear-gradient(145deg,#1b3549 0%,#172d40 100%);
+  box-shadow:0 7px 19px rgba(0,0,0,.19),inset 0 1px 0 rgba(255,255,255,.045);
+}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-topline,
+:root[data-app-theme="premium"] #recordsList .record-polished .record-actions{
+  border-color:#34516a;
+}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-date{color:#e8f0f8}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-pay{color:#75d9ac}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-pay::before{color:#a9bbcc}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-time-range{color:#c5d6e5}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-time-range span:not(.record-time-separator){
+  background:#203d55;
+  border-color:#3a5871;
+  color:#e0edf8;
+}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-time-separator{color:#83c5ff}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-hours-chip{
+  background:#174b43;
+  border-color:#286653;
+  color:#9ce8c9;
+}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-info-chip{
+  background:#203d55;
+  border-color:#3a5871;
+  color:#c0d2e4;
+}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-overtime-meta,
+:root[data-app-theme="premium"] #recordsList .record-polished .record-meta{color:#a9bbcc}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-overtime-meta strong,
+:root[data-app-theme="premium"] #recordsList .record-polished .record-meta strong{color:#e2edf8}
