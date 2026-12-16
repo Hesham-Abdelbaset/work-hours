@@ -124,6 +124,20 @@ window.WorkHoursBackup = {
 };
 function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
 function minutesToTime(mins){const h=Math.floor(mins/60),m=mins%60;return `${h}:${String(m).padStart(2,"0")}`}
+function recordClockLabel(value){
+  const match=String(value||"").match(/^(\\d{1,2}):(\\d{2})$/);
+  if(!match)return escapeHtml(value);
+  const hour=Number(match[1]),minute=Number(match[2]);
+  if(hour>23||minute>59)return escapeHtml(value);
+  const period=hour<12?"صباحًا":"مساءً";
+  const twelve=hour%12||12;
+  return String(twelve).padStart(2,"0")+":"+String(minute).padStart(2,"0")+" "+period;
+}
+function recordHoursLabel(minutes){
+  const hours=Math.max(0,Number(minutes)||0)/60;
+  const value=Number.isInteger(hours)?String(hours):String(Number(hours.toFixed(2)));
+  return value+" ساعات";
+}
 function money(n){try{return new Intl.NumberFormat("en-US",{style:"currency",currency:settings.currency||"AED"}).format(Number(n||0))}catch{return Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}}
 function moneyAmount(n){return Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}
 function recordOvertimeMultiplier(record){
@@ -999,7 +1013,7 @@ function renderHistory(){
       const multiplier=recordOvertimeMultiplier(r);
       const carried=Number(r.carryOvertimeMinutes)||0;
       const carryNote=carried>0?'<div class="record-meta">ساعات مرحّلة: <strong>'+minutesToTime(carried)+'</strong></div>':'';
-      return '<article class="record"><div><div class="record-date">'+weekday+' · '+escapeHtml(r.date)+'</div><div class="record-meta">'+escapeHtml(r.start)+' – '+escapeHtml(r.end)+' · صافي '+minutesToTime(r.netMinutes)+' · استراحة '+escapeHtml(breakDurationLabel(r.breakMinutes))+' · سعر الساعة '+money(r.rate)+'</div><div class="record-meta">سعر أجر الساعة الإضافية: <strong>'+escapeHtml(overtimeMultiplierLabel(multiplier))+'</strong></div>'+carryNote+note+'</div><div class="record-pay">'+money(r.pay)+'</div><div class="record-actions"><button class="small-btn" data-edit="'+escapeHtml(r.id)+'">تعديل</button><button class="small-btn" data-edit-multiplier="'+escapeHtml(r.id)+'">تعديل السعر</button><button class="small-btn delete" data-delete="'+escapeHtml(r.id)+'">حذف</button></div></article>';
+      return '<article class="record record-polished"><div class="record-main"><div class="record-topline"><div class="record-date">'+weekday+' · '+escapeHtml(r.date)+'</div><div class="record-pay">'+money(r.pay)+'</div></div><div class="record-time-range" dir="rtl"><span>'+recordClockLabel(r.start)+'</span><span class="record-time-separator">–</span><span>'+recordClockLabel(r.end)+'</span></div><div class="record-info-chips"><span class="record-hours-chip">'+recordHoursLabel(r.netMinutes)+'</span><span class="record-info-chip">سعر الساعة '+money(r.rate)+'</span></div><div class="record-meta record-overtime-meta">سعر أجر الساعة الإضافية: <strong>'+escapeHtml(overtimeMultiplierLabel(multiplier))+'</strong></div>'+carryNote+note+'</div><div class="record-actions"><button class="small-btn" data-edit="'+escapeHtml(r.id)+'">تعديل</button><button class="small-btn" data-edit-multiplier="'+escapeHtml(r.id)+'">تعديل السعر</button><button class="small-btn delete" data-delete="'+escapeHtml(r.id)+'">حذف</button></div></article>';
     }).join("");
   }).join("");
   $("emptyState").style.display=allDates.length?"none":"block";
