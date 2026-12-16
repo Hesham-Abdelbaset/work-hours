@@ -517,7 +517,7 @@
          <div class="trial-progress-track" role="progressbar" aria-label="الوقت المتبقي من التجربة المجانية" aria-valuemin="0" aria-valuemax="7" aria-valuenow="7" id="trialProgressTrack"><span id="trialProgressFill"></span></div>
          <div class="trial-days-foot"><span id="trialDaysElapsed">التجربة مستمرة</span><span id="trialDaysPercent">100%</span></div>
        </section>
-      <section class="license-choice-block" aria-label="خيارات الترخيص">
+      <section id="licenseChoiceBlock" class="license-choice-block" aria-label="خيارات الترخيص">
         <div class="license-section-heading">
           <span class="license-section-icon" aria-hidden="true">★</span>
           <div><strong>هل تريد تفعيل النسخة الكاملة؟</strong><small>اختر الطريقة المناسبة لك للمتابعة.</small></div>
@@ -525,15 +525,15 @@
         <button type="button" id="licensePurchaseButton" class="primary-btn license-purchase-btn">شراء الترخيص مدى الحياة</button>
         <p id="licensePurchaseMessage" role="status" aria-live="polite"></p>
       </section>
-      <details class="license-existing-details">
+      <details id="licenseExistingDetails" class="license-existing-details">
         <summary class="license-existing-summary">
           <span class="license-existing-summary-copy">
-            <strong>لديك مفتاح تفعيل بالفعل؟</strong>
+            <strong id="licenseExistingSummaryLabel">لديك مفتاح تفعيل بالفعل؟</strong>
           </span>
           <span class="license-existing-chevron" aria-hidden="true">⌄</span>
         </summary>
         <form id="licenseForm" class="license-activation-form">
-        <div class="license-section-heading license-activation-heading">
+        <div id="licenseActivationHeading" class="license-section-heading license-activation-heading">
           <span class="license-section-icon" aria-hidden="true">✓</span>
           <div><strong>تفعيل الترخيص</strong><small>الصق مفتاح التفعيل الذي وصلك بعد الشراء.</small></div>
         </div>
@@ -541,7 +541,7 @@
           <label for="licenseKey" class="license-field-label license-key-label"><span class="license-field-icon license-key-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8.2" cy="15.8" r="3.7"/><path d="m10.9 13.1 8-8M15.2 8.8l2 2M17.4 6.6l2 2"/></svg></span><span>مفتاح التفعيل</span></label>
           <div class="license-code-row"><input id="licenseKey" type="text" autocomplete="off" placeholder="الصق مفتاح التفعيل هنا"></div>
         </div>
-        <button class="secondary-btn license-activate-btn" type="submit">تفعيل الترخيص</button>
+        <button id="licenseActivateButton" class="secondary-btn license-activate-btn" type="submit">تفعيل الترخيص</button>
         <p id="licenseFormHelp" class="license-help-text">أدخل مفتاح التفعيل ثم اضغط على زر «تفعيل الترخيص».</p>
         <div class="license-transfer-option">
           <div class="license-transfer-copy">
