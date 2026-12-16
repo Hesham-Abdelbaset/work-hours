@@ -319,13 +319,24 @@ export async function onRequest({ request, env }) {
     }
   }
 
+  if (emailDelivery.pending) {
+    // A non-2xx response asks Paddle to retry so the buyer's transfer code is not silently lost.
+    return json({
+      received: true,
+      recorded: true,
+      licenseIssued: true,
+      customerEmailCaptured: Boolean(customerEmail),
+      emailSent: false,
+      emailPending: true
+    }, 503);
+  }
+
   return json({
     received: true,
     recorded: true,
     licenseIssued: true,
     customerEmailCaptured: Boolean(customerEmail),
-    customerEmailPending: !customerEmail,
-    emailSent: emailDelivery.sent,
-    emailPending: emailDelivery.pending
+    emailSent: true,
+    emailPending: false
   });
 }
