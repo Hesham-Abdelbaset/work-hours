@@ -158,6 +158,7 @@ async function handle(request, env) {
   if (action === "licenses" && request.method === "GET") {
     const search = url.searchParams.get("q")?.trim().slice(0,120) || "";
     const pattern = "%" + search + "%";
+    const archived = url.searchParams.get("archived") === "1";
     const result = await env.DB.prepare(
       "SELECT l.license_hash, l.status, l.max_devices, l.created_at, l.source, l.recipient_label, l.recipient_phone, l.recipient_email, l.issue_type, l.amount, l.currency, l.order_reference, l.customer_notes, " +
       "po.transaction_id, po.customer_email AS paddle_email, po.currency_code AS paddle_currency, po.total_amount AS paddle_total, " +
@@ -165,8 +166,9 @@ async function handle(request, env) {
       "FROM licenses l LEFT JOIN activations a ON a.license_hash = l.license_hash " +
       "LEFT JOIN paddle_orders po ON po.license_hash = l.license_hash " +
       "WHERE (? = '' OR COALESCE(NULLIF(l.recipient_label,''), po.customer_email, '') LIKE ? OR COALESCE(l.recipient_phone,'') LIKE ? OR COALESCE(l.recipient_email, po.customer_email, '') LIKE ? OR COALESCE(l.order_reference, po.transaction_id, '') LIKE ? OR COALESCE(l.customer_notes,'') LIKE ? OR COALESCE(po.transaction_id,'') LIKE ?) " +
+      "AND ((? = 1 AND EXISTS (SELECT 1 FROM admin_audit_log h WHERE h.action = 'license_archived' AND h.subject = l.license_hash)) OR (? = 0 AND NOT EXISTS (SELECT 1 FROM admin_audit_log h WHERE h.action = 'license_archived' AND h.subject = l.license_hash))) " +
       "GROUP BY l.license_hash ORDER BY l.created_at DESC LIMIT 500"
-    ).bind(search, pattern, pattern, pattern, pattern, pattern, pattern).all();
+    ).bind(search, pattern, pattern, pattern, pattern, pattern, pattern, archived ? 1 : 0, archived ? 1 : 0).all();
     return json({licenses:(result.results || []).map(row => {
       const paddle = row.source === "paddle";
       const paddleAmount = row.paddle_total == null ? null : Number(row.paddle_total) / 100;
@@ -175,11 +177,33 @@ async function handle(request, env) {
         createdAt:row.created_at, recipient:row.recipient_label || row.paddle_email || "", phone:row.recipient_phone || "",
         email:row.recipient_email || row.paddle_email || "",
         saleChannel:paddle ? "online_purchase" : (row.issue_type || "gift"),
+        issueType:row.issue_type || "gift",
         amount:paddle ? paddleAmount : row.amount, currency:paddle ? (row.paddle_currency || "USD") : (row.currency || "AED"),
         orderReference:row.order_reference || row.transaction_id || "", customerNotes:row.customer_notes || "",
-        activatedDevices:row.activated_devices || 0, lastSeenAt:row.last_seen_at || null
+        activatedDevices:row.activated_devices || 0, lastSeenAt:row.last_seen_at || null, archived
       };
     })});
+  }
+  if (action === "finance" && request.method === "GET") {
+    const result = await env.DB.prepare(
+      "SELECT currency, SUM(amount) AS total, COUNT(*) AS transactions FROM (" +
+      "SELECT currency_code AS currency, CAST(total_amount AS REAL) / 100.0 AS amount FROM paddle_orders WHERE payment_status = 'completed' " +
+      "UNION ALL " +
+      "SELECT currency, amount FROM licenses WHERE source = 'gift' AND issue_type IN ('whatsapp_sale','direct_sale') AND amount IS NOT NULL AND amount > 0" +
+      ") WHERE currency IS NOT NULL AND amount IS NOT NULL GROUP BY currency ORDER BY currency"
+    ).all();
+    let rates = null, ratesUpdatedAt = null;
+    try {
+      const response = await fetch("https://open.er-api.com/v6/latest/USD", {headers:{"accept":"application/json"}});
+      if (response.ok) {
+        const data = await response.json();
+        if (data.result === "success" && data.rates && Number.isFinite(data.rates.USD)) {
+          rates = data.rates;
+          ratesUpdatedAt = data.time_last_update_utc || null;
+        }
+      }
+    } catch {}
+    return json({revenue:result.results || [], rates, ratesUpdatedAt});
   }
   if (action === "issue" && request.method === "POST") {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
@@ -238,24 +262,33 @@ async function handle(request, env) {
     const recipient = typeof data.recipient === "string" ? data.recipient.trim().slice(0, 80) : "";
     const phone = typeof data.phone === "string" ? data.phone.trim().slice(0, 30) : "";
     const email = typeof data.email === "string" ? data.email.trim().slice(0, 120) : "";
-    const issueType = ["gift","whatsapp_sale","direct_sale"].includes(data.issueType) ? data.issueType : "";
-    const amountText = data.amount == null ? "" : String(data.amount).trim();
-    const amount = amountText === "" ? null : Number(amountText);
-    const currency = ["AED","USD","EGP","SAR","EUR"].includes(data.currency) ? data.currency : "AED";
-    const orderReference = typeof data.orderReference === "string" ? data.orderReference.trim().slice(0, 80) : "";
     const customerNotes = typeof data.customerNotes === "string" ? data.customerNotes.trim().slice(0, 500) : "";
     if (!/^[a-f0-9]{64}$/.test(id)) return json({error:"الترخيص المحدد غير صالح."}, 400);
     if (!recipient) return json({error:"اكتب اسم العميل أو المستلم."}, 400);
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({error:"تحقق من صحة البريد الإلكتروني."}, 400);
-    if (!issueType) return json({error:"نوع الإصدار غير صالح."}, 400);
-    if (amount !== null && (!Number.isFinite(amount) || amount < 0 || amount > 999999)) return json({error:"المبلغ المدفوع غير صالح."}, 400);
-    if (issueType !== "gift" && (amount === null || amount <= 0)) return json({error:"أدخل المبلغ المدفوع لعملية البيع."}, 400);
-    const result = await env.DB.prepare(
-      "UPDATE licenses SET recipient_label = ?, recipient_phone = ?, recipient_email = ?, issue_type = ?, amount = ?, currency = ?, order_reference = ?, customer_notes = ? WHERE license_hash = ? AND source = 'gift'"
-    ).bind(recipient, phone, email, issueType, amount, currency, orderReference, customerNotes, id).run();
-    if (!result.meta?.changes) return json({error:"لم يتم العثور على الترخيص المطلوب."}, 404);
-    await audit(env, "gift_license_customer_updated", id.slice(-12));
-    return json({ok:true});
+    if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return json({error:"تحقق من صحة البريد الإلكتروني."}, 400);
+    const existing = await env.DB.prepare("SELECT source FROM licenses WHERE license_hash = ?").bind(id).first();
+    if (!existing) return json({error:"لم يتم العثور على الترخيص المطلوب."}, 404);
+    let result;
+    if (existing.source === "gift") {
+      const issueType = ["gift","whatsapp_sale","direct_sale"].includes(data.issueType) ? data.issueType : "";
+      const amountText = data.amount == null ? "" : String(data.amount).trim();
+      const amount = amountText === "" ? null : Number(amountText);
+      const currency = ["AED","USD","EGP","SAR","EUR"].includes(data.currency) ? data.currency : "AED";
+      const orderReference = typeof data.orderReference === "string" ? data.orderReference.trim().slice(0, 80) : "";
+      if (!issueType) return json({error:"نوع الإصدار غير صالح."}, 400);
+      if (amount !== null && (!Number.isFinite(amount) || amount < 0 || amount > 999999)) return json({error:"المبلغ المدفوع غير صالح."}, 400);
+      if (issueType !== "gift" && (amount === null || amount <= 0)) return json({error:"أدخل المبلغ المدفوع لعملية البيع."}, 400);
+      result = await env.DB.prepare(
+        "UPDATE licenses SET recipient_label = ?, recipient_phone = ?, recipient_email = ?, issue_type = ?, amount = ?, currency = ?, order_reference = ?, customer_notes = ? WHERE license_hash = ? AND source = 'gift'"
+      ).bind(recipient, phone, email, issueType, amount, currency, orderReference, customerNotes, id).run();
+    } else {
+      result = await env.DB.prepare(
+        "UPDATE licenses SET recipient_label = ?, recipient_phone = ?, recipient_email = ?, customer_notes = ? WHERE license_hash = ? AND source = 'paddle'"
+      ).bind(recipient, phone, email, customerNotes, id).run();
+    }
+    if (!result.meta?.changes) return json({error:"لم يتم حفظ التعديلات."}, 409);
+    await audit(env, "license_customer_updated", id.slice(-12));
+    return json({ok:true, financialDataLocked:existing.source === "paddle"});
   }
   if (action === "revoke" && request.method === "POST") {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
@@ -268,6 +301,27 @@ async function handle(request, env) {
     await env.DB.prepare("UPDATE paddle_orders SET license_status = 'revoked' WHERE license_hash = ?").bind(id).run();
     await audit(env, "license_revoked", id.slice(-12));
     return json({ok:true});
+  }
+  if (action === "archive" && request.method === "POST") {
+    if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
+    let data; try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
+    const id = typeof data.id === "string" ? data.id : "";
+    if (!/^[a-f0-9]{64}$/.test(id)) return json({error:"الترخيص المحدد غير صالح."}, 400);
+    const exists = await env.DB.prepare("SELECT license_hash FROM licenses WHERE license_hash = ?").bind(id).first();
+    if (!exists) return json({error:"لم يتم العثور على السجل."}, 404);
+    const archived = await env.DB.prepare("SELECT id FROM admin_audit_log WHERE action = 'license_archived' AND subject = ? LIMIT 1").bind(id).first();
+    if (!archived) await audit(env, "license_archived", id);
+    return json({ok:true, archived:true});
+  }
+  if (action === "restore" && request.method === "POST") {
+    if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
+    let data; try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
+    const id = typeof data.id === "string" ? data.id : "";
+    if (!/^[a-f0-9]{64}$/.test(id)) return json({error:"الترخيص المحدد غير صالح."}, 400);
+    const result = await env.DB.prepare("DELETE FROM admin_audit_log WHERE action = 'license_archived' AND subject = ?").bind(id).run();
+    if (!result.meta?.changes) return json({error:"هذا السجل ليس محذوفاً من العرض."}, 404);
+    await audit(env, "license_restored", id.slice(-12));
+    return json({ok:true, archived:false});
   }
   return json({error:"المسار غير موجود."}, 404);
 }
