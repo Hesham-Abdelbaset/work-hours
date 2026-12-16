@@ -52,7 +52,11 @@ async function entitlement(env, kind, deviceHash, expiresAt, licenseHash = null)
     deviceHash,
     licenseHash,
     issuedAt: now,
-    expiresAt: Math.min(expiresAt || (now + OFFLINE_MS), now + OFFLINE_MS)
+    // Trial expiry is the full 7-day trial end; offline authorization is
+    // independently limited by the client's issuedAt + OFFLINE_WINDOW_MS check.
+    expiresAt: kind === "trial"
+      ? expiresAt
+      : Math.min(expiresAt || (now + OFFLINE_MS), now + OFFLINE_MS)
   };
   return signEntitlement(env, payload);
 }
