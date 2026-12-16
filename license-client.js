@@ -13,6 +13,7 @@
   const PADDLE_CLIENT_TOKEN = "test_d6b84247682870bd158a20ecc18";
   const PADDLE_PRICE_ID = "pri_01m95gas6p6ctd1cxmgde9knpk";
   let paddleReady = false;
+  let pendingPurchaseClaimToken = "";
   let initializePromise = null;
   let cachedEntitlementExpired = false;
   let cachedLicensedDeviceMismatch = false;
@@ -464,6 +465,7 @@
           try {
             sessionStorage.removeItem(pendingKey);
             sessionStorage.removeItem(claimKey);
+            pendingPurchaseClaimToken = "";
           } catch (_) {}
           clearRecoveryCode();
           const message = document.getElementById("licenseMessage");
@@ -529,7 +531,7 @@
               if (event?.name === "checkout.completed") {
                 const transactionId = event?.data?.transaction_id || event?.data?.transactionId;
                 const claimToken = (() => {
-                  try { return sessionStorage.getItem("work-hours-pending-paddle-claim-v1") || ""; }
+                  try { return pendingPurchaseClaimToken || sessionStorage.getItem("work-hours-pending-paddle-claim-v1") || ""; }
                   catch (_) { return ""; }
                 })();
                 if (purchaseMessage) {
@@ -545,6 +547,7 @@
                 }
               }
               if (event?.name === "checkout.error") {
+                pendingPurchaseClaimToken = "";
                 try { sessionStorage.removeItem("work-hours-pending-paddle-claim-v1"); } catch (_) {}
                 if (purchaseMessage) purchaseMessage.textContent = "تعذر إكمال الدفع. يرجى المحاولة مرة أخرى أو التواصل معنا.";
               }
@@ -566,6 +569,7 @@
         try {
           const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
           const claimToken = Array.from(tokenBytes).map(byte => byte.toString(16).padStart(2, "0")).join("");
+          pendingPurchaseClaimToken = claimToken;
           sessionStorage.setItem("work-hours-pending-paddle-claim-v1", claimToken);
           window.Paddle.Checkout.open({
             items: [{ priceId: PADDLE_PRICE_ID, quantity: 1 }],
