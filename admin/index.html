@@ -346,11 +346,11 @@
         color:#183b5d;font-size:14px;font-weight:900;line-height:1.45
       }
       #recordsPanel tbody td:first-child::before{font-size:9px;color:#9aa7b7}
-      #recordsPanel tbody td:nth-child(8){
+      #recordsPanel tbody td:nth-child(10){
         position:absolute;top:13px;left:12px;display:block;
         min-height:0;padding:0;border:0
       }
-      #recordsPanel tbody td:nth-child(8)::before{display:none}
+      #recordsPanel tbody td:nth-child(10)::before{display:none}
       #recordsPanel .status-badge{
         display:inline-flex;align-items:center;justify-content:center;
         min-width:52px;padding:5px 9px;border-radius:20px;
@@ -492,7 +492,7 @@
         </div>
         <div class="page-heading"><div><h2>سجل التراخيص الصادرة</h2><p class="muted">ابحث في التراخيص، راجع بيانات العملاء، واسترجع المفاتيح عند الحاجة.</p></div><button id="refreshLicenses" class="secondary" type="button">تحديث القائمة</button></div>
         <div class="table-toolbar"><div class="search-row search-collapsed" id="licenseSearchRow"><button id="toggleLicenseSearch" class="secondary search-toggle" type="button" aria-label="فتح البحث" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button><input id="licenseSearch" type="search" placeholder="ابحث بالاسم أو واتساب أو البريد أو رقم الطلب..." aria-label="البحث في سجل التراخيص"><button id="clearSearch" class="secondary search-clear" type="button" hidden>مسح</button></div></div>
-        <div class="table-wrap"><table><thead><tr><th>العميل</th><th>واتساب</th><th>البريد الإلكتروني</th><th>نوع الإصدار</th><th>المبلغ</th><th>تاريخ الإصدار</th><th>الأجهزة المسجلة</th><th>آخر تحقق من الجهاز</th><th>حالة الترخيص</th><th>الإجراءات</th></tr></thead><tbody id="licensesTableBody"><tr><td class="empty-cell" colspan="10">جارٍ تحميل البيانات...</td></tr></tbody></table></div>
+        <div class="table-wrap"><table><thead><tr><th>العميل</th><th>واتساب</th><th>البريد الإلكتروني</th><th>طريقة البيع</th><th>المبلغ</th><th>تاريخ الإصدار</th><th>الأجهزة المسجلة</th><th>آخر تحقق من الجهاز</th><th>حالة التفعيل</th><th>حالة الترخيص</th><th>الإجراءات</th></tr></thead><tbody id="licensesTableBody"><tr><td class="empty-cell" colspan="11">جارٍ تحميل البيانات...</td></tr></tbody></table></div>
         <p class="footnote">حالة الترخيص لا تعني أن الجهاز متصل الآن. راجع وقت آخر تحقق مسجل لمعرفة آخر مرة تواصل فيها جهاز العميل مع الخادم.</p>
       </section>
       <section class="panel dashboard-footer">
