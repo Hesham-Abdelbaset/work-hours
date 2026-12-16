@@ -491,7 +491,7 @@
       purchaseMessage.hidden = false;
       purchaseMessage.textContent = "تم استلام عملية الشراء، لكن تأكيد التفعيل أو إرسال رمز النقل لم يكتمل بعد. اترك التطبيق مفتوحًا قليلًا ثم أعد المحاولة.";
     }
-    throw lastError || new Error("تعذر إكمال التفعيل التلقائي.");
+    throw new Error("تم استلام عملية الشراء، لكن تأكيد التفعيل أو إرسال رمز النقل لم يكتمل بعد. اترك التطبيق مفتوحًا قليلًا ثم أعد المحاولة.");
   }
   async function backupRequest(action, backup, baseUpdatedAt) {
     if (state !== "licensed" || !detail?.licenseHash) throw new Error("لا يوجد ترخيص نشط للمزامنة.");
@@ -544,8 +544,9 @@
                   purchaseMessage.textContent = "اكتمل الدفع، لكن لم نستلم مرجع العملية من خدمة الدفع. لا تشترِ مرة أخرى؛ حدّث التطبيق بعد لحظات.";
                 }
               }
-              if (event?.name === "checkout.error" && purchaseMessage) {
-                purchaseMessage.textContent = "تعذر إكمال الدفع. يرجى المحاولة مرة أخرى أو التواصل معنا.";
+              if (event?.name === "checkout.error") {
+                try { sessionStorage.removeItem("work-hours-pending-paddle-claim-v1"); } catch (_) {}
+                if (purchaseMessage) purchaseMessage.textContent = "تعذر إكمال الدفع. يرجى المحاولة مرة أخرى أو التواصل معنا.";
               }
             }
           });
