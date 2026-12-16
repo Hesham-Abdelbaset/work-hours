@@ -94,7 +94,7 @@
     const box = document.getElementById("recoveryCodeResult");
     const message = document.getElementById("recoveryCodeResultText");
     if (generatedRecoveryCode && box && message) {
-      message.textContent = "رمز الاسترداد المحفوظ على هذا الجهاز: " + generatedRecoveryCode;
+      message.textContent = "رمز نقل التفعيل إلى جهاز آخر المحفوظ على هذا الجهاز: " + generatedRecoveryCode;
       box.hidden = false;
       if (generatedButton) generatedButton.hidden = false;
     }
@@ -262,7 +262,7 @@
       creator: "ترخيص المطور نشط على هذا الجهاز",
       licensed: "الترخيص مدى الحياة نشط",
       expired: "انتهت الفترة المجانية. التطبيق الآن في وضع العرض فقط؛ أدخل مفتاح التفعيل لمتابعة إضافة السجلات وتعديلها.",
-      device_mismatch: "تعذر مطابقة هذا الجهاز مع التفعيل المحفوظ. لم يتم إلغاء الترخيص؛ أدخل رمز الاسترداد لإعادة ربطه بهذا الجهاز.",
+      device_mismatch: "تعذر مطابقة هذا الجهاز مع التفعيل المحفوظ. لم يتم إلغاء الترخيص؛ أدخل رمز نقل التفعيل إلى جهاز آخر لإعادة ربطه بهذا الجهاز.",
       verification_required: "انتهت مهلة العمل دون اتصال. اتصل بالإنترنت للمتابعة.",
       error: "تعذر التحقق من الترخيص. تحقق من اتصال الإنترنت."
     };
@@ -421,7 +421,7 @@
       const message = document.getElementById("recoveryCodeResultText");
       const downloadButton = document.getElementById("downloadGeneratedRecoveryCode");
       if (box && message) {
-        message.textContent = "احفظ رمز الاسترداد الآن في مكان آمن: " + data.recoveryCode;
+        message.textContent = "احفظ رمز نقل التفعيل إلى جهاز آخر الآن في مكان آمن: " + data.recoveryCode;
         box.hidden = false;
       }
       if (downloadButton) downloadButton.hidden = false;
