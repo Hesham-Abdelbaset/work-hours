@@ -194,7 +194,7 @@ async function handle(request, env) {
     ).all();
     const target = ["AED","USD","EGP","SAR","EUR"].includes(url.searchParams.get("currency")) ? url.searchParams.get("currency") : "AED";
     let ratesData = null;
-    const cacheKey = new Request("https://work-hours-internal.invalid/exchange-rates-usd-v1");
+    const cacheKey = new Request(new URL("/__internal/exchange-rates-usd-v1", url.origin));
     try {
       const cached = await caches.default.match(cacheKey);
       if (cached) ratesData = await cached.json();
