@@ -79,8 +79,8 @@
             <span class="setup-field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
             اسم العامل
           </span>
-          <input id="setupWorkerName" type="text" maxlength="80" autocomplete="name" placeholder="اكتب اسم العامل (اختياري)">
-          <small class="field-help">يظهر الاسم في بيانات وتقارير العمل، ويمكنك تغييره لاحقًا.</small>
+          <input id="setupWorkerName" type="text" maxlength="80" autocomplete="name" placeholder="اكتب اسم العامل" required>
+          <small class="field-help">أدخل اسمك ليظهر في بيانات وتقارير العمل، ويمكنك تغييره لاحقًا.</small>
         </label>
         <label class="setup-field-card">
           <span class="setup-field-title">العملة المستخدمة</span>
@@ -144,7 +144,7 @@
             <span class="setup-field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 9h18"/></svg></span>
             أيام الإجازة الأسبوعية
           </span>
-          <fieldset class="setup-rest-days" aria-label="اختيار أيام الإجازة الأسبوعية">
+          <fieldset class="setup-rest-days" id="setupRestDays" aria-label="اختيار أيام الإجازة الأسبوعية" aria-required="true">
             <label><input type="checkbox" value="6" data-setup-rest-day><span>السبت</span></label>
             <label><input type="checkbox" value="0" data-setup-rest-day><span>الأحد</span></label>
             <label><input type="checkbox" value="1" data-setup-rest-day><span>الإثنين</span></label>
@@ -153,7 +153,7 @@
             <label><input type="checkbox" value="4" data-setup-rest-day><span>الخميس</span></label>
             <label><input type="checkbox" value="5" data-setup-rest-day><span>الجمعة</span></label>
           </fieldset>
-          <small class="field-help">حدد يومًا واحدًا أو أكثر، أو اتركها دون تحديد إذا لم تكن لديك إجازة أسبوعية ثابتة.</small>
+          <small class="field-help">يجب تحديد يوم إجازة أسبوعية واحد على الأقل للمتابعة.</small>
         </div>
         <label class="setup-field-card">
           <span class="setup-field-title">
@@ -249,7 +249,9 @@
     }
 
     const setupFields = [
+      { element: document.getElementById("setupWorkerName"), invalid: () => !document.getElementById("setupWorkerName").value.trim(), message: "أدخل اسم العامل", description: "يرجى إدخال اسم العامل قبل حفظ الإعدادات." },
       { element: document.getElementById("setupCurrency"), invalid: () => !document.getElementById("setupCurrency").value, message: "اختر العملة", description: "يرجى اختيار العملة المستخدمة قبل حفظ الإعدادات." },
+      { element: document.getElementById("setupRestDays"), invalid: () => !document.querySelector("[data-setup-rest-day]:checked"), message: "حدد يوم الإجازة", description: "يرجى تحديد يوم إجازة أسبوعية واحد على الأقل قبل المتابعة." },
       { element: document.getElementById("setupNormalHours"), invalid: () => { const value = document.getElementById("setupNormalHours").value.trim(); const number = Number(value); return !value || !Number.isFinite(number) || number <= 0 || number > 24; }, message: "تحقق من ساعات العمل", description: "أدخل عدد ساعات صحيحًا أكبر من صفر ولا يتجاوز 24 ساعة." },
       { element: document.getElementById("setupOvertimeMultiplier"), invalid: () => { const value = document.getElementById("setupOvertimeMultiplier").value.trim(); const number = Number(value); return !value || !Number.isFinite(number) || number < 0.5 || number > 10; }, message: "تحقق من معامل الإضافي", description: "أدخل معاملًا إضافيًا بين 0.5 و10." }
     ];
@@ -260,6 +262,9 @@
     setupFields.forEach(field => {
       field.element.addEventListener("change", () => clearSetupFieldError(field.element));
       field.element.addEventListener("input", () => clearSetupFieldError(field.element));
+    });
+    document.querySelectorAll("[data-setup-rest-day]").forEach(input => {
+      input.addEventListener("change", () => clearSetupFieldError(document.getElementById("setupRestDays")));
     });
 
     function saveAndStart() {
