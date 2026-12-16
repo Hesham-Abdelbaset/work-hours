@@ -3554,3 +3554,62 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
 :root[data-app-theme="premium"] #recordsList .record-polished .record-meta{color:#a9bbcc}
 :root[data-app-theme="premium"] #recordsList .record-polished .record-overtime-meta strong,
 :root[data-app-theme="premium"] #recordsList .record-polished .record-meta strong{color:#e2edf8}
+
+
+/* Complete the daily record card: supporting details and action controls. */
+#recordsList .record-polished .record-overtime-meta,
+#recordsList .record-polished .record-meta{
+  display:block;
+  padding:7px 10px;
+  border-radius:9px;
+  background:#edf3f9;
+  border:1px solid #e0e9f2;
+  line-height:1.65;
+}
+#recordsList .record-polished .record-overtime-meta{margin-top:10px}
+#recordsList .record-polished .record-meta{margin-top:6px}
+#recordsList .record-polished .record-overtime-meta strong,
+#recordsList .record-polished .record-meta strong{font-weight:850}
+#recordsList .record-polished .record-actions{
+  align-items:center;
+  flex-wrap:nowrap;
+  gap:8px;
+}
+#recordsList .record-polished .record-actions .small-btn{
+  flex:1 1 0;
+  min-width:0;
+  padding:8px 7px;
+  border:1px solid #d5e4f3;
+  background:#eaf2fb;
+  color:#245b8d;
+  font-weight:750;
+  transition:background .15s ease,border-color .15s ease;
+}
+#recordsList .record-polished .record-actions .small-btn.delete{
+  border-color:#f0d7d9;
+  background:#fff0f1;
+  color:#b94e59;
+}
+#recordsList .record-polished .record-actions .small-btn:active{transform:translateY(1px)}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-overtime-meta,
+:root[data-app-theme="premium"] #recordsList .record-polished .record-meta{
+  background:rgba(32,61,85,.62);
+  border-color:#34516a;
+  color:#b7cadd;
+}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-overtime-meta strong,
+:root[data-app-theme="premium"] #recordsList .record-polished .record-meta strong{color:#e7f1fb}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-actions .small-btn{
+  border-color:#3b607b;
+  background:#244761;
+  color:#d5eaff;
+}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-actions .small-btn.delete{
+  border-color:#75464f;
+  background:#482f3b;
+  color:#ffb2b8;
+}
+@media(max-width:420px){
+  #recordsList .record-polished .record-actions{gap:5px}
+  #recordsList .record-polished .record-actions .small-btn{padding:8px 4px;font-size:10px}
+}
