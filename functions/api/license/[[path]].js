@@ -60,6 +60,51 @@ async function entitlement(env, kind, deviceHash, expiresAt, licenseHash = null)
   };
   return signEntitlement(env, payload);
 }
+async function sendRecoveryCodeEmail(env, licenseHash, recoveryCode) {
+  if (!env.RESEND_API_KEY || !env.DB || !recoveryCode) return false;
+  try {
+    const order = await env.DB.prepare(
+      "SELECT transaction_id, customer_email FROM paddle_orders WHERE license_hash = ? AND customer_email IS NOT NULL ORDER BY purchased_at DESC LIMIT 1"
+    ).bind(licenseHash).first();
+    const recipient = String(order?.customer_email || "").trim().toLowerCase();
+    if (!recipient || recipient.length > 320 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(recipient)) return false;
+    const safeCode = recoveryCode.replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;","'":"&#39;"}[ch]));
+    const idempotency = await sha256("work-hours-recovery-email:" + licenseHash + ":" + recoveryCode);
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        "authorization": "Bearer " + env.RESEND_API_KEY,
+        "content-type": "application/json",
+        "Idempotency-Key": "work-hours-recovery-" + idempotency
+      },
+      body: JSON.stringify({
+        from: "Work Hours <licenses@itsheco.com>",
+        to: [recipient],
+        subject: "Your Work Hours device transfer code",
+        text: [
+          "Your Work Hours license is active.",
+          "",
+          "Your latest device transfer code is:",
+          recoveryCode,
+          "",
+          "Use this one-time code to move your lifetime license to another device. It replaces any previous transfer code. Keep it safe."
+        ].join("\\n"),
+        html: [
+          "<div style='font-family:Arial,sans-serif;line-height:1.7;color:#222;max-width:560px;margin:auto'>",
+          "<h2>Your Work Hours license is active</h2>",
+          "<p>Your latest device transfer code is:</p>",
+          "<p style='font-family:monospace;font-size:18px;padding:14px;background:#eaf8f0;border-radius:8px;overflow-wrap:anywhere'>" + safeCode + "</p>",
+          "<p>Use this one-time code to move your lifetime license to another device. This code replaces any previous transfer code. Keep the latest one safe.</p>",
+          "</div>"
+        ].join("")
+      })
+    });
+    return response.ok;
+  } catch (_) {
+    return false;
+  }
+}
+
 async function handle(request, env) {
   const url = new URL(request.url);
   const action = url.pathname.split("/").filter(Boolean).pop();
@@ -140,7 +185,16 @@ async function handle(request, env) {
       await env.DB.prepare("INSERT INTO license_recovery_codes (license_hash, recovery_hash, created_at) VALUES (?, ?, ?) ON CONFLICT(license_hash) DO UPDATE SET recovery_hash = excluded.recovery_hash, created_at = excluded.created_at").bind(licenseHash, recoveryHash, now).run();
     }
     const signed = await entitlement(env, "lifetime", deviceHash, now + OFFLINE_MS, licenseHash);
-    return json({ status: "licensed", entitlement: signed, recoveryCode, recoveryCodeShownOnce: !!recoveryCode });
+    const recoveryCodeEmailSent = recoveryCode
+      ? await sendRecoveryCodeEmail(env, licenseHash, recoveryCode)
+      : false;
+    return json({
+      status: "licensed",
+      entitlement: signed,
+      recoveryCode: recoveryCodeEmailSent ? null : recoveryCode,
+      recoveryCodeEmailSent,
+      recoveryCodeShownOnce: !!recoveryCode && !recoveryCodeEmailSent
+    });
   }
   if (action !== "status" && action !== "trial") return json({ error: "Unknown license action." }, 404);
 
