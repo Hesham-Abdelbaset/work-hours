@@ -2800,6 +2800,8 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
 }
 #licensePanel .license-section-divider:before,
 #licensePanel .license-section-divider:after{content:"";height:1px;flex:1;background:#e2e9f2}
+/* Ensure hidden license controls stay hidden despite grid/flex component rules. */
+#licensePanel [hidden]{display:none!important}
 #licensePanel .license-activation-form{
   display:grid;gap:10px;margin:0;padding:16px;border:1px solid #dce8f6;
   border-radius:17px;background:#fff
