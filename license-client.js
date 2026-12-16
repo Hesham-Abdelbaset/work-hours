@@ -480,20 +480,34 @@
         }
         const retryable = response.status === 409 &&
           ["PURCHASE_NOT_READY", "PURCHASE_EMAIL_PENDING", "TRANSFER_CODE_NOT_READY"].includes(data.error);
-        if (!retryable) throw new Error(data.error || "تعذر تفعيل عملية الشراء تلقائيًا.");
+        if (!retryable) {
+          const error = new Error(data.error || "تعذر تفعيل عملية الشراء تلقائيًا.");
+          error.nonRetryable = true;
+          throw error;
+        }
         lastError = new Error(data.error);
       } catch (error) {
         lastError = error;
-        if (!navigator.onLine) break;
+        if (error.nonRetryable || !navigator.onLine) break;
       }
       if (attempt < 11) await new Promise(resolve => setTimeout(resolve, 1500));
     }
     const purchaseMessage = document.getElementById("licensePurchaseMessage");
+    const failureCode = lastError?.message || "UNKNOWN";
+    const friendlyErrors = {
+      PURCHASE_NOT_READY: "تم تسجيل الشراء، لكن بيانات الترخيص لم تكتمل بعد. أعد المحاولة بعد قليل.",
+      PURCHASE_EMAIL_PENDING: "تم تسجيل الشراء، لكن تأكيد إرسال البريد لم يكتمل. أعد المحاولة بعد قليل.",
+      TRANSFER_CODE_NOT_READY: "تم إصدار الترخيص، لكن رمز نقل الجهاز لم يجهز بعد. أعد المحاولة بعد قليل.",
+      PURCHASE_CLAIM_MISMATCH: "وصل الشراء، لكن إثبات ربطه بهذا الجهاز غير متطابق. لا تشترِ مرة أخرى؛ نحتاج إلى إصلاح الربط.",
+      LICENSE_ALREADY_BOUND_TO_ANOTHER_DEVICE: "الترخيص مرتبط بجهاز آخر. لا تحاول شراءه مرة أخرى؛ نحتاج إلى مراجعة الربط.",
+      LICENSE_NOT_ACTIVE: "تم تسجيل الشراء، لكن حالة الترخيص في الخادم ليست نشطة. نحتاج إلى مراجعة الترخيص."
+    };
+    const message = friendlyErrors[failureCode] || "تعذر إكمال التفعيل التلقائي. رمز المشكلة: " + failureCode;
     if (purchaseMessage) {
       purchaseMessage.hidden = false;
-      purchaseMessage.textContent = "تم استلام عملية الشراء، لكن تأكيد التفعيل أو إرسال رمز النقل لم يكتمل بعد. اترك التطبيق مفتوحًا قليلًا ثم أعد المحاولة.";
+      purchaseMessage.textContent = message;
     }
-    throw new Error("تم استلام عملية الشراء، لكن تأكيد التفعيل أو إرسال رمز النقل لم يكتمل بعد. اترك التطبيق مفتوحًا قليلًا ثم أعد المحاولة.");
+    throw new Error(message);
   }
   async function backupRequest(action, backup, baseUpdatedAt) {
     if (state !== "licensed" || !detail?.licenseHash) throw new Error("لا يوجد ترخيص نشط للمزامنة.");
