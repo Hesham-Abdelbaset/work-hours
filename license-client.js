@@ -439,11 +439,17 @@
     window.WorkHoursBackup?.offerRestore?.();
     return data;
   }
-  async function claimPurchase(transactionId) {
+  async function claimPurchase(transactionId, claimToken) {
     const id = String(transactionId || "").trim();
+    const token = String(claimToken || "");
     if (!/^txn_[a-z0-9]{26}$/.test(id)) throw new Error("تعذر قراءة مرجع عملية الشراء من Paddle.");
+    if (!/^[a-f0-9]{64}$/.test(token)) throw new Error("تعذر استعادة إثبات الشراء الآمن من هذا الجهاز.");
     const pendingKey = "work-hours-pending-paddle-transaction-v1";
-    try { sessionStorage.setItem(pendingKey, id); } catch (_) {}
+    const claimKey = "work-hours-pending-paddle-claim-v1";
+    try {
+      sessionStorage.setItem(pendingKey, id);
+      sessionStorage.setItem(claimKey, token);
+    } catch (_) {}
     let lastError = null;
     for (let attempt = 0; attempt < 12; attempt++) {
       try {
@@ -451,11 +457,14 @@
           method: "POST",
           headers: { "content-type": "application/json" },
           cache: "no-store",
-          body: JSON.stringify({ transactionId: id, deviceId: deviceId() })
+          body: JSON.stringify({ transactionId: id, deviceId: deviceId(), claimToken: token })
         });
         const data = await response.json();
         if (response.ok && data.status === "licensed" && await useEnvelope(data.entitlement)) {
-          try { sessionStorage.removeItem(pendingKey); } catch (_) {}
+          try {
+            sessionStorage.removeItem(pendingKey);
+            sessionStorage.removeItem(claimKey);
+          } catch (_) {}
           clearRecoveryCode();
           const message = document.getElementById("licenseMessage");
           if (message) { message.textContent = ""; message.hidden = true; }
@@ -519,12 +528,16 @@
             eventCallback: event => {
               if (event?.name === "checkout.completed") {
                 const transactionId = event?.data?.transaction_id || event?.data?.transactionId;
+                const claimToken = (() => {
+                  try { return sessionStorage.getItem("work-hours-pending-paddle-claim-v1") || ""; }
+                  catch (_) { return ""; }
+                })();
                 if (purchaseMessage) {
                   purchaseMessage.hidden = false;
                   purchaseMessage.textContent = "اكتمل الدفع. جارٍ تأكيد الشراء وتفعيل التطبيق تلقائيًا…";
                 }
                 if (transactionId) {
-                  claimPurchase(transactionId).catch(error => {
+                  claimPurchase(transactionId, claimToken).catch(error => {
                     if (purchaseMessage) purchaseMessage.textContent = error.message || "تعذر إكمال التفعيل التلقائي الآن.";
                   });
                 } else if (purchaseMessage) {
@@ -550,11 +563,16 @@
           return;
         }
         try {
+          const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
+          const claimToken = Array.from(tokenBytes).map(byte => byte.toString(16).padStart(2, "0")).join("");
+          sessionStorage.setItem("work-hours-pending-paddle-claim-v1", claimToken);
           window.Paddle.Checkout.open({
             items: [{ priceId: PADDLE_PRICE_ID, quantity: 1 }],
+            customData: { work_hours_claim_token: claimToken },
             settings: { displayMode: "overlay", theme: "light" }
           });
         } catch (error) {
+          try { sessionStorage.removeItem("work-hours-pending-paddle-claim-v1"); } catch (_) {}
           if (purchaseMessage) purchaseMessage.textContent = "لم نتمكن من فتح نافذة الدفع. يرجى المحاولة مرة أخرى.";
         }
       });
@@ -601,7 +619,10 @@
     initialize();
     try {
       const pendingTransaction = sessionStorage.getItem("work-hours-pending-paddle-transaction-v1");
-      if (pendingTransaction) claimPurchase(pendingTransaction).catch(() => {});
+      const pendingClaimToken = sessionStorage.getItem("work-hours-pending-paddle-claim-v1");
+      if (pendingTransaction && pendingClaimToken) {
+        claimPurchase(pendingTransaction, pendingClaimToken).catch(() => {});
+      }
     } catch (_) {}
     window.setInterval(() => { if (state === "trial" || state === "expired") renderTrialDays(); }, 60000);
     window.addEventListener("online", initialize);
