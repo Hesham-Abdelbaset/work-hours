@@ -157,13 +157,13 @@ async function handle(request, env) {
   }
   if (action === "licenses" && request.method === "GET") {
     const result = await env.DB.prepare(
-      "SELECT l.license_hash, l.status, l.max_devices, l.created_at, l.recipient_label, l.recipient_phone, l.recipient_email, l.issue_type, l.amount, l.currency, l.order_reference, l.customer_notes, COUNT(a.device_hash) AS activated_devices FROM licenses l LEFT JOIN activations a ON a.license_hash = l.license_hash WHERE l.source = 'gift' AND (? = '' OR l.recipient_label LIKE ? OR l.recipient_phone LIKE ? OR l.recipient_email LIKE ? OR l.order_reference LIKE ? OR l.customer_notes LIKE ?) GROUP BY l.license_hash ORDER BY l.created_at DESC LIMIT 200"
+      "SELECT l.license_hash, l.status, l.max_devices, l.created_at, l.recipient_label, l.recipient_phone, l.recipient_email, l.issue_type, l.amount, l.currency, l.order_reference, l.customer_notes, COUNT(a.device_hash) AS activated_devices, MAX(a.last_seen_at) AS last_seen_at FROM licenses l LEFT JOIN activations a ON a.license_hash = l.license_hash WHERE l.source = 'gift' AND (? = '' OR l.recipient_label LIKE ? OR l.recipient_phone LIKE ? OR l.recipient_email LIKE ? OR l.order_reference LIKE ? OR l.customer_notes LIKE ?) GROUP BY l.license_hash ORDER BY l.created_at DESC LIMIT 200"
     ).bind(url.searchParams.get("q")?.trim().slice(0,120) || "", ...Array(5).fill("%" + (url.searchParams.get("q")?.trim().slice(0,120) || "") + "%")).all();
     return json({licenses:(result.results || []).map(row => ({
       id:row.license_hash, status:row.status, maxDevices:row.max_devices,
       createdAt:row.created_at, recipient:row.recipient_label || "", phone:row.recipient_phone || "", email:row.recipient_email || "",
       issueType:row.issue_type || "gift", amount:row.amount, currency:row.currency || "AED", orderReference:row.order_reference || "", customerNotes:row.customer_notes || "",
-      activatedDevices:row.activated_devices || 0
+      activatedDevices:row.activated_devices || 0, lastSeenAt:row.last_seen_at || null
     }))});
   }
   if (action === "issue" && request.method === "POST") {
