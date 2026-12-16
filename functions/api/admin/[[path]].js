@@ -192,19 +192,44 @@ async function handle(request, env) {
       "SELECT currency, amount FROM licenses WHERE source = 'gift' AND issue_type IN ('whatsapp_sale','direct_sale') AND amount IS NOT NULL AND amount > 0" +
       ") WHERE currency IS NOT NULL AND amount IS NOT NULL GROUP BY currency ORDER BY currency"
     ).all();
-    let rates = null, ratesUpdatedAt = null;
+    const target = ["AED","USD","EGP","SAR","EUR"].includes(url.searchParams.get("currency")) ? url.searchParams.get("currency") : "AED";
+    let ratesData = null;
+    const cacheKey = new Request("https://work-hours-internal.invalid/exchange-rates-usd-v1");
     try {
-      const response = await fetch("https://open.er-api.com/v6/latest/USD", {headers:{"accept":"application/json"}});
-      if (response.ok) {
-        const data = await response.json();
-        if (data.result === "success" && data.rates && Number.isFinite(data.rates.USD)) {
-          rates = data.rates;
-          ratesUpdatedAt = data.time_last_update_utc || null;
-        }
-      }
+      const cached = await caches.default.match(cacheKey);
+      if (cached) ratesData = await cached.json();
     } catch {}
-    return json({revenue:result.results || [], rates, ratesUpdatedAt});
+    if (!ratesData) {
+      try {
+        const response = await fetch("https://open.er-api.com/v6/latest/USD", {headers:{"accept":"application/json"}});
+        if (response.ok) {
+          const data = await response.json();
+          if (data.result === "success" && data.rates && Number.isFinite(data.rates.USD)) {
+            ratesData = data;
+            try {
+              await caches.default.put(cacheKey, new Response(JSON.stringify(data), {
+                headers:{"content-type":"application/json","cache-control":"public, max-age=86400"}
+              }));
+            } catch {}
+          }
+        }
+      } catch {}
+    }
+    let convertedTotal = 0, canConvert = !!ratesData?.rates && Number.isFinite(ratesData.rates[target]);
+    for (const row of result.results || []) {
+      const amount = Number(row.total || 0);
+      const sourceRate = ratesData?.rates?.[row.currency];
+      if (Number.isFinite(sourceRate) && sourceRate > 0 && canConvert) convertedTotal += amount / sourceRate * ratesData.rates[target];
+      else if (row.currency !== target) canConvert = false;
+    }
+    return json({
+      revenue:result.results || [], currency:target,
+      convertedTotal:canConvert ? convertedTotal : null,
+      ratesUpdatedAt:ratesData?.time_last_update_utc || null,
+      ratesProvider:"ExchangeRate-API"
+    });
   }
+
   if (action === "issue" && request.method === "POST") {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
     let data;
