@@ -136,7 +136,7 @@ function recordClockLabel(value){
 function recordHoursLabel(minutes){
   const hours=Math.max(0,Number(minutes)||0)/60;
   const value=Number.isInteger(hours)?String(hours):String(Number(hours.toFixed(2)));
-  return value+" ساعات";
+  return '<strong>'+value+'</strong><span>ساعات العمل</span>';
 }
 function money(n){try{return new Intl.NumberFormat("en-US",{style:"currency",currency:settings.currency||"AED"}).format(Number(n||0))}catch{return Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}}
 function moneyAmount(n){return Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}
@@ -1013,7 +1013,7 @@ function renderHistory(){
       const multiplier=recordOvertimeMultiplier(r);
       const carried=Number(r.carryOvertimeMinutes)||0;
       const carryNote=carried>0?'<div class="record-meta">ساعات مرحّلة: <strong>'+minutesToTime(carried)+'</strong></div>':'';
-      return '<article class="record record-polished"><div class="record-main"><div class="record-topline"><div class="record-date">'+weekday+' · '+escapeHtml(r.date)+'</div><div class="record-pay">'+money(r.pay)+'</div></div><div class="record-time-range" dir="rtl"><span>'+recordClockLabel(r.start)+'</span><span class="record-time-separator">–</span><span>'+recordClockLabel(r.end)+'</span></div><div class="record-info-chips"><span class="record-hours-chip">'+recordHoursLabel(r.netMinutes)+'</span><span class="record-info-chip">سعر الساعة '+money(r.rate)+'</span></div><div class="record-meta record-overtime-meta">سعر أجر الساعة الإضافية: <strong>'+escapeHtml(overtimeMultiplierLabel(multiplier))+'</strong></div>'+carryNote+note+'</div><div class="record-actions"><button class="small-btn" data-edit="'+escapeHtml(r.id)+'">تعديل</button><button class="small-btn" data-edit-multiplier="'+escapeHtml(r.id)+'">تعديل السعر</button><button class="small-btn delete" data-delete="'+escapeHtml(r.id)+'">حذف</button></div></article>';
+      return '<article class="record record-polished"><div class="record-main"><div class="record-topline"><div class="record-date">'+weekday+' · '+escapeHtml(r.date)+'</div><div class="record-pay">'+money(r.pay)+'</div></div><div class="record-time-range" dir="rtl"><span>'+recordClockLabel(r.start)+'</span><span class="record-time-separator">–</span><span>'+recordClockLabel(r.end)+'</span></div><div class="record-info-chips"><span class="record-hours-chip">'+recordHoursLabel(r.netMinutes)+'</span><span class="record-info-chip"><span class="record-rate-label">سعر الساعة</span><strong>'+money(r.rate)+'</strong></span></div><div class="record-meta record-overtime-meta">سعر أجر الساعة الإضافية: <strong>'+escapeHtml(overtimeMultiplierLabel(multiplier))+'</strong></div>'+carryNote+note+'</div><div class="record-actions"><button class="small-btn" data-edit="'+escapeHtml(r.id)+'">تعديل</button><button class="small-btn" data-edit-multiplier="'+escapeHtml(r.id)+'">تعديل السعر</button><button class="small-btn delete" data-delete="'+escapeHtml(r.id)+'">حذف</button></div></article>';
     }).join("");
   }).join("");
   $("emptyState").style.display=allDates.length?"none":"block";
