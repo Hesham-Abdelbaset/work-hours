@@ -3613,3 +3613,66 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
   #recordsList .record-polished .record-actions{gap:5px}
   #recordsList .record-polished .record-actions .small-btn{padding:8px 4px;font-size:10px}
 }
+
+
+/* Daily record metrics: separate work duration from hourly rate. */
+#recordsList .record-polished .record-info-chips{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+  align-items:stretch;
+}
+#recordsList .record-polished .record-hours-chip,
+#recordsList .record-polished .record-info-chip{
+  min-width:0;
+  min-height:58px;
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  padding:8px 7px;
+  border-radius:11px;
+  text-align:center;
+  white-space:normal;
+}
+#recordsList .record-polished .record-hours-chip strong,
+#recordsList .record-polished .record-info-chip strong{
+  display:block;
+  font-size:16px;
+  line-height:1.25;
+  font-weight:900;
+  font-variant-numeric:tabular-nums;
+}
+#recordsList .record-polished .record-hours-chip span,
+#recordsList .record-polished .record-rate-label{
+  display:block;
+  font-size:10px;
+  line-height:1.4;
+  font-weight:750;
+  opacity:.88;
+}
+#recordsList .record-polished .record-info-chip strong{
+  direction:ltr;
+  unicode-bidi:isolate;
+}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-hours-chip{
+  background:linear-gradient(145deg,#174b43,#1d5b4b);
+  border-color:#34745f;
+  color:#b4f1d4;
+}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-info-chip{
+  background:linear-gradient(145deg,#203f59,#244965);
+  border-color:#3c627e;
+  color:#dceeff;
+}
+@media(max-width:420px){
+  #recordsList .record-polished .record-info-chips{gap:7px}
+  #recordsList .record-polished .record-hours-chip,
+  #recordsList .record-polished .record-info-chip{min-height:55px;padding:7px 5px}
+  #recordsList .record-polished .record-hours-chip strong,
+  #recordsList .record-polished .record-info-chip strong{font-size:14px}
+  #recordsList .record-polished .record-hours-chip span,
+  #recordsList .record-polished .record-rate-label{font-size:9px}
+}
