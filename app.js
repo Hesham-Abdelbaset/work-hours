@@ -125,7 +125,7 @@ window.WorkHoursBackup = {
 function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
 function minutesToTime(mins){const h=Math.floor(mins/60),m=mins%60;return `${h}:${String(m).padStart(2,"0")}`}
 function recordClockLabel(value){
-  const match=String(value||"").match(/^(\\d{1,2}):(\\d{2})$/);
+  const match=String(value||"").match(/^(\d{1,2}):(\d{2})$/);
   if(!match)return escapeHtml(value);
   const hour=Number(match[1]),minute=Number(match[2]);
   if(hour>23||minute>59)return escapeHtml(value);
