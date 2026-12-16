@@ -55,33 +55,34 @@
   }
   function renderFinance() {
     if (!financeData) return;
-    const target = $("#revenueCurrency")?.value || "AED";
-    const rates = financeData.rates;
-    let convertedTotal = 0, canConvert = !!rates && Number.isFinite(rates[target]);
-    let transactionCount = 0;
-    const breakdown = $("#revenueBreakdown");
-    if (breakdown) breakdown.replaceChildren();
-    for (const entry of financeData.revenue || []) {
-      const amount = Number(entry.total || 0);
-      transactionCount += Number(entry.transactions || 0);
-      const sourceRate = rates && Number(rates[entry.currency]);
-      if (canConvert && sourceRate > 0) convertedTotal += amount / sourceRate * rates[target];
-      else if (entry.currency !== target) canConvert = false;
-      if (breakdown) {
-        const line = document.createElement("div"); line.className = "revenue-breakdown-row";
-        const label = document.createElement("span");
-        label.textContent = entry.currency + " · " + Number(entry.transactions || 0).toLocaleString("ar") + " عملية";
-        const value = document.createElement("strong"); value.textContent = money(amount, entry.currency);
-        line.append(label, value); breakdown.append(line);
+    const target=$("#revenueCurrency")?.value||"AED";
+    const breakdown=$("#revenueBreakdown");
+    if(breakdown)breakdown.replaceChildren();
+    let transactionCount=0;
+    for(const entry of financeData.revenue||[]){
+      const amount=Number(entry.total||0);
+      transactionCount+=Number(entry.transactions||0);
+      if(breakdown){
+        const line=document.createElement("div");line.className="revenue-breakdown-row";
+        const label=document.createElement("span");
+        label.textContent=entry.currency+" · "+Number(entry.transactions||0).toLocaleString("ar")+" عملية";
+        const value=document.createElement("strong");value.textContent=money(amount,entry.currency);
+        line.append(label,value);breakdown.append(line);
       }
     }
-    $("#revenueTotal").textContent = canConvert ? money(convertedTotal, target) : "تعذر التحويل";
-    $("#revenueCount").textContent = transactionCount.toLocaleString("ar");
-    $("#revenueRateNote").textContent = financeData.ratesUpdatedAt
-      ? "آخر تحديث لأسعار الصرف: " + financeData.ratesUpdatedAt
-      : "أسعار الصرف غير متاحة حالياً؛ تظهر المبالغ الأصلية لكل عملة.";
+    const valid=financeData.currency===target&&Number.isFinite(financeData.convertedTotal);
+    $("#revenueTotal").textContent=valid?money(financeData.convertedTotal,target):"تعذر التحويل حالياً";
+    $("#revenueCount").textContent=transactionCount.toLocaleString("ar");
+    $("#revenueRateNote").textContent=financeData.ratesUpdatedAt
+      ?"آخر تحديث لأسعار الصرف: "+financeData.ratesUpdatedAt
+      :"أسعار الصرف غير متاحة حالياً؛ تظهر المبالغ الأصلية لكل عملة.";
   }
-  async function loadFinance() { financeData = await api("finance"); renderFinance(); }
+  async function loadFinance() {
+    const currency=$("#revenueCurrency")?.value||"AED";
+    financeData=await api("finance?currency="+encodeURIComponent(currency));
+    renderFinance();
+  }
+
   function filteredLicenseRows() {
     const status=$("#licenseStatusFilter")?.value||"all";
     const activation=$("#licenseActivationFilter")?.value||"all";
@@ -265,7 +266,7 @@
     try { await api("session"); showDashboard(true); showPage("overviewPanel"); await loadLicenses(); loadFinance().catch(error => notify("تعذر تحميل الملخص المالي: " + error.message, "error")); }
     catch { showDashboard(false); }
   }
-  $("#revenueCurrency")?.addEventListener("change",renderFinance);
+  $("#revenueCurrency")?.addEventListener("change",()=>loadFinance().catch(error=>notify("تعذر تحويل العملة: "+error.message,"error")));
   ["licenseStatusFilter","licenseActivationFilter","licenseChannelFilter","recordViewFilter"].forEach(id=>{
     $("#"+id)?.addEventListener("change",()=>loadLicenses().catch(error=>notify(error.message,"error")));
   });
