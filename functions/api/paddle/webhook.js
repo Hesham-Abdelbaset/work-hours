@@ -58,7 +58,7 @@ function escapeHtml(value) {
 async function sendCustomerLicenseEmail(env, transactionId, customerEmail, recoveryCode) {
   if (!env.RESEND_API_KEY || !customerEmail) return { sent: false, pending: true };
   const recipient = String(customerEmail).trim().toLowerCase();
-  if (recipient.length > 320 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(recipient)) {
+  if (recipient.length > 320 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) {
     return { sent: false, pending: true };
   }
   const safeRecoveryCode = escapeHtml(recoveryCode);
@@ -82,13 +82,13 @@ async function sendCustomerLicenseEmail(env, transactionId, customerEmail, recov
         recoveryCode,
         "",
         "Keep this code private. It is used only when moving your license to another device."
-      ].join("\\n"),
+      ].join("\n"),
       html: [
-        "<div style=\\"font-family:Arial,sans-serif;line-height:1.7;color:#222;max-width:560px;margin:auto\\">",
+        "<div style=\"font-family:Arial,sans-serif;line-height:1.7;color:#222;max-width:560px;margin:auto\">",
         "<h2>Thank you for purchasing Work Hours!</h2>",
         "<p>Your lifetime license has been issued successfully.</p>",
         "<p>Your secret device transfer code:</p>",
-        "<p style=\\"font-family:monospace;font-size:18px;padding:14px;background:#eaf8f0;border-radius:8px;overflow-wrap:anywhere\\">" + safeRecoveryCode + "</p>",
+        "<p style=\"font-family:monospace;font-size:18px;padding:14px;background:#eaf8f0;border-radius:8px;overflow-wrap:anywhere\">" + safeRecoveryCode + "</p>",
         "<p>Keep this code private. It is used only when moving your license to another device.</p>",
         "</div>"
       ].join("")
@@ -255,7 +255,14 @@ export async function onRequest({ request, env }) {
     await env.DB.batch([
       env.DB.prepare(
         "INSERT OR IGNORE INTO licenses (license_hash, status, max_devices, created_at, note) VALUES (?, 'active', 1, ?, ?)"
-      ).bind(licenseHash, now, "Paddle transaction " + transaction.id),
+      ).bind(
+        licenseHash,
+        now,
+        "Paddle transaction " + transaction.id + "|claim_hash:" +
+          (typeof transaction.custom_data?.work_hours_claim_token === "string"
+            ? await sha256(transaction.custom_data.work_hours_claim_token)
+            : "")
+      ),
       env.DB.prepare(
         "INSERT INTO paddle_orders (transaction_id, paddle_customer_id, customer_email, price_id, currency_code, total_amount, payment_status, purchased_at, license_status, email_status, license_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, 'completed', ?, 'issued', 'pending', ?, ?) ON CONFLICT(transaction_id) DO UPDATE SET customer_email = COALESCE(excluded.customer_email, paddle_orders.customer_email), license_hash = COALESCE(paddle_orders.license_hash, excluded.license_hash), license_status = CASE WHEN paddle_orders.license_hash IS NULL THEN 'issued' ELSE paddle_orders.license_status END"
       ).bind(
