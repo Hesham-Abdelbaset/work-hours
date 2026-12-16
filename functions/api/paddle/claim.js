@@ -1,0 +1,90 @@
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+  });
+}
+
+function bytesToBase64(bytes) {
+  let value = "";
+  for (const byte of new Uint8Array(bytes)) value += String.fromCharCode(byte);
+  return btoa(value);
+}
+
+async function sha256(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function signEntitlement(env, payload) {
+  if (!env.LICENSE_PRIVATE_KEY_PKCS8) throw new Error("LICENSE_SIGNING_NOT_CONFIGURED");
+  const raw = atob(env.LICENSE_PRIVATE_KEY_PKCS8);
+  const keyBytes = Uint8Array.from(raw, character => character.charCodeAt(0));
+  const key = await crypto.subtle.importKey("pkcs8", keyBytes, { name: "Ed25519" }, false, ["sign"]);
+  const signature = await crypto.subtle.sign({ name: "Ed25519" }, key, new TextEncoder().encode(JSON.stringify(payload)));
+  return { payload, signature: bytesToBase64(signature) };
+}
+
+export async function onRequest({ request, env }) {
+  if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
+  if (!env.DB || !env.PADDLE_PRICE_ID || !env.LICENSE_PRIVATE_KEY_PKCS8) {
+    return json({ error: "Automatic purchase activation is not configured." }, 503);
+  }
+
+  let data;
+  try { data = await request.json(); } catch { return json({ error: "Invalid JSON." }, 400); }
+  const transactionId = typeof data.transactionId === "string" ? data.transactionId.trim() : "";
+  const deviceId = typeof data.deviceId === "string" ? data.deviceId : "";
+  if (!/^txn_[a-z0-9]{26}$/.test(transactionId)) return json({ error: "Invalid purchase reference." }, 400);
+  if (deviceId.length < 16 || deviceId.length > 100) return json({ error: "Invalid device identifier." }, 400);
+
+  const order = await env.DB.prepare(
+    "SELECT license_hash, price_id, payment_status, email_status FROM paddle_orders WHERE transaction_id = ? LIMIT 1"
+  ).bind(transactionId).first();
+  if (!order || order.payment_status !== "completed" || order.price_id !== env.PADDLE_PRICE_ID || !order.license_hash) {
+    return json({ error: "PURCHASE_NOT_READY" }, 409);
+  }
+  if (order.email_status !== "sent") return json({ error: "PURCHASE_EMAIL_PENDING" }, 409);
+
+  const license = await env.DB.prepare(
+    "SELECT status FROM licenses WHERE license_hash = ? LIMIT 1"
+  ).bind(order.license_hash).first();
+  if (!license || license.status !== "active") return json({ error: "LICENSE_NOT_ACTIVE" }, 403);
+
+  const deviceHash = await sha256("work-hours-device-v1:" + deviceId);
+  const now = Date.now();
+  const recovery = await env.DB.prepare(
+    "SELECT recovery_hash FROM license_recovery_codes WHERE license_hash = ? LIMIT 1"
+  ).bind(order.license_hash).first();
+  if (!recovery?.recovery_hash) return json({ error: "TRANSFER_CODE_NOT_READY" }, 409);
+
+  const activation = await env.DB.prepare(
+    "SELECT device_hash FROM activations WHERE license_hash = ? LIMIT 1"
+  ).bind(order.license_hash).first();
+  if (activation && activation.device_hash !== deviceHash) {
+    return json({ error: "LICENSE_ALREADY_BOUND_TO_ANOTHER_DEVICE" }, 409);
+  }
+
+  const inserted = await env.DB.prepare(
+    "INSERT INTO activations (license_hash, device_hash, activated_at, last_seen_at, recovery_hash) SELECT ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM activations WHERE license_hash = ? AND device_hash != ?) ON CONFLICT(license_hash, device_hash) DO UPDATE SET last_seen_at = excluded.last_seen_at"
+  ).bind(order.license_hash, deviceHash, now, now, recovery.recovery_hash, order.license_hash, deviceHash).run();
+  if (!inserted?.meta?.changes) {
+    const current = await env.DB.prepare(
+      "SELECT device_hash FROM activations WHERE license_hash = ? LIMIT 1"
+    ).bind(order.license_hash).first();
+    if (!current || current.device_hash !== deviceHash) {
+      return json({ error: "LICENSE_ALREADY_BOUND_TO_ANOTHER_DEVICE" }, 409);
+    }
+  }
+
+  const payload = {
+    v: 1,
+    kind: "lifetime",
+    deviceHash,
+    licenseHash: order.license_hash,
+    issuedAt: now,
+    expiresAt: now + 5 * 24 * 60 * 60 * 1000
+  };
+  const entitlement = await signEntitlement(env, payload);
+  return json({ status: "licensed", entitlement, recoveryCodeEmailSent: true });
+}
