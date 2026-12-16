@@ -3210,3 +3210,46 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
   .weekly-totals-table td:first-child{min-width:0}
   .weekly-totals-table td:last-child strong{overflow-wrap:anywhere}
 }
+
+
+/* Refined daily record presentation */
+.record.record-polished{
+  background:linear-gradient(145deg,#ffffff 0%,#f7faff 100%);
+  border:1px solid #dce7f2;
+  border-radius:18px;
+  padding:15px;
+  gap:12px;
+  box-shadow:0 5px 16px rgba(31,67,105,.045);
+}
+.record-polished .record-main{min-width:0}
+.record-polished .record-topline{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.record-polished .record-date{color:#24364b;font-size:15px;font-weight:800}
+.record-polished .record-pay{color:#087f67;font-size:18px;font-weight:900;white-space:nowrap}
+.record-polished .record-time-range{
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px;
+  margin-top:13px;color:#52677d;font-size:15px;font-weight:750;
+}
+.record-polished .record-time-range span:not(.record-time-separator){
+  background:#edf4fa;border:1px solid #e0eaf2;border-radius:9px;padding:6px 9px;
+}
+.record-polished .record-time-separator{color:#91a2b3;font-weight:500}
+.record-polished .record-info-chips{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:11px}
+.record-polished .record-hours-chip{
+  display:inline-flex;align-items:center;border-radius:10px;padding:7px 11px;
+  background:#e7f5f1;color:#08745f;font-size:13px;font-weight:850;
+}
+.record-polished .record-info-chip{
+  display:inline-flex;align-items:center;border-radius:10px;padding:7px 10px;
+  background:#eef3fb;color:#526780;font-size:12px;font-weight:700;
+}
+.record-polished .record-overtime-meta{margin-top:10px;color:#748397}
+.record-polished .record-actions{margin-top:2px;border-top-color:#e8eef4;padding-top:11px;flex-wrap:wrap}
+@media(max-width:420px){
+  .record.record-polished{padding:13px}
+  .record-polished .record-date{font-size:14px}
+  .record-polished .record-pay{font-size:16px}
+  .record-polished .record-time-range{font-size:13px;gap:6px}
+  .record-polished .record-time-range span:not(.record-time-separator){padding:6px 7px}
+}
