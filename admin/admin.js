@@ -82,17 +82,17 @@
       : "أسعار الصرف غير متاحة حالياً؛ تظهر المبالغ الأصلية لكل عملة.";
   }
   async function loadFinance() { financeData = await api("finance"); renderFinance(); }
-  function applyLicenseFilters() {
-    const status = $("#licenseStatusFilter")?.value || "all";
-    const activation = $("#licenseActivationFilter")?.value || "all";
-    const channel = $("#licenseChannelFilter")?.value || "all";
-    const filtered = allLicenses.filter(item =>
-      (status === "all" || item.status === status) &&
-      (activation === "all" || (activation === "activated" ? Number(item.activatedDevices) > 0 : Number(item.activatedDevices) === 0)) &&
-      (channel === "all" || (channel === "online_purchase" ? item.saleChannel === "online_purchase" : channel === "manual" ? item.source === "gift" : item.saleChannel === channel))
+  function filteredLicenseRows() {
+    const status=$("#licenseStatusFilter")?.value||"all";
+    const activation=$("#licenseActivationFilter")?.value||"all";
+    const channel=$("#licenseChannelFilter")?.value||"all";
+    return allLicenses.filter(item =>
+      (status==="all"||item.status===status) &&
+      (activation==="all"||(activation==="activated"?Number(item.activatedDevices)>0:Number(item.activatedDevices)===0)) &&
+      (channel==="all"||(channel==="online_purchase"?item.saleChannel==="online_purchase":channel==="manual"?item.source==="gift":item.saleChannel===channel))
     );
-    renderLicenses(filtered);
   }
+  function applyLicenseFilters() { renderLicenses(filteredLicenseRows()); }
 
   function renderLicenses(items) {
     tableBody.replaceChildren();
@@ -271,7 +271,7 @@
   });
   $("#exportLicenses")?.addEventListener("click",()=>{
     const rows=[["العميل","واتساب","البريد الإلكتروني","طريقة البيع","المبلغ","العملة","تاريخ الإصدار","الأجهزة","آخر تحقق","التفعيل","حالة الترخيص"]];
-    for(const item of allLicenses)rows.push([item.recipient,item.phone,item.email,
+    for(const item of filteredLicenseRows())rows.push([item.recipient,item.phone,item.email,
       item.saleChannel==="online_purchase"?"شراء أونلاين":item.saleChannel==="whatsapp_sale"?"بيع عبر واتساب":item.saleChannel==="direct_sale"?"بيع مباشر":"هدية مجانية",
       item.amount??"",item.currency||"",new Date(item.createdAt).toISOString(),item.activatedDevices+"/"+item.maxDevices,
       item.lastSeenAt?new Date(item.lastSeenAt).toISOString():"",Number(item.activatedDevices)>0?"تم التفعيل":"لم يفعّل بعد",item.status]);
@@ -380,7 +380,7 @@
   $("#licenseSearch").addEventListener("input", () => { clearTimeout(searchTimer); searchTimer=setTimeout(() => loadLicenses().catch(error => notify(error.message, "error")), 250); });
   $("#clearSearch").addEventListener("click", () => { $("#licenseSearch").value=""; $("#clearSearch").hidden=true; loadLicenses().catch(error => notify(error.message, "error")); });
   $("#refreshLicenses").addEventListener("click", async () => {
-    try { await loadLicenses(); notify("تم تحديث سجل التراخيص."); } catch (error) { notify(error.message, "error"); }
+    try { await loadLicenses(); await loadFinance().catch(error => notify("تعذر تحديث الملخص المالي: " + error.message, "error")); notify("تم تحديث سجل التراخيص."); } catch (error) { notify(error.message, "error"); }
   });
   checkSession();
 })();
