@@ -290,7 +290,7 @@ async function handle(request, env) {
     const customerNotes = typeof data.customerNotes === "string" ? data.customerNotes.trim().slice(0, 500) : "";
     if (!/^[a-f0-9]{64}$/.test(id)) return json({error:"الترخيص المحدد غير صالح."}, 400);
     if (!recipient) return json({error:"اكتب اسم العميل أو المستلم."}, 400);
-    if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return json({error:"تحقق من صحة البريد الإلكتروني."}, 400);
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({error:"تحقق من صحة البريد الإلكتروني."}, 400);
     const existing = await env.DB.prepare("SELECT source FROM licenses WHERE license_hash = ?").bind(id).first();
     if (!existing) return json({error:"لم يتم العثور على الترخيص المطلوب."}, 404);
     let result;
@@ -355,7 +355,7 @@ async function handle(request, env) {
     if (!existing) return json({error:"لم يتم العثور على الترخيص."}, 404);
     if (existing.status !== "active") return json({error:"أعد تفعيل الترخيص أولاً قبل نقله إلى جهاز آخر."}, 409);
     const recipient = String(existing.customer_email || "").trim().toLowerCase();
-    if (!recipient || recipient.length > 320 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(recipient)) {
+    if (!recipient || recipient.length > 320 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) {
       return json({error:"لا يوجد بريد إلكتروني صالح لهذا العميل. حدّث بيانات العميل أولاً."}, 409);
     }
     if (!env.RESEND_API_KEY) return json({error:"خدمة البريد غير مهيأة؛ لم يتم تغيير ارتباط الجهاز."}, 503);
