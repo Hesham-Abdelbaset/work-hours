@@ -239,7 +239,7 @@ async function handle(request, env) {
   if (action !== "status" && action !== "trial") return json({ error: "Unknown license action." }, 404);
 
   const activation = await env.DB.prepare(
-    "SELECT a.license_hash, l.status FROM activations a JOIN licenses l ON l.license_hash = a.license_hash WHERE a.device_hash = ? LIMIT 1"
+    "SELECT a.license_hash, l.status FROM activations a JOIN licenses l ON l.license_hash = a.license_hash WHERE a.device_hash = ? AND l.status = 'active' ORDER BY a.last_seen_at DESC LIMIT 1"
   ).bind(deviceHash).first();
 
   if (activation?.status === "active") {
