@@ -4004,3 +4004,19 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
   #recordsList .record-polished .record-pay{font-size:15px}
   #recordsList .record-polished .record-actions{padding:10px 11px 12px}
 }
+
+
+/* Increase delete-action visibility on daily record cards. */
+#recordsList .record-polished .record-actions .record-delete-action{
+  border-color:#b42335!important;
+  background:linear-gradient(180deg,#f04455 0%,#d92d43 100%)!important;
+  color:#fff!important;
+  font-weight:900!important;
+  box-shadow:0 3px 8px rgba(190,35,55,.24)!important;
+}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-actions .record-delete-action{
+  border-color:#ff7885!important;
+  background:linear-gradient(180deg,#f04455 0%,#c9253b 100%)!important;
+  color:#fff!important;
+  box-shadow:0 3px 10px rgba(240,68,85,.34)!important;
+}
