@@ -132,12 +132,31 @@
         key.addEventListener("click",()=>revealLicenseKey(item)); group.append(key);
       }
       if(item.status==="active"&&!item.archived){
-        const revoke=document.createElement("button"); revoke.className="text-button danger"; revoke.type="button"; revoke.textContent="إلغاء";
+        const revoke=document.createElement("button"); revoke.className="text-button danger"; revoke.type="button"; revoke.textContent="إيقاف الترخيص";
         revoke.addEventListener("click",async()=>{
-          if(!confirm("هل تريد إلغاء ترخيص "+(item.recipient||"هذا العميل")+"؟"))return;
-          try{await api("revoke",{method:"POST",body:{id:item.id}});notify("تم إلغاء الترخيص.");await loadLicenses();}
+          if(!confirm("هل تريد إيقاف ترخيص "+(item.recipient||"هذا العميل")+"؟"))return;
+          try{await api("revoke",{method:"POST",body:{id:item.id}});notify("تم إيقاف الترخيص.");await loadLicenses();}
           catch(error){notify(error.message,"error");}
         }); group.append(revoke);
+        if(Number(item.activatedDevices)>0){
+          const transfer=document.createElement("button"); transfer.className="text-button key-action"; transfer.type="button"; transfer.textContent="نقل لجهاز آخر";
+          transfer.addEventListener("click",async()=>{
+            if(!confirm("سيتم فك ارتباط الجهاز الحالي وإنشاء رمز نقل جديد وإرساله إلى بريد العميل. هل تريد المتابعة؟"))return;
+            transfer.disabled=true;
+            try{await api("transfer-device",{method:"POST",body:{id:item.id}});notify("تم تجهيز الترخيص للنقل وإرسال رمز جديد إلى بريد العميل.");await loadLicenses();}
+            catch(error){notify(error.message,"error");}
+            finally{transfer.disabled=false;}
+          }); group.append(transfer);
+        }
+      } else if(item.status!=="active"&&!item.archived){
+        const activate=document.createElement("button"); activate.className="text-button edit"; activate.type="button"; activate.textContent="إعادة تفعيل";
+        activate.addEventListener("click",async()=>{
+          if(!confirm("إعادة تفعيل الترخيص الأصلي للعميل دون إصدار مفتاح جديد؟"))return;
+          activate.disabled=true;
+          try{await api("reactivate",{method:"POST",body:{id:item.id}});notify("تمت إعادة تفعيل الترخيص الأصلي.");await loadLicenses();}
+          catch(error){notify(error.message,"error");}
+          finally{activate.disabled=false;}
+        }); group.append(activate);
       }
       const archive=document.createElement("button"); archive.className="text-button "+(item.archived?"edit":"danger");
       archive.type="button"; archive.textContent=item.archived?"استعادة":"حذف من السجل";
