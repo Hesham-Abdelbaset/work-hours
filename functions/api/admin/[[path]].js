@@ -327,6 +327,59 @@ async function handle(request, env) {
     await audit(env, "license_revoked", id.slice(-12));
     return json({ok:true});
   }
+  if (action === "reactivate" && request.method === "POST") {
+    if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
+    let data;
+    try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
+    const id = typeof data.id === "string" ? data.id : "";
+    if (!/^[a-f0-9]{64}$/.test(id)) return json({error:"الترخيص المحدد غير صالح."}, 400);
+    const existing = await env.DB.prepare("SELECT status FROM licenses WHERE license_hash = ?").bind(id).first();
+    if (!existing) return json({error:"لم يتم العثور على الترخيص."}, 404);
+    if (existing.status === "active") return json({ok:true, alreadyActive:true});
+    await env.DB.batch([
+      env.DB.prepare("UPDATE licenses SET status = 'active' WHERE license_hash = ?").bind(id),
+      env.DB.prepare("UPDATE paddle_orders SET license_status = 'active' WHERE license_hash = ?").bind(id)
+    ]);
+    await audit(env, "license_reactivated", id.slice(-12));
+    return json({ok:true});
+  }
+  if (action === "transfer-device" && request.method === "POST") {
+    if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
+    let data;
+    try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
+    const id = typeof data.id === "string" ? data.id : "";
+    if (!/^[a-f0-9]{64}$/.test(id)) return json({error:"الترخيص المحدد غير صالح."}, 400);
+    const existing = await env.DB.prepare(
+      "SELECT l.status, COALESCE(NULLIF(l.recipient_email,''), po.customer_email) AS customer_email FROM licenses l LEFT JOIN paddle_orders po ON po.license_hash = l.license_hash WHERE l.license_hash = ?"
+    ).bind(id).first();
+    if (!existing) return json({error:"لم يتم العثور على الترخيص."}, 404);
+    if (existing.status !== "active") return json({error:"أعد تفعيل الترخيص أولاً قبل نقله إلى جهاز آخر."}, 409);
+    const recipient = String(existing.customer_email || "").trim().toLowerCase();
+    if (!recipient || recipient.length > 320 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(recipient)) {
+      return json({error:"لا يوجد بريد إلكتروني صالح لهذا العميل. حدّث بيانات العميل أولاً."}, 409);
+    }
+    if (!env.RESEND_API_KEY) return json({error:"خدمة البريد غير مهيأة؛ لم يتم تغيير ارتباط الجهاز."}, 503);
+    const recoveryCode = [...crypto.getRandomValues(new Uint8Array(18))].map(x => x.toString(16).padStart(2,"0")).join("").toUpperCase();
+    const recoveryHash = await digest(recoveryCode);
+    const safeCode = recoveryCode.replace(/[&<>"']/g, ch => ch === "&" ? "&amp;" : ch === "<" ? "&lt;" : ch === ">" ? "&gt;" : ch === '"' ? "&quot;" : "&#39;");
+    const mail = await fetch("https://api.resend.com/emails", {
+      method:"POST",
+      headers:{"authorization":"Bearer "+env.RESEND_API_KEY,"content-type":"application/json"},
+      body:JSON.stringify({
+        from:"Work Hours <licenses@itsheco.com>", to:[recipient],
+        subject:"Work Hours — رمز نقل الترخيص إلى جهاز آخر",
+        text:"طلب مطور Work Hours نقل ترخيصك إلى جهاز آخر. رمز النقل لمرة واحدة: "+recoveryCode+" . استخدمه في التطبيق على الجهاز الجديد. هذا الرمز يستبدل الرمز السابق.",
+        html:"<div dir='rtl' style='font-family:Arial,sans-serif;line-height:1.8;color:#18324f;max-width:560px;margin:auto'><h2>نقل ترخيص Work Hours</h2><p>تم تجهيز ترخيصك للنقل إلى جهاز آخر بناءً على إجراء من المطور.</p><p>رمز النقل لمرة واحدة:</p><div style='font:700 20px monospace;letter-spacing:2px;padding:16px;background:#eef5fc;border-radius:10px;overflow-wrap:anywhere'>"+safeCode+"</div><p>هذا الرمز يستبدل أي رمز نقل سابق. أدخله في التطبيق على الجهاز الجديد.</p></div>"
+      })
+    });
+    if (!mail.ok) return json({error:"تعذر إرسال رمز النقل إلى العميل؛ لم يتم تغيير ارتباط الجهاز."}, 502);
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM activations WHERE license_hash = ?").bind(id),
+      env.DB.prepare("INSERT INTO license_recovery_codes (license_hash, recovery_hash, created_at) VALUES (?, ?, ?) ON CONFLICT(license_hash) DO UPDATE SET recovery_hash = excluded.recovery_hash, created_at = excluded.created_at").bind(id, recoveryHash, Date.now())
+    ]);
+    await audit(env, "license_device_transfer_prepared", id.slice(-12));
+    return json({ok:true,emailSent:true});
+  }
   if (action === "archive" && request.method === "POST") {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
     let data; try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
