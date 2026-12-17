@@ -3832,3 +3832,99 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
   #recordsList .record-polished .record-actions{gap:6px}
   #recordsList .record-polished .record-actions .small-btn{min-height:42px;padding:8px 4px;font-size:10px}
 }
+
+
+/* Minimal daily record details: typography and dividers instead of large filled panels. */
+#recordsList .record-polished .record-time-section,
+#recordsList .record-polished .record-info-section{margin-top:0}
+#recordsList .record-polished .record-section-label{
+  margin:0 0 7px;
+  color:#7b8da1;
+  font-size:11px;
+  font-weight:750;
+}
+#recordsList .record-polished .record-time-range{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:10px;
+  margin:0;
+  padding:0 2px;
+  color:#263f58;
+  font-size:15px;
+  font-weight:800;
+}
+#recordsList .record-polished .record-time-range span:not(.record-time-separator){
+  display:inline;
+  flex:0 0 auto;
+  min-height:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:inherit;
+  font-variant-numeric:tabular-nums;
+}
+#recordsList .record-polished .record-time-separator{color:#8ca0b4;font-size:15px}
+#recordsList .record-polished .record-info-chips{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:0;
+  margin:0;
+  padding:0;
+  border-top:1px solid #e5ebf1;
+  border-bottom:1px solid #e5ebf1;
+}
+#recordsList .record-polished .record-metric{
+  display:flex;
+  min-width:0;
+  min-height:0;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:4px;
+  padding:10px 11px;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  text-align:right;
+}
+#recordsList .record-polished .record-metric + .record-metric{
+  border-right:1px solid #e5ebf1;
+}
+#recordsList .record-polished .record-metric-label{
+  color:#7b8da1;
+  font-size:11px;
+  font-weight:700;
+  line-height:1.4;
+}
+#recordsList .record-polished .record-metric-value{
+  display:block;
+  color:#176da8;
+  font-size:20px;
+  font-weight:900;
+  line-height:1.25;
+  font-variant-numeric:tabular-nums;
+}
+#recordsList .record-polished .record-metric-value small{
+  color:#71849a;
+  font-size:11px;
+  font-weight:700;
+}
+#recordsList .record-polished .record-rate-metric .record-metric-value{color:#087f67}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-section-label,
+:root[data-app-theme="premium"] #recordsList .record-polished .record-metric-label{color:#a9bfd2}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-time-range{color:#e2edf8}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-time-separator{color:#82bde8}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-info-chips,
+:root[data-app-theme="premium"] #recordsList .record-polished .record-metric + .record-metric{border-color:#34516a}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-metric-value{color:#83c7ff}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-rate-metric .record-metric-value{color:#78dfb5}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-metric-value small{color:#a9bfd2}
+@media(max-width:420px){
+  #recordsList .record-polished .record-time-range{font-size:14px;gap:8px}
+  #recordsList .record-polished .record-metric{padding:9px 8px}
+  #recordsList .record-polished .record-metric-value{font-size:18px}
+  #recordsList .record-polished .record-metric-label{font-size:10px}
+}
