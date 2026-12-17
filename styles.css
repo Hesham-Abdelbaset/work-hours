@@ -3958,7 +3958,7 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
   align-items:center;
   min-width:0;
   color:#294b68;
-  font-size:13px;
+  font-size:15px;
   font-weight:850;
   line-height:1.5;
 }
