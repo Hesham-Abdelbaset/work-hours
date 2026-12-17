@@ -4020,3 +4020,13 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
   color:#fff!important;
   box-shadow:0 3px 10px rgba(240,68,85,.34)!important;
 }
+
+
+/* Daily record actions: two equal edit buttons, with delete on its own row. */
+#recordsList .record-polished .record-actions{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+}
+#recordsList .record-polished .record-actions .record-delete-action{
+  grid-column:1/-1;
+  width:100%;
+}
