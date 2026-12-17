@@ -3921,7 +3921,8 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
 :root[data-app-theme="premium"] #recordsList .record-polished .record-metric-label{color:#a9bfd2}
 :root[data-app-theme="premium"] #recordsList .record-polished .record-time-range{color:#e2edf8}
 :root[data-app-theme="premium"] #recordsList .record-polished .record-time-separator{color:#82bde8}
-:root[data-app-theme="premium"] #recordsList .record-polished .record-info-section,\n:root[data-app-theme="premium"] #recordsList .record-polished .record-info-chips,
+:root[data-app-theme="premium"] #recordsList .record-polished .record-info-section,
+:root[data-app-theme="premium"] #recordsList .record-polished .record-info-chips,
 :root[data-app-theme="premium"] #recordsList .record-polished .record-metric + .record-metric{border-color:#34516a}
 :root[data-app-theme="premium"] #recordsList .record-polished .record-metric-value{color:#83c7ff}
 :root[data-app-theme="premium"] #recordsList .record-polished .record-rate-metric .record-metric-value{color:#78dfb5}
