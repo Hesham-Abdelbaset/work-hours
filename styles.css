@@ -3877,7 +3877,7 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
   gap:0;
   margin:0;
   padding:0;
-  border-top:1px solid #e5ebf1;
+  border-top:0;
   border-bottom:1px solid #e5ebf1;
 }
 #recordsList .record-polished .record-metric{
@@ -3985,7 +3985,11 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
   padding:11px 15px 13px;
   border-top:1px solid #e2eaf2;
 }
-:root[data-app-theme="premium"] #recordsList .record.record-polished{\n  border-color:#36536b;\n  box-shadow:0 4px 13px rgba(0,0,0,.18);\n}\n:root[data-app-theme="premium"] #recordsList .record-polished .record-topline{
+:root[data-app-theme="premium"] #recordsList .record.record-polished{
+  border-color:#36536b;
+  box-shadow:0 4px 13px rgba(0,0,0,.18);
+}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-topline{
   border-bottom-color:#3b5c75;
   background:linear-gradient(180deg,#294b65 0%,#223f57 100%);
 }
