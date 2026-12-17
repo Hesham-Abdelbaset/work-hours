@@ -3928,3 +3928,62 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
   #recordsList .record-polished .record-metric-value{font-size:18px}
   #recordsList .record-polished .record-metric-label{font-size:10px}
 }
+
+
+/* Daily record card header styled like a refined table heading. */
+#recordsList .record.record-polished{padding:0!important;overflow:hidden;gap:0}
+#recordsList .record-polished .record-main{padding:0 15px 2px}
+#recordsList .record-polished .record-topline{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:12px;
+  margin:0 -15px 12px;
+  padding:12px 15px;
+  min-height:58px;
+  border:0;
+  border-bottom:1px solid #d6e3ef;
+  background:linear-gradient(180deg,#eaf2fa 0%,#e2edf7 100%);
+}
+#recordsList .record-polished .record-date{
+  display:flex;
+  align-items:center;
+  min-width:0;
+  color:#294b68;
+  font-size:13px;
+  font-weight:850;
+  line-height:1.5;
+}
+#recordsList .record-polished .record-pay{
+  min-width:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:#087f67;
+  font-size:17px;
+  font-weight:900;
+  text-align:left;
+  white-space:nowrap;
+}
+#recordsList .record-polished .record-pay::before{color:#607b95;font-size:10px;font-weight:750}
+#recordsList .record-polished .record-actions{
+  margin:10px 0 0;
+  padding:11px 15px 13px;
+  border-top:1px solid #e2eaf2;
+}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-topline{
+  border-bottom-color:#3b5c75;
+  background:linear-gradient(180deg,#294b65 0%,#223f57 100%);
+}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-date{color:#edf5fc}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-pay{color:#9ce8c4}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-pay::before{color:#b5cadd}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-actions{border-top-color:#34516a}
+@media(max-width:420px){
+  #recordsList .record-polished .record-main{padding:0 11px 2px}
+  #recordsList .record-polished .record-topline{margin:0 -11px 11px;padding:10px 11px;min-height:54px;gap:8px}
+  #recordsList .record-polished .record-date{font-size:12px}
+  #recordsList .record-polished .record-pay{font-size:15px}
+  #recordsList .record-polished .record-actions{padding:10px 11px 12px}
+}
