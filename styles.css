@@ -3931,7 +3931,15 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
 
 
 /* Daily record card header styled like a refined table heading. */
-#recordsList .record.record-polished{padding:0!important;overflow:hidden;gap:0}
+#recordsList .record.record-polished{
+  padding:0!important;
+  overflow:hidden;
+  gap:0;
+  margin:0 0 15px;
+  border:1px solid #c7d5e3;
+  border-radius:15px;
+  box-shadow:0 3px 10px rgba(31,58,84,.07);
+}
 #recordsList .record-polished .record-main{padding:0 15px 2px}
 #recordsList .record-polished .record-topline{
   display:grid;
@@ -3972,7 +3980,7 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
   padding:11px 15px 13px;
   border-top:1px solid #e2eaf2;
 }
-:root[data-app-theme="premium"] #recordsList .record-polished .record-topline{
+:root[data-app-theme="premium"] #recordsList .record.record-polished{\n  border-color:#36536b;\n  box-shadow:0 4px 13px rgba(0,0,0,.18);\n}\n:root[data-app-theme="premium"] #recordsList .record-polished .record-topline{
   border-bottom-color:#3b5c75;
   background:linear-gradient(180deg,#294b65 0%,#223f57 100%);
 }
@@ -3983,7 +3991,7 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
 @media(max-width:420px){
   #recordsList .record-polished .record-main{padding:0 11px 2px}
   #recordsList .record-polished .record-topline{margin:0 -11px 11px;padding:10px 11px;min-height:54px;gap:8px}
-  #recordsList .record-polished .record-date{font-size:12px}
+  #recordsList .record-polished .record-date{font-size:14px}
   #recordsList .record-polished .record-pay{font-size:15px}
   #recordsList .record-polished .record-actions{padding:10px 11px 12px}
 }
