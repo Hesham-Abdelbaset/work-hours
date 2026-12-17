@@ -3676,3 +3676,159 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
   #recordsList .record-polished .record-hours-chip span,
   #recordsList .record-polished .record-rate-label{font-size:9px}
 }
+
+
+/* Daily history cards: stronger hierarchy and unmistakable action buttons. */
+#recordsList .record.record-polished{
+  gap:14px;
+  padding:15px;
+}
+#recordsList .record-polished .record-topline{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding-bottom:12px;
+}
+#recordsList .record-polished .record-date{
+  line-height:1.5;
+  letter-spacing:0;
+}
+#recordsList .record-polished .record-pay{
+  flex:0 0 auto;
+  min-width:112px;
+  padding:7px 11px;
+  border:1px solid #b8e7d3;
+  border-radius:11px;
+  background:#e5f7ee;
+  color:#087653;
+  text-align:center;
+}
+#recordsList .record-polished .record-pay::before{
+  color:#367b64;
+  font-size:10px;
+}
+#recordsList .record-polished .record-section-label{
+  margin-bottom:7px;
+  color:#637b93;
+  font-size:11px;
+  font-weight:850;
+}
+#recordsList .record-polished .record-time-section{margin-top:1px}
+#recordsList .record-polished .record-time-range{margin-top:0;gap:9px}
+#recordsList .record-polished .record-time-range span:not(.record-time-separator){
+  min-height:39px;
+  font-size:13px;
+}
+#recordsList .record-polished .record-info-section{margin-top:1px}
+#recordsList .record-polished .record-info-chips{margin-top:0}
+#recordsList .record-polished .record-hours-chip,
+#recordsList .record-polished .record-info-chip{min-height:66px}
+#recordsList .record-polished .record-extra-details{
+  display:grid;
+  gap:6px;
+  margin-top:1px;
+}
+#recordsList .record-polished .record-overtime-meta{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:0;
+  padding:9px 11px;
+}
+#recordsList .record-polished .record-meta{margin-top:0}
+#recordsList .record-polished .record-actions{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:8px;
+  padding-top:12px;
+}
+#recordsList .record-polished .record-actions .small-btn{
+  min-height:42px;
+  padding:9px 7px;
+  border-width:1px;
+  border-style:solid;
+  border-radius:10px;
+  font-size:12px;
+  font-weight:850;
+  box-shadow:0 2px 5px rgba(20,50,80,.08);
+}
+#recordsList .record-polished .record-actions .record-edit-action{
+  border-color:#1769b0;
+  background:linear-gradient(180deg,#318bd5,#176bb5);
+  color:#fff;
+}
+#recordsList .record-polished .record-actions .record-rate-action{
+  border-color:#168b83;
+  background:linear-gradient(180deg,#24a99d,#12877d);
+  color:#fff;
+}
+#recordsList .record-polished .record-actions .record-delete-action{
+  border-color:#c33d4b;
+  background:linear-gradient(180deg,#e45b66,#c83e4b);
+  color:#fff;
+}
+#recordsList .record-polished .record-actions .small-btn:focus-visible{
+  outline:3px solid #f3c969;
+  outline-offset:2px;
+}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-section-label{
+  color:#b3c9dc;
+}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-pay{
+  border-color:#34765e;
+  background:linear-gradient(145deg,#174b3e,#1d624c);
+  color:#a9f0ce;
+}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-pay::before{color:#b2d9c8}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-overtime-meta{
+  background:#203d55;
+  border-color:#3a5a73;
+}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-actions .record-edit-action{
+  border-color:#438fd0;
+  background:linear-gradient(180deg,#328bd1,#2068a8);
+  color:#fff;
+}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-actions .record-rate-action{
+  border-color:#36aa9d;
+  background:linear-gradient(180deg,#239e91,#14796f);
+  color:#fff;
+}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-actions .record-delete-action{
+  border-color:#c85b69;
+  background:linear-gradient(180deg,#d95362,#a92f43);
+  color:#fff;
+}
+#recordsList .weekly-rest-work-entry .record-actions .small-btn{
+  min-height:40px;
+  padding:8px 11px;
+  border:1px solid #1769b0;
+  border-radius:9px;
+  background:#247fc3;
+  color:#fff;
+  font-weight:850;
+}
+#recordsList .weekly-rest-work-entry .record-actions .small-btn.delete{
+  border-color:#c33d4b;
+  background:#d94b59;
+  color:#fff;
+}
+:root[data-app-theme="premium"] #recordsList .weekly-rest-work-entry .record-actions .small-btn{
+  border-color:#438fd0;
+  background:#246fae;
+  color:#fff;
+}
+:root[data-app-theme="premium"] #recordsList .weekly-rest-work-entry .record-actions .small-btn.delete{
+  border-color:#c85b69;
+  background:#b83b4c;
+  color:#fff;
+}
+@media(max-width:420px){
+  #recordsList .record.record-polished{padding:13px 11px;gap:12px}
+  #recordsList .record-polished .record-topline{gap:7px}
+  #recordsList .record-polished .record-pay{min-width:100px;padding:7px 8px;font-size:14px}
+  #recordsList .record-polished .record-actions{gap:6px}
+  #recordsList .record-polished .record-actions .small-btn{min-height:42px;padding:8px 4px;font-size:10px}
+}
