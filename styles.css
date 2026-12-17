@@ -3835,8 +3835,12 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
 
 
 /* Minimal daily record details: typography and dividers instead of large filled panels. */
-#recordsList .record-polished .record-time-section,
-#recordsList .record-polished .record-info-section{margin-top:0}
+#recordsList .record-polished .record-time-section{margin-top:0}
+#recordsList .record-polished .record-info-section{
+  margin-top:12px;
+  padding-top:9px;
+  border-top:1px solid #d6e3ef;
+}
 #recordsList .record-polished .record-section-label{
   margin:0 0 7px;
   color:#7b8da1;
@@ -3917,7 +3921,7 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
 :root[data-app-theme="premium"] #recordsList .record-polished .record-metric-label{color:#a9bfd2}
 :root[data-app-theme="premium"] #recordsList .record-polished .record-time-range{color:#e2edf8}
 :root[data-app-theme="premium"] #recordsList .record-polished .record-time-separator{color:#82bde8}
-:root[data-app-theme="premium"] #recordsList .record-polished .record-info-chips,
+:root[data-app-theme="premium"] #recordsList .record-polished .record-info-section,\n:root[data-app-theme="premium"] #recordsList .record-polished .record-info-chips,
 :root[data-app-theme="premium"] #recordsList .record-polished .record-metric + .record-metric{border-color:#34516a}
 :root[data-app-theme="premium"] #recordsList .record-polished .record-metric-value{color:#83c7ff}
 :root[data-app-theme="premium"] #recordsList .record-polished .record-rate-metric .record-metric-value{color:#78dfb5}
