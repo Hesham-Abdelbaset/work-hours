@@ -375,6 +375,22 @@
       :"حالة الترخيص لا تعني أن الجهاز متصل الآن. راجع وقت آخر تحقق مسجل لمعرفة آخر مرة تواصل فيها جهاز العميل مع الخادم.";
     applyLicenseFilters();
   }
+  // Keep device verification details current while the developer is viewing the records.
+  // Client devices report their status to the license API; this refresh reads the latest server state.
+  let recordsAutoRefreshBusy = false;
+  async function refreshVisibleRecords() {
+    if (dashboardView.hidden || document.visibilityState !== "visible" ||
+        $("#recordsPanel").hidden || recordsAutoRefreshBusy) return;
+    recordsAutoRefreshBusy = true;
+    try { await loadLicenses(); }
+    catch (_) { /* Preserve the visible records during temporary network failures. */ }
+    finally { recordsAutoRefreshBusy = false; }
+  }
+  window.setInterval(refreshVisibleRecords, 15000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refreshVisibleRecords();
+  });
+
   async function checkSession() {
     try {
       await api("session");
