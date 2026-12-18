@@ -201,22 +201,15 @@ function getWeeklyRestSummary(start,end,selectedRecords=records){
 // Reconcile older records when a weekday is currently configured as a paid rest day.
 // Keep stored records untouched; derive the correct holiday-work breakdown for reports.
 function getEffectiveRecordBreakdown(record){
-  const original={
+  // Preserve the worker's saved classification. A weekly rest day earns its
+  // automatic paid-rest amount separately; recorded work is added as entered.
+  return {
     regularMinutes:Math.max(0,Number(record.regularMinutes)||0),
     overtimeMinutes:Math.max(0,Number(record.overtimeMinutes)||0),
     overtimeMultiplier:recordOvertimeMultiplier(record),
     overtimePay:Number(record.overtimePay)||0,
     pay:Number(record.pay)||0,
   };
-  if(!isWeeklyRestDate(record.date))return original;
-  const netMinutes=Math.max(0,Number(record.netMinutes)||0);
-  const carried=Math.min(netMinutes,Math.max(0,Number(record.carryOvertimeMinutes)||0));
-  const savedMultiplier=Number(record.overtimeMultiplier);
-  const multiplier=Number.isFinite(savedMultiplier)&&savedMultiplier>=1
-    ? savedMultiplier
-    : Math.max(1,Number(settings.overtimeMultiplier)||1);
-  const overtimePay=Math.max(0,netMinutes-carried)/60*Math.max(0,Number(record.rate)||0)*multiplier;
-  return {regularMinutes:0,overtimeMinutes:netMinutes,overtimeMultiplier:netMinutes>0?multiplier:0,overtimePay,pay:overtimePay};
 }
 function updateCurrencyLabels(){document.querySelectorAll("[data-currency-code]").forEach(el=>el.textContent=settings.currency||"AED")}
 function populateCurrencyOptions(){
