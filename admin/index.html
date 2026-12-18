@@ -1635,6 +1635,24 @@
   #recordsPanel .license-record-header-status{max-width:100%;font-size:10px;padding:5px 10px}
 }
 
+
+/* Price is presented as a separate row beneath the activation details. */
+#recordsPanel .license-record-price{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  margin:0 16px;padding:12px 14px;border:1px solid #dfe8f2;
+  border-radius:12px;background:#f5f8fc;
+}
+#recordsPanel .license-record-price-label{
+  color:#71839a;font-size:12px;font-weight:800;line-height:1.5;
+}
+#recordsPanel .license-record-price-value{
+  color:#173c5d;font-size:16px;font-weight:900;line-height:1.5;
+  direction:rtl;text-align:left;unicode-bidi:plaintext;
+}
+@media(max-width:760px){
+  #recordsPanel .license-record-price{margin:0 10px;padding:10px 12px}
+  #recordsPanel .license-record-price-value{font-size:14px}
+}
 </style>
 </head>
 <body>
