@@ -169,13 +169,13 @@ async function handle(request, env) {
     const hasDeviceStatus = (activationSchema.results || []).some(column => column.name === "last_status");
     const verifiedActiveSql = hasDeviceStatus
       ? "(SELECT COUNT(DISTINCT a.device_hash) FROM activations a WHERE a.license_hash = l.license_hash AND a.last_status = 'licensed')"
-      : "0";
+      : "(SELECT COUNT(DISTINCT a.device_hash) FROM activations a WHERE a.license_hash = l.license_hash AND l.status = 'active' AND a.last_seen_at IS NOT NULL)";
     const verifiedRevokedSql = hasDeviceStatus
       ? "(SELECT COUNT(DISTINCT a.device_hash) FROM activations a WHERE a.license_hash = l.license_hash AND a.last_status = 'revoked')"
-      : "0";
+      : "(SELECT COUNT(DISTINCT a.device_hash) FROM activations a WHERE a.license_hash = l.license_hash AND l.status = 'revoked' AND a.last_seen_at IS NOT NULL)";
     const lastDeviceStatusSql = hasDeviceStatus
       ? "(SELECT a.last_status FROM activations a WHERE a.license_hash = l.license_hash ORDER BY COALESCE(a.last_seen_at, 0) DESC LIMIT 1)"
-      : "'pending'";
+      : "(SELECT CASE WHEN l.status = 'active' THEN 'licensed' ELSE 'revoked' END FROM activations a WHERE a.license_hash = l.license_hash AND a.last_seen_at IS NOT NULL ORDER BY a.last_seen_at DESC LIMIT 1)";
     const result = await env.DB.prepare(
       "SELECT l.license_hash, l.status, l.max_devices, l.created_at, l.source, l.recipient_label, l.recipient_phone, l.recipient_email, l.issue_type, l.amount, l.currency, l.order_reference, l.customer_notes, " +
       "po.transaction_id, po.customer_email AS paddle_email, po.currency_code AS paddle_currency, po.total_amount AS paddle_total, " +
@@ -349,9 +349,11 @@ async function handle(request, env) {
       env.DB.prepare("UPDATE licenses SET status = 'revoked' WHERE license_hash = ? AND status = 'active'").bind(id),
       env.DB.prepare("UPDATE paddle_orders SET license_status = 'revoked' WHERE license_hash = ?").bind(id)
     ];
-    if (hasDeviceStatus) statements.push(
-      env.DB.prepare("UPDATE activations SET last_status = 'pending' WHERE license_hash = ?").bind(id)
-    );
+    if (hasDeviceStatus) {
+      statements.push(env.DB.prepare("UPDATE activations SET last_seen_at = NULL, last_status = 'pending' WHERE license_hash = ?").bind(id));
+    } else {
+      statements.push(env.DB.prepare("UPDATE activations SET last_seen_at = NULL WHERE license_hash = ?").bind(id));
+    }
     const results = await env.DB.batch(statements);
     if (!results[0]?.meta?.changes) return json({error:"لم يتم العثور على ترخيص نشط."}, 404);
     await audit(env, "license_revoked", id.slice(-12));
@@ -376,9 +378,11 @@ async function handle(request, env) {
       env.DB.prepare("UPDATE licenses SET status = 'active' WHERE license_hash = ?").bind(id),
       env.DB.prepare("UPDATE paddle_orders SET license_status = 'active' WHERE license_hash = ?").bind(id)
     ];
-    if (hasDeviceStatus) statements.push(
-      env.DB.prepare("UPDATE activations SET last_status = 'pending' WHERE license_hash = ?").bind(id)
-    );
+    if (hasDeviceStatus) {
+      statements.push(env.DB.prepare("UPDATE activations SET last_seen_at = NULL, last_status = 'pending' WHERE license_hash = ?").bind(id));
+    } else {
+      statements.push(env.DB.prepare("UPDATE activations SET last_seen_at = NULL WHERE license_hash = ?").bind(id));
+    }
     await env.DB.batch(statements);
     await audit(env, "license_reactivated", id.slice(-12));
     const devices = await env.DB.prepare("SELECT COUNT(*) AS known FROM activations WHERE license_hash = ?").bind(id).first();
