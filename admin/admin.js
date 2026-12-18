@@ -166,7 +166,8 @@
         pending: item.status === "active" ? "بانتظار اتصال الجهاز لتأكيد التفعيل" : "بانتظار اتصال الجهاز لتأكيد الإيقاف"
       };
       details.append(detail("آخر تحقق من الجهاز",
-        (verificationLabels[item.lastDeviceStatus] || verificationLabels.pending) + " · " + dateTime(item.lastSeenAt)));
+        verificationLabels[item.lastDeviceStatus] || verificationLabels.pending));
+      details.append(detail("تاريخ التحقق", dateTime(item.lastSeenAt)));
       const knownDevices = Number(item.knownDevices || 0);
       const verifiedDevices = item.status === "active"
         ? Number(item.verifiedActiveDevices || 0) : Number(item.verifiedRevokedDevices || 0);
@@ -396,10 +397,11 @@
     $("#"+id)?.addEventListener("change",()=>loadLicenses().catch(error=>notify(error.message,"error")));
   });
   $("#exportLicenses")?.addEventListener("click",()=>{
-    const rows=[["العميل","واتساب","البريد الإلكتروني","طريقة البيع","المبلغ","العملة","تاريخ الإصدار","الأجهزة","آخر تحقق","التفعيل","حالة الترخيص"]];
+    const rows=[["العميل","واتساب","البريد الإلكتروني","طريقة البيع","المبلغ","العملة","تاريخ الإصدار","الأجهزة","حالة آخر تحقق","تاريخ التحقق","التفعيل","حالة الترخيص"]];
     for(const item of filteredLicenseRows())rows.push([item.recipient,item.phone,item.email,
       item.saleChannel==="online_purchase"?"شراء أونلاين":item.saleChannel==="whatsapp_sale"?"بيع عبر واتساب":item.saleChannel==="direct_sale"?"بيع مباشر":"هدية مجانية",
       item.amount??"",item.currency||"",new Date(item.createdAt).toISOString(),item.activatedDevices+"/"+item.maxDevices,
+      ({licensed:"أكد الجهاز أن الترخيص نشط",revoked:"أكد الجهاز استلام الإيقاف",pending:item.status==="active"?"بانتظار اتصال الجهاز لتأكيد التفعيل":"بانتظار اتصال الجهاز لتأكيد الإيقاف"}[item.lastDeviceStatus]||"بانتظار التحقق"),
       item.lastSeenAt?new Date(item.lastSeenAt).toISOString():"",Number(item.activatedDevices)>0?"تم التفعيل":"لم يفعّل بعد",item.status]);
     const csv="\uFEFF"+rows.map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
     const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob);
