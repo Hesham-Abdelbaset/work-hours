@@ -1617,6 +1617,24 @@
   #recordsPanel .license-record-phone-label{font-size:11px!important}
   #recordsPanel .license-record-phone-value{font-size:13px!important}
 }
+
+/* License state badge in the record header. */
+#recordsPanel .license-record-header-status{
+  display:inline-flex;align-items:center;justify-content:center;
+  flex:0 0 auto;max-width:55%;padding:6px 13px;border-radius:30px;
+  font-size:11px;font-weight:900;line-height:1.4;text-align:center;
+  border:1px solid transparent;
+}
+#recordsPanel .license-record-header-status.is-active{
+  color:#e8fff2;background:#08745155;border-color:#b8f0d0aa;
+}
+#recordsPanel .license-record-header-status.is-revoked{
+  color:#fff0f1;background:#b43e4d66;border-color:#ffd0d6aa;
+}
+@media(max-width:760px){
+  #recordsPanel .license-record-header-status{max-width:100%;font-size:10px;padding:5px 10px}
+}
+
 </style>
 </head>
 <body>
