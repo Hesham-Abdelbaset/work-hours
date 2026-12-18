@@ -107,7 +107,7 @@ export async function onRequest({ request, env }) {
   }
 
   const inserted = await env.DB.prepare(
-    "INSERT INTO activations (license_hash, device_hash, activated_at, last_seen_at, recovery_hash) SELECT ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM activations WHERE license_hash = ? AND device_hash != ?) ON CONFLICT(license_hash, device_hash) DO UPDATE SET last_seen_at = excluded.last_seen_at"
+    "INSERT INTO activations (license_hash, device_hash, activated_at, last_seen_at, recovery_hash, last_status) SELECT ?, ?, ?, ?, ?, 'licensed' WHERE NOT EXISTS (SELECT 1 FROM activations WHERE license_hash = ? AND device_hash != ?) ON CONFLICT(license_hash, device_hash) DO UPDATE SET last_seen_at = excluded.last_seen_at, last_status = 'licensed'"
   ).bind(order.license_hash, deviceHash, now, now, recovery.recovery_hash, order.license_hash, deviceHash).run();
   if (!inserted?.meta?.changes) {
     const current = await env.DB.prepare(
