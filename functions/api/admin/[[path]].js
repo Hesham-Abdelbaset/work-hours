@@ -162,7 +162,10 @@ async function handle(request, env) {
     const result = await env.DB.prepare(
       "SELECT l.license_hash, l.status, l.max_devices, l.created_at, l.source, l.recipient_label, l.recipient_phone, l.recipient_email, l.issue_type, l.amount, l.currency, l.order_reference, l.customer_notes, " +
       "po.transaction_id, po.customer_email AS paddle_email, po.currency_code AS paddle_currency, po.total_amount AS paddle_total, " +
-      "COUNT(a.device_hash) AS activated_devices, MAX(a.last_seen_at) AS last_seen_at " +
+      "COUNT(CASE WHEN l.status = 'active' THEN a.device_hash END) AS activated_devices, COUNT(a.device_hash) AS known_devices, " +
+      "SUM(CASE WHEN a.last_status = 'licensed' THEN 1 ELSE 0 END) AS verified_active_devices, " +
+      "SUM(CASE WHEN a.last_status = 'revoked' THEN 1 ELSE 0 END) AS verified_revoked_devices, " +
+      "MAX(a.last_seen_at) AS last_seen_at, MAX(a.last_status) AS last_device_status " +
       "FROM licenses l LEFT JOIN activations a ON a.license_hash = l.license_hash " +
       "LEFT JOIN paddle_orders po ON po.license_hash = l.license_hash " +
       "WHERE (? = '' OR COALESCE(NULLIF(l.recipient_label,''), po.customer_email, '') LIKE ? OR COALESCE(l.recipient_phone,'') LIKE ? OR COALESCE(l.recipient_email, po.customer_email, '') LIKE ? OR COALESCE(l.order_reference, po.transaction_id, '') LIKE ? OR COALESCE(l.customer_notes,'') LIKE ? OR COALESCE(po.transaction_id,'') LIKE ?) " +
@@ -180,7 +183,9 @@ async function handle(request, env) {
         issueType:row.issue_type || "gift",
         amount:paddle ? paddleAmount : row.amount, currency:paddle ? (row.paddle_currency || "USD") : (row.currency || "AED"),
         orderReference:row.order_reference || row.transaction_id || "", customerNotes:row.customer_notes || "",
-        activatedDevices:row.activated_devices || 0, lastSeenAt:row.last_seen_at || null, archived
+        activatedDevices:row.activated_devices || 0, knownDevices:row.known_devices || 0,
+        verifiedActiveDevices:row.verified_active_devices || 0, verifiedRevokedDevices:row.verified_revoked_devices || 0,
+        lastDeviceStatus:row.last_device_status || "pending", lastSeenAt:row.last_seen_at || null, archived
       };
     })});
   }
@@ -323,9 +328,13 @@ async function handle(request, env) {
     if (!/^[a-f0-9]{64}$/.test(id)) return json({error:"الترخيص المحدد غير صالح."}, 400);
     const result = await env.DB.prepare("UPDATE licenses SET status = 'revoked' WHERE license_hash = ? AND status = 'active'").bind(id).run();
     if (!result.meta?.changes) return json({error:"لم يتم العثور على ترخيص نشط."}, 404);
-    await env.DB.prepare("UPDATE paddle_orders SET license_status = 'revoked' WHERE license_hash = ?").bind(id).run();
+    await env.DB.batch([
+      env.DB.prepare("UPDATE paddle_orders SET license_status = 'revoked' WHERE license_hash = ?").bind(id),
+      env.DB.prepare("UPDATE activations SET last_status = 'pending' WHERE license_hash = ?").bind(id)
+    ]);
     await audit(env, "license_revoked", id.slice(-12));
-    return json({ok:true});
+    const devices = await env.DB.prepare("SELECT COUNT(*) AS known FROM activations WHERE license_hash = ?").bind(id).first();
+    return json({ok:true, serverStatus:"revoked", activeDevices:0, knownDevices:devices?.known || 0, deviceVerification:"pending"});
   }
   if (action === "reactivate" && request.method === "POST") {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
@@ -338,10 +347,12 @@ async function handle(request, env) {
     if (existing.status === "active") return json({ok:true, alreadyActive:true});
     await env.DB.batch([
       env.DB.prepare("UPDATE licenses SET status = 'active' WHERE license_hash = ?").bind(id),
-      env.DB.prepare("UPDATE paddle_orders SET license_status = 'active' WHERE license_hash = ?").bind(id)
+      env.DB.prepare("UPDATE paddle_orders SET license_status = 'active' WHERE license_hash = ?").bind(id),
+      env.DB.prepare("UPDATE activations SET last_status = 'pending' WHERE license_hash = ?").bind(id)
     ]);
     await audit(env, "license_reactivated", id.slice(-12));
-    return json({ok:true});
+    const devices = await env.DB.prepare("SELECT COUNT(*) AS known FROM activations WHERE license_hash = ?").bind(id).first();
+    return json({ok:true, serverStatus:"active", activeDevices:devices?.known || 0, knownDevices:devices?.known || 0, deviceVerification:"pending"});
   }
   if (action === "transfer-device" && request.method === "POST") {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
