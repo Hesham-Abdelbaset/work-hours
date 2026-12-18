@@ -23,7 +23,11 @@
       cache: "no-store"
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || "تعذر تنفيذ الطلب.");
+    if (!response.ok) {
+      const error = new Error(data.error || "تعذر تنفيذ الطلب.");
+      error.status = response.status;
+      throw error;
+    }
     return data;
   }
   function showDashboard(show) {
@@ -284,11 +288,28 @@
     if(archived)params.set("archived","1");
     const data=await api("licenses"+(params.toString()?"?"+params.toString():""));
     allLicenses=data.licenses||[];
+    const deviceNote=$("#recordsPanel .footnote");
+    if(deviceNote) deviceNote.textContent=data.deviceVerificationAvailable===false
+      ?"تظهر سجلات التراخيص والأجهزة المسجلة. ولتأكيد استلام الأجهزة لحالة التفعيل أو الإيقاف، يلزم تطبيق تحديث التحقق على قاعدة بيانات الاختبار."
+      :"حالة الترخيص لا تعني أن الجهاز متصل الآن. راجع وقت آخر تحقق مسجل لمعرفة آخر مرة تواصل فيها جهاز العميل مع الخادم.";
     applyLicenseFilters();
   }
   async function checkSession() {
-    try { await api("session"); showDashboard(true); showPage("overviewPanel"); await loadLicenses(); loadFinance().catch(error => notify("تعذر تحميل الملخص المالي: " + error.message, "error")); }
-    catch { showDashboard(false); }
+    try {
+      await api("session");
+    } catch (error) {
+      if(error.status===401){showDashboard(false);return;}
+      // A temporary session-check/network failure is not proof that the admin signed out.
+      showDashboard(true);
+      showPage("overviewPanel");
+      notify("تعذر التحقق من الجلسة حالياً. أعد المحاولة بعد التأكد من الاتصال.", "error");
+      return;
+    }
+    showDashboard(true);
+    showPage("overviewPanel");
+    try { await loadLicenses(); }
+    catch(error) { notify("تعذر تحميل سجل التراخيص: "+error.message,"error"); }
+    loadFinance().catch(error => notify("تعذر تحميل الملخص المالي: " + error.message, "error"));
   }
   $("#revenueCurrency")?.addEventListener("change",()=>loadFinance().catch(error=>notify("تعذر تحويل العملة: "+error.message,"error")));
   ["licenseStatusFilter","licenseActivationFilter","licenseChannelFilter","recordViewFilter"].forEach(id=>{
@@ -318,7 +339,8 @@
       await api("verify-code", {method:"POST", body:{code:$("#adminCode").value}});
       $("#adminCode").value = "";
       showDashboard(true); showPage("overviewPanel"); message(loginMessage, "");
-      await loadLicenses();
+      try { await loadLicenses(); }
+      catch(error) { notify("تم تسجيل الدخول، لكن تعذر تحميل سجل التراخيص: "+error.message,"error"); }
       loadFinance().catch(error => notify("تعذر تحميل الملخص المالي: " + error.message, "error"));
     } catch (error) { message(loginMessage, error.message, true); }
     finally { button.disabled = false; }
