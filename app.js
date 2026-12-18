@@ -181,14 +181,14 @@ function getWeeklyRestRate(date){
   const key=monthKey(date),saved=settings.monthlyRates[key]||{};
   const normalHours=Math.max(0,Number(settings.normalHours)||0);
   const salary=Number(saved.salary),monthDays=daysInMonth(key);
-  let rate=Number.isFinite(salary)&&salary>=0&&monthDays>0&&normalHours>0
+  let rate=Number.isFinite(salary)&&salary>0&&monthDays>0&&normalHours>0
     ? salary/(monthDays*normalHours)
     : Number(saved.hourlyRate);
-  if(!Number.isFinite(rate)){
-    const monthRecord=records.find(record=>monthKey(normalizeRecordDate(record.date))===key&&Number.isFinite(Number(record.rate)));
+  if(!Number.isFinite(rate)||rate<=0){
+    const monthRecord=records.find(record=>monthKey(normalizeRecordDate(record.date))===key&&Number.isFinite(Number(record.rate))&&Number(record.rate)>0);
     rate=monthRecord?Number(monthRecord.rate):0;
   }
-  return Number.isFinite(rate)?rate:0;
+  return Number.isFinite(rate)&&rate>0?rate:0;
 }
 function getWeeklyRestSummary(start,end,selectedRecords=records){
   const normalHours=Math.max(0,Number(settings.normalHours)||0);
