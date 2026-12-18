@@ -135,7 +135,10 @@
 
       const header = make("div", "license-record-header");
       header.append(make("strong", "license-record-heading", "بيانات الترخيص"));
-      header.append(make("span", "license-record-channel", channel));
+      const headerStatus = make("span",
+        "license-record-header-status " + (item.status === "active" ? "is-active" : "is-revoked"),
+        item.status === "active" ? "الترخيص نشط" : "الترخيص ملغي");
+      header.append(headerStatus);
 
       const summary = make("div", "license-record-summary");
       const identity = make("div", "license-record-identity");
@@ -144,9 +147,6 @@
       const overview = make("div", "license-record-overview");
       overview.append(make("strong", "license-record-amount",
         item.amount == null ? "—" : money(Number(item.amount), item.currency || "AED")));
-      const status = make("span", "license-record-status " + (item.status === "active" ? "is-active" : "is-revoked"),
-        item.status === "active" ? "الترخيص نشط" : "الترخيص ملغي");
-      overview.append(status);
       const phone = make("div", "license-record-phone");
       phone.append(make("span", "license-record-phone-label", "رقم الهاتف"));
       const phoneValue = make("b", "license-record-phone-value", item.phone || "—");
