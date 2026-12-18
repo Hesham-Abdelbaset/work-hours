@@ -810,7 +810,8 @@ input[type="date"]::-webkit-clear-button{
 
 /* Prominent, easy-to-notice feedback for saved choices and validation. */
 .toast-region{
-  position:fixed;z-index:9999;top:auto;bottom:max(22px,calc(env(safe-area-inset-bottom) + 16px));
+  /* Keep feedback above the app navigation and the phone's bottom taskbar. */
+  position:fixed;z-index:9999;top:auto;bottom:max(92px,calc(env(safe-area-inset-bottom) + 88px));
   left:14px;right:14px;display:grid;justify-items:center;gap:10px;pointer-events:none;
 }
 .app-toast{
@@ -838,7 +839,7 @@ input[type="date"]::-webkit-clear-button{
 .app-toast-warning{border:1px solid rgba(255,190,75,.55);border-right:6px solid #f5b642;background:linear-gradient(120deg,#584324,#3c3b43)}
 .app-toast-warning .app-toast-icon{background:rgba(255,190,75,.18);color:#ffd27b}
 @media(max-width:520px){
-  .toast-region{bottom:max(18px,calc(env(safe-area-inset-bottom) + 12px));left:12px;right:12px}
+  .toast-region{bottom:max(104px,calc(env(safe-area-inset-bottom) + 96px));left:12px;right:12px}
   .app-toast{width:100%;min-height:68px;padding:13px;border-radius:16px;gap:11px}
   .app-toast-message{font-size:14px}
 }
