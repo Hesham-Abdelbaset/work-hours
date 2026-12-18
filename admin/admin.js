@@ -109,76 +109,85 @@
       cell.colSpan=11; cell.className="empty-cell"; cell.textContent="لا توجد سجلات تطابق عوامل التصفية.";
       row.append(cell); tableBody.append(row); return;
     }
+    const makeText=(tag,className,value)=>{const node=document.createElement(tag);if(className)node.className=className;node.textContent=value??"—";return node;};
     for (const item of items) {
-      const row=document.createElement("tr");
-      const recipient=document.createElement("td"); recipient.textContent=item.recipient||"لم يُسجل الاسم";
-      const phone=document.createElement("td"); phone.textContent=item.phone||"—"; phone.dir="ltr"; phone.style.unicodeBidi="plaintext"; phone.style.whiteSpace="nowrap";
-      const email=document.createElement("td"); email.textContent=item.email||"—"; email.dir="ltr"; email.style.unicodeBidi="plaintext";
-      const channel=document.createElement("td");
-      channel.textContent=item.saleChannel==="online_purchase"?"شراء أونلاين":item.saleChannel==="whatsapp_sale"?"بيع عبر واتساب":item.saleChannel==="direct_sale"?"بيع مباشر":"هدية مجانية";
-      const amount=document.createElement("td"); amount.textContent=item.amount==null?"—":money(Number(item.amount),item.currency||"AED"); amount.dir="auto"; amount.style.unicodeBidi="plaintext";
-      const created=document.createElement("td"); created.textContent=date(item.createdAt); created.dir="ltr"; created.style.unicodeBidi="isolate";
-      const devices=document.createElement("td"); devices.textContent=Number(item.activatedDevices)+" / "+item.maxDevices+" (معروف: "+Number(item.knownDevices||0)+")"; devices.dir="ltr"; devices.style.unicodeBidi="plaintext";
-      const lastSeen=document.createElement("td"); lastSeen.dir="auto"; lastSeen.style.unicodeBidi="plaintext";
+      const row=document.createElement("tr"); row.className="license-card-row";
+      const cell=document.createElement("td"); cell.colSpan=11; cell.className="license-card-cell";
+      const card=document.createElement("article"); card.className="license-card";
+      const head=document.createElement("header"); head.className="license-card-head";
+      head.append(makeText("span","license-card-head-title","بيانات العميل والترخيص"));
+      head.append(makeText("span","license-card-head-ref",item.saleChannel==="online_purchase"?"شراء أونلاين":"إصدار محلي"));
+      const summary=document.createElement("section"); summary.className="license-card-summary";
+      const identity=document.createElement("div"); identity.className="license-card-identity";
+      identity.append(makeText("h3","license-card-name",item.recipient||"لم يُسجل الاسم"));
+      identity.append(makeText("div","license-card-email",item.email||"لا يوجد بريد إلكتروني"));
+      const quick=document.createElement("div"); quick.className="license-card-quick";
+      quick.append(makeText("strong","license-card-amount",item.amount==null?"—":money(Number(item.amount),item.currency||"AED")));
+      const state=document.createElement("span"); state.className="license-card-status "+(item.status==="active"?"is-active":"is-revoked");
+      state.textContent=item.status==="active"?"مفعل":"ملغي";
+      const phoneLine=document.createElement("div"); phoneLine.className="license-card-phone";
+      phoneLine.append(makeText("span","license-card-phone-label","رقم الهاتف"));
+      const phoneValue=makeText("b","license-card-phone-value",item.phone||"—");phoneValue.dir="ltr";phoneLine.append(phoneValue);
+      quick.append(state,phoneLine);
+      summary.append(identity,quick);
+      const details=document.createElement("table"); details.className="license-card-details";
+      const detailBody=document.createElement("tbody"); details.append(detailBody);
+      const addDetail=(label,value,dir="auto")=>{
+        const tr=document.createElement("tr"), th=makeText("th","",label), td=makeText("td","",value);
+        td.dir=dir;td.style.unicodeBidi="plaintext";tr.append(th,td);detailBody.append(tr);
+      };
+      addDetail("طريقة البيع",item.saleChannel==="online_purchase"?"شراء أونلاين":item.saleChannel==="whatsapp_sale"?"بيع عبر واتساب":item.saleChannel==="direct_sale"?"بيع مباشر":"هدية مجانية");
+      addDetail("تاريخ الإصدار",date(item.createdAt),"ltr");
+      addDetail("الأجهزة المسجلة",Number(item.activatedDevices)+" / "+item.maxDevices+" (معروف: "+Number(item.knownDevices||0)+")","ltr");
       const verificationLabels={licensed:"أكد الجهاز أن الترخيص نشط",revoked:"أكد الجهاز استلام الإيقاف",pending:item.status==="active"?"بانتظار اتصال الجهاز لتأكيد التفعيل":"بانتظار اتصال الجهاز لتأكيد الإيقاف"};
-      lastSeen.textContent=(verificationLabels[item.lastDeviceStatus]||verificationLabels.pending)+" · "+dateTime(item.lastSeenAt);
-      const activation=document.createElement("td"), activationBadge=document.createElement("span");
-      const isActivated=Number(item.activatedDevices)>0;
-      activationBadge.className="status-badge "+(isActivated?"active":"pending");
+      addDetail("آخر تحقق من الجهاز",(verificationLabels[item.lastDeviceStatus]||verificationLabels.pending)+" · "+dateTime(item.lastSeenAt));
       const knownDevices=Number(item.knownDevices||0);
       const verifiedDevices=item.status==="active"?Number(item.verifiedActiveDevices||0):Number(item.verifiedRevokedDevices||0);
-      activationBadge.textContent=!knownDevices?"لم يفعّل بعد":verifiedDevices>=knownDevices?(item.status==="active"?"جميع الأجهزة أكدت التفعيل":"جميع الأجهزة أكدت الإيقاف"):verifiedDevices>0?("تأكيد "+verifiedDevices+" من "+knownDevices):("بانتظار تحقق "+knownDevices+" جهاز"); activation.append(activationBadge);
-      const status=document.createElement("td"), badge=document.createElement("span");
-      badge.className="status-badge "+(item.status==="active"?"active":"revoked");
-      badge.textContent=item.status==="active"?"نشط":"ملغي"; status.append(badge);
-      const actions=document.createElement("td"); actions.className="record-actions-cell";
-      const group=document.createElement("div"); group.className="record-actions";
+      const activationText=!knownDevices?"لم يفعّل بعد":verifiedDevices>=knownDevices?(item.status==="active"?"جميع الأجهزة أكدت التفعيل":"جميع الأجهزة أكدت الإيقاف"):verifiedDevices>0?("تأكيد "+verifiedDevices+" من "+knownDevices):("بانتظار تحقق "+knownDevices+" جهاز");
+      addDetail("تأكيد التفعيل",activationText);
+      const actions=document.createElement("div"); actions.className="record-actions";
       const edit=document.createElement("button"); edit.className="text-button edit"; edit.type="button"; edit.textContent="تعديل";
-      edit.addEventListener("click",()=>openEditForm(item)); group.append(edit);
+      edit.addEventListener("click",()=>openEditForm(item)); actions.append(edit);
       if(item.source==="gift"){
-        const key=document.createElement("button"); key.className="text-button key-action"; key.type="button"; key.textContent="المفتاح";
-        key.addEventListener("click",()=>revealLicenseKey(item)); group.append(key);
+        const key=document.createElement("button");key.className="text-button key-action";key.type="button";key.textContent="المفتاح";
+        key.addEventListener("click",()=>revealLicenseKey(item));actions.append(key);
       }
       if(item.status==="active"&&!item.archived){
-        const revoke=document.createElement("button"); revoke.className="text-button danger"; revoke.type="button"; revoke.textContent="إيقاف الترخيص";
+        const revoke=document.createElement("button");revoke.className="text-button danger";revoke.type="button";revoke.textContent="إيقاف الترخيص";
         revoke.addEventListener("click",async()=>{
           if(!confirm("هل تريد إيقاف ترخيص "+(item.recipient||"هذا العميل")+"؟"))return;
           try{const result=await api("revoke",{method:"POST",body:{id:item.id}});notify("تم تسجيل إيقاف الترخيص على الخادم. "+(result.knownDevices?"بانتظار اتصال جهاز العميل لتأكيد الإيقاف.":"لا توجد أجهزة مرتبطة بهذا الترخيص."));await loadLicenses();}
           catch(error){notify(error.message,"error");}
-        }); group.append(revoke);
+        });actions.append(revoke);
         if(Number(item.activatedDevices)>0){
-          const transfer=document.createElement("button"); transfer.className="text-button key-action"; transfer.type="button"; transfer.textContent="نقل لجهاز آخر";
+          const transfer=document.createElement("button");transfer.className="text-button key-action";transfer.type="button";transfer.textContent="نقل لجهاز آخر";
           transfer.addEventListener("click",async()=>{
             if(!confirm("سيتم فك ارتباط الجهاز الحالي وإنشاء رمز نقل جديد وإرساله إلى بريد العميل. هل تريد المتابعة؟"))return;
             transfer.disabled=true;
             try{await api("transfer-device",{method:"POST",body:{id:item.id}});notify("تم تجهيز الترخيص للنقل وإرسال رمز جديد إلى بريد العميل.");await loadLicenses();}
             catch(error){notify(error.message,"error");}
             finally{transfer.disabled=false;}
-          }); group.append(transfer);
+          });actions.append(transfer);
         }
-      } else if(item.status!=="active"&&!item.archived){
-        const activate=document.createElement("button"); activate.className="text-button edit"; activate.type="button"; activate.textContent="إعادة تفعيل";
+      }else if(item.status!=="active"&&!item.archived){
+        const activate=document.createElement("button");activate.className="text-button edit";activate.type="button";activate.textContent="إعادة تفعيل";
         activate.addEventListener("click",async()=>{
           if(!confirm("إعادة تفعيل الترخيص الأصلي للعميل دون إصدار مفتاح جديد؟"))return;
           activate.disabled=true;
           try{const result=await api("reactivate",{method:"POST",body:{id:item.id}});notify("تمت إعادة تفعيل الترخيص على الخادم. "+(result.knownDevices?"بانتظار اتصال الجهاز الأصلي لتأكيد التفعيل.":"لا يوجد جهاز مسجل بعد؛ سيُفعّل عند إدخال المفتاح على جهاز العميل."));await loadLicenses();}
           catch(error){notify(error.message,"error");}
           finally{activate.disabled=false;}
-        }); group.append(activate);
+        });actions.append(activate);
       }
-      const archive=document.createElement("button"); archive.className="text-button "+(item.archived?"edit":"danger");
-      archive.type="button"; archive.textContent=item.archived?"استعادة":"حذف من السجل";
+      const archive=document.createElement("button");archive.className="text-button "+(item.archived?"edit":"danger");
+      archive.type="button";archive.textContent=item.archived?"استعادة":"حذف من السجل";
       archive.addEventListener("click",async()=>{
         const restore=item.archived;
         if(!confirm(restore?"استعادة هذا السجل إلى القائمة؟":"حذف هذا السجل من العرض؟ ستبقى بيانات الدفع والتفعيل محفوظة ويمكن استعادته لاحقاً."))return;
         try{await api(restore?"restore":"archive",{method:"POST",body:{id:item.id}});notify(restore?"تمت استعادة السجل.":"تم حذف السجل من العرض.");await loadLicenses();}
         catch(error){notify(error.message,"error");}
-      }); group.append(archive);
-      actions.append(group);
-      const cells=[recipient,phone,email,channel,amount,created,devices,lastSeen,activation,status,actions];
-      const labels=["العميل","واتساب","البريد الإلكتروني","طريقة البيع","المبلغ","تاريخ الإصدار","الأجهزة المسجلة","آخر تحقق من الجهاز","حالة التفعيل","حالة الترخيص","الإجراءات"];
-      cells.forEach((cell,index)=>cell.dataset.label=labels[index]);
-      row.append(...cells);tableBody.append(row);
+      });actions.append(archive);
+      card.append(head,summary,details,actions);cell.append(card);row.append(cell);tableBody.append(row);
     }
   }
   function showPage(pageId) {
