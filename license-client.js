@@ -264,6 +264,7 @@
       creator: "ترخيص المطور نشط على هذا الجهاز",
       licensed: "الترخيص مدى الحياة نشط",
       expired: "انتهت الفترة المجانية. التطبيق الآن في وضع العرض فقط؛ أدخل مفتاح التفعيل لمتابعة إضافة السجلات وتعديلها.",
+      revoked: "تم إيقاف هذا الترخيص من لوحة المطور. إذا كان ذلك بالخطأ، يرجى التواصل مع الدعم بعد اتصال التطبيق بالإنترنت.",
       device_mismatch: "تعذر مطابقة هذا الجهاز مع التفعيل المحفوظ. لم يتم إلغاء الترخيص؛ أدخل رمز نقل التفعيل إلى جهاز آخر لإعادة ربطه بهذا الجهاز.",
       verification_required: "انتهت مهلة العمل دون اتصال. اتصل بالإنترنت للمتابعة.",
       error: "تعذر التحقق من الترخيص. تحقق من اتصال الإنترنت."
@@ -278,6 +279,7 @@
         creator: "المطور",
         licensed: "مدى الحياة",
         expired: "انتهت التجربة",
+        revoked: "الترخيص موقوف",
         device_mismatch: "استعادة التفعيل",
         verification_required: "يلزم التحقق",
         error: "تعذر التحقق"
@@ -377,7 +379,16 @@
         if (!response.ok) throw new Error(data.error || "License verification failed");
         // The server is authoritative: if this device no longer owns an active
         // lifetime activation, remove its locally cached recovery credential.
-        if (data.status !== "licensed" && !cachedLicensedDeviceMismatch) clearRecoveryCode();
+        if (data.status === "revoked") {
+          // Clear only the signed local entitlement; preserve the stable device ID
+          // and server activation row so the original device can be reactivated.
+          try { localStorage.removeItem(CACHE_KEY); } catch (_) {}
+          state = "revoked";
+          detail = data;
+          render();
+          return;
+        }
+        if (data.status !== "licensed" && !cachedLicensedDeviceMismatch && data.status !== "revoked") clearRecoveryCode();
         if (data.status === "not_started") {
           const trialData = await request("trial", {});
           if (trialData.entitlement) await useEnvelope(trialData.entitlement);
