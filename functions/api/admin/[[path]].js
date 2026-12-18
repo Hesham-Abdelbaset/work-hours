@@ -493,6 +493,33 @@ async function handle(request, env) {
 export async function onRequest(context) {
   try { return await handle(context.request, context.env); }
   catch (error) {
-    return json({error:"حدث خطأ داخلي أثناء معالجة لوحة المطور."}, 503);
+    const request = context.request;
+    const env = context.env || {};
+    const url = new URL(request.url);
+    const action = url.pathname.split("/").filter(Boolean).pop() || "unknown";
+    let isAdmin = false;
+    try {
+      isAdmin = !!env.DB && await verifySession(env, cookieValue(request, "wh_admin_session"));
+    } catch {}
+    if (!isAdmin) {
+      return json({error:"حدث خطأ داخلي أثناء معالجة لوحة المطور."}, 500);
+    }
+    const technicalMessage = String(error?.message || error || "Unknown error").slice(0, 1200);
+    const stack = String(error?.stack || "").split("\n").slice(0, 7).join("\n").slice(0, 2400);
+    const errorName = String(error?.name || "Error").slice(0, 120);
+    const details = [
+      "تفاصيل الخطأ الفني:",
+      "العملية: " + action,
+      "المسار: " + url.pathname,
+      "طريقة الطلب: " + request.method,
+      "نوع الخطأ: " + errorName,
+      "رسالة الخادم: " + technicalMessage,
+      stack ? "موقع الخطأ:\n" + stack : ""
+    ].filter(Boolean).join("\n");
+    return json({
+      error:"تعذر إكمال العملية داخل لوحة المطور.",
+      details,
+      diagnostics:{action, path:url.pathname, method:request.method, name:errorName, message:technicalMessage, stack}
+    }, 500);
   }
 }
