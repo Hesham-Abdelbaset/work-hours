@@ -159,15 +159,28 @@ async function handle(request, env) {
     const search = url.searchParams.get("q")?.trim().slice(0,120) || "";
     const pattern = "%" + search + "%";
     const archived = url.searchParams.get("archived") === "1";
+    // Keep the dashboard compatible with preview databases where migration 0010
+    // has not yet been applied. Missing verification metadata must never hide license records.
+    const activationSchema = await env.DB.prepare("PRAGMA table_info(activations)").all();
+    const hasDeviceStatus = (activationSchema.results || []).some(column => column.name === "last_status");
+    const verifiedActiveSql = hasDeviceStatus
+      ? "(SELECT COUNT(DISTINCT a.device_hash) FROM activations a WHERE a.license_hash = l.license_hash AND a.last_status = 'licensed')"
+      : "0";
+    const verifiedRevokedSql = hasDeviceStatus
+      ? "(SELECT COUNT(DISTINCT a.device_hash) FROM activations a WHERE a.license_hash = l.license_hash AND a.last_status = 'revoked')"
+      : "0";
+    const lastDeviceStatusSql = hasDeviceStatus
+      ? "(SELECT a.last_status FROM activations a WHERE a.license_hash = l.license_hash ORDER BY COALESCE(a.last_seen_at, 0) DESC LIMIT 1)"
+      : "'pending'";
     const result = await env.DB.prepare(
       "SELECT l.license_hash, l.status, l.max_devices, l.created_at, l.source, l.recipient_label, l.recipient_phone, l.recipient_email, l.issue_type, l.amount, l.currency, l.order_reference, l.customer_notes, " +
       "po.transaction_id, po.customer_email AS paddle_email, po.currency_code AS paddle_currency, po.total_amount AS paddle_total, " +
       "(SELECT COUNT(DISTINCT a.device_hash) FROM activations a WHERE a.license_hash = l.license_hash AND l.status = 'active') AS activated_devices, " +
       "(SELECT COUNT(DISTINCT a.device_hash) FROM activations a WHERE a.license_hash = l.license_hash) AS known_devices, " +
-      "(SELECT COUNT(DISTINCT a.device_hash) FROM activations a WHERE a.license_hash = l.license_hash AND a.last_status = 'licensed') AS verified_active_devices, " +
-      "(SELECT COUNT(DISTINCT a.device_hash) FROM activations a WHERE a.license_hash = l.license_hash AND a.last_status = 'revoked') AS verified_revoked_devices, " +
+      verifiedActiveSql + " AS verified_active_devices, " +
+      verifiedRevokedSql + " AS verified_revoked_devices, " +
       "(SELECT a.last_seen_at FROM activations a WHERE a.license_hash = l.license_hash ORDER BY COALESCE(a.last_seen_at, 0) DESC LIMIT 1) AS last_seen_at, " +
-      "(SELECT a.last_status FROM activations a WHERE a.license_hash = l.license_hash ORDER BY COALESCE(a.last_seen_at, 0) DESC LIMIT 1) AS last_device_status " +
+      lastDeviceStatusSql + " AS last_device_status " +
       "FROM licenses l LEFT JOIN paddle_orders po ON po.license_hash = l.license_hash " +
       "WHERE (? = '' OR COALESCE(NULLIF(l.recipient_label,''), po.customer_email, '') LIKE ? OR COALESCE(l.recipient_phone,'') LIKE ? OR COALESCE(l.recipient_email, po.customer_email, '') LIKE ? OR COALESCE(l.order_reference, po.transaction_id, '') LIKE ? OR COALESCE(l.customer_notes,'') LIKE ? OR COALESCE(po.transaction_id,'') LIKE ?) " +
       "AND ((? = 1 AND EXISTS (SELECT 1 FROM admin_audit_log h WHERE h.action = 'license_archived' AND h.subject = l.license_hash)) OR (? = 0 AND NOT EXISTS (SELECT 1 FROM admin_audit_log h WHERE h.action = 'license_archived' AND h.subject = l.license_hash))) " +
@@ -188,7 +201,7 @@ async function handle(request, env) {
         verifiedActiveDevices:row.verified_active_devices || 0, verifiedRevokedDevices:row.verified_revoked_devices || 0,
         lastDeviceStatus:row.last_device_status || "pending", lastSeenAt:row.last_seen_at || null, archived
       };
-    })});
+    }), deviceVerificationAvailable:hasDeviceStatus});
   }
   if (action === "finance" && request.method === "GET") {
     const result = await env.DB.prepare(
