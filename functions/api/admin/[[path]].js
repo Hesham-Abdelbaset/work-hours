@@ -81,6 +81,10 @@ async function decryptLicenseKey(env, iv, ciphertext) {
   const plain = await crypto.subtle.decrypt({name:"AES-GCM", iv:base64UrlToBytes(iv)}, key, base64UrlToBytes(ciphertext));
   return new TextDecoder().decode(plain);
 }
+async function hasActivationStatusColumn(env) {
+  const columns = await env.DB.prepare("PRAGMA table_info(activations)").all();
+  return (columns.results || []).some(column => column.name === "last_status");
+}
 async function audit(env, action, subject = null) {
   await env.DB.prepare("INSERT INTO admin_audit_log (action, subject, created_at) VALUES (?, ?, ?)")
     .bind(action, subject, Date.now()).run();
@@ -340,15 +344,23 @@ async function handle(request, env) {
     try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
     const id = typeof data.id === "string" ? data.id : "";
     if (!/^[a-f0-9]{64}$/.test(id)) return json({error:"الترخيص المحدد غير صالح."}, 400);
-    const result = await env.DB.prepare("UPDATE licenses SET status = 'revoked' WHERE license_hash = ? AND status = 'active'").bind(id).run();
-    if (!result.meta?.changes) return json({error:"لم يتم العثور على ترخيص نشط."}, 404);
-    await env.DB.batch([
-      env.DB.prepare("UPDATE paddle_orders SET license_status = 'revoked' WHERE license_hash = ?").bind(id),
+    const hasDeviceStatus = await hasActivationStatusColumn(env);
+    const statements = [
+      env.DB.prepare("UPDATE licenses SET status = 'revoked' WHERE license_hash = ? AND status = 'active'").bind(id),
+      env.DB.prepare("UPDATE paddle_orders SET license_status = 'revoked' WHERE license_hash = ?").bind(id)
+    ];
+    if (hasDeviceStatus) statements.push(
       env.DB.prepare("UPDATE activations SET last_status = 'pending' WHERE license_hash = ?").bind(id)
-    ]);
+    );
+    const results = await env.DB.batch(statements);
+    if (!results[0]?.meta?.changes) return json({error:"لم يتم العثور على ترخيص نشط."}, 404);
     await audit(env, "license_revoked", id.slice(-12));
     const devices = await env.DB.prepare("SELECT COUNT(*) AS known FROM activations WHERE license_hash = ?").bind(id).first();
-    return json({ok:true, serverStatus:"revoked", activeDevices:0, knownDevices:devices?.known || 0, deviceVerification:"pending"});
+    return json({
+      ok:true, serverStatus:"revoked", activeDevices:0, knownDevices:devices?.known || 0,
+      deviceVerification:hasDeviceStatus ? "pending" : "unavailable",
+      deviceVerificationAvailable:hasDeviceStatus
+    });
   }
   if (action === "reactivate" && request.method === "POST") {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
@@ -359,14 +371,22 @@ async function handle(request, env) {
     const existing = await env.DB.prepare("SELECT status FROM licenses WHERE license_hash = ?").bind(id).first();
     if (!existing) return json({error:"لم يتم العثور على الترخيص."}, 404);
     if (existing.status === "active") return json({ok:true, alreadyActive:true});
-    await env.DB.batch([
+    const hasDeviceStatus = await hasActivationStatusColumn(env);
+    const statements = [
       env.DB.prepare("UPDATE licenses SET status = 'active' WHERE license_hash = ?").bind(id),
-      env.DB.prepare("UPDATE paddle_orders SET license_status = 'active' WHERE license_hash = ?").bind(id),
+      env.DB.prepare("UPDATE paddle_orders SET license_status = 'active' WHERE license_hash = ?").bind(id)
+    ];
+    if (hasDeviceStatus) statements.push(
       env.DB.prepare("UPDATE activations SET last_status = 'pending' WHERE license_hash = ?").bind(id)
-    ]);
+    );
+    await env.DB.batch(statements);
     await audit(env, "license_reactivated", id.slice(-12));
     const devices = await env.DB.prepare("SELECT COUNT(*) AS known FROM activations WHERE license_hash = ?").bind(id).first();
-    return json({ok:true, serverStatus:"active", activeDevices:devices?.known || 0, knownDevices:devices?.known || 0, deviceVerification:"pending"});
+    return json({
+      ok:true, serverStatus:"active", activeDevices:devices?.known || 0, knownDevices:devices?.known || 0,
+      deviceVerification:hasDeviceStatus ? "pending" : "unavailable",
+      deviceVerificationAvailable:hasDeviceStatus
+    });
   }
   if (action === "transfer-device" && request.method === "POST") {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
