@@ -884,6 +884,44 @@
     }
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}tbody tr{transition:none!important}}
 
+  
+    /* Final contrast correction: override legacy high-specificity dark workspace rules. */
+    #adminDashboardView>.admin-page,
+    #adminDashboardView>.admin-page.panel{
+      background:#ffffff!important;color:#20364f!important;
+      border:1px solid #e1e8f0!important;
+      box-shadow:0 8px 28px rgba(28,54,87,.055)!important
+    }
+    #adminDashboardView>.admin-page h1,
+    #adminDashboardView>.admin-page h2,
+    #adminDashboardView>.admin-page h3,
+    #adminDashboardView>.admin-page .page-heading h2{color:#18334f!important}
+    #adminDashboardView>.admin-page .muted,
+    #adminDashboardView>.admin-page .footnote{color:#718198!important}
+    #adminDashboardView>.admin-page .section-intro{
+      color:#52667e!important;background:#f7faff!important;border:1px solid #e3eaf2!important
+    }
+    #adminDashboardView>.admin-page .revenue-panel{
+      background:linear-gradient(145deg,#ffffff,#f7fbff)!important;
+      color:#20364f!important;border:1px solid #dce7f3!important
+    }
+    #adminDashboardView>.admin-page .revenue-head h3,
+    #adminDashboardView>.admin-page .revenue-total-row>strong{color:#18334f!important}
+    #adminDashboardView>.admin-page .revenue-head p,
+    #adminDashboardView>.admin-page .revenue-total-row>span,
+    #adminDashboardView>.admin-page .revenue-note,
+    #adminDashboardView>.admin-page .revenue-disclaimer,
+    #adminDashboardView>.admin-page .revenue-attribution{color:#718198!important}
+    #adminDashboardView>.admin-page .revenue-disclaimer{background:#f1f6fb!important}
+    #adminDashboardView>.admin-page .currency-picker{color:#52667e!important}
+    #adminDashboardView>.admin-page .currency-picker select{
+      background:#ffffff!important;color:#20364f!important;border-color:#d8e1ec!important
+    }
+    #adminDashboardView>.admin-page .revenue-breakdown-row{
+      background:#f5f8fc!important;border:1px solid #e5ebf2!important;color:#53677f!important
+    }
+    #adminDashboardView>.admin-page .revenue-breakdown-row strong{color:#1e3c5b!important}
+
   </style>
 </head>
 <body>
