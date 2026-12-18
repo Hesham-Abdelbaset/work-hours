@@ -184,6 +184,7 @@
       verificationBadge.style.fontWeight = "700";
       verificationBadge.style.display = "inline-flex";
       verificationBadge.style.alignItems = "center";
+      verificationBadge.style.textAlign = "left";
       verificationBadge.style.gap = "6px";
       verificationRow.append(verificationBadge);
       details.append(verificationRow);
