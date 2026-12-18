@@ -1717,3 +1717,25 @@
   <script src="./admin.js" defer></script>
 </body>
 </html>
+
+
+/* Phone details mirror the name/email stack on the opposite side of the summary. */
+#recordsPanel .license-record-phone{
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  justify-content:flex-start!important;gap:5px!important;flex-wrap:nowrap!important;
+  min-width:0!important;margin-top:3px!important;
+}
+#recordsPanel .license-record-phone-label{
+  color:#71839a!important;font-size:12px!important;font-weight:800!important;
+  line-height:1.5!important;text-align:right!important;
+}
+#recordsPanel .license-record-phone-value{
+  display:block!important;max-width:100%!important;color:#173c5d!important;
+  font-size:15px!important;font-weight:900!important;line-height:1.5!important;
+  direction:ltr!important;unicode-bidi:plaintext!important;overflow-wrap:anywhere!important;
+}
+@media(max-width:760px){
+  #recordsPanel .license-record-phone{grid-column:1/-1!important;align-items:flex-start!important}
+  #recordsPanel .license-record-phone-label{font-size:11px!important}
+  #recordsPanel .license-record-phone-value{font-size:13px!important}
+}
