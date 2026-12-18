@@ -158,25 +158,59 @@
       details.append(make("div", "license-record-section-title", "تفاصيل التفعيل"));
       details.append(detail("طريقة البيع", channel));
       details.append(detail("تاريخ الإصدار", date(item.createdAt)));
-      details.append(detail("الأجهزة المسجلة",
-        Number(item.activatedDevices) + " / " + item.maxDevices + " (المعروفة: " + Number(item.knownDevices || 0) + ")"));
-      const verificationLabels = {
-        licensed: "أكد الجهاز أن الترخيص نشط",
-        revoked: "أكد الجهاز استلام الإيقاف",
-        pending: item.status === "active" ? "بانتظار اتصال الجهاز لتأكيد التفعيل" : "بانتظار اتصال الجهاز لتأكيد الإيقاف"
-      };
-      details.append(detail("آخر تحقق من الجهاز",
-        verificationLabels[item.lastDeviceStatus] || verificationLabels.pending));
-      details.append(detail("تاريخ التحقق", dateTime(item.lastSeenAt)));
+      const registeredDevices = Number(item.activatedDevices || 0);
       const knownDevices = Number(item.knownDevices || 0);
       const verifiedDevices = item.status === "active"
         ? Number(item.verifiedActiveDevices || 0) : Number(item.verifiedRevokedDevices || 0);
-      const activationText = !knownDevices ? "لم يفعّل بعد"
-        : verifiedDevices >= knownDevices
-          ? (item.status === "active" ? "جميع الأجهزة أكدت التفعيل" : "جميع الأجهزة أكدت الإيقاف")
-          : verifiedDevices > 0 ? ("تأكيد " + verifiedDevices + " من " + knownDevices)
-          : ("بانتظار تحقق " + knownDevices + " جهاز");
-      details.append(detail("تأكيد التفعيل", activationText));
+      const devicesRow = make("div", "record-detail-row record-detail-status-row");
+      devicesRow.append(make("span", "record-detail-label", "الأجهزة المسجلة"));
+      const devicesValue = make("strong", "record-detail-value record-device-count", String(registeredDevices));
+      devicesValue.style.color = registeredDevices > 0 ? "#16834a" : "#d14343";
+      devicesValue.style.fontWeight = "800";
+      devicesValue.style.fontSize = "1.08em";
+      devicesValue.dir = "ltr";
+      devicesRow.append(devicesValue);
+      details.append(devicesRow);
+
+      const deviceConfirmed = item.status === "active"
+        ? item.lastDeviceStatus === "licensed"
+        : item.lastDeviceStatus === "revoked";
+      const verificationRow = make("div", "record-detail-row record-detail-status-row");
+      verificationRow.append(make("span", "record-detail-label", "آخر تحقق من الجهاز"));
+      const verificationBadge = make("span",
+        "record-detail-value record-verification-badge " + (deviceConfirmed ? "is-confirmed" : "is-pending"),
+        deviceConfirmed ? "✓ تم التأكيد" : "◷ لم يتم التحقق");
+      verificationBadge.style.color = deviceConfirmed ? "#16834a" : "#b77905";
+      verificationBadge.style.fontWeight = "700";
+      verificationBadge.style.display = "inline-flex";
+      verificationBadge.style.alignItems = "center";
+      verificationBadge.style.gap = "6px";
+      verificationRow.append(verificationBadge);
+      details.append(verificationRow);
+
+      const verificationDate = item.lastSeenAt
+        ? new Intl.DateTimeFormat("ar", {
+            dateStyle: "medium",
+            timeStyle: "short",
+            timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
+          }).format(new Date(item.lastSeenAt))
+        : "لم يتصل الجهاز بعد";
+      details.append(detail("تاريخ التحقق", verificationDate));
+
+      const allDevicesConfirmed = knownDevices > 0 && verifiedDevices >= knownDevices;
+      const confirmationRow = make("div", "record-detail-row record-detail-status-row");
+      confirmationRow.append(make("span", "record-detail-label", "تأكيد التفعيل"));
+      const confirmationIcon = make("span",
+        "record-detail-value record-confirmation-icon " + (allDevicesConfirmed ? "is-confirmed" : "is-unconfirmed"),
+        allDevicesConfirmed ? "✓" : "✕");
+      confirmationIcon.style.color = allDevicesConfirmed ? "#16834a" : "#d14343";
+      confirmationIcon.style.fontWeight = "900";
+      confirmationIcon.style.fontSize = "1.35em";
+      confirmationIcon.style.lineHeight = "1";
+      confirmationIcon.setAttribute("role", "img");
+      confirmationIcon.setAttribute("aria-label", allDevicesConfirmed ? "تم تأكيد التفعيل" : "لم يكتمل تأكيد التفعيل");
+      confirmationRow.append(confirmationIcon);
+      details.append(confirmationRow);
 
       const price = make("div", "license-record-price");
       price.append(make("span", "license-record-price-label", "السعر"));
