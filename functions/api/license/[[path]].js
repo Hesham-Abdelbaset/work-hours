@@ -1,6 +1,10 @@
 const TRIAL_MS = 7 * 24 * 60 * 60 * 1000;
 const OFFLINE_MS = 5 * 24 * 60 * 60 * 1000;
 
+async function hasActivationStatusColumn(env) {
+  const columns = await env.DB.prepare("PRAGMA table_info(activations)").all();
+  return (columns.results || []).some(column => column.name === "last_status");
+}
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -242,15 +246,28 @@ async function handle(request, env) {
     "SELECT a.license_hash, l.status FROM activations a JOIN licenses l ON l.license_hash = a.license_hash WHERE a.device_hash = ? ORDER BY a.last_seen_at DESC LIMIT 1"
   ).bind(deviceHash).first();
 
+  // The license decision must reach the client even if the optional device-
+  // verification migration has not yet been applied to the preview database.
+  const hasDeviceStatus = await hasActivationStatusColumn(env);
   if (activation?.status === "revoked") {
-    await env.DB.prepare("UPDATE activations SET last_seen_at = ?, last_status = 'revoked' WHERE license_hash = ? AND device_hash = ?")
-      .bind(now, activation.license_hash, deviceHash).run();
+    if (hasDeviceStatus) {
+      await env.DB.prepare("UPDATE activations SET last_seen_at = ?, last_status = 'revoked' WHERE license_hash = ? AND device_hash = ?")
+        .bind(now, activation.license_hash, deviceHash).run();
+    } else {
+      await env.DB.prepare("UPDATE activations SET last_seen_at = ? WHERE license_hash = ? AND device_hash = ?")
+        .bind(now, activation.license_hash, deviceHash).run();
+    }
     return json({ status: "revoked", checkedAt: now });
   }
 
   if (activation?.status === "active") {
-    await env.DB.prepare("UPDATE activations SET last_seen_at = ?, last_status = 'licensed' WHERE license_hash = ? AND device_hash = ?")
-      .bind(now, activation.license_hash, deviceHash).run();
+    if (hasDeviceStatus) {
+      await env.DB.prepare("UPDATE activations SET last_seen_at = ?, last_status = 'licensed' WHERE license_hash = ? AND device_hash = ?")
+        .bind(now, activation.license_hash, deviceHash).run();
+    } else {
+      await env.DB.prepare("UPDATE activations SET last_seen_at = ? WHERE license_hash = ? AND device_hash = ?")
+        .bind(now, activation.license_hash, deviceHash).run();
+    }
     const signed = await entitlement(env, "lifetime", deviceHash, now + OFFLINE_MS, activation.license_hash);
     return json({ status: "licensed", checkedAt: now, entitlement: signed });
   }
