@@ -5,6 +5,17 @@ async function hasActivationStatusColumn(env) {
   const columns = await env.DB.prepare("PRAGMA table_info(activations)").all();
   return (columns.results || []).some(column => column.name === "last_status");
 }
+async function ensureDeviceMonitoringSchema(env) {
+  await env.DB.prepare(
+    "CREATE TABLE IF NOT EXISTS admin_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL, updated_at INTEGER NOT NULL)"
+  ).run();
+  await env.DB.prepare(
+    "CREATE TABLE IF NOT EXISTS device_heartbeats (license_hash TEXT NOT NULL, device_hash TEXT NOT NULL, last_seen_at INTEGER NOT NULL, PRIMARY KEY (license_hash, device_hash))"
+  ).run();
+  await env.DB.prepare(
+    "CREATE INDEX IF NOT EXISTS idx_device_heartbeats_license_seen ON device_heartbeats (license_hash, last_seen_at)"
+  ).run();
+}
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -170,6 +181,7 @@ async function handle(request, env) {
   }
 
   if (action === "heartbeat" && request.method === "POST") {
+    await ensureDeviceMonitoringSchema(env);
     const saved = await env.DB.prepare("SELECT setting_value FROM admin_settings WHERE setting_key = 'device_monitor'").first();
     let settings = {enabled:true, intervalMinutes:1};
     try { if (saved?.setting_value) settings = {...settings, ...JSON.parse(saved.setting_value)}; } catch {}
