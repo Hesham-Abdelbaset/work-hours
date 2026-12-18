@@ -473,6 +473,19 @@
   </style>
 </head>
 <body>
+  <div id="purchaseActivationOverlay" class="purchase-activation-overlay" hidden role="status" aria-live="polite" aria-atomic="true">
+    <div class="purchase-activation-card">
+      <div class="purchase-activation-mark" aria-hidden="true">
+        <svg class="purchase-activation-spinner" viewBox="0 0 64 64"><circle class="spinner-track" cx="32" cy="32" r="25"/><circle class="spinner-progress" cx="32" cy="32" r="25"/></svg>
+        <svg class="purchase-activation-check" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><path d="m19 33 9 9 18-20"/></svg>
+      </div>
+      <span class="purchase-activation-eyebrow">WORK HOURS · تفعيل آمن</span>
+      <h2 id="purchaseActivationTitle">جاري تفعيل التطبيق</h2>
+      <p id="purchaseActivationText">نتحقق من عملية الشراء ونربط الترخيص بجهازك. لن يستغرق الأمر سوى لحظات.</p>
+      <div class="purchase-activation-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+      <small id="purchaseActivationHint">يرجى إبقاء التطبيق مفتوحًا حتى اكتمال التفعيل</small>
+    </div>
+  </div>
   <header class="hero">
     <div class="hero-top">
       <div class="brand-icon" aria-hidden="true">
