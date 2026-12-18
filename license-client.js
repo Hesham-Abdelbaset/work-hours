@@ -448,6 +448,36 @@
     })();
     try { await deviceStatusRefreshPromise; } finally { deviceStatusRefreshPromise = null; }
   }
+  let deviceHeartbeatTimer = null;
+  let deviceHeartbeatBusy = false;
+  let deviceHeartbeatIntervalMinutes = 1;
+  function scheduleDeviceHeartbeat(delayMs) {
+    if (deviceHeartbeatTimer) window.clearTimeout(deviceHeartbeatTimer);
+    deviceHeartbeatTimer = window.setTimeout(sendDeviceHeartbeat, delayMs);
+  }
+  async function sendDeviceHeartbeat() {
+    if (deviceHeartbeatBusy) return;
+    if (!navigator.onLine || (state !== "licensed" && state !== "revoked")) {
+      scheduleDeviceHeartbeat(60000);
+      return;
+    }
+    deviceHeartbeatBusy = true;
+    try {
+      const data = await request("heartbeat", {});
+      if (Number.isFinite(Number(data.intervalMinutes)) && [1,2,5,10,15,30].includes(Number(data.intervalMinutes))) {
+        deviceHeartbeatIntervalMinutes = Number(data.intervalMinutes);
+      }
+      const delay = data.enabled === false
+        ? 5 * 60 * 1000
+        : deviceHeartbeatIntervalMinutes * 60 * 1000;
+      scheduleDeviceHeartbeat(delay);
+    } catch (_) {
+      scheduleDeviceHeartbeat(Math.max(60000, deviceHeartbeatIntervalMinutes * 60 * 1000));
+    } finally {
+      deviceHeartbeatBusy = false;
+    }
+  }
+
   async function activate(licenseKey, recoveryCode) {
     const data = await request("activate", {licenseKey, recoveryCode});
     if (!await useEnvelope(data.entitlement)) throw new Error("تعذر التحقق من تصريح الترخيص الموقع.");
@@ -711,6 +741,11 @@
       }
     });
     initialize();
+    scheduleDeviceHeartbeat(1500);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") scheduleDeviceHeartbeat(1000);
+    });
+    window.addEventListener("online", () => scheduleDeviceHeartbeat(1000));
     try {
       const pendingTransaction = sessionStorage.getItem("work-hours-pending-paddle-transaction-v1");
       const pendingClaimToken = sessionStorage.getItem("work-hours-pending-paddle-claim-v1");
