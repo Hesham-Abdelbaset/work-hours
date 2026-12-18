@@ -424,6 +424,30 @@
     })();
     try { await initializePromise; } finally { initializePromise = null; }
   }
+  let deviceStatusRefreshPromise = null;
+  async function refreshDeviceVerification() {
+    if (!navigator.onLine || (state !== "licensed" && state !== "revoked")) return;
+    if (deviceStatusRefreshPromise) return deviceStatusRefreshPromise;
+    deviceStatusRefreshPromise = (async () => {
+      try {
+        const data = await request("status", {});
+        if (data.status === "revoked") {
+          try { localStorage.removeItem(CACHE_KEY); } catch (_) {}
+          state = "revoked";
+          detail = data;
+          render();
+        } else if (data.status === "licensed" && data.entitlement) {
+          if (await useEnvelope(data.entitlement)) {
+            detail = data;
+            render();
+          }
+        }
+      } catch (_) {
+        // Keep the last verified local state if a temporary network request fails.
+      }
+    })();
+    try { await deviceStatusRefreshPromise; } finally { deviceStatusRefreshPromise = null; }
+  }
   async function activate(licenseKey, recoveryCode) {
     const data = await request("activate", {licenseKey, recoveryCode});
     if (!await useEnvelope(data.entitlement)) throw new Error("تعذر التحقق من تصريح الترخيص الموقع.");
@@ -656,7 +680,16 @@
         claimPurchase(pendingTransaction, pendingClaimToken).catch(() => {});
       }
     } catch (_) {}
-    window.setInterval(() => { if (state === "trial" || state === "expired") renderTrialDays(); }, 60000);
-    window.addEventListener("online", initialize);
+    window.setInterval(() => {
+      if (state === "trial" || state === "expired") renderTrialDays();
+      else refreshDeviceVerification();
+    }, 60000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") refreshDeviceVerification();
+    });
+    window.addEventListener("online", () => {
+      initialize();
+      refreshDeviceVerification();
+    });
   });
 })();
