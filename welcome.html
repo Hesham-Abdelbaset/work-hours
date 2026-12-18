@@ -1107,6 +1107,103 @@ body{
 }
 </style>
 
+
+<style id="welcome-compact-glass-content">
+/* Let the animated artwork remain the hero: compact floating text panels. */
+.slide>.copy,
+.slide>.creator-hero,
+.slide>.creator-copy,
+.slide>.creator-credit,
+.slide>.benefit-list {
+  width:min(88%,680px);
+  max-width:680px;
+  align-self:center;
+}
+.slide>.copy {
+  padding:clamp(11px,1.6vh,17px) clamp(15px,2.2vw,24px);
+  border-radius:20px;
+  background:rgba(10,34,68,.48);
+  border-color:rgba(255,255,255,.25);
+  box-shadow:0 9px 24px rgba(3,15,35,.16),inset 0 1px rgba(255,255,255,.16);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+}
+.slide>.copy .eyebrow{padding:5px 11px;font-size:10px}
+.slide>.copy h1{margin:7px 0 4px;line-height:1.35}
+.slide>.copy p{line-height:1.7}
+.slide[data-slide="0"]>.copy:after{
+  max-width:100%;margin:9px auto 0;padding:7px 9px;
+  background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.20);
+  color:#e7f1ff;font-size:10px
+}
+.slide>.benefit-list{
+  gap:9px;
+  margin-top:clamp(7px,1.2vh,13px);
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.slide>.benefit-list .benefit{
+  min-width:0;min-height:60px;padding:8px 10px;gap:9px;
+  border-radius:15px;
+  background:rgba(10,34,68,.50);
+  border-color:rgba(255,255,255,.24);
+  box-shadow:0 8px 20px rgba(3,15,35,.13);
+  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+}
+.slide>.benefit-list .benefit-icon{
+  width:34px;height:34px;flex-basis:34px;border-radius:10px;
+  background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.22);color:#fff
+}
+.slide>.benefit-list .benefit strong{font-size:11px}
+.slide>.benefit-list .benefit small{font-size:9px;line-height:1.5}
+.slide.creator-slide>.creator-hero,
+.slide.creator-slide>.creator-copy,
+.slide.creator-slide>.creator-credit{width:min(86%,650px)}
+.slide.creator-slide>.creator-hero{padding:14px 18px;margin-bottom:0}
+.slide.creator-slide>.creator-copy{padding:12px 16px}
+.slide.creator-slide>.creator-credit{min-height:0;padding:8px 12px;margin:0 auto}
+.slide.creator-slide>.actions{width:min(86%,650px)}
+@media(max-width:700px){
+  .slide{gap:clamp(8px,1.2dvh,12px)}
+  .slide>.copy{width:min(88%,560px);padding:11px 13px}
+  .slide>.copy h1{font-size:clamp(19px,5vw,24px);margin:6px 0 3px}
+  .slide>.copy p{font-size:clamp(10px,2.9vw,12px);line-height:1.65}
+  .slide>.benefit-list{width:min(88%,560px);grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:4px}
+  .slide>.benefit-list .benefit{min-height:58px;padding:7px 8px;gap:6px}
+  .slide>.benefit-list .benefit-icon{width:29px;height:29px;flex-basis:29px}
+  .slide>.benefit-list .benefit strong{font-size:10px}
+  .slide>.benefit-list .benefit small{font-size:8px;line-height:1.4}
+  .slide.creator-slide>.creator-hero,
+  .slide.creator-slide>.creator-copy,
+  .slide.creator-slide>.creator-credit,
+  .slide.creator-slide>.actions{width:min(88%,520px)}
+  .slide.creator-slide>.creator-hero{padding:10px 12px}
+  .slide.creator-slide .profile-image{width:76px;height:76px;margin-bottom:5px}
+  .slide.creator-slide .creator-name{font-size:18px;margin-top:4px}
+  .slide.creator-slide .creator-title{font-size:10px}
+  .slide.creator-slide>.creator-copy{padding:10px 12px}
+  .slide.creator-slide>.creator-copy h1{font-size:18px;margin:5px 0 3px}
+  .slide.creator-slide>.creator-copy p{font-size:10px;line-height:1.6}
+  .slide.creator-slide>.creator-credit{font-size:9px;padding:7px 9px}
+  .slide.creator-slide>.actions{gap:7px}
+  .slide.creator-slide>.actions>*{min-height:42px;padding:8px 10px;font-size:10px}
+}
+@media(max-width:380px){
+  .slide>.copy,.slide>.benefit-list,
+  .slide.creator-slide>.creator-hero,
+  .slide.creator-slide>.creator-copy,
+  .slide.creator-slide>.creator-credit,
+  .slide.creator-slide>.actions{width:94%}
+  .slide>.benefit-list .benefit{padding:6px}
+}
+@media(prefers-reduced-motion:reduce){
+  .slide>.copy,.slide>.benefit-list .benefit,
+  .slide.creator-slide>.creator-hero,
+  .slide.creator-slide>.creator-copy,
+  .slide.creator-slide>.creator-credit,
+  .slide.creator-slide>.actions>*{backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+</style>
+
   <script src="install.js" defer></script>
 
 
