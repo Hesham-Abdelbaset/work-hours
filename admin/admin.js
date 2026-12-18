@@ -115,7 +115,7 @@
       const cell=document.createElement("td"); cell.colSpan=11; cell.className="license-card-cell";
       const card=document.createElement("article"); card.className="license-card";
       const head=document.createElement("header"); head.className="license-card-head";
-      head.append(makeText("span","license-card-head-title","بيانات العميل والترخيص"));
+      head.append(makeText("span","license-card-head-title","بيانات الترخيص"));
       head.append(makeText("span","license-card-head-ref",item.saleChannel==="online_purchase"?"شراء أونلاين":"إصدار محلي"));
       const summary=document.createElement("section"); summary.className="license-card-summary";
       const identity=document.createElement("div"); identity.className="license-card-identity";
