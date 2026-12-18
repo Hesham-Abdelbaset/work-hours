@@ -2,6 +2,17 @@ const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const MAX_LOGIN_ATTEMPTS = 5;
 
+async function ensureDeviceMonitoringSchema(env) {
+  await env.DB.prepare(
+    "CREATE TABLE IF NOT EXISTS admin_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL, updated_at INTEGER NOT NULL)"
+  ).run();
+  await env.DB.prepare(
+    "CREATE TABLE IF NOT EXISTS device_heartbeats (license_hash TEXT NOT NULL, device_hash TEXT NOT NULL, last_seen_at INTEGER NOT NULL, PRIMARY KEY (license_hash, device_hash))"
+  ).run();
+  await env.DB.prepare(
+    "CREATE INDEX IF NOT EXISTS idx_device_heartbeats_license_seen ON device_heartbeats (license_hash, last_seen_at)"
+  ).run();
+}
 function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
     status,
@@ -160,6 +171,7 @@ async function handle(request, env) {
     return json({ok:true, entitlement});
   }
   if (action === "device-monitor" && request.method === "GET") {
+    await ensureDeviceMonitoringSchema(env);
     const saved = await env.DB.prepare("SELECT setting_value FROM admin_settings WHERE setting_key = 'device_monitor'").first();
     let settings = {enabled:true, intervalMinutes:1};
     try { if (saved?.setting_value) settings = {...settings, ...JSON.parse(saved.setting_value)}; } catch {}
@@ -168,6 +180,7 @@ async function handle(request, env) {
     return json({settings});
   }
   if (action === "device-monitor" && request.method === "POST") {
+    await ensureDeviceMonitoringSchema(env);
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
     let data;
     try { data = await request.json(); } catch { return json({error:"بيانات الإعدادات غير صحيحة."}, 400); }
@@ -183,6 +196,7 @@ async function handle(request, env) {
     return json({ok:true, settings});
   }
   if (action === "licenses" && request.method === "GET") {
+    await ensureDeviceMonitoringSchema(env);
     const search = url.searchParams.get("q")?.trim().slice(0,120) || "";
     const pattern = "%" + search + "%";
     const archived = url.searchParams.get("archived") === "1";
