@@ -159,6 +159,29 @@ async function handle(request, env) {
     await audit(env, "creator_device_activated", deviceHash.slice(-12));
     return json({ok:true, entitlement});
   }
+  if (action === "device-monitor" && request.method === "GET") {
+    const saved = await env.DB.prepare("SELECT setting_value FROM admin_settings WHERE setting_key = 'device_monitor'").first();
+    let settings = {enabled:true, intervalMinutes:1};
+    try { if (saved?.setting_value) settings = {...settings, ...JSON.parse(saved.setting_value)}; } catch {}
+    if (![1,2,5,10,15,30].includes(Number(settings.intervalMinutes))) settings.intervalMinutes = 1;
+    settings.enabled = settings.enabled !== false;
+    return json({settings});
+  }
+  if (action === "device-monitor" && request.method === "POST") {
+    if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
+    let data;
+    try { data = await request.json(); } catch { return json({error:"بيانات الإعدادات غير صحيحة."}, 400); }
+    const enabled = data.enabled === true;
+    const intervalMinutes = Number(data.intervalMinutes);
+    if (![1,2,5,10,15,30].includes(intervalMinutes)) return json({error:"اختر فترة تحقق صحيحة."}, 400);
+    const settings = {enabled, intervalMinutes};
+    await env.DB.prepare(
+      "INSERT INTO admin_settings (setting_key, setting_value, updated_at) VALUES ('device_monitor', ?, ?) " +
+      "ON CONFLICT(setting_key) DO UPDATE SET setting_value = excluded.setting_value, updated_at = excluded.updated_at"
+    ).bind(JSON.stringify(settings), Date.now()).run();
+    await audit(env, "device_monitor_settings_updated", (enabled ? "enabled" : "disabled") + ":" + intervalMinutes);
+    return json({ok:true, settings});
+  }
   if (action === "licenses" && request.method === "GET") {
     const search = url.searchParams.get("q")?.trim().slice(0,120) || "";
     const pattern = "%" + search + "%";
@@ -184,6 +207,7 @@ async function handle(request, env) {
       verifiedActiveSql + " AS verified_active_devices, " +
       verifiedRevokedSql + " AS verified_revoked_devices, " +
       "(SELECT a.last_seen_at FROM activations a WHERE a.license_hash = l.license_hash ORDER BY COALESCE(a.last_seen_at, 0) DESC LIMIT 1) AS last_seen_at, " +
+      "(SELECT MAX(h.last_seen_at) FROM device_heartbeats h WHERE h.license_hash = l.license_hash) AS last_heartbeat_at, " +
       lastDeviceStatusSql + " AS last_device_status " +
       "FROM licenses l LEFT JOIN paddle_orders po ON po.license_hash = l.license_hash " +
       "WHERE (? = '' OR COALESCE(NULLIF(l.recipient_label,''), po.customer_email, '') LIKE ? OR COALESCE(l.recipient_phone,'') LIKE ? OR COALESCE(l.recipient_email, po.customer_email, '') LIKE ? OR COALESCE(l.order_reference, po.transaction_id, '') LIKE ? OR COALESCE(l.customer_notes,'') LIKE ? OR COALESCE(po.transaction_id,'') LIKE ?) " +
@@ -203,7 +227,7 @@ async function handle(request, env) {
         orderReference:row.order_reference || row.transaction_id || "", customerNotes:row.customer_notes || "",
         activatedDevices:row.activated_devices || 0, knownDevices:row.known_devices || 0,
         verifiedActiveDevices:row.verified_active_devices || 0, verifiedRevokedDevices:row.verified_revoked_devices || 0,
-        lastDeviceStatus:row.last_device_status || "pending", lastSeenAt:row.last_seen_at || null, archived
+        lastDeviceStatus:row.last_device_status || "pending", lastSeenAt:row.last_seen_at || null, lastHeartbeatAt:row.last_heartbeat_at || null, archived
       };
     }), deviceVerificationAvailable:hasDeviceStatus});
   }
