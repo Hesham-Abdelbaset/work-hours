@@ -116,10 +116,10 @@
       const email=document.createElement("td"); email.textContent=item.email||"—"; email.dir="ltr"; email.style.unicodeBidi="plaintext";
       const channel=document.createElement("td");
       channel.textContent=item.saleChannel==="online_purchase"?"شراء أونلاين":item.saleChannel==="whatsapp_sale"?"بيع عبر واتساب":item.saleChannel==="direct_sale"?"بيع مباشر":"هدية مجانية";
-      const amount=document.createElement("td"); amount.textContent=item.amount==null?"—":money(Number(item.amount),item.currency||"AED");
-      const created=document.createElement("td"); created.textContent=date(item.createdAt);
-      const devices=document.createElement("td"); devices.textContent=Number(item.activatedDevices)+" / "+item.maxDevices+" (معروف: "+Number(item.knownDevices||0)+")";
-      const lastSeen=document.createElement("td");
+      const amount=document.createElement("td"); amount.textContent=item.amount==null?"—":money(Number(item.amount),item.currency||"AED"); amount.dir="auto"; amount.style.unicodeBidi="plaintext";
+      const created=document.createElement("td"); created.textContent=date(item.createdAt); created.dir="ltr"; created.style.unicodeBidi="isolate";
+      const devices=document.createElement("td"); devices.textContent=Number(item.activatedDevices)+" / "+item.maxDevices+" (معروف: "+Number(item.knownDevices||0)+")"; devices.dir="ltr"; devices.style.unicodeBidi="plaintext";
+      const lastSeen=document.createElement("td"); lastSeen.dir="auto"; lastSeen.style.unicodeBidi="plaintext";
       const verificationLabels={licensed:"أكد الجهاز أن الترخيص نشط",revoked:"أكد الجهاز استلام الإيقاف",pending:item.status==="active"?"بانتظار اتصال الجهاز لتأكيد التفعيل":"بانتظار اتصال الجهاز لتأكيد الإيقاف"};
       lastSeen.textContent=(verificationLabels[item.lastDeviceStatus]||verificationLabels.pending)+" · "+dateTime(item.lastSeenAt);
       const activation=document.createElement("td"), activationBadge=document.createElement("span");
