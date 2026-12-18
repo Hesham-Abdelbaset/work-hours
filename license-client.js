@@ -687,9 +687,6 @@
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") refreshDeviceVerification();
     });
-    window.addEventListener("online", () => {
-      initialize();
-      refreshDeviceVerification();
-    });
+    window.addEventListener("online", initialize);
   });
 })();
