@@ -1503,6 +1503,30 @@
       #recordsPanel .license-card-head{padding:11px 13px!important}
     }
 
+
+    /* One visible frame only: the license article owns the card surface. */
+    #recordsPanel.panel{
+      background:transparent!important;border:0!important;box-shadow:none!important;
+      border-radius:0!important;padding:0!important;margin-bottom:22px!important;
+    }
+    #recordsPanel #licensesTableBody>.license-card-row,
+    #recordsPanel #licensesTableBody>.license-card-row:hover{
+      border:0!important;border-radius:0!important;box-shadow:none!important;
+      background:transparent!important;overflow:visible!important;
+    }
+    #recordsPanel #licensesTableBody>.license-card-row>.license-card-cell{
+      padding:0!important;margin:0!important;border:0!important;background:transparent!important;
+    }
+    #recordsPanel .license-card{
+      border:1px solid #d5e1ed!important;border-radius:15px!important;
+      overflow:hidden!important;background:#fff!important;
+      box-shadow:0 5px 18px rgba(25,55,88,.09)!important;
+    }
+    #recordsPanel .license-card-head{border-radius:0!important}
+    @media(max-width:700px){
+      #recordsPanel.panel{padding:0!important;margin:8px 0 18px!important;background:transparent!important}
+    }
+
   </style>
 </head>
 <body>
