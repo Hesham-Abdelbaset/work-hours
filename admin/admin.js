@@ -176,6 +176,9 @@
         ? item.lastDeviceStatus === "licensed"
         : item.lastDeviceStatus === "revoked";
       const verificationRow = make("div", "record-detail-row record-detail-status-row");
+      verificationRow.style.display = "grid";
+      verificationRow.style.gridTemplateColumns = "1fr auto";
+      verificationRow.style.alignItems = "center";
       verificationRow.append(make("span", "record-detail-label", "آخر تحقق من الجهاز"));
       const verificationBadge = make("span",
         "record-detail-value record-verification-badge " + (deviceConfirmed ? "is-confirmed" : "is-pending"),
@@ -185,6 +188,8 @@
       verificationBadge.style.display = "inline-flex";
       verificationBadge.style.alignItems = "center";
       verificationBadge.style.textAlign = "left";
+      verificationBadge.style.flex = "none";
+      verificationBadge.style.width = "auto";
       verificationBadge.style.gap = "6px";
       verificationRow.append(verificationBadge);
       details.append(verificationRow);
