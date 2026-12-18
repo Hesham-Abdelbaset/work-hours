@@ -169,6 +169,23 @@ async function handle(request, env) {
     }
   }
 
+  if (action === "heartbeat" && request.method === "POST") {
+    const saved = await env.DB.prepare("SELECT setting_value FROM admin_settings WHERE setting_key = 'device_monitor'").first();
+    let settings = {enabled:true, intervalMinutes:1};
+    try { if (saved?.setting_value) settings = {...settings, ...JSON.parse(saved.setting_value)}; } catch {}
+    const intervalMinutes = [1,2,5,10,15,30].includes(Number(settings.intervalMinutes)) ? Number(settings.intervalMinutes) : 1;
+    if (settings.enabled === false) return json({enabled:false, intervalMinutes});
+    const activation = await env.DB.prepare(
+      "SELECT license_hash FROM activations WHERE device_hash = ? LIMIT 1"
+    ).bind(deviceHash).first();
+    if (!activation) return json({enabled:true, intervalMinutes, recorded:false});
+    await env.DB.prepare(
+      "INSERT INTO device_heartbeats (license_hash, device_hash, last_seen_at) VALUES (?, ?, ?) " +
+      "ON CONFLICT(license_hash, device_hash) DO UPDATE SET last_seen_at = excluded.last_seen_at"
+    ).bind(activation.license_hash, deviceHash, now).run();
+    return json({enabled:true, intervalMinutes, recorded:true, checkedAt:now});
+  }
+
   if (action === "trial" && request.method === "POST") {
     await env.DB.prepare(
       "INSERT OR IGNORE INTO trials (device_hash, started_at, expires_at, created_at) VALUES (?, ?, ?, ?)"
