@@ -1055,6 +1055,58 @@ body{
 }
 
 </style>
+
+<style id="welcome-text-direction-motion">
+/* Text enters the motion canvas from opposite sides on every slide change. */
+@keyframes welcomeTextFromRight {
+  from { opacity:0; transform:translate3d(54px,0,0); filter:blur(3px); }
+  to { opacity:1; transform:translate3d(0,0,0); filter:blur(0); }
+}
+@keyframes welcomeTextFromLeft {
+  from { opacity:0; transform:translate3d(-54px,0,0); filter:blur(3px); }
+  to { opacity:1; transform:translate3d(0,0,0); filter:blur(0); }
+}
+.slide.active.enter-forward .copy .eyebrow,
+.slide.active.enter-back .copy .eyebrow,
+.slide.active .creator-hero {
+  animation:welcomeTextFromRight .72s cubic-bezier(.18,.78,.22,1) both;
+}
+.slide.active.enter-forward .copy h1,
+.slide.active.enter-back .copy h1,
+.slide.active .creator-credit,
+.slide.active .actions .start-button {
+  animation:welcomeTextFromRight .78s .10s cubic-bezier(.18,.78,.22,1) both;
+}
+.slide.active.enter-forward .copy p,
+.slide.active.enter-back .copy p,
+.slide.active .creator-copy {
+  animation:welcomeTextFromLeft .78s .16s cubic-bezier(.18,.78,.22,1) both;
+}
+.slide.active.enter-forward .benefit:nth-child(odd),
+.slide.active.enter-back .benefit:nth-child(odd) {
+  animation:welcomeTextFromRight .72s .20s cubic-bezier(.18,.78,.22,1) both;
+}
+.slide.active.enter-forward .benefit:nth-child(even),
+.slide.active.enter-back .benefit:nth-child(even),
+.slide.active .actions .download-button {
+  animation:welcomeTextFromLeft .72s .30s cubic-bezier(.18,.78,.22,1) both;
+}
+@media (prefers-reduced-motion:reduce) {
+  .slide.active .copy .eyebrow,
+  .slide.active .copy h1,
+  .slide.active .copy p,
+  .slide.active .benefit,
+  .slide.active .creator-hero,
+  .slide.active .creator-copy,
+  .slide.active .creator-credit,
+  .slide.active .actions > * {
+    animation:none!important;
+    filter:none!important;
+    transform:none!important;
+  }
+}
+</style>
+
   <script src="install.js" defer></script>
 
 
@@ -1286,7 +1338,8 @@ body{
           const active = i === current;
           slide.classList.remove("enter-forward", "enter-back");
           slide.classList.toggle("active", active);
-          if (active && current !== previousIndex) {
+          if (active) {
+            // Re-trigger the text entrance animation even on the first slide.
             void slide.offsetWidth;
             slide.classList.add(direction);
           }
