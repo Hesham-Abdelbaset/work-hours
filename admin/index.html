@@ -1653,6 +1653,25 @@
   #recordsPanel .license-record-price{margin:0 10px;padding:10px 12px}
   #recordsPanel .license-record-price-value{font-size:14px}
 }
+
+/* Keep customer identity and phone information side by side on compact cards. */
+@media(max-width:760px){
+  #recordsPanel .license-record-summary{
+    display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    align-items:start!important;gap:12px!important;
+  }
+  #recordsPanel .license-record-identity,
+  #recordsPanel .license-record-overview{min-width:0!important;width:100%!important}
+  #recordsPanel .license-record-overview{
+    display:flex!important;align-items:flex-start!important;justify-content:flex-start!important;
+    padding:0!important;border:0!important;min-height:0!important;
+  }
+  #recordsPanel .license-record-phone{
+    grid-column:auto!important;width:100%!important;max-width:100%!important;
+    margin:0!important;align-items:flex-start!important;
+  }
+  #recordsPanel .license-record-phone-value{overflow-wrap:anywhere!important;word-break:break-word!important}
+}
 </style>
 </head>
 <body>
