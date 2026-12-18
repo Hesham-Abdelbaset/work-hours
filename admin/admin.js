@@ -121,8 +121,9 @@
       const activation=document.createElement("td"), activationBadge=document.createElement("span");
       const isActivated=Number(item.activatedDevices)>0;
       activationBadge.className="status-badge "+(isActivated?"active":"pending");
-      const confirmed=item.status==="active"?Number(item.verifiedActiveDevices)>0:Number(item.verifiedRevokedDevices)>0;
-      activationBadge.textContent=confirmed?(item.status==="active"?"الجهاز أكد التفعيل":"الجهاز أكد الإيقاف"):(isActivated?"بانتظار تحقق الجهاز":"لم يفعّل بعد"); activation.append(activationBadge);
+      const knownDevices=Number(item.knownDevices||0);
+      const verifiedDevices=item.status==="active"?Number(item.verifiedActiveDevices||0):Number(item.verifiedRevokedDevices||0);
+      activationBadge.textContent=!knownDevices?"لم يفعّل بعد":verifiedDevices>=knownDevices?(item.status==="active"?"جميع الأجهزة أكدت التفعيل":"جميع الأجهزة أكدت الإيقاف"):verifiedDevices>0?("تأكيد "+verifiedDevices+" من "+knownDevices):("بانتظار تحقق "+knownDevices+" جهاز"); activation.append(activationBadge);
       const status=document.createElement("td"), badge=document.createElement("span");
       badge.className="status-badge "+(item.status==="active"?"active":"revoked");
       badge.textContent=item.status==="active"?"نشط":"ملغي"; status.append(badge);
