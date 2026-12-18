@@ -239,14 +239,20 @@ async function handle(request, env) {
   if (action !== "status" && action !== "trial") return json({ error: "Unknown license action." }, 404);
 
   const activation = await env.DB.prepare(
-    "SELECT a.license_hash, l.status FROM activations a JOIN licenses l ON l.license_hash = a.license_hash WHERE a.device_hash = ? AND l.status = 'active' ORDER BY a.last_seen_at DESC LIMIT 1"
+    "SELECT a.license_hash, l.status FROM activations a JOIN licenses l ON l.license_hash = a.license_hash WHERE a.device_hash = ? ORDER BY a.last_seen_at DESC LIMIT 1"
   ).bind(deviceHash).first();
 
+  if (activation?.status === "revoked") {
+    await env.DB.prepare("UPDATE activations SET last_seen_at = ?, last_status = 'revoked' WHERE license_hash = ? AND device_hash = ?")
+      .bind(now, activation.license_hash, deviceHash).run();
+    return json({ status: "revoked", checkedAt: now });
+  }
+
   if (activation?.status === "active") {
-    await env.DB.prepare("UPDATE activations SET last_seen_at = ? WHERE license_hash = ? AND device_hash = ?")
+    await env.DB.prepare("UPDATE activations SET last_seen_at = ?, last_status = 'licensed' WHERE license_hash = ? AND device_hash = ?")
       .bind(now, activation.license_hash, deviceHash).run();
     const signed = await entitlement(env, "lifetime", deviceHash, now + OFFLINE_MS, activation.license_hash);
-    return json({ status: "licensed", entitlement: signed });
+    return json({ status: "licensed", checkedAt: now, entitlement: signed });
   }
 
   const trial = await env.DB.prepare(
