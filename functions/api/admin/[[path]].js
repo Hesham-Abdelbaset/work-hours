@@ -162,12 +162,13 @@ async function handle(request, env) {
     const result = await env.DB.prepare(
       "SELECT l.license_hash, l.status, l.max_devices, l.created_at, l.source, l.recipient_label, l.recipient_phone, l.recipient_email, l.issue_type, l.amount, l.currency, l.order_reference, l.customer_notes, " +
       "po.transaction_id, po.customer_email AS paddle_email, po.currency_code AS paddle_currency, po.total_amount AS paddle_total, " +
-      "COUNT(CASE WHEN l.status = 'active' THEN a.device_hash END) AS activated_devices, COUNT(a.device_hash) AS known_devices, " +
-      "SUM(CASE WHEN a.last_status = 'licensed' THEN 1 ELSE 0 END) AS verified_active_devices, " +
-      "SUM(CASE WHEN a.last_status = 'revoked' THEN 1 ELSE 0 END) AS verified_revoked_devices, " +
-      "MAX(a.last_seen_at) AS last_seen_at, MAX(a.last_status) AS last_device_status " +
-      "FROM licenses l LEFT JOIN activations a ON a.license_hash = l.license_hash " +
-      "LEFT JOIN paddle_orders po ON po.license_hash = l.license_hash " +
+      "(SELECT COUNT(DISTINCT a.device_hash) FROM activations a WHERE a.license_hash = l.license_hash AND l.status = 'active') AS activated_devices, " +
+      "(SELECT COUNT(DISTINCT a.device_hash) FROM activations a WHERE a.license_hash = l.license_hash) AS known_devices, " +
+      "(SELECT COUNT(DISTINCT a.device_hash) FROM activations a WHERE a.license_hash = l.license_hash AND a.last_status = 'licensed') AS verified_active_devices, " +
+      "(SELECT COUNT(DISTINCT a.device_hash) FROM activations a WHERE a.license_hash = l.license_hash AND a.last_status = 'revoked') AS verified_revoked_devices, " +
+      "(SELECT a.last_seen_at FROM activations a WHERE a.license_hash = l.license_hash ORDER BY COALESCE(a.last_seen_at, 0) DESC LIMIT 1) AS last_seen_at, " +
+      "(SELECT a.last_status FROM activations a WHERE a.license_hash = l.license_hash ORDER BY COALESCE(a.last_seen_at, 0) DESC LIMIT 1) AS last_device_status " +
+      "FROM licenses l LEFT JOIN paddle_orders po ON po.license_hash = l.license_hash " +
       "WHERE (? = '' OR COALESCE(NULLIF(l.recipient_label,''), po.customer_email, '') LIKE ? OR COALESCE(l.recipient_phone,'') LIKE ? OR COALESCE(l.recipient_email, po.customer_email, '') LIKE ? OR COALESCE(l.order_reference, po.transaction_id, '') LIKE ? OR COALESCE(l.customer_notes,'') LIKE ? OR COALESCE(po.transaction_id,'') LIKE ?) " +
       "AND ((? = 1 AND EXISTS (SELECT 1 FROM admin_audit_log h WHERE h.action = 'license_archived' AND h.subject = l.license_hash)) OR (? = 0 AND NOT EXISTS (SELECT 1 FROM admin_audit_log h WHERE h.action = 'license_archived' AND h.subject = l.license_hash))) " +
       "GROUP BY l.license_hash ORDER BY l.created_at DESC LIMIT 500"
