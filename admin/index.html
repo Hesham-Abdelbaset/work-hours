@@ -1182,6 +1182,52 @@
       #recordsPanel .record-actions{grid-template-columns:1fr!important}
     }
 
+  
+    /* Direction audit: keep Arabic labels RTL and isolate Latin/numeric values. */
+    #recordsPanel #licensesTableBody > tr{direction:rtl!important}
+    #recordsPanel #licensesTableBody > tr > td{
+      direction:rtl!important;text-align:right!important;
+      unicode-bidi:plaintext!important;
+    }
+    #recordsPanel #licensesTableBody > tr > td::before{
+      direction:rtl!important;text-align:right!important;
+      unicode-bidi:isolate!important;margin-inline:0!important;
+    }
+    /* Actual renderLicenses column order:
+       1 customer, 2 WhatsApp, 3 email, 4 sale channel, 5 amount,
+       6 issue date, 7 devices, 8 last verification, 9 activation,
+       10 license status, 11 actions. */
+    #recordsPanel #licensesTableBody > tr > td:nth-child(2),
+    #recordsPanel #licensesTableBody > tr > td:nth-child(3),
+    #recordsPanel #licensesTableBody > tr > td:nth-child(6),
+    #recordsPanel #licensesTableBody > tr > td:nth-child(7){
+      direction:ltr!important;text-align:left!important;
+      align-items:flex-start!important;unicode-bidi:plaintext!important;
+      font-variant-numeric:tabular-nums!important;
+    }
+    #recordsPanel #licensesTableBody > tr > td:nth-child(4),
+    #recordsPanel #licensesTableBody > tr > td:nth-child(5),
+    #recordsPanel #licensesTableBody > tr > td:nth-child(8),
+    #recordsPanel #licensesTableBody > tr > td:nth-child(9),
+    #recordsPanel #licensesTableBody > tr > td:nth-child(10){
+      direction:rtl!important;text-align:right!important;
+      align-items:flex-start!important;unicode-bidi:plaintext!important;
+    }
+    #recordsPanel #licensesTableBody > tr > td:nth-child(8){
+      line-height:1.75!important;overflow-wrap:anywhere!important;
+      word-break:normal!important;max-width:100%!important;
+    }
+    #recordsPanel #licensesTableBody > tr > td:nth-child(9) .status-badge,
+    #recordsPanel #licensesTableBody > tr > td:nth-child(10) .status-badge{
+      direction:rtl!important;unicode-bidi:isolate!important;
+    }
+    #recordsPanel #licensesTableBody > tr > td:nth-child(11){
+      direction:rtl!important;text-align:right!important;
+    }
+    #recordsPanel #licensesTableBody > tr > td:nth-child(11) .record-actions{
+      direction:rtl!important;
+    }
+
   </style>
 </head>
 <body>
