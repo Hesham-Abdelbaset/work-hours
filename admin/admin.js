@@ -13,6 +13,7 @@
   let toastTimer;
   let allLicenses = [];
   let financeData = null;
+  let deviceMonitorSettings = {enabled:true, intervalMinutes:1};
 
   async function api(action, options = {}) {
     const response = await fetch("/api/admin/" + action, {
@@ -201,7 +202,23 @@
             timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
           }).format(new Date(item.lastSeenAt))
         : "لم يتصل الجهاز بعد";
-      details.append(detail("تاريخ التحقق", verificationDate));
+      details.append(detail("تاريخ التحقق من الترخيص", verificationDate));
+      const heartbeatAt = Number(item.lastHeartbeatAt || 0);
+      const heartbeatAge = heartbeatAt ? Date.now() - heartbeatAt : Infinity;
+      const isConnected = deviceMonitorSettings.enabled && heartbeatAt > 0 &&
+        heartbeatAge <= deviceMonitorSettings.intervalMinutes * 2.5 * 60 * 1000;
+      const connectionLabel = !deviceMonitorSettings.enabled ? "المراقبة متوقفة"
+        : !heartbeatAt ? "لم يتصل بعد"
+        : isConnected ? "متصل بالإنترنت" : "غير متصل / لا يستجيب";
+      const connectionRow = make("div", "record-detail-row record-detail-status-row");
+      connectionRow.append(make("span", "record-detail-label", "اتصال الجهاز"));
+      const connectionValue = make("strong", "record-detail-value", connectionLabel);
+      connectionValue.style.color = !deviceMonitorSettings.enabled ? "#64748b"
+        : !heartbeatAt ? "#b77905" : isConnected ? "#16834a" : "#d14343";
+      connectionValue.style.fontWeight = "800";
+      connectionRow.append(connectionValue);
+      details.append(connectionRow);
+      details.append(detail("آخر اتصال بالإنترنت", heartbeatAt ? dateTime(heartbeatAt) : "لا توجد بيانات اتصال"));
 
       const allDevicesConfirmed = knownDevices > 0 && verifiedDevices >= knownDevices;
       const confirmationRow = make("div", "record-detail-row record-detail-status-row");
@@ -405,6 +422,16 @@
     $("#editCustomerBox").hidden = true;
     message($("#editCustomerMessage"), "");
   });
+  async function loadDeviceMonitorSettings() {
+    const data = await api("device-monitor");
+    deviceMonitorSettings = data.settings || {enabled:true, intervalMinutes:1};
+    const enabled = $("#deviceMonitorEnabled");
+    const interval = $("#deviceMonitorInterval");
+    if (enabled) enabled.checked = deviceMonitorSettings.enabled !== false;
+    if (interval) interval.value = String(deviceMonitorSettings.intervalMinutes || 1);
+    if (interval) interval.disabled = !deviceMonitorSettings.enabled;
+    return deviceMonitorSettings;
+  }
   async function loadLicenses() {
     const query=$("#licenseSearch").value.trim();
     const archived=$("#recordViewFilter")?.value==="archived";
@@ -448,6 +475,8 @@
     }
     showDashboard(true);
     showPage("overviewPanel");
+    try { await loadDeviceMonitorSettings(); }
+    catch(error) { notify("تعذر تحميل إعدادات مراقبة الأجهزة: "+error.message,"error"); }
     try { await loadLicenses(); }
     catch(error) { notify("تعذر تحميل سجل التراخيص: "+error.message,"error"); }
     loadFinance().catch(error => notify("تعذر تحميل الملخص المالي: " + error.message, "error"));
@@ -481,6 +510,8 @@
       await api("verify-code", {method:"POST", body:{code:$("#adminCode").value}});
       $("#adminCode").value = "";
       showDashboard(true); showPage("overviewPanel"); message(loginMessage, "");
+      try { await loadDeviceMonitorSettings(); }
+      catch(error) { notify("تعذر تحميل إعدادات مراقبة الأجهزة: " + error.message, "error"); }
       try { await loadLicenses(); }
       catch(error) { notify("تم تسجيل الدخول، لكن تعذر تحميل سجل التراخيص: "+error.message,"error"); }
       loadFinance().catch(error => notify("تعذر تحميل الملخص المالي: " + error.message, "error"));
@@ -541,6 +572,27 @@
       localStorage.setItem("work-hours-license-entitlement-v1", JSON.stringify(data.entitlement));
       message(status, "تم تفعيل هذا المتصفح كجهاز المطور مدى الحياة. افتح التطبيق أو حدّث صفحته.");
     } catch (error) { message(status, error.message || "تعذر تفعيل الجهاز.", true); }
+    finally { button.disabled = false; }
+  });
+  $("#deviceMonitorEnabled")?.addEventListener("change", () => {
+    $("#deviceMonitorInterval").disabled = !$("#deviceMonitorEnabled").checked;
+  });
+  $("#deviceMonitorForm")?.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = $("#saveDeviceMonitorSettings");
+    button.disabled = true;
+    try {
+      const data = await api("device-monitor", {method:"POST", body:{
+        enabled:$("#deviceMonitorEnabled").checked,
+        intervalMinutes:Number($("#deviceMonitorInterval").value)
+      }});
+      deviceMonitorSettings = data.settings;
+      $("#deviceMonitorInterval").disabled = !deviceMonitorSettings.enabled;
+      notify(deviceMonitorSettings.enabled
+        ? "تم حفظ مراقبة الاتصال كل " + deviceMonitorSettings.intervalMinutes + " دقيقة."
+        : "تم إيقاف مراقبة اتصال الأجهزة. التحقق من صلاحية الترخيص مستمر.");
+      await loadLicenses();
+    } catch(error) { notify(error.message, "error"); }
     finally { button.disabled = false; }
   });
   $("#logoutButton").addEventListener("click", async () => {
