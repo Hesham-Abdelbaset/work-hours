@@ -114,12 +114,15 @@
       channel.textContent=item.saleChannel==="online_purchase"?"شراء أونلاين":item.saleChannel==="whatsapp_sale"?"بيع عبر واتساب":item.saleChannel==="direct_sale"?"بيع مباشر":"هدية مجانية";
       const amount=document.createElement("td"); amount.textContent=item.amount==null?"—":money(Number(item.amount),item.currency||"AED");
       const created=document.createElement("td"); created.textContent=date(item.createdAt);
-      const devices=document.createElement("td"); devices.textContent=item.activatedDevices+" / "+item.maxDevices;
-      const lastSeen=document.createElement("td"); lastSeen.textContent=dateTime(item.lastSeenAt);
+      const devices=document.createElement("td"); devices.textContent=Number(item.activatedDevices)+" / "+item.maxDevices+" (معروف: "+Number(item.knownDevices||0)+")";
+      const lastSeen=document.createElement("td");
+      const verificationLabels={licensed:"أكد الجهاز أن الترخيص نشط",revoked:"أكد الجهاز استلام الإيقاف",pending:item.status==="active"?"بانتظار اتصال الجهاز لتأكيد التفعيل":"بانتظار اتصال الجهاز لتأكيد الإيقاف"};
+      lastSeen.textContent=(verificationLabels[item.lastDeviceStatus]||verificationLabels.pending)+" · "+dateTime(item.lastSeenAt);
       const activation=document.createElement("td"), activationBadge=document.createElement("span");
       const isActivated=Number(item.activatedDevices)>0;
       activationBadge.className="status-badge "+(isActivated?"active":"pending");
-      activationBadge.textContent=isActivated?"تم التفعيل":"لم يفعّل بعد"; activation.append(activationBadge);
+      const confirmed=item.status==="active"?Number(item.verifiedActiveDevices)>0:Number(item.verifiedRevokedDevices)>0;
+      activationBadge.textContent=confirmed?(item.status==="active"?"الجهاز أكد التفعيل":"الجهاز أكد الإيقاف"):(isActivated?"بانتظار تحقق الجهاز":"لم يفعّل بعد"); activation.append(activationBadge);
       const status=document.createElement("td"), badge=document.createElement("span");
       badge.className="status-badge "+(item.status==="active"?"active":"revoked");
       badge.textContent=item.status==="active"?"نشط":"ملغي"; status.append(badge);
@@ -135,7 +138,7 @@
         const revoke=document.createElement("button"); revoke.className="text-button danger"; revoke.type="button"; revoke.textContent="إيقاف الترخيص";
         revoke.addEventListener("click",async()=>{
           if(!confirm("هل تريد إيقاف ترخيص "+(item.recipient||"هذا العميل")+"؟"))return;
-          try{await api("revoke",{method:"POST",body:{id:item.id}});notify("تم إيقاف الترخيص.");await loadLicenses();}
+          try{const result=await api("revoke",{method:"POST",body:{id:item.id}});notify("تم تسجيل إيقاف الترخيص على الخادم. "+(result.knownDevices?"بانتظار اتصال جهاز العميل لتأكيد الإيقاف.":"لا توجد أجهزة مرتبطة بهذا الترخيص."));await loadLicenses();}
           catch(error){notify(error.message,"error");}
         }); group.append(revoke);
         if(Number(item.activatedDevices)>0){
@@ -153,7 +156,7 @@
         activate.addEventListener("click",async()=>{
           if(!confirm("إعادة تفعيل الترخيص الأصلي للعميل دون إصدار مفتاح جديد؟"))return;
           activate.disabled=true;
-          try{await api("reactivate",{method:"POST",body:{id:item.id}});notify("تمت إعادة تفعيل الترخيص الأصلي.");await loadLicenses();}
+          try{const result=await api("reactivate",{method:"POST",body:{id:item.id}});notify("تمت إعادة تفعيل الترخيص على الخادم. "+(result.knownDevices?"بانتظار اتصال الجهاز الأصلي لتأكيد التفعيل.":"لا يوجد جهاز مسجل بعد؛ سيُفعّل عند إدخال المفتاح على جهاز العميل."));await loadLicenses();}
           catch(error){notify(error.message,"error");}
           finally{activate.disabled=false;}
         }); group.append(activate);
