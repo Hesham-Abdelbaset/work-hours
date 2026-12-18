@@ -145,8 +145,7 @@
       identity.append(make("h3", "license-record-name", item.recipient || "لم يُسجل الاسم"));
       identity.append(make("p", "license-record-email", item.email || "لا يوجد بريد إلكتروني"));
       const overview = make("div", "license-record-overview");
-      overview.append(make("strong", "license-record-amount",
-        item.amount == null ? "—" : money(Number(item.amount), item.currency || "AED")));
+      const amountValue = item.amount == null ? "—" : money(Number(item.amount), item.currency || "AED");
       const phone = make("div", "license-record-phone");
       phone.append(make("span", "license-record-phone-label", "رقم الهاتف"));
       const phoneValue = make("b", "license-record-phone-value", item.phone || "—");
@@ -177,6 +176,10 @@
           : verifiedDevices > 0 ? ("تأكيد " + verifiedDevices + " من " + knownDevices)
           : ("بانتظار تحقق " + knownDevices + " جهاز");
       details.append(detail("تأكيد التفعيل", activationText));
+
+      const price = make("div", "license-record-price");
+      price.append(make("span", "license-record-price-label", "السعر"));
+      price.append(make("strong", "license-record-price-value", amountValue));
 
       const actions = make("div", "license-record-actions");
       const edit = make("button", "record-action record-action-edit", "تعديل");
@@ -254,7 +257,7 @@
       });
       actions.append(archive);
 
-      card.append(header, summary, details, actions);
+      card.append(header, summary, details, price, actions);
       tableBody.append(card);
     }
   }
