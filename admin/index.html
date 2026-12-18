@@ -1695,6 +1695,7 @@
           <button type="button" data-page="overviewPanel" aria-current="page">الرئيسية</button>
           <button type="button" data-page="recordsPanel">سجل التراخيص</button>
           <button type="button" data-page="giftPanel">إصدار ترخيص</button>
+          <button type="button" data-page="deviceMonitorPanel">مراقبة الأجهزة</button>
           <button type="button" data-page="creatorPanel">جهاز المطور</button>
         </nav>
       </header>
@@ -1721,6 +1722,30 @@
         </section>
         <p class="section-intro" style="margin-top:18px">استخدم شريط التنقل للانتقال بين السجل وإصدار التراخيص وإدارة جهاز المطور. بيانات التراخيص لا تتغير عند التنقل بين الصفحات.</p>
         <button id="goToRecords" type="button">عرض سجل التراخيص</button>
+      </section>
+      <section id="deviceMonitorPanel" class="panel admin-page" data-admin-page="deviceMonitorPanel" hidden>
+        <div class="page-heading"><div><h2>مراقبة اتصال الأجهزة</h2><p class="muted">تحكم في متابعة اتصال أجهزة العملاء بالإنترنت بشكل مستقل عن التحقق من صلاحية التراخيص.</p></div></div>
+        <form id="deviceMonitorForm">
+          <div class="gift-grid">
+            <div class="wide">
+              <label for="deviceMonitorEnabled"><input id="deviceMonitorEnabled" type="checkbox" checked> تفعيل مراقبة اتصال الأجهزة</label>
+              <p class="footnote">عند إيقاف هذا الخيار تتوقف تسجيلات الاتصال فقط، ويستمر التحقق الأمني من صلاحية الترخيص وإيقاف التراخيص الملغاة.</p>
+            </div>
+            <div>
+              <label for="deviceMonitorInterval">التحقق من الاتصال كل</label>
+              <select id="deviceMonitorInterval">
+                <option value="1">دقيقة واحدة</option>
+                <option value="2">دقيقتين</option>
+                <option value="5">5 دقائق</option>
+                <option value="10">10 دقائق</option>
+                <option value="15">15 دقيقة</option>
+                <option value="30">30 دقيقة</option>
+              </select>
+            </div>
+          </div>
+          <div class="edit-actions"><button id="saveDeviceMonitorSettings" type="submit">حفظ إعدادات المراقبة</button></div>
+        </form>
+        <p class="footnote">يُعد الجهاز متصلاً إذا أرسل إشارة اتصال خلال ضعفي ونصف فترة التحقق المحددة. وقد تعني حالة «غير متصل» أن الجهاز مغلق أو أن الاتصال بالإنترنت أو بالخادم انقطع.</p>
       </section>
       <section id="creatorPanel" class="panel admin-page" data-admin-page="creatorPanel" hidden>
         <div class="page-heading"><div><h2>إدارة جهاز المطور</h2><p class="muted">تفعيل جهازك الشخصي بصلاحية المطور الدائمة.</p></div></div>
