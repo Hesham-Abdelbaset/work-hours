@@ -137,11 +137,20 @@
   let controlEventsSocket = null;
   let controlEventsReconnectTimer = null;
   function connectControlEvents() {
-    if (dashboardView.hidden || !("WebSocket" in window)) return;
+    if (dashboardView.hidden) return;
+    const liveStatus = $("#adminLiveConnection");
+    if (!("WebSocket" in window)) {
+      if (liveStatus) { liveStatus.dataset.state = "disconnected"; liveStatus.textContent = "التحديث المباشر غير مدعوم؛ التحديث الدوري نشط"; }
+      return;
+    }
+    if (liveStatus) { liveStatus.dataset.state = "connecting"; liveStatus.textContent = "جارٍ الاتصال المباشر..."; }
     if (controlEventsSocket && (controlEventsSocket.readyState === WebSocket.OPEN || controlEventsSocket.readyState === WebSocket.CONNECTING)) return;
     try {
       const protocol = location.protocol === "https:" ? "wss:" : "ws:";
       controlEventsSocket = new WebSocket(protocol + "//" + location.host + "/api/admin/events-stream");
+      controlEventsSocket.addEventListener("open", () => {
+        if (liveStatus) { liveStatus.dataset.state = "connected"; liveStatus.textContent = "الاتصال اللحظي متصل"; }
+      });
       controlEventsSocket.addEventListener("message", event => {
         let payload = {};
         try { payload = JSON.parse(event.data); } catch { return; }
@@ -154,6 +163,7 @@
       });
       controlEventsSocket.addEventListener("close", () => {
         controlEventsSocket = null;
+        if (liveStatus) { liveStatus.dataset.state = "disconnected"; liveStatus.textContent = "الاتصال اللحظي غير متاح؛ التحديث الدوري نشط"; }
         if (!dashboardView.hidden) {
           clearTimeout(controlEventsReconnectTimer);
           controlEventsReconnectTimer = window.setTimeout(connectControlEvents, 3000);
