@@ -490,7 +490,7 @@
   }
   let deviceHeartbeatTimer = null;
   let deviceHeartbeatBusy = false;
-  let deviceHeartbeatIntervalMinutes = 1;
+  let deviceHeartbeatIntervalMinutes = 0.5;
   function scheduleDeviceHeartbeat(delayMs) {
     if (deviceHeartbeatTimer) window.clearTimeout(deviceHeartbeatTimer);
     deviceHeartbeatTimer = window.setTimeout(sendDeviceHeartbeat, delayMs);
@@ -505,7 +505,7 @@
     try {
       const deviceLabel = String(navigator.userAgentData?.platform || navigator.platform || "متصفح").slice(0, 80);
       const data = await request("heartbeat", {deviceLabel});
-      if (Number.isFinite(Number(data.intervalMinutes)) && [1,2,5,10,15,30].includes(Number(data.intervalMinutes))) {
+      if (Number.isFinite(Number(data.intervalMinutes)) && [0.5,1,2,5,10,15,30].includes(Number(data.intervalMinutes))) {
         deviceHeartbeatIntervalMinutes = Number(data.intervalMinutes);
       }
       const delay = data.enabled === false
