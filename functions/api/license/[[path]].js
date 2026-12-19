@@ -41,6 +41,7 @@ async function ensureLicenseControlSchema(env) {
     created_at INTEGER NOT NULL, sent_at INTEGER, acknowledged_at INTEGER, result_json TEXT,
     FOREIGN KEY (license_hash) REFERENCES licenses(license_hash) ON DELETE RESTRICT
   )`).run();
+  await env.DB.prepare("INSERT OR IGNORE INTO license_devices (license_hash, device_hash, binding_status, activated_at, last_verified_status, created_at, updated_at) SELECT license_hash, device_hash, 'bound', activated_at, 'pending', activated_at, activated_at FROM activations").run();
 }
 async function publishLicenseControlSignal(env, payload) {
   if (!env.LICENSE_EVENTS) return false;
@@ -399,6 +400,16 @@ async function handle(request, env) {
     if (verifiedStatus === "revoked") return json({status:"revoked", checkedAt:now, commandAcknowledged:true});
     const signed = await entitlement(env, "lifetime", deviceHash, now + OFFLINE_MS, activation.license_hash);
     return json({status:"licensed", checkedAt:now, entitlement:signed, commandAcknowledged:true});
+  }
+
+  const removedBinding = await env.DB.prepare(
+    "SELECT license_hash FROM license_devices WHERE device_hash = ? AND binding_status IN ('transferred','removed') ORDER BY updated_at DESC LIMIT 1"
+  ).bind(deviceHash).first();
+  if (removedBinding) {
+    await env.DB.prepare(
+      "UPDATE license_device_commands SET delivery_status = 'acknowledged', acknowledged_at = ?, result_json = ? WHERE license_hash = ? AND device_hash = ? AND command_type IN ('transfer','remove_device') AND delivery_status IN ('pending','sent')"
+    ).bind(now, JSON.stringify({status:"not_bound", checkedAt:now}), removedBinding.license_hash, deviceHash).run();
+    return json({status:"revoked", reason:"device_unbound", checkedAt:now});
   }
 
   const trial = await env.DB.prepare(
