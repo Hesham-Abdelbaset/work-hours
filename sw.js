@@ -1,7 +1,7 @@
-const CACHE = "work-hours-cache-v116";
+const CACHE = "work-hours-cache-v117";
 const ASSETS = [
   "./welcome.html", "./index.html", "./settings.html", "./styles.css",
-  "./app.js", "./install.js", "./license-client.js", "./manifest.webmanifest", "./icon.svg"
+  "./app.js", "./install.js", "./account-client.js", "./license-client.js", "./manifest.webmanifest", "./icon.svg"
 ];
 
 // The creator photo is decorative; its absence must never block offline app setup.
