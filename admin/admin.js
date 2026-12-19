@@ -270,6 +270,18 @@
         "license-record-header-status " + (item.status === "active" ? "is-active" : "is-revoked"),
         item.status === "active" ? "الترخيص نشط" : "الترخيص ملغي");
       header.append(headerStatus);
+      const cardHeartbeatAt = Number(item.lastHeartbeatAt || 0);
+      const cardHeartbeatAge = cardHeartbeatAt ? Date.now() - cardHeartbeatAt : Infinity;
+      const cardDeviceConnected = deviceMonitorSettings.enabled && cardHeartbeatAt > 0 &&
+        cardHeartbeatAge <= deviceMonitorSettings.intervalMinutes * 2.5 * 60000;
+      const liveLabel = !deviceMonitorSettings.enabled ? "مراقبة الاتصال متوقفة"
+        : !cardHeartbeatAt ? "لم تصل إشارة من الجهاز"
+        : cardDeviceConnected ? "الجهاز متصل — تحديث لحظي"
+        : "الجهاز غير متصل حالياً";
+      const liveBadge = make("span", "license-record-live-status " +
+        (!deviceMonitorSettings.enabled ? "is-disabled" : cardDeviceConnected ? "is-connected" : "is-offline"), liveLabel);
+      liveBadge.title = cardHeartbeatAt ? "آخر إشارة من الجهاز: " + dateTime(cardHeartbeatAt) : "لم يستقبل الخادم إشارة اتصال من هذا الجهاز بعد";
+      header.append(liveBadge);
 
       const summary = make("div", "license-record-summary");
       const identity = make("div", "license-record-identity");
@@ -333,37 +345,7 @@
           }).format(new Date(item.lastSeenAt))
         : "لم يتصل الجهاز بعد";
       details.append(detail("تاريخ التحقق من الترخيص", verificationDate));
-      const heartbeatAt = Number(item.lastHeartbeatAt || 0);
-      const heartbeatAge = heartbeatAt ? Date.now() - heartbeatAt : Infinity;
-      const isConnected = deviceMonitorSettings.enabled && heartbeatAt > 0 &&
-        heartbeatAge <= deviceMonitorSettings.intervalMinutes * 2.5 * 60 * 1000;
-      const connectionLabel = !deviceMonitorSettings.enabled ? "المراقبة متوقفة"
-        : !heartbeatAt ? "لم يتصل بعد"
-        : isConnected ? "متصل بالإنترنت" : "غير متصل / لا يستجيب";
-      const connectionRow = make("div", "record-detail-row record-detail-status-row");
-      connectionRow.append(make("span", "record-detail-label", "اتصال الجهاز"));
-      const connectionValue = make("strong", "record-detail-value", connectionLabel);
-      connectionValue.style.color = !deviceMonitorSettings.enabled ? "#64748b"
-        : !heartbeatAt ? "#b77905" : isConnected ? "#16834a" : "#d14343";
-      connectionValue.style.fontWeight = "800";
-      connectionRow.append(connectionValue);
-      details.append(connectionRow);
-      details.append(detail("آخر اتصال بالإنترنت", heartbeatAt ? dateTime(heartbeatAt) : "لا توجد بيانات اتصال"));
-
-      const allDevicesConfirmed = knownDevices > 0 && verifiedDevices >= knownDevices;
-      const confirmationRow = make("div", "record-detail-row record-detail-status-row");
-      confirmationRow.append(make("span", "record-detail-label", "تأكيد التفعيل"));
-      const confirmationIcon = make("span",
-        "record-detail-value record-confirmation-icon " + (allDevicesConfirmed ? "is-confirmed" : "is-unconfirmed"),
-        allDevicesConfirmed ? "✓" : "✕");
-      confirmationIcon.style.color = allDevicesConfirmed ? "#16834a" : "#d14343";
-      confirmationIcon.style.fontWeight = "900";
-      confirmationIcon.style.fontSize = "1.35em";
-      confirmationIcon.style.lineHeight = "1";
-      confirmationIcon.setAttribute("role", "img");
-      confirmationIcon.setAttribute("aria-label", allDevicesConfirmed ? "تم تأكيد التفعيل" : "لم يكتمل تأكيد التفعيل");
-      confirmationRow.append(confirmationIcon);
-      details.append(confirmationRow);
+      details.append(detail("آخر اتصال مسجل من الجهاز", cardHeartbeatAt ? dateTime(cardHeartbeatAt) : "لا توجد إشارة اتصال مسجلة"));
 
       const price = make("div", "license-record-price");
       price.append(make("span", "license-record-price-label", "السعر"));
@@ -461,31 +443,53 @@
             api("events?id=" + encodeURIComponent(item.id) + "&limit=20")
           ]);
           deviceAuditBody.replaceChildren();
-          const deviceTitle = make("strong", "license-device-audit-title", "الأجهزة المرتبطة");
+          const deviceTitle = make("strong", "license-device-audit-title", "جدول الأجهزة وبيانات الاتصال");
           deviceAuditBody.append(deviceTitle);
           if (!deviceData.devices?.length) {
-            deviceAuditBody.append(make("p", "footnote", "لا توجد أجهزة مسجلة في سجل الأجهزة الجديد بعد. قد تحتاج البيانات القديمة إلى تطبيق الترحيل."));
+            deviceAuditBody.append(make("p", "footnote", "لا توجد أجهزة مسجلة لهذا الترخيص حتى الآن."));
+          } else {
+            const tableWrap = make("div", "license-device-table-wrap");
+            const deviceTable = make("table", "license-device-table");
+            const columns = ["الجهاز / المعرّف","النظام والمتصفح","حالة الربط","تأكيد الترخيص","الاتصال","تاريخ التفعيل","آخر تحقق","آخر اتصال","أوامر معلقة","التحكم"];
+            const thead = make("thead");
+            const headerRow = make("tr");
+            for (const label of columns) headerRow.append(make("th", "", label));
+            thead.append(headerRow);
+            const tbody = make("tbody");
+            deviceTable.append(thead, tbody);
+            tableWrap.append(deviceTable);
+            deviceAuditBody.append(tableWrap);
           }
           for (const device of deviceData.devices || []) {
-            const row = make("div", "license-device-audit-row");
+            const row = make("tr", "license-device-table-row");
+            const identityCell = make("td");
+            identityCell.dataset.label = "الجهاز / المعرّف";
             const identity = make("div", "license-device-audit-identity");
             identity.append(make("strong", "", device.deviceLabel || ("جهاز ينتهي بـ " + device.deviceIdSuffix)));
-            identity.append(make("small", "", device.userAgent || "معلومات المتصفح غير متاحة"));
+            identity.append(make("small", "", "••••" + device.deviceIdSuffix));
+            identityCell.append(identity);
+            const platformCell = make("td");
+            platformCell.dataset.label = "النظام والمتصفح";
+            platformCell.textContent = device.userAgent || "معلومات الجهاز غير متاحة";
             const state = device.bindingStatus === "bound" ? "مرتبط" : device.bindingStatus === "transferred" ? "تم نقله" : "تم فك ارتباطه";
+            const stateCell = make("td"); stateCell.dataset.label = "حالة الربط"; stateCell.textContent = state;
             const verification = device.lastVerifiedStatus === "licensed" ? "أكد أن الترخيص نشط"
               : device.lastVerifiedStatus === "revoked" ? "أكد استلام الإلغاء"
               : device.lastVerifiedStatus === "not_bound" ? "لم يعد مرتبطًا" : "بانتظار التحقق";
+            const verifyCell = make("td"); verifyCell.dataset.label = "تأكيد الترخيص"; verifyCell.textContent = verification;
             const deviceHeartbeatAt = Number(device.lastHeartbeatAt || 0);
             const deviceHeartbeatAge = deviceHeartbeatAt ? Date.now() - deviceHeartbeatAt : Infinity;
-            const deviceConnection = !deviceMonitorSettings.enabled ? "مراقبة الاتصال متوقفة"
-              : !deviceHeartbeatAt ? "لم يتصل بعد"
-              : deviceHeartbeatAge <= deviceMonitorSettings.intervalMinutes * 2.5 * 60000 ? "متصل الآن"
-              : "غير متصل / لا يستجيب";
-            const meta = make("p", "license-device-audit-meta",
-              state + " · " + verification + " · " + deviceConnection +
-              " · آخر تحقق: " + dateTime(device.lastVerifiedAt) +
-              " · آخر اتصال: " + dateTime(device.lastHeartbeatAt) +
-              (device.pendingCommands ? " · أوامر معلقة: " + device.pendingCommands : ""));
+            const deviceConnected = deviceMonitorSettings.enabled && deviceHeartbeatAt > 0 &&
+              deviceHeartbeatAge <= deviceMonitorSettings.intervalMinutes * 2.5 * 60000;
+            const deviceConnection = !deviceMonitorSettings.enabled ? "المراقبة متوقفة"
+              : !deviceHeartbeatAt ? "لم يتصل بعد" : deviceConnected ? "متصل الآن" : "غير متصل";
+            const connectionCell = make("td", "device-connection-cell"); connectionCell.dataset.label = "الاتصال"; connectionCell.textContent = deviceConnection;
+            connectionCell.dataset.state = !deviceMonitorSettings.enabled ? "disabled" : deviceConnected ? "connected" : "offline";
+            const activatedCell = make("td"); activatedCell.dataset.label = "تاريخ التفعيل"; activatedCell.textContent = dateTime(device.activatedAt);
+            const verifiedCell = make("td"); verifiedCell.dataset.label = "آخر تحقق"; verifiedCell.textContent = dateTime(device.lastVerifiedAt);
+            const heartbeatCell = make("td"); heartbeatCell.dataset.label = "آخر اتصال"; heartbeatCell.textContent = dateTime(device.lastHeartbeatAt);
+            const pendingCell = make("td"); pendingCell.dataset.label = "أوامر معلقة"; pendingCell.textContent = Number(device.pendingCommands || 0).toLocaleString("ar");
+            const controlsCell = make("td"); controlsCell.dataset.label = "التحكم";
             const controls = make("div", "license-device-audit-actions");
             if (device.bindingStatus === "bound") {
               const remove = make("button", "record-action record-action-danger", "إيقاف هذا الجهاز");
@@ -522,8 +526,9 @@
             } else {
               controls.append(make("span", "footnote", "أعد تفعيل الترخيص أولاً لإعادة السماح بهذا الجهاز."));
             }
-            row.append(identity, meta, controls);
-            deviceAuditBody.append(row);
+            controlsCell.append(controls);
+            row.append(identityCell, platformCell, stateCell, verifyCell, connectionCell, activatedCell, verifiedCell, heartbeatCell, pendingCell, controlsCell);
+            deviceAuditBody.querySelector(".license-device-table tbody")?.append(row);
           }
           deviceAuditBody.append(make("strong", "license-device-audit-title", "آخر الأحداث"));
           if (!eventData.events?.length) deviceAuditBody.append(make("p", "footnote", "لا توجد أحداث لهذا الترخيص بعد."));
