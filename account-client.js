@@ -252,8 +252,10 @@
         await api("transfer-device",{method:"POST",body:{deviceId:deviceId()}});
         const profile = await api("me");
         if (profile.deviceStatus !== "bound") throw new Error("لم يكتمل ربط الجهاز الجديد.");
-        await reconcileCloud();
+        let syncWarning="";
+        try { await reconcileCloud(); } catch(error) { syncWarning="تم نقل الجهاز بنجاح، لكن تعذرت استعادة النسخة السحابية الآن."; console.warn("Post-transfer account sync failed:",error); }
         finishReady();
+        if(syncWarning) window.setTimeout(()=>window.showToast?.(syncWarning,"warning"),250);
       } catch (error) { message(error.message,"error"); }
       finally { busy = false; transferButton.disabled = false; }
     });
