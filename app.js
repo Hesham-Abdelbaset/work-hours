@@ -375,7 +375,7 @@ async function saveReminderSchedules(){
       else if(normal.enabled)throw new Error("تم حفظ الإعدادات على هذا الجهاز، لكن يجب ربط الهاتف مرة واحدة عبر قسم إشعارات الهاتف.");
     }else if(normal.enabled)throw new Error("تم حفظ الإعدادات محليًا، لكن يجب ربط الهاتف مرة واحدة عبر قسم إشعارات الهاتف.");
     showToast("تم حفظ إعدادات التنبيهات العادية.","success");
-  }catch(error){showToast(error.message||"تم حفظ الإعدادات محليًا، لكن تعذر تحديث الخادم.","warning");}
+  }catch(error){showToast(error.message||"تعذر حفظ إعدادات الحساب أو تحديث خدمة الإشعارات.","warning");}
 }
 $("saveReminderSettings").addEventListener("click",saveReminderSchedules);
 let reminderTimezoneLastSynced="";
@@ -770,7 +770,7 @@ $("workForm").addEventListener("submit",async e=>{
     return;
   }
   const c=calculate();if(!c)return;
-  const previousRecords=records;
+  const previousRecords=records.slice();
   const id=existingId||crypto.randomUUID?.()||String(Date.now());
   const oldIndex=records.findIndex(r=>String(r.id)===String(id));
   const item={...c,id};
@@ -1076,7 +1076,7 @@ $("restoreFile").addEventListener("change",async e=>{
     try{await window.WorkHoursAccount.saveData({records,settings});}
     catch(error){records=previousRecords;settings=previousSettings;throw error;}
     fillSettings();renderHistory();renderMiniSummary();showToast("تمت استعادة النسخة السحابية بنجاح.");
-  }catch{showToast("ملف النسخة الاحتياطية غير صالح.");}
+  }catch(error){showToast(error?.message||"ملف النسخة الاحتياطية غير صالح أو تعذر حفظه سحابيًا.","error");}
   e.target.value="";
 });
 function printCurrentReport(){
