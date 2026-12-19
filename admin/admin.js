@@ -340,10 +340,9 @@
           if (!confirm("هل تريد إيقاف ترخيص " + (item.recipient || "هذا العميل") + "؟")) return;
           try {
             const result = await api("revoke", {method:"POST", body:{id:item.id}});
-            notify(result.deviceVerificationAvailable === false
-              ? "تم إيقاف الترخيص بنجاح، لكن تأكيد استلام الجهاز يتطلب تحديث قاعدة بيانات الاختبار."
-              : "تم تسجيل إيقاف الترخيص على الخادم. " + (result.knownDevices
-                ? "بانتظار اتصال جهاز العميل لتأكيد الإيقاف." : "لا توجد أجهزة مرتبطة بهذا الترخيص."));
+            notify(result.alreadyRevoked
+              ? "الترخيص ملغى بالفعل على الخادم."
+              : "تم تثبيت الإلغاء على الخادم وإرسال أمر الإيقاف إلى " + (result.queuedCommands || 0) + " جهاز. سيظهر تأكيد كل جهاز عند استلامه الأمر.");
             await loadLicenses();
           } catch (error) { notify(error.message, "error"); }
         });
@@ -372,11 +371,9 @@
           activate.disabled = true;
           try {
             const result = await api("reactivate", {method:"POST", body:{id:item.id}});
-            notify(result.deviceVerificationAvailable === false
-              ? "تمت إعادة تفعيل الترخيص بنجاح، لكن تأكيد استلام الجهاز يتطلب تحديث قاعدة بيانات الاختبار."
-              : "تمت إعادة تفعيل الترخيص على الخادم. " + (result.knownDevices
-                ? "بانتظار اتصال الجهاز الأصلي لتأكيد التفعيل."
-                : "لا يوجد جهاز مسجل بعد؛ سيُفعّل عند إدخال المفتاح على جهاز العميل."));
+            notify(result.alreadyActive
+              ? "الترخيص نشط بالفعل على الخادم."
+              : "تمت إعادة التفعيل على الخادم وإرسال أمر السماح إلى " + (result.queuedCommands || 0) + " جهاز. سيظهر تأكيد كل جهاز عند استلامه الحالة الجديدة.");
             await loadLicenses();
           } catch (error) { notify(error.message, "error"); }
           finally { activate.disabled = false; }
