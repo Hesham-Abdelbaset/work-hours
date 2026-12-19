@@ -1783,6 +1783,15 @@
     }
 
   </style>
+
+  <style>
+    .account-table-wrap{margin-top:16px}
+    .account-table-wrap td{vertical-align:middle}
+    .account-table-wrap .account-email{direction:ltr;text-align:right;font-weight:700;color:#24527f}
+    .account-table-wrap .account-muted{color:#8a98aa;font-size:12px}
+    @media(max-width:760px){.account-table-wrap table{min-width:1050px}}
+  </style>
+
 </head>
 <body>
   <div id="adminToast" class="toast" role="status" aria-live="polite"></div>
@@ -1805,6 +1814,7 @@
         <nav id="adminNavigation" class="admin-nav" aria-label="التنقل داخل لوحة المطور">
           <button type="button" data-page="overviewPanel" aria-current="page">الرئيسية</button>
           <button type="button" data-page="recordsPanel">سجل التراخيص</button>
+          <button type="button" data-page="accountsPanel">حسابات المستخدمين</button>
           <button type="button" data-page="giftPanel">إصدار ترخيص</button>
           <button type="button" data-page="deviceMonitorPanel">مراقبة الأجهزة</button>
           <button type="button" data-page="controlEventsPanel">سجل الأحداث</button>
@@ -1896,6 +1906,16 @@
           <p id="giftMessage" class="feedback" role="status" aria-live="polite"></p>
           <div id="issuedKeyBox" class="issued" hidden><strong>مفتاح الترخيص — انسخه وأرسله لصاحبه</strong><div class="keyline"><code id="issuedKey"></code><button id="copyGiftKey" class="secondary" type="button">نسخ المفتاح</button></div><p class="footnote">يُحفظ المفتاح مشفّراً على الخادم، ويمكن استرجاعه لاحقاً من سجل التراخيص بعد تسجيل الدخول. لا يُخزّن كنص مكشوف.</p></div>
         </form>
+      </section>
+      <section id="accountsPanel" class="panel admin-page" data-admin-page="accountsPanel" hidden>
+        <div class="page-heading"><div><h2>حسابات المستخدمين</h2><p class="muted">الحسابات الموثقة بالبريد، الأجهزة المرتبطة، التراخيص وعمليات النقل الذاتي.</p></div><button id="refreshAccounts" class="secondary" type="button">تحديث الحسابات</button></div>
+        <div class="table-wrap account-table-wrap">
+          <table>
+            <thead><tr><th>البريد الإلكتروني</th><th>حالة الحساب</th><th>الأجهزة المرتبطة</th><th>التراخيص النشطة</th><th>إجمالي التراخيص</th><th>انتهاء التجربة</th><th>آخر نشاط للجهاز</th><th>عمليات النقل</th><th>آخر نقل</th></tr></thead>
+            <tbody id="accountsTableBody"><tr><td class="empty-cell" colspan="9">جارٍ تحميل الحسابات…</td></tr></tbody>
+          </table>
+        </div>
+        <p class="footnote">لا يؤدي إنشاء حساب إلى إصدار ترخيص. تظهر التراخيص هنا فقط بعد ربطها بالحساب عبر بريد موثق أو إجراء إداري معتمد.</p>
       </section>
       <section id="recordsPanel" class="panel admin-page" data-admin-page="recordsPanel" hidden>
         <div id="revealedKeyBox" class="key-reveal" hidden>
