@@ -269,9 +269,9 @@ async function handle(request, env) {
   if (action === "device-monitor" && request.method === "GET") {
     await ensureDeviceMonitoringSchema(env);
     const saved = await env.DB.prepare("SELECT setting_value FROM admin_settings WHERE setting_key = 'device_monitor'").first();
-    let settings = {enabled:true, intervalMinutes:1};
+    let settings = {enabled:true, intervalMinutes:0.5};
     try { if (saved?.setting_value) settings = {...settings, ...JSON.parse(saved.setting_value)}; } catch {}
-    if (![1,2,5,10,15,30].includes(Number(settings.intervalMinutes))) settings.intervalMinutes = 1;
+    if (![0.5,1,2,5,10,15,30].includes(Number(settings.intervalMinutes))) settings.intervalMinutes = 0.5;
     settings.enabled = settings.enabled !== false;
     return json({settings});
   }
@@ -282,7 +282,7 @@ async function handle(request, env) {
     try { data = await request.json(); } catch { return json({error:"بيانات الإعدادات غير صحيحة."}, 400); }
     const enabled = data.enabled === true;
     const intervalMinutes = Number(data.intervalMinutes);
-    if (![1,2,5,10,15,30].includes(intervalMinutes)) return json({error:"اختر فترة تحقق صحيحة."}, 400);
+    if (![0.5,1,2,5,10,15,30].includes(intervalMinutes)) return json({error:"اختر فترة تحقق صحيحة."}, 400);
     const settings = {enabled, intervalMinutes};
     await env.DB.prepare(
       "INSERT INTO admin_settings (setting_key, setting_value, updated_at) VALUES ('device_monitor', ?, ?) " +
