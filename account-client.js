@@ -81,13 +81,21 @@
     localStorage.setItem(SYNC_KEY,String(updatedAt||0));
     localStorage.removeItem("work-hours-cloud-backup-dirty-v1");
   }
-  async function syncNow(force = false) {
-    if (!navigator.onLine) return false;
-    const data = localData();
-    const baseUpdatedAt = Number(localStorage.getItem(SYNC_KEY) || 0);
-    const result = await api("sync",{method:"POST",body:{backup:data,baseUpdatedAt,force}});
-    if (result.saved) localStorage.setItem(SYNC_KEY,String(result.updatedAt||Date.now()));
-    return !!result.saved;
+  // Serialize account snapshot writes so two rapid edits cannot race and
+  // overwrite a newer snapshot with an older request.
+  let syncQueue = Promise.resolve();
+  function syncNow(force = false) {
+    const run = async () => {
+      if (!navigator.onLine) return false;
+      const data = localData();
+      const baseUpdatedAt = Number(localStorage.getItem(SYNC_KEY) || 0);
+      const result = await api("sync",{method:"POST",body:{backup:data,baseUpdatedAt,force}});
+      if (result.saved) localStorage.setItem(SYNC_KEY,String(result.updatedAt||Date.now()));
+      return !!result.saved;
+    };
+    const pending = syncQueue.then(run,run);
+    syncQueue = pending.catch(() => false);
+    return pending;
   }
   async function migrateLocalData(data) {
     if (!navigator.onLine) throw new Error("يلزم الاتصال بالإنترنت لنقل بياناتك إلى السحابة.");
