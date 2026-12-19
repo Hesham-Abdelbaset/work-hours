@@ -1,0 +1,249 @@
+(() => {
+  const API = "/api/account";
+  const DEVICE_KEY = "work-hours-license-device-v1";
+  const RECORDS_KEY = "work-hours-records-v1";
+  const SETTINGS_KEY = "work-hours-settings-v1";
+  const SYNC_KEY = "work-hours-account-sync-v1";
+  let challengeId = "";
+  let email = "";
+  let busy = false;
+  let resolveReady;
+  let readyDone = false;
+  const ready = new Promise(resolve => { resolveReady = resolve; });
+
+  function deviceId() {
+    let id = "";
+    try { id = localStorage.getItem(DEVICE_KEY) || ""; } catch (_) {}
+    if (!id) {
+      try {
+        const item = document.cookie.split(";").map(x => x.trim()).find(x => x.startsWith(DEVICE_KEY + "="));
+        if (item) id = decodeURIComponent(item.slice(DEVICE_KEY.length + 1));
+      } catch (_) {}
+    }
+    if (!id) id = crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(24))).map(x => x.toString(16).padStart(2,"0")).join("");
+    try { localStorage.setItem(DEVICE_KEY,id); } catch (_) {}
+    try { document.cookie = DEVICE_KEY + "=" + encodeURIComponent(id) + "; Path=/; Max-Age=31536000; SameSite=Lax; Secure"; } catch (_) {}
+    return id;
+  }
+
+  async function api(path, options = {}) {
+    const response = await fetch(API + "/" + path, {
+      method: options.method || "GET",
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: options.body ? {"content-type":"application/json"} : {},
+      body: options.body ? JSON.stringify(options.body) : undefined
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = new Error(data.error || "تعذر الاتصال بخدمة الحساب.");
+      error.status = response.status;
+      throw error;
+    }
+    return data;
+  }
+
+  function el(id) { return document.getElementById(id); }
+  function message(value, kind = "info") {
+    const node = el("accountMessage");
+    if (!node) return;
+    node.textContent = value || "";
+    node.dataset.kind = kind;
+    node.hidden = !value;
+  }
+  function gate(show = true) {
+    const panel = el("accountGate");
+    if (panel) panel.hidden = !show;
+    document.documentElement.classList.toggle("account-checking", show);
+  }
+  function finishReady() {
+    if (readyDone) return;
+    readyDone = true;
+    gate(false);
+    resolveReady(true);
+    window.dispatchEvent(new CustomEvent("workhours:account-ready"));
+  }
+  function localData() {
+    let records = [], settings = {};
+    try { records = JSON.parse(localStorage.getItem(RECORDS_KEY) || "[]"); } catch (_) {}
+    try { settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"); } catch (_) {}
+    return {records:Array.isArray(records)?records:[],settings:settings&&typeof settings==="object"?settings:{}};
+  }
+  function applyBackup(backup, updatedAt) {
+    localStorage.setItem(RECORDS_KEY,JSON.stringify(backup.records));
+    localStorage.setItem(SETTINGS_KEY,JSON.stringify(backup.settings));
+    localStorage.setItem(SYNC_KEY,String(updatedAt||0));
+    localStorage.removeItem("work-hours-cloud-backup-dirty-v1");
+  }
+  async function syncNow(force = false) {
+    if (!navigator.onLine) return false;
+    const data = localData();
+    const baseUpdatedAt = Number(localStorage.getItem(SYNC_KEY) || 0);
+    const result = await api("sync",{method:"POST",body:{backup:data,baseUpdatedAt,force}});
+    if (result.saved) localStorage.setItem(SYNC_KEY,String(result.updatedAt||Date.now()));
+    return !!result.saved;
+  }
+  async function reconcileCloud() {
+    const result = await api("sync");
+    const local = localData();
+    const hasLocal = local.records.length > 0 || Object.keys(local.settings).length > 0;
+    if (!result.exists) {
+      await syncNow(false);
+      return;
+    }
+    const knownVersion = Number(localStorage.getItem(SYNC_KEY)||0);
+    if (!hasLocal) {
+      applyBackup(result.backup,result.updatedAt);
+      location.reload();
+      return;
+    }
+    if (knownVersion && knownVersion === Number(result.updatedAt)) return;
+    await chooseCloudVersion(result.backup,result.updatedAt);
+  }
+  function chooseCloudVersion(backup, updatedAt) {
+    return new Promise(resolve => {
+      const area = el("accountConflictChoice");
+      if (!area) { resolve(false); return; }
+      area.hidden = false;
+      el("accountRestoreCloud").onclick = () => {
+        try { applyBackup(backup,updatedAt); location.reload(); } catch (_) { message("تعذر استعادة بيانات الحساب.", "error"); }
+        resolve(true);
+      };
+      el("accountKeepLocal").onclick = async () => {
+        el("accountRestoreCloud").disabled = true;
+        el("accountKeepLocal").disabled = true;
+        try {
+          const data = localData();
+          const result = await api("sync",{method:"POST",body:{backup:data,baseUpdatedAt:updatedAt,force:true}});
+          if (result.saved) {
+            localStorage.setItem(SYNC_KEY,String(result.updatedAt||Date.now()));
+            area.hidden = true;
+            message("تم اعتماد بيانات هذا الجهاز ومزامنتها مع الحساب.", "success");
+            resolve(true);
+          }
+        } catch (error) {
+          message(error.message,"error");
+          el("accountRestoreCloud").disabled = false;
+          el("accountKeepLocal").disabled = false;
+          resolve(false);
+        }
+      };
+    });
+  }
+  async function enterAccount(data) {
+    const profile = data || await api("me");
+    if (profile.deviceStatus === "transfer_required" || profile.deviceStatus === "transferred" || profile.deviceStatus === "revoked") {
+      el("accountLoginForm").hidden = true;
+      el("accountCodeForm").hidden = true;
+      el("accountTransferPanel").hidden = false;
+      el("accountSignedEmail").textContent = profile.user?.email || email;
+      message("هذا الحساب مرتبط بجهاز آخر. يمكنك نقل الحساب إلى هذا الجهاز بعد التحقق من بريدك الإلكتروني.", "warning");
+      return false;
+    }
+    if (profile.deviceStatus !== "bound") throw new Error("تعذر تأكيد ارتباط هذا الجهاز بالحساب.");
+    el("accountSignedEmail").textContent = profile.user?.email || email;
+    await reconcileCloud();
+    finishReady();
+    return true;
+  }
+  async function restoreSession() {
+    try {
+      const profile = await api("me");
+      await enterAccount(profile);
+    } catch (error) {
+      if (error.status === 401) {
+        gate(true);
+        message("سجّل الدخول ببريدك الإلكتروني للمتابعة.");
+      } else {
+        gate(true);
+        message(error.message,"error");
+      }
+    }
+  }
+
+  window.WorkHoursAccount = {
+    ready,
+    async sync() {
+      if (!readyDone || !navigator.onLine) return false;
+      try { return await syncNow(false); }
+      catch (error) {
+        if (error.status === 409) message("توجد نسخة أحدث من بيانات الحساب. افتح التطبيق على الجهاز الذي يحتوي على أحدث البيانات لمراجعتها.", "warning");
+        else console.warn("Account sync failed:",error);
+        return false;
+      }
+    },
+    getUser() { return el("accountSignedEmail")?.textContent || ""; },
+    async logout() {
+      try { await api("logout",{method:"POST",body:{}}); } catch (_) {}
+      location.reload();
+    }
+  };
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const emailForm = el("accountLoginForm");
+    const codeForm = el("accountCodeForm");
+    const transferButton = el("accountTransferButton");
+    const resendButton = el("accountResendCode");
+    if (emailForm) emailForm.addEventListener("submit",async event => {
+      event.preventDefault();
+      if (busy) return;
+      email = (el("accountEmail")?.value || "").trim().toLowerCase();
+      busy = true;
+      const button = emailForm.querySelector("button[type=submit]");
+      if (button) button.disabled = true;
+      message("جارٍ إرسال رمز التحقق إلى بريدك…");
+      try {
+        const result = await api("request-code",{method:"POST",body:{email}});
+        challengeId = result.challengeId;
+        emailForm.hidden = true;
+        codeForm.hidden = false;
+        el("accountCodeEmail").textContent = email;
+        el("accountOtp")?.focus();
+        message("أرسلنا رمز التحقق. أدخله لإكمال تسجيل الدخول.","success");
+      } catch (error) { message(error.message,"error"); }
+      finally { busy = false; if (button) button.disabled = false; }
+    });
+    if (codeForm) codeForm.addEventListener("submit",async event => {
+      event.preventDefault();
+      if (busy) return;
+      busy = true;
+      const button = codeForm.querySelector("button[type=submit]");
+      if (button) button.disabled = true;
+      message("جارٍ التحقق من الرمز…");
+      try {
+        const result = await api("verify-code",{method:"POST",body:{email,challengeId,code:el("accountOtp")?.value||"",deviceId:deviceId()}});
+        await enterAccount(result);
+      } catch (error) { message(error.message,"error"); }
+      finally { busy = false; if (button) button.disabled = false; }
+    });
+    if (resendButton) resendButton.addEventListener("click",async () => {
+      el("accountBackToEmail").click();
+      message("يمكنك طلب رمز جديد بإدخال بريدك مرة أخرى.");
+    });
+    const back = el("accountBackToEmail");
+    if (back) back.addEventListener("click",() => {
+      codeForm.hidden = true;
+      emailForm.hidden = false;
+      challengeId = "";
+      if (el("accountOtp")) el("accountOtp").value = "";
+      message("");
+    });
+    if (transferButton) transferButton.addEventListener("click",async () => {
+      if (busy) return;
+      busy = true;
+      transferButton.disabled = true;
+      message("جارٍ نقل ارتباط الحساب والترخيص إلى هذا الجهاز…");
+      try {
+        await api("transfer-device",{method:"POST",body:{deviceId:deviceId()}});
+        const profile = await api("me");
+        if (profile.deviceStatus !== "bound") throw new Error("لم يكتمل ربط الجهاز الجديد.");
+        await reconcileCloud();
+        finishReady();
+      } catch (error) { message(error.message,"error"); }
+      finally { busy = false; transferButton.disabled = false; }
+    });
+    const logout = el("accountLogoutButton");
+    if (logout) logout.addEventListener("click",() => window.WorkHoursAccount.logout());
+    restoreSession();
+  });
+})();
