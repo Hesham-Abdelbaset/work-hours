@@ -45,15 +45,20 @@ async function recordLicenseControlEvent(env, event) {
 
 async function publishLicenseControlEvent(env, payload) {
   if (!env.LICENSE_EVENTS) return false;
-  try {
-    const id = env.LICENSE_EVENTS.idFromName("admin-license-control-events");
-    const stub = env.LICENSE_EVENTS.get(id);
-    await stub.fetch("https://license-events.internal/publish", {
-      method:"POST", headers:{"content-type":"application/json"},
-      body:JSON.stringify({type:"license-control-update", ...payload, emittedAt:Date.now()})
-    });
-    return true;
-  } catch (_) { return false; }
+  const names = ["admin-license-control-events"];
+  if (payload.licenseHash) names.push("license-device:" + payload.licenseHash);
+  let delivered = false;
+  for (const name of names) {
+    try {
+      const id = env.LICENSE_EVENTS.idFromName(name);
+      await env.LICENSE_EVENTS.get(id).fetch("https://license-events.internal/publish", {
+        method:"POST", headers:{"content-type":"application/json"},
+        body:JSON.stringify({type:"license-control-update", ...payload, emittedAt:Date.now()})
+      });
+      delivered = true;
+    } catch (_) {}
+  }
+  return delivered;
 }
 
 async function ensureDeviceMonitoringSchema(env) {
