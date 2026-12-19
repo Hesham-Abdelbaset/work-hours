@@ -29,6 +29,12 @@ async function ensureLicenseControlSchema(env) {
   )`).run();
   await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_license_control_events_license_time ON license_control_events(license_hash, created_at DESC)").run();
   await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_license_device_commands_pending ON license_device_commands(delivery_status, created_at)").run();
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS license_payment_adjustments (
+    adjustment_id TEXT PRIMARY KEY, transaction_id TEXT NOT NULL, adjustment_type TEXT NOT NULL,
+    status TEXT NOT NULL, amount TEXT, currency_code TEXT, occurred_at TEXT,
+    paddle_event_id TEXT, recorded_at INTEGER NOT NULL
+  )`).run();
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_license_payment_adjustments_transaction ON license_payment_adjustments(transaction_id, recorded_at DESC)").run();
 }
 async function recordLicenseControlEvent(env, event) {
   const now = Date.now();
@@ -353,6 +359,11 @@ async function handle(request, env) {
       "SELECT currency, amount FROM licenses WHERE source = 'gift' AND issue_type IN ('whatsapp_sale','direct_sale') AND amount IS NOT NULL AND amount > 0" +
       ") WHERE currency IS NOT NULL AND amount IS NOT NULL GROUP BY currency ORDER BY currency"
     ).all();
+    await ensureLicenseControlSchema(env);
+    const adjustmentRows = await env.DB.prepare(
+      "SELECT currency_code AS currency, adjustment_type, status, SUM(CAST(amount AS REAL)) / 100.0 AS total, COUNT(*) AS transactions " +
+      "FROM license_payment_adjustments GROUP BY currency_code, adjustment_type, status ORDER BY currency_code, adjustment_type, status"
+    ).all();
     const target = ["AED","USD","EGP","SAR","EUR"].includes(url.searchParams.get("currency")) ? url.searchParams.get("currency") : "AED";
     let ratesData = null;
     const cacheKey = new Request(new URL("/__internal/exchange-rates-usd-v1", url.origin));
@@ -383,9 +394,24 @@ async function handle(request, env) {
       if (Number.isFinite(sourceRate) && sourceRate > 0 && canConvert) convertedTotal += amount / sourceRate * ratesData.rates[target];
       else if (row.currency !== target) canConvert = false;
     }
+    let approvedAdjustmentsTotal = 0, adjustmentsCanConvert = canConvert;
+    for (const row of adjustmentRows.results || []) {
+      const action = row.adjustment_type;
+      const approved = row.status === "approved";
+      const sign = approved && ["refund","chargeback"].includes(action) ? -1
+        : approved && ["chargeback_reverse","credit_reverse"].includes(action) ? 1 : 0;
+      if (!sign) continue;
+      const sourceRate = ratesData?.rates?.[row.currency];
+      if (Number.isFinite(sourceRate) && sourceRate > 0 && Number.isFinite(ratesData?.rates?.[target])) {
+        approvedAdjustmentsTotal += sign * Number(row.total || 0) / sourceRate * ratesData.rates[target];
+      } else if (row.currency !== target) adjustmentsCanConvert = false;
+      else approvedAdjustmentsTotal += sign * Number(row.total || 0);
+    }
     return json({
-      revenue:result.results || [], currency:target,
+      revenue:result.results || [], adjustments:adjustmentRows.results || [], currency:target,
       convertedTotal:canConvert ? convertedTotal : null,
+      approvedAdjustmentsTotal:adjustmentsCanConvert ? Math.abs(approvedAdjustmentsTotal) : null,
+      netAfterAdjustments:adjustmentsCanConvert && canConvert ? convertedTotal + approvedAdjustmentsTotal : null,
       ratesUpdatedAt:ratesData?.time_last_update_utc || null,
       ratesProvider:"ExchangeRate-API"
     });
