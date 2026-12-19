@@ -78,6 +78,40 @@
     const valid=financeData.currency===target&&Number.isFinite(financeData.convertedTotal);
     $("#revenueTotal").textContent=valid?money(financeData.convertedTotal,target):"تعذر التحويل حالياً";
     $("#revenueCount").textContent=transactionCount.toLocaleString("ar");
+    const adjustmentsValue = $("#revenueAdjustmentsTotal");
+    const netValue = $("#revenueNetTotal");
+    if (adjustmentsValue) adjustmentsValue.textContent = Number.isFinite(financeData.approvedAdjustmentsTotal)
+      ? money(financeData.approvedAdjustmentsTotal, target) : "غير متاح";
+    if (netValue) netValue.textContent = Number.isFinite(financeData.netAfterAdjustments)
+      ? money(financeData.netAfterAdjustments, target) : "غير متاح";
+    const adjustmentHost = $("#adjustmentBreakdown");
+    if (adjustmentHost) {
+      adjustmentHost.replaceChildren();
+      const title = document.createElement("strong");
+      title.textContent = "تفاصيل تسويات Paddle";
+      adjustmentHost.append(title);
+      const actionLabels = {refund:"استرداد", credit:"رصيد دائن", chargeback:"اعتراض مالي", chargeback_reverse:"عكس اعتراض", chargeback_warning:"تحذير اعتراض", credit_reverse:"عكس رصيد"};
+      const statusLabels = {pending_approval:"بانتظار موافقة Paddle", approved:"معتمد", rejected:"مرفوض", reversed:"تم عكسه"};
+      if (!(financeData.adjustments || []).length) {
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.textContent = "لا توجد استردادات أو تسويات مسجلة.";
+        adjustmentHost.append(empty);
+      } else {
+        for (const entry of financeData.adjustments) {
+          const line = document.createElement("div");
+          line.className = "revenue-breakdown-row";
+          const label = document.createElement("span");
+          label.textContent = (actionLabels[entry.adjustment_type] || entry.adjustment_type) + " · " +
+            (statusLabels[entry.status] || entry.status) + " · " + entry.currency + " · " +
+            Number(entry.transactions || 0).toLocaleString("ar") + " عملية";
+          const value = document.createElement("strong");
+          value.textContent = money(Number(entry.total || 0), entry.currency);
+          line.append(label, value);
+          adjustmentHost.append(line);
+        }
+      }
+    }
     $("#revenueRateNote").textContent=financeData.ratesUpdatedAt
       ?"آخر تحديث لأسعار الصرف: "+financeData.ratesUpdatedAt
       :"أسعار الصرف غير متاحة حالياً؛ تظهر المبالغ الأصلية لكل عملة.";
