@@ -97,7 +97,6 @@
       if (!navigator.onLine) throw new Error("يلزم الاتصال بالإنترنت لحفظ بياناتك.");
       const result = await api("sync",{method:"POST",body:{backup:snapshot,baseUpdatedAt:cloudUpdatedAt,force}});
       if (result.saved) {
-        cloudData = snapshot;
         cloudUpdatedAt = Number(result.updatedAt)||Date.now();
         localStorage.setItem(SYNC_KEY,String(cloudUpdatedAt));
       }
@@ -236,18 +235,8 @@
     getData() { return cloudData ? cloneData(cloudData) : null; },
     async saveData(data) { return saveData(data); },
     async syncNow() { if (!readyDone || !navigator.onLine) return false; return syncNow(false); },
-    async sync() {
-      if (!readyDone || !navigator.onLine) return false;
-      clearTimeout(syncTimer);
-      syncTimer = setTimeout(async () => {
-        try { await syncNow(false); }
-        catch (error) {
-          if (error.status === 409) message("توجد نسخة أحدث من بيانات الحساب. افتح التطبيق على الجهاز الذي يحتوي على أحدث البيانات لمراجعتها.", "warning");
-          else console.warn("Account sync failed:",error);
-        }
-      },1200);
-      return true;
-    },
+    // No background upload from browser storage: the server is authoritative.
+    async sync() { return false; },
     getUser() { return el("accountSignedEmail")?.textContent || ""; },
     async logout() {
       try { await api("logout",{method:"POST",body:{}}); } catch (_) {}
