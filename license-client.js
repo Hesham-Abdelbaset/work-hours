@@ -735,6 +735,7 @@
           try { sessionStorage.setItem("work-hours-pending-paddle-claim-v1", claimToken); } catch (_) {}
           window.Paddle.Checkout.open({
             items: [{ priceId: PADDLE_PRICE_ID, quantity: 1 }],
+            customer: { email: window.WorkHoursAccount?.getUser?.() || undefined },
             customData: { work_hours_claim_token: claimToken },
             settings: { displayMode: "overlay", theme: "light" }
           });
