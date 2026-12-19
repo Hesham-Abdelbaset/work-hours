@@ -66,8 +66,8 @@ async function publishLicenseControlSignal(env, payload) {
 
 async function recordClientLicenseEvent(env, event) {
   await env.DB.prepare(
-    "INSERT INTO license_control_events (event_id, license_hash, device_hash, event_type, actor_type, actor_id, outcome, previous_state_json, new_state_json, details_json, correlation_id, created_at) VALUES (?, ?, ?, ?, 'client', 'license-client', 'success', ?, ?, ?, ?, ?)"
-  ).bind(crypto.randomUUID(), event.licenseHash, event.deviceHash, event.type,
+    "INSERT INTO license_control_events (event_id, license_hash, device_hash, event_type, actor_type, actor_id, outcome, previous_state_json, new_state_json, details_json, correlation_id, created_at) VALUES (?, ?, ?, ?, 'client', 'license-client', ?, ?, ?, ?, ?, ?)"
+  ).bind(crypto.randomUUID(), event.licenseHash, event.deviceHash, event.type, event.outcome || "success",
     event.previous == null ? null : JSON.stringify(event.previous),
     event.next == null ? null : JSON.stringify(event.next),
     event.details == null ? null : JSON.stringify(event.details),
@@ -435,10 +435,14 @@ async function handle(request, env) {
       "ON CONFLICT(license_hash, device_hash) DO UPDATE SET binding_status = 'bound', last_verified_at = excluded.last_verified_at, last_verified_status = excluded.last_verified_status, user_agent = excluded.user_agent, updated_at = excluded.updated_at"
     ).bind(activation.license_hash, deviceHash, now, verifiedStatus, request.headers.get("User-Agent") || "", now, activation.license_hash, deviceHash).run();
     if (previousDevice?.last_verified_status !== verifiedStatus) {
+      const verificationFailed = verifiedStatus === "revoked";
       await recordClientLicenseEvent(env, {
-        licenseHash:activation.license_hash, deviceHash, type:"device_license_state_confirmed",
+        licenseHash:activation.license_hash, deviceHash,
+        type:verificationFailed ? "device_license_verification_failed" : "device_license_state_confirmed",
+        outcome:verificationFailed ? "failure" : "success",
         previous:{status:previousDevice?.last_verified_status || "pending"},
-        next:{status:verifiedStatus}, details:{checkedAt:now}
+        next:{status:verifiedStatus},
+        details:{checkedAt:now, reason:verificationFailed ? "license_revoked" : "license_active"}
       });
     }
     await env.DB.prepare(
@@ -451,7 +455,7 @@ async function handle(request, env) {
   }
 
   const removedBinding = await env.DB.prepare(
-    "SELECT license_hash FROM license_devices WHERE device_hash = ? AND binding_status IN ('transferred','removed') ORDER BY updated_at DESC LIMIT 1"
+    "SELECT license_hash, last_verified_status FROM license_devices WHERE device_hash = ? AND binding_status IN ('transferred','removed') ORDER BY updated_at DESC LIMIT 1"
   ).bind(deviceHash).first();
   if (removedBinding) {
     const pendingTransfer = await env.DB.prepare(
@@ -469,6 +473,14 @@ async function handle(request, env) {
       await recordClientLicenseEvent(env, {
         licenseHash:removedBinding.license_hash, deviceHash, type:"device_transfer_acknowledged",
         previous:{status:"transferred"}, next:{status:"not_bound"}, details:{checkedAt:now}
+      });
+    }
+    if (removedBinding.last_verified_status !== "not_bound") {
+      await recordClientLicenseEvent(env, {
+        licenseHash:removedBinding.license_hash, deviceHash,
+        type:"device_license_verification_failed", outcome:"failure",
+        previous:{status:removedBinding.last_verified_status || "pending"},
+        next:{status:"not_bound"}, details:{checkedAt:now, reason:"device_unbound"}
       });
     }
     return json({status:"revoked", reason:"device_unbound", checkedAt:now, commandAcknowledged:!!pendingTransfer});
