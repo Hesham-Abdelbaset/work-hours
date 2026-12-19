@@ -13,7 +13,7 @@
   let toastTimer;
   let allLicenses = [];
   let financeData = null;
-  let deviceMonitorSettings = {enabled:true, intervalMinutes:1};
+  let deviceMonitorSettings = {enabled:true, intervalMinutes:0.5};
   // Keep expanded per-license device panels open when the list is re-rendered.
   const openDeviceAudits = new Set();
 
@@ -695,7 +695,7 @@
   });
   async function loadDeviceMonitorSettings() {
     const data = await api("device-monitor");
-    deviceMonitorSettings = data.settings || {enabled:true, intervalMinutes:1};
+    deviceMonitorSettings = data.settings || {enabled:true, intervalMinutes:0.5};
     const enabled = $("#deviceMonitorEnabled");
     const interval = $("#deviceMonitorInterval");
     if (enabled) enabled.checked = deviceMonitorSettings.enabled !== false;
@@ -870,7 +870,7 @@
       deviceMonitorSettings = data.settings;
       $("#deviceMonitorInterval").disabled = !deviceMonitorSettings.enabled;
       notify(deviceMonitorSettings.enabled
-        ? "تم حفظ مراقبة الاتصال كل " + deviceMonitorSettings.intervalMinutes + " دقيقة."
+        ? "تم حفظ مراقبة الاتصال كل " + (deviceMonitorSettings.intervalMinutes === 0.5 ? "30 ثانية" : deviceMonitorSettings.intervalMinutes + " دقيقة") + "."
         : "تم إيقاف مراقبة اتصال الأجهزة. التحقق من صلاحية الترخيص مستمر.");
       await loadLicenses();
     } catch(error) { notify(error.message, "error"); }
