@@ -464,8 +464,15 @@
             const verification = device.lastVerifiedStatus === "licensed" ? "أكد أن الترخيص نشط"
               : device.lastVerifiedStatus === "revoked" ? "أكد استلام الإلغاء"
               : device.lastVerifiedStatus === "not_bound" ? "لم يعد مرتبطًا" : "بانتظار التحقق";
+            const deviceHeartbeatAt = Number(device.lastHeartbeatAt || 0);
+            const deviceHeartbeatAge = deviceHeartbeatAt ? Date.now() - deviceHeartbeatAt : Infinity;
+            const deviceConnection = !deviceMonitorSettings.enabled ? "مراقبة الاتصال متوقفة"
+              : !deviceHeartbeatAt ? "لم يتصل بعد"
+              : deviceHeartbeatAge <= deviceMonitorSettings.intervalMinutes * 2.5 * 60000 ? "متصل الآن"
+              : "غير متصل / لا يستجيب";
             const meta = make("p", "license-device-audit-meta",
-              state + " · " + verification + " · آخر تحقق: " + dateTime(device.lastVerifiedAt) +
+              state + " · " + verification + " · " + deviceConnection +
+              " · آخر تحقق: " + dateTime(device.lastVerifiedAt) +
               " · آخر اتصال: " + dateTime(device.lastHeartbeatAt) +
               (device.pendingCommands ? " · أوامر معلقة: " + device.pendingCommands : ""));
             const controls = make("div", "license-device-audit-actions");
