@@ -222,7 +222,6 @@
     </form>
   </main>
   <script>
-    const SETTINGS_KEY = "work-hours-settings-v1";
     const SETUP_KEY = "work-hours-setup-complete-v1";
 
     function populateCurrencyOptions() {
@@ -350,7 +349,7 @@
         sessionStorage.setItem("work-hours-intro-navigation-v1", "allowed");
         window.location.href = "index.html?from-intro=1";
       } catch (e) {
-        error.textContent = "تعذر حفظ الإعدادات في هذا المتصفح. تأكد من السماح بتخزين بيانات المواقع ثم حاول مرة أخرى.";
+        error.textContent = e?.message || "تعذر حفظ الإعدادات في السحابة. تحقق من الاتصال بالإنترنت ثم حاول مرة أخرى.";
       }
     }
 
