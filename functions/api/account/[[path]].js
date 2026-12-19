@@ -72,43 +72,65 @@ async function sendCode(env, email, code) {
 }
 
 async function requestCode(request, env) {
-  let data;
-  try { data = await request.json(); } catch { return json({ error: "أدخل بريدًا إلكترونيًا صحيحًا." }, 400); }
-  const email = normalizeEmail(data.email);
-  if (!validEmail(email)) return json({ error: "تحقق من صحة البريد الإلكتروني." }, 400);
-
-  const now = Date.now();
-  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  const ipHash = await digest(secret(env) + ":account-ip:" + ip);
-  const recentEmail = await env.DB.prepare(
-    "SELECT COUNT(*) AS count, MAX(created_at) AS last_at FROM account_email_challenges WHERE email = ? AND created_at > ?"
-  ).bind(email, now - 60 * 60 * 1000).first();
-  const recentIp = await env.DB.prepare(
-    "SELECT COUNT(*) AS count FROM account_email_challenges WHERE request_ip_hash = ? AND created_at > ?"
-  ).bind(ipHash, now - 60 * 60 * 1000).first();
-
-  if (Number(recentEmail?.last_at || 0) > now - RESEND_COOLDOWN_MS) {
-    return json({ error: "انتظر دقيقة قبل طلب رمز جديد." }, 429);
-  }
-  if (Number(recentEmail?.count || 0) >= EMAIL_HOURLY_LIMIT || Number(recentIp?.count || 0) >= IP_HOURLY_LIMIT) {
-    return json({ error: "تم تجاوز عدد محاولات إرسال الرموز. حاول لاحقًا." }, 429);
-  }
-
-  const challengeId = crypto.randomUUID();
-  const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
-  const codeHash = await digest(secret(env) + ":account-otp:" + challengeId + ":" + email + ":" + code);
-  await env.DB.prepare(
-    "INSERT INTO account_email_challenges (challenge_id,email,code_hash,attempts,max_attempts,created_at,expires_at,request_ip_hash,last_sent_at) VALUES (?,?,?,0,5,?,?,?,?)"
-  ).bind(challengeId, email, codeHash, now, now + CODE_TTL_MS, ipHash, now).run();
-
+  let stage = "read_request";
   try {
-    await sendCode(env, email, code);
+    let data;
+    try { data = await request.json(); } catch { return json({ error: "أدخل بريدًا إلكترونيًا صحيحًا." }, 400); }
+    const email = normalizeEmail(data.email);
+    if (!validEmail(email)) return json({ error: "تحقق من صحة البريد الإلكتروني." }, 400);
+
+    stage = "security_configuration";
+    const now = Date.now();
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    const ipHash = await digest(secret(env) + ":account-ip:" + ip);
+
+    stage = "database_rate_limit";
+    const recentEmail = await env.DB.prepare(
+      "SELECT COUNT(*) AS count, MAX(created_at) AS last_at FROM account_email_challenges WHERE email = ? AND created_at > ?"
+    ).bind(email, now - 60 * 60 * 1000).first();
+    const recentIp = await env.DB.prepare(
+      "SELECT COUNT(*) AS count FROM account_email_challenges WHERE request_ip_hash = ? AND created_at > ?"
+    ).bind(ipHash, now - 60 * 60 * 1000).first();
+
+    if (Number(recentEmail?.last_at || 0) > now - RESEND_COOLDOWN_MS) {
+      return json({ error: "انتظر دقيقة قبل طلب رمز جديد." }, 429);
+    }
+    if (Number(recentEmail?.count || 0) >= EMAIL_HOURLY_LIMIT || Number(recentIp?.count || 0) >= IP_HOURLY_LIMIT) {
+      return json({ error: "تم تجاوز عدد محاولات إرسال الرموز. حاول لاحقًا." }, 429);
+    }
+
+    stage = "database_create_challenge";
+    const challengeId = crypto.randomUUID();
+    const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
+    const codeHash = await digest(secret(env) + ":account-otp:" + challengeId + ":" + email + ":" + code);
+    await env.DB.prepare(
+      "INSERT INTO account_email_challenges (challenge_id,email,code_hash,attempts,max_attempts,created_at,expires_at,request_ip_hash,last_sent_at) VALUES (?,?,?,0,5,?,?,?,?)"
+    ).bind(challengeId, email, codeHash, now, now + CODE_TTL_MS, ipHash, now).run();
+
+    stage = "email_delivery";
+    try {
+      await sendCode(env, email, code);
+    } catch (error) {
+      await env.DB.prepare("DELETE FROM account_email_challenges WHERE challenge_id = ?").bind(challengeId).run();
+      if (error?.message === "ACCOUNT_AUTH_NOT_CONFIGURED") return json({ error: "تسجيل الدخول بالبريد غير مهيأ على الخادم." }, 503);
+      console.error("Account OTP delivery failed:", error?.message || error);
+      return json({ error: "تعذر إرسال رمز التحقق الآن. تحقق من إعداد خدمة البريد وحاول لاحقًا.", errorCode: "ACCOUNT_EMAIL_DELIVERY_FAILED" }, 502);
+    }
+    return json({ sent: true, challengeId, expiresInSeconds: CODE_TTL_MS / 1000 });
   } catch (error) {
-    await env.DB.prepare("DELETE FROM account_email_challenges WHERE challenge_id = ?").bind(challengeId).run();
-    if (error?.message === "ACCOUNT_AUTH_NOT_CONFIGURED") return json({ error: "تسجيل الدخول بالبريد غير مهيأ على الخادم." }, 503);
-    return json({ error: "تعذر إرسال رمز التحقق الآن. حاول لاحقًا." }, 502);
+    console.error("Account OTP request failed:", { stage, error: error?.message || String(error) });
+    const messages = {
+      security_configuration: "إعداد أمان تسجيل الدخول غير مكتمل على الخادم.",
+      database_rate_limit: "تعذر قراءة قاعدة بيانات تسجيل الحسابات. تحقق من تطبيق ترحيلات قاعدة البيانات على نسخة Preview.",
+      database_create_challenge: "تعذر إنشاء طلب التحقق في قاعدة البيانات. تحقق من مخطط جداول الحسابات في نسخة Preview.",
+      email_delivery: "تعذر إرسال رمز التحقق عبر خدمة البريد."
+    };
+    return json({
+      error: messages[stage] || "تعذر تجهيز طلب التسجيل الآن.",
+      errorCode: "ACCOUNT_REQUEST_FAILED",
+      stage
+    }, 503);
   }
-  return json({ sent: true, challengeId, expiresInSeconds: CODE_TTL_MS / 1000 });
 }
 
 async function verifyCode(request, env) {
