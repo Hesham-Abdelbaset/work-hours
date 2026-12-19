@@ -451,8 +451,15 @@ async function handle(request, env) {
     const saved = await env.DB.prepare("SELECT license_hash, encrypted_key, key_iv FROM admin_gift_issue_requests WHERE request_id = ?").bind(requestId).first();
     if (!saved) return json({error:"تعذر تأكيد عملية الإصدار. أعد المحاولة بنفس الطلب."}, 503);
     const recoveredKey = await decryptLicenseKey(env, saved.key_iv, saved.encrypted_key);
-    if (saved.license_hash === licenseHash) await audit(env, "gift_license_issued", recipient + (phone ? " | " + phone : ""));
-    else await audit(env, "gift_license_issue_retried", saved.license_hash.slice(-12));
+    if (saved.license_hash === licenseHash) {
+      await ensureLicenseControlSchema(env);
+      await env.DB.prepare(
+        "INSERT OR IGNORE INTO license_control_events (event_id, license_hash, event_type, actor_type, actor_id, outcome, new_state_json, details_json, correlation_id, created_at) VALUES (?, ?, 'license_issued', 'admin', 'developer-dashboard', 'success', ?, ?, ?, ?)"
+      ).bind("gift-issue-" + requestId, saved.license_hash, JSON.stringify({status:"active"}),
+        JSON.stringify({source:"local", issueType, amount, currency, recipient}), requestId, now).run();
+      await publishLicenseControlEvent(env, {event:"license_issued", licenseHash:saved.license_hash, correlationId:requestId});
+      await audit(env, "gift_license_issued", recipient + (phone ? " | " + phone : ""));
+    } else await audit(env, "gift_license_issue_retried", saved.license_hash.slice(-12));
     return json({ok:true, licenseKey:recoveredKey, recipient, maxDevices:1, reusedRequest:saved.license_hash !== licenseHash});
   }
   if (action === "key" && request.method === "POST") {
@@ -500,6 +507,9 @@ async function handle(request, env) {
       ).bind(recipient, phone, email, customerNotes, id).run();
     }
     if (!result.meta?.changes) return json({error:"لم يتم حفظ التعديلات."}, 409);
+    await ensureLicenseControlSchema(env);
+    await recordLicenseControlEvent(env, {licenseHash:id, type:"license_customer_updated", details:{source:existing.source}});
+    await publishLicenseControlEvent(env, {event:"license_customer_updated", licenseHash:id});
     await audit(env, "license_customer_updated", id.slice(-12));
     return json({ok:true, financialDataLocked:existing.source === "paddle"});
   }
