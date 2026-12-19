@@ -242,6 +242,9 @@ async function accountSync(request, env, session) {
   const bound = await env.DB.prepare("SELECT 1 AS ok FROM account_devices WHERE user_id=? AND device_hash=? AND binding_status='bound' LIMIT 1")
     .bind(session.userId,session.deviceHash).first();
   if (!bound) return json({error:"هذا الجهاز لم يعد مرتبطًا بالحساب. سجّل الدخول من الجهاز المسموح أو انقل الحساب إلى هذا الجهاز."},403);
+  const activityAt=Date.now();
+  await env.DB.prepare("UPDATE account_devices SET last_seen_at=?,updated_at=? WHERE user_id=? AND device_hash=? AND binding_status='bound'")
+    .bind(activityAt,activityAt,session.userId,session.deviceHash).run();
   if (!env.BACKUPS) return json({error:"خدمة المزامنة السحابية غير مهيأة."},503);
   const key = "accounts/" + session.userId + "/latest.enc";
   if (request.method === "GET") {
