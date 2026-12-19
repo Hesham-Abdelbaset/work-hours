@@ -9,6 +9,8 @@
   let email = "";
   let busy = false;
   let syncTimer = null;
+  let cloudData = null;
+  let cloudUpdatedAt = 0;
   let resolveReady;
   let readyDone = false;
   const ready = new Promise(resolve => { resolveReady = resolve; });
@@ -75,27 +77,42 @@
     try { settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"); } catch (_) {}
     return {records:Array.isArray(records)?records:[],settings:settings&&typeof settings==="object"?settings:{}};
   }
+  function cloneData(data) {
+    return JSON.parse(JSON.stringify({
+      records:Array.isArray(data?.records)?data.records:[],
+      settings:data?.settings&&typeof data.settings==="object"?data.settings:{}
+    }));
+  }
   function applyBackup(backup, updatedAt) {
-    localStorage.setItem(RECORDS_KEY,JSON.stringify(backup.records));
-    localStorage.setItem(SETTINGS_KEY,JSON.stringify(backup.settings));
-    localStorage.setItem(SYNC_KEY,String(updatedAt||0));
-    localStorage.removeItem("work-hours-cloud-backup-dirty-v1");
+    cloudData = cloneData(backup);
+    cloudUpdatedAt = Number(updatedAt)||0;
+    localStorage.setItem(SYNC_KEY,String(cloudUpdatedAt));
   }
   // Serialize account snapshot writes so two rapid edits cannot race and
   // overwrite a newer snapshot with an older request.
   let syncQueue = Promise.resolve();
-  function syncNow(force = false) {
+  function syncNow(force = false, suppliedData = null) {
+    const snapshot = cloneData(suppliedData || cloudData || {records:[],settings:{}});
     const run = async () => {
-      if (!navigator.onLine) return false;
-      const data = localData();
-      const baseUpdatedAt = Number(localStorage.getItem(SYNC_KEY) || 0);
-      const result = await api("sync",{method:"POST",body:{backup:data,baseUpdatedAt,force}});
-      if (result.saved) localStorage.setItem(SYNC_KEY,String(result.updatedAt||Date.now()));
+      if (!navigator.onLine) throw new Error("يلزم الاتصال بالإنترنت لحفظ بياناتك.");
+      const result = await api("sync",{method:"POST",body:{backup:snapshot,baseUpdatedAt:cloudUpdatedAt,force}});
+      if (result.saved) {
+        cloudData = snapshot;
+        cloudUpdatedAt = Number(result.updatedAt)||Date.now();
+        localStorage.setItem(SYNC_KEY,String(cloudUpdatedAt));
+      }
       return !!result.saved;
     };
     const pending = syncQueue.then(run,run);
     syncQueue = pending.catch(() => false);
     return pending;
+  }
+  async function saveData(data) {
+    if (!readyDone) throw new Error("لم يكتمل تحميل بيانات الحساب السحابية بعد.");
+    if (!navigator.onLine) throw new Error("الاتصال بالإنترنت مطلوب لحفظ بياناتك.");
+    const snapshot = cloneData(data);
+    cloudData = snapshot;
+    return syncNow(false,snapshot);
   }
   async function migrateLocalData(data) {
     if (!navigator.onLine) throw new Error("يلزم الاتصال بالإنترنت لنقل بياناتك إلى السحابة.");
@@ -115,7 +132,9 @@
         JSON.stringify(verified.backup.settings) !== JSON.stringify(data.settings)) {
       throw new Error("لم تتطابق البيانات السحابية مع بيانات الجهاز. احتفظنا بالنسخة المحلية دون تغيير.");
     }
-    localStorage.setItem(SYNC_KEY,String(verified.updatedAt||Date.now()));
+    cloudData = cloneData(verified.backup);
+    cloudUpdatedAt = Number(verified.updatedAt)||Date.now();
+    localStorage.setItem(SYNC_KEY,String(cloudUpdatedAt));
     return true;
   }
   async function reconcileCloud() {
@@ -127,13 +146,12 @@
       return;
     }
     const knownVersion = Number(localStorage.getItem(SYNC_KEY)||0);
-    if (!hasLocal) {
+    if (!hasLocal || (knownVersion && knownVersion === Number(result.updatedAt))) {
       applyBackup(result.backup,result.updatedAt);
-      location.reload();
       return;
     }
-    if (knownVersion && knownVersion === Number(result.updatedAt)) return;
-    await chooseCloudVersion(result.backup,result.updatedAt);
+    const accepted = await chooseCloudVersion(result.backup,result.updatedAt);
+    if (!accepted) throw new Error("لم يتم حسم تعارض البيانات. لم نفتح التطبيق حفاظًا على سجلاتك.");
   }
   function chooseCloudVersion(backup, updatedAt) {
     return new Promise(resolve => {
@@ -144,8 +162,8 @@
       gate(true);
       area.hidden = false;
       el("accountRestoreCloud").onclick = () => {
-        try { applyBackup(backup,updatedAt); location.reload(); } catch (_) { message("تعذر استعادة بيانات الحساب.", "error"); }
-        resolve(true);
+        try { applyBackup(backup,updatedAt); area.hidden = true; resolve(true); }
+        catch (_) { message("تعذر استعادة بيانات الحساب.", "error"); resolve(false); }
       };
       el("accountKeepLocal").onclick = async () => {
         el("accountRestoreCloud").disabled = true;
@@ -154,7 +172,9 @@
           const data = localData();
           const result = await api("sync",{method:"POST",body:{backup:data,baseUpdatedAt:updatedAt,force:true}});
           if (result.saved) {
-            localStorage.setItem(SYNC_KEY,String(result.updatedAt||Date.now()));
+            cloudData = data;
+            cloudUpdatedAt = Number(result.updatedAt)||Date.now();
+            localStorage.setItem(SYNC_KEY,String(cloudUpdatedAt));
             area.hidden = true;
             message("تم اعتماد بيانات هذا الجهاز ومزامنتها مع الحساب.", "success");
             resolve(true);
@@ -183,15 +203,15 @@
     }
     if (profile.deviceStatus !== "bound") throw new Error("تعذر تأكيد ارتباط هذا الجهاز بالحساب.");
     el("accountSignedEmail").textContent = profile.user?.email || email;
-    let syncWarning="";
     try {
       await reconcileCloud();
     } catch (error) {
-      syncWarning="تم تسجيل الدخول، لكن تعذرت المزامنة السحابية الآن. ستظل بيانات هذا الجهاز متاحة، وسنحاول المزامنة عند عودة الاتصال.";
-      console.warn("Initial account sync failed:",error);
+      gate(true);
+      message((error?.message||"تعذر تحميل بيانات الحساب من السحابة.")+" أعد تحميل الصفحة للمحاولة مجددًا.","error");
+      console.warn("Initial cloud bootstrap failed:",error);
+      return false;
     }
     finishReady();
-    if(syncWarning) window.setTimeout(()=>window.showToast?.(syncWarning,"warning"),250);
     return true;
   }
   async function restoreSession() {
@@ -211,6 +231,8 @@
 
   window.WorkHoursAccount = {
     ready,
+    getData() { return cloudData ? cloneData(cloudData) : null; },
+    async saveData(data) { return saveData(data); },
     async syncNow() { if (!readyDone || !navigator.onLine) return false; return syncNow(false); },
     async sync() {
       if (!readyDone || !navigator.onLine) return false;
@@ -289,11 +311,9 @@
         const transferResult=await api("transfer-device",{method:"POST",body:{deviceId:deviceId()}});
         const profile = await api("me");
         if (profile.deviceStatus !== "bound") throw new Error("لم يكتمل ربط الجهاز الجديد.");
-        let syncWarning="";
-        try { await reconcileCloud(); } catch(error) { syncWarning="تم نقل الجهاز بنجاح، لكن تعذرت استعادة النسخة السحابية الآن."; console.warn("Post-transfer account sync failed:",error); }
+        await reconcileCloud();
         finishReady();
-        if(syncWarning) window.setTimeout(()=>window.showToast?.(syncWarning,"warning"),250);
-        else window.setTimeout(()=>window.showToast?.(transferResult.emailSent?"تم نقل الحساب والتراخيص إلى هذا الجهاز وإرسال إشعار إلى بريدك.":"تم نقل الحساب والتراخيص إلى هذا الجهاز.", "success"),250);
+        window.setTimeout(()=>window.showToast?.(transferResult.emailSent?"تم نقل الحساب والتراخيص إلى هذا الجهاز وإرسال إشعار إلى بريدك.":"تم نقل الحساب والتراخيص إلى هذا الجهاز.", "success"),250);
       } catch (error) { message(error.message,"error"); }
       finally { busy = false; transferButton.disabled = false; }
     });
