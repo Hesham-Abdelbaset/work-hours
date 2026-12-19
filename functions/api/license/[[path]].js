@@ -44,14 +44,20 @@ async function ensureLicenseControlSchema(env) {
 }
 async function publishLicenseControlSignal(env, payload) {
   if (!env.LICENSE_EVENTS) return false;
-  try {
-    const id = env.LICENSE_EVENTS.idFromName("admin-license-control-events");
-    await env.LICENSE_EVENTS.get(id).fetch("https://license-events.internal/publish", {
-      method:"POST", headers:{"content-type":"application/json"},
-      body:JSON.stringify({type:"license-control-update", ...payload, emittedAt:Date.now()})
-    });
-    return true;
-  } catch (_) { return false; }
+  const names = ["admin-license-control-events"];
+  if (payload.licenseHash) names.push("license-device:" + payload.licenseHash);
+  let delivered = false;
+  for (const name of names) {
+    try {
+      const id = env.LICENSE_EVENTS.idFromName(name);
+      await env.LICENSE_EVENTS.get(id).fetch("https://license-events.internal/publish", {
+        method:"POST", headers:{"content-type":"application/json"},
+        body:JSON.stringify({type:"license-control-update", ...payload, emittedAt:Date.now()})
+      });
+      delivered = true;
+    } catch (_) {}
+  }
+  return delivered;
 }
 
 async function recordClientLicenseEvent(env, event) {
@@ -227,6 +233,17 @@ async function handle(request, env) {
     if (!await allowLicenseAttempt(env, request)) {
       return json({ error: "تم إيقاف محاولات التفعيل مؤقتًا لحماية الترخيص. حاول بعد 15 دقيقة." }, 429);
     }
+  }
+
+  if (action === "events-stream" && request.method === "GET") {
+    if (request.headers.get("Upgrade") !== "websocket") return json({error:"يلزم اتصال WebSocket."}, 426);
+    if (!env.LICENSE_EVENTS) return json({error:"خدمة الاتصال اللحظي غير مهيأة."}, 503);
+    const activation = await env.DB.prepare(
+      "SELECT a.license_hash FROM activations a JOIN licenses l ON l.license_hash = a.license_hash WHERE a.device_hash = ? AND l.status IN ('active','revoked') ORDER BY a.last_seen_at DESC LIMIT 1"
+    ).bind(deviceHash).first();
+    if (!activation) return json({error:"لا يوجد ترخيص مرتبط بهذا الجهاز."}, 403);
+    const id = env.LICENSE_EVENTS.idFromName("license-device:" + activation.license_hash);
+    return env.LICENSE_EVENTS.get(id).fetch(request);
   }
 
   if (action === "heartbeat" && request.method === "POST") {
