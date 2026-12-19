@@ -1,0 +1,29 @@
+name: Deploy Work Hours Preview
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: work-hours-preview-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy-preview:
+    name: Deploy to Cloudflare Preview Worker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout preview branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/license-system-cloudflare
+
+      - name: Deploy preview only
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4.173.1"
+          command: deploy --config wrangler.preview.toml
