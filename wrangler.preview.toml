@@ -6,6 +6,8 @@ workers_dev = true
 preview_urls = true
 
 [vars]
+PADDLE_ENVIRONMENT = "sandbox"
+PADDLE_CLIENT_TOKEN = "test_d6b84247682870bd158a20ecc18"
 PADDLE_PRICE_ID = "pri_01m95gas6p6ctd1cxmgde9knpk"
 PADDLE_API_BASE_URL = "https://sandbox-api.paddle.com"
 VAPID_PUBLIC_KEY = "BOvm6DzlUUnvtAecxi4VNRNRQo5XvkxcofUq3xJ7he86L-W1beglcPc_iLiQaYwGtqdfqRJkP-JK3SUjDUpD6a0"
