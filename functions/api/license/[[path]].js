@@ -267,8 +267,8 @@ async function handle(request, env) {
     if (request.headers.get("Upgrade") !== "websocket") return json({error:"يلزم اتصال WebSocket."}, 426);
     if (!env.LICENSE_EVENTS) return json({error:"خدمة الاتصال اللحظي غير مهيأة."}, 503);
     const activation = await env.DB.prepare(
-      "SELECT a.license_hash FROM activations a JOIN licenses l ON l.license_hash = a.license_hash WHERE a.device_hash = ? AND l.status IN ('active','revoked') ORDER BY a.last_seen_at DESC LIMIT 1"
-    ).bind(deviceHash).first();
+      "SELECT a.license_hash FROM activations a JOIN licenses l ON l.license_hash = a.license_hash JOIN account_licenses al ON al.license_hash=a.license_hash AND al.user_id=? AND al.unlinked_at IS NULL WHERE a.device_hash = ? AND l.status IN ('active','revoked') ORDER BY a.last_seen_at DESC LIMIT 1"
+    ).bind(account.userId,deviceHash).first();
     if (!activation) return json({error:"لا يوجد ترخيص مرتبط بهذا الجهاز."}, 403);
     const id = env.LICENSE_EVENTS.idFromName("license-device:" + activation.license_hash);
     return env.LICENSE_EVENTS.get(id).fetch(request);
@@ -283,8 +283,8 @@ async function handle(request, env) {
     const intervalMinutes = [1,2,5,10,15,30].includes(Number(settings.intervalMinutes)) ? Number(settings.intervalMinutes) : 1;
     if (settings.enabled === false) return json({enabled:false, intervalMinutes});
     const activation = await env.DB.prepare(
-      "SELECT license_hash FROM activations WHERE device_hash = ? LIMIT 1"
-    ).bind(deviceHash).first();
+      "SELECT a.license_hash FROM activations a JOIN account_licenses al ON al.license_hash=a.license_hash AND al.user_id=? AND al.unlinked_at IS NULL WHERE a.device_hash = ? LIMIT 1"
+    ).bind(account.userId,deviceHash).first();
     if (!activation) return json({enabled:true, intervalMinutes, recorded:false});
     await env.DB.batch([
       env.DB.prepare(
@@ -411,8 +411,8 @@ async function handle(request, env) {
   if (action === "status") await ensureLicenseControlSchema(env);
 
   const activation = await env.DB.prepare(
-    "SELECT a.license_hash, l.status FROM activations a JOIN licenses l ON l.license_hash = a.license_hash WHERE a.device_hash = ? ORDER BY a.last_seen_at DESC LIMIT 1"
-  ).bind(deviceHash).first();
+    "SELECT a.license_hash, l.status FROM activations a JOIN licenses l ON l.license_hash = a.license_hash JOIN account_licenses al ON al.license_hash=a.license_hash AND al.user_id=? AND al.unlinked_at IS NULL WHERE a.device_hash = ? ORDER BY a.last_seen_at DESC LIMIT 1"
+  ).bind(account.userId,deviceHash).first();
 
   // Device confirmation is core license behavior. Try writing the optional
   // status column, but never let missing schema metadata prevent last_seen_at
