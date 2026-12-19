@@ -222,6 +222,7 @@ async function handle(request, env) {
   }
   if (!env.DB || !await verifySession(env, cookieValue(request, "wh_admin_session"))) return json({error:"انتهت جلسة الدخول. سجّل الدخول مرة أخرى."}, 401);
   if (action === "events-stream" && request.method === "GET") {
+    if (!sameOrigin(request)) return json({error:"طلب اتصال غير مسموح."}, 403);
     if (request.headers.get("Upgrade") !== "websocket") return json({error:"يلزم اتصال WebSocket."}, 426);
     if (!env.LICENSE_EVENTS) return json({error:"خدمة الأحداث اللحظية غير مهيأة في نسخة الاختبار."}, 503);
     const id = env.LICENSE_EVENTS.idFromName("admin-license-control-events");
