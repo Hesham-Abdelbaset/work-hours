@@ -335,6 +335,53 @@ async function handle(request, env) {
       pendingCommands:row.pending_commands || 0
     }))});
   }
+  if (action === "remove-device" && request.method === "POST") {
+    if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
+    let data; try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
+    const id = typeof data.id === "string" ? data.id : "";
+    const deviceHash = typeof data.deviceHash === "string" ? data.deviceHash : "";
+    if (!/^[a-f0-9]{64}$/.test(id) || !/^[a-f0-9]{64}$/.test(deviceHash)) return json({error:"بيانات الترخيص أو الجهاز غير صالحة."}, 400);
+    await ensureLicenseControlSchema(env);
+    const license = await env.DB.prepare("SELECT status FROM licenses WHERE license_hash = ?").bind(id).first();
+    if (!license) return json({error:"لم يتم العثور على الترخيص."}, 404);
+    const device = await env.DB.prepare("SELECT binding_status FROM license_devices WHERE license_hash = ? AND device_hash = ?").bind(id, deviceHash).first();
+    if (!device || device.binding_status !== "bound") return json({error:"هذا الجهاز غير مرتبط حاليًا بهذا الترخيص."}, 409);
+    const now = Date.now(), correlationId = crypto.randomUUID();
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM activations WHERE license_hash = ? AND device_hash = ?").bind(id, deviceHash),
+      env.DB.prepare("UPDATE license_devices SET binding_status = 'removed', last_verified_status = 'not_bound', last_verified_at = NULL, updated_at = ? WHERE license_hash = ? AND device_hash = ?").bind(now, id, deviceHash),
+      env.DB.prepare("INSERT INTO license_device_commands (command_id, license_hash, device_hash, command_type, delivery_status, created_at) VALUES (?, ?, ?, 'remove_device', 'pending', ?)").bind(crypto.randomUUID(), id, deviceHash, now),
+      env.DB.prepare("INSERT INTO license_control_events (event_id, license_hash, device_hash, event_type, actor_type, actor_id, outcome, previous_state_json, new_state_json, details_json, correlation_id, created_at) VALUES (?, ?, ?, 'license_device_removed', 'admin', 'developer-dashboard', 'success', ?, ?, ?, ?, ?)").bind(crypto.randomUUID(), id, deviceHash, JSON.stringify({bindingStatus:"bound"}), JSON.stringify({bindingStatus:"removed"}), JSON.stringify({command:"remove_device"}), correlationId, now)
+    ]);
+    await publishLicenseControlEvent(env, {event:"license_device_removed", licenseHash:id, deviceHash, correlationId});
+    await audit(env, "license_device_removed", id.slice(-12) + ":" + deviceHash.slice(-10));
+    return json({ok:true, deviceStatus:"removed", commandDelivery:"pending", correlationId});
+  }
+  if (action === "restore-device" && request.method === "POST") {
+    if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
+    let data; try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
+    const id = typeof data.id === "string" ? data.id : "";
+    const deviceHash = typeof data.deviceHash === "string" ? data.deviceHash : "";
+    if (!/^[a-f0-9]{64}$/.test(id) || !/^[a-f0-9]{64}$/.test(deviceHash)) return json({error:"بيانات الترخيص أو الجهاز غير صالحة."}, 400);
+    await ensureLicenseControlSchema(env);
+    const license = await env.DB.prepare("SELECT status FROM licenses WHERE license_hash = ?").bind(id).first();
+    if (!license) return json({error:"لم يتم العثور على الترخيص."}, 404);
+    if (license.status !== "active") return json({error:"أعد تفعيل الترخيص أولاً قبل السماح بهذا الجهاز."}, 409);
+    const device = await env.DB.prepare("SELECT binding_status, activated_at FROM license_devices WHERE license_hash = ? AND device_hash = ?").bind(id, deviceHash).first();
+    if (!device || device.binding_status === "bound") return json({error:"الجهاز غير محظور أو غير معروف لهذا الترخيص."}, 409);
+    const recovery = await env.DB.prepare("SELECT recovery_hash FROM license_recovery_codes WHERE license_hash = ?").bind(id).first();
+    if (!recovery?.recovery_hash) return json({error:"لا يوجد رمز استرداد صالح لإعادة ربط الجهاز."}, 409);
+    const now = Date.now(), correlationId = crypto.randomUUID();
+    await env.DB.batch([
+      env.DB.prepare("UPDATE license_devices SET binding_status = 'bound', last_verified_status = 'pending', last_verified_at = NULL, updated_at = ? WHERE license_hash = ? AND device_hash = ?").bind(now, id, deviceHash),
+      env.DB.prepare("INSERT INTO activations (license_hash, device_hash, activated_at, last_seen_at, recovery_hash, last_status) VALUES (?, ?, ?, 0, ?, 'pending') ON CONFLICT(license_hash, device_hash) DO UPDATE SET last_seen_at = 0, recovery_hash = excluded.recovery_hash, last_status = 'pending'").bind(id, deviceHash, device.activated_at || now, recovery.recovery_hash),
+      env.DB.prepare("INSERT INTO license_device_commands (command_id, license_hash, device_hash, command_type, delivery_status, created_at) VALUES (?, ?, ?, 'reactivate', 'pending', ?)").bind(crypto.randomUUID(), id, deviceHash, now),
+      env.DB.prepare("INSERT INTO license_control_events (event_id, license_hash, device_hash, event_type, actor_type, actor_id, outcome, previous_state_json, new_state_json, details_json, correlation_id, created_at) VALUES (?, ?, ?, 'license_device_restored', 'admin', 'developer-dashboard', 'success', ?, ?, ?, ?, ?)").bind(crypto.randomUUID(), id, deviceHash, JSON.stringify({bindingStatus:device.binding_status}), JSON.stringify({bindingStatus:"bound"}), JSON.stringify({command:"restore_device"}), correlationId, now)
+    ]);
+    await publishLicenseControlEvent(env, {event:"license_device_restored", licenseHash:id, deviceHash, correlationId});
+    await audit(env, "license_device_restored", id.slice(-12) + ":" + deviceHash.slice(-10));
+    return json({ok:true, deviceStatus:"bound", commandDelivery:"pending", correlationId});
+  }
   if (action === "events" && request.method === "GET") {
     await ensureLicenseControlSchema(env);
     const id = url.searchParams.get("id") || "";
