@@ -131,7 +131,8 @@
     device_transfer_acknowledged:"الجهاز أكد فك الارتباط", license_device_removed:"إيقاف جهاز محدد",
     license_device_restored:"إعادة السماح لجهاز", paddle_device_activated:"تفعيل شراء Paddle على جهاز",
     paddle_purchase_completed:"اكتمال عملية شراء Paddle",
-    device_license_state_confirmed:"تأكيد صلاحية الترخيص من الجهاز",
+    device_license_state_confirmed:"تأكيد حالة الترخيص من الجهاز",
+    device_license_verification_succeeded:"نجاح التحقق الدوري من الترخيص",
     device_license_verification_failed:"فشل التحقق من صلاحية الترخيص",
     license_customer_updated:"تعديل بيانات العميل", paddle_adjustment_created:"تسجيل تسوية مالية من Paddle",
     paddle_adjustment_updated:"تحديث حالة استرداد أو اعتراض مالي", license_archived:"أرشفة سجل",
@@ -215,7 +216,7 @@
       detail.className = "control-event-detail";
       const suffix = event.licenseHash ? "الترخيص: " + String(event.licenseHash).slice(-10) : "";
       const device = event.deviceHash ? "الجهاز: " + String(event.deviceHash).slice(-10) : "";
-      const reasonLabels = {license_revoked:"الترخيص ملغى", device_unbound:"الجهاز لم يعد مرتبطًا بالترخيص"};
+      const reasonLabels = {license_active:"الترخيص نشط وصالح", license_revoked:"الترخيص ملغى", device_unbound:"الجهاز لم يعد مرتبطًا بالترخيص"};
       const reason = reasonLabels[event.details?.reason] || "";
       detail.textContent = [suffix, device, reason, event.details?.knownDevices != null ? "الأجهزة المعروفة: " + event.details.knownDevices : ""].filter(Boolean).join(" · ") || "لا توجد تفاصيل إضافية.";
       card.append(head, meta, detail);
