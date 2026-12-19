@@ -126,7 +126,8 @@
     license_revoked:"إلغاء ترخيص", license_reactivated:"إعادة تفعيل ترخيص",
     license_device_activated:"تفعيل جهاز", license_device_transferred:"نقل ترخيص إلى جهاز",
     device_license_state_confirmed:"تأكيد حالة الترخيص من الجهاز",
-    license_customer_updated:"تعديل بيانات العميل", license_archived:"أرشفة سجل",
+    license_customer_updated:"تعديل بيانات العميل", paddle_adjustment_created:"تسجيل تسوية مالية من Paddle",
+    paddle_adjustment_updated:"تحديث حالة استرداد أو اعتراض مالي", license_archived:"أرشفة سجل",
     license_restored:"استعادة سجل", device_monitor_settings_updated:"تعديل مراقبة الأجهزة"
   };
   let controlEventsSocket = null;
@@ -143,7 +144,7 @@
         if (payload.type !== "license-control-update") return;
         if (!$("#recordsPanel").hidden) loadLicenses().catch(() => {});
         if (!$("#controlEventsPanel").hidden) loadControlEvents().catch(() => {});
-        if (["paddle_order_completed","paddle_refund_recorded","license_payment_adjusted"].includes(payload.event)) {
+        if (["paddle_order_completed","paddle_refund_recorded","license_payment_adjusted","paddle_adjustment_updated"].includes(payload.event)) {
           loadFinance().catch(() => {});
         }
       });
