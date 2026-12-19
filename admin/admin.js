@@ -14,6 +14,8 @@
   let allLicenses = [];
   let financeData = null;
   let deviceMonitorSettings = {enabled:true, intervalMinutes:1};
+  // Keep expanded per-license device panels open when the list is re-rendered.
+  const openDeviceAudits = new Set();
 
   async function api(action, options = {}) {
     const response = await fetch("/api/admin/" + action, {
@@ -429,11 +431,15 @@
       actions.append(archive);
 
       const deviceAudit = make("details", "license-device-audit");
+      const deviceAuditKey = String(item.id);
+      deviceAudit.open = openDeviceAudits.has(deviceAuditKey);
       const deviceAuditSummary = make("summary", "", "عرض الأجهزة وسجل هذا الترخيص");
       const deviceAuditBody = make("div", "license-device-audit-body", "افتح القسم لتحميل بيانات الأجهزة والأحداث من الخادم.");
       deviceAudit.append(deviceAuditSummary, deviceAuditBody);
       let deviceAuditLoaded = false;
       deviceAudit.addEventListener("toggle", async () => {
+        if (deviceAudit.open) openDeviceAudits.add(deviceAuditKey);
+        else openDeviceAudits.delete(deviceAuditKey);
         if (!deviceAudit.open || deviceAuditLoaded) return;
         deviceAuditLoaded = true;
         deviceAuditBody.textContent = "جارٍ تحميل الأجهزة والأحداث...";
@@ -544,6 +550,9 @@
           deviceAuditBody.textContent = "تعذر تحميل تفاصيل الأجهزة: " + error.message;
         }
       });
+      // A newly rendered <details> element does not emit toggle when its open
+      // property is restored, so load its contents explicitly.
+      if (deviceAudit.open) deviceAudit.dispatchEvent(new Event("toggle"));
 
       card.append(header, summary, details, price, actions, deviceAudit);
       tableBody.append(card);
