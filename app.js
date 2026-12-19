@@ -89,10 +89,9 @@ function saveSettings(){
   });
 }
 window.WorkHoursBackup = {
-  async sync(){
-    try { await window.WorkHoursAccount?.syncNow?.(); }
-    catch(error){ console.warn("Cloud account sync failed:",error); }
-  },
+  // Account snapshots are saved immediately through WorkHoursAccount.saveData.
+  // The legacy lifetime-only backup endpoint is no longer used for app data.
+  async sync(){ return false; },
   async offerRestore(){ return false; }
 };
 function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
@@ -1087,12 +1086,14 @@ $("printReportBottom").addEventListener("click",printCurrentReport);
 $("clearData").addEventListener("click",async()=>{
   if(!requireWriteAccess())return;
   if(!confirm("سيتم حذف جميع سجلات العمل من حسابك السحابي نهائيًا. هل أنت متأكد؟"))return;
+  const previousRecords=records;
   records=[];
   try{
     await window.WorkHoursAccount.saveData({records,settings});
     window.location.reload();
   }catch(error){
-    showToast(error?.message||"تعذر حذف السجلات من السحابة. لم نغلق التطبيق.","error");
+    records=previousRecords;
+    showToast(error?.message||"تعذر حذف السجلات من السحابة. أُعيدت البيانات إلى الشاشة.","error");
   }
 });
 // Appearance themes are stored separately from work settings and backups.
