@@ -426,7 +426,7 @@ async function handle(request, env) {
   }
 
   if (path === "logout" && request.method === "POST") {
-    const session = await currentSession(request, env);
+    const session = await currentSession(request, env, true);
     if (session) await env.DB.prepare("UPDATE account_sessions SET revoked_at = ? WHERE session_hash = ? AND revoked_at IS NULL").bind(Date.now(), session.sessionHash).run();
     return json({ authenticated: false }, 200, {
       "set-cookie": cookie("", 0, new URL(request.url).protocol === "https:")
