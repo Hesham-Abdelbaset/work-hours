@@ -16,7 +16,15 @@
       });
     }
   </script>
-  <script>document.documentElement.classList.add("license-checking","account-checking");</script>
+  <script>
+    document.documentElement.classList.add("license-checking","account-checking");
+    try {
+      const navigation = performance.getEntriesByType("navigation")[0];
+      if (!navigation || navigation.type !== "reload") {
+        document.documentElement.classList.add("startup-message");
+      }
+    } catch (_) {}
+  </script>
   <style>
     html.license-checking body>*:not(#offlineAccessGate):not(#accountGate){visibility:hidden}
     html.license-checking body{background:#eef4ff}
@@ -35,7 +43,7 @@
       animation:work-hours-startup-spin .8s linear infinite;
       pointer-events:none;
     }
-    html.license-checking body::after{
+    html.license-checking.startup-message body::after{
       content:"جارٍ تجهيز التطبيق والتحقق من الحساب والترخيص…";
       position:fixed;
       z-index:2147483647;
