@@ -35,6 +35,7 @@ async function ensureLicenseControlSchema(env) {
     paddle_event_id TEXT, recorded_at INTEGER NOT NULL
   )`).run();
   await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_license_payment_adjustments_transaction ON license_payment_adjustments(transaction_id, recorded_at DESC)").run();
+  await env.DB.prepare("INSERT OR IGNORE INTO license_devices (license_hash, device_hash, binding_status, activated_at, last_verified_status, created_at, updated_at) SELECT license_hash, device_hash, 'bound', activated_at, 'pending', activated_at, activated_at FROM activations").run();
 }
 async function recordLicenseControlEvent(env, event) {
   const now = Date.now();
