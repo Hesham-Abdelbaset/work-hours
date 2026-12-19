@@ -203,16 +203,19 @@ async function verifyCode(request, env) {
   }, 200, { "set-cookie": cookie(token, SESSION_TTL_MS / 1000, new URL(request.url).protocol === "https:") });
 }
 
-async function currentSession(request, env) {
+async function currentSession(request, env, allowTransferPending = false) {
   const header = request.headers.get("Cookie") || "";
   const token = header.split(";").map(part => part.trim()).find(part => part.startsWith(SESSION_COOKIE + "="))?.slice(SESSION_COOKIE.length + 1) || "";
   if (!/^[a-f0-9]{64}$/.test(token)) return null;
   const sessionHash = await digest(secret(env) + ":account-session:" + token);
   const now = Date.now();
   const row = await env.DB.prepare(
-    "SELECT s.session_hash,s.user_id,s.device_hash,s.expires_at,u.email,u.account_status FROM account_sessions s JOIN account_users u ON u.user_id = s.user_id WHERE s.session_hash = ? AND s.revoked_at IS NULL AND s.expires_at > ? LIMIT 1"
+    "SELECT s.session_hash,s.user_id,s.device_hash,s.expires_at,u.email,u.account_status,d.binding_status AS device_binding_status FROM account_sessions s JOIN account_users u ON u.user_id = s.user_id LEFT JOIN account_devices d ON d.user_id = s.user_id AND d.device_hash = s.device_hash WHERE s.session_hash = ? AND s.revoked_at IS NULL AND s.expires_at > ? LIMIT 1"
   ).bind(sessionHash, now).first();
   if (!row || row.account_status !== "active") return null;
+  // Only a freshly OTP-verified device with no account_devices row may use the
+  // transfer endpoint. Previously transferred/revoked devices stay blocked.
+  if (row.device_binding_status !== "bound" && !(allowTransferPending && row.device_binding_status == null)) return null;
   await env.DB.prepare("UPDATE account_sessions SET last_seen_at = ? WHERE session_hash = ?").bind(now, sessionHash).run();
   return { userId: row.user_id, email: row.email, deviceHash: row.device_hash, expiresAt: row.expires_at, sessionHash };
 }
@@ -354,6 +357,10 @@ async function transferAccountDevice(env, session, request, data) {
   }
   batch.push(env.DB.prepare("UPDATE account_devices SET binding_status='transferred',transferred_at=?,updated_at=? WHERE user_id=? AND device_hash=? AND binding_status='bound'")
     .bind(now,now,session.userId,current.device_hash));
+  // Revoke every session belonging to the old device immediately. The device
+  // binding check above also blocks stale sessions if a later transfer occurs.
+  batch.push(env.DB.prepare("UPDATE account_sessions SET revoked_at=? WHERE user_id=? AND device_hash=? AND revoked_at IS NULL")
+    .bind(now,session.userId,current.device_hash));
   batch.push(env.DB.prepare(
     "INSERT INTO account_devices (user_id,device_hash,binding_status,device_label,user_agent,first_seen_at,last_seen_at,created_at,updated_at) VALUES (?,?,'bound','الجهاز الحالي',?,?,?,?,?) ON CONFLICT(user_id,device_hash) DO UPDATE SET binding_status='bound',last_seen_at=excluded.last_seen_at,transferred_at=NULL,updated_at=excluded.updated_at"
   ).bind(session.userId,newHash,request.headers.get("User-Agent")||"",now,now,now,now));
@@ -407,7 +414,7 @@ async function handle(request, env) {
     });
   }
   if (path === "transfer-device" && request.method === "POST") {
-    const session = await currentSession(request, env);
+    const session = await currentSession(request, env, true);
     if (!session) return json({authenticated:false},401);
     let data; try { data=await request.json(); } catch { return json({error:"بيانات الجهاز غير صالحة."},400); }
     return transferAccountDevice(env,session,request,data);
