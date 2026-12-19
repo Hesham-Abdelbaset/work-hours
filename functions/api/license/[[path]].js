@@ -213,6 +213,26 @@ async function sendRecoveryCodeEmail(env, licenseHash, recoveryCode) {
   }
 }
 
+
+async function getVerifiedAccount(request, env, deviceHash) {
+  const secret = env.ACCOUNT_SESSION_SECRET || env.ADMIN_SESSION_SECRET;
+  if (!secret || secret.length < 32) return null;
+  const header = request.headers.get("Cookie") || "";
+  const token = header.split(";").map(part=>part.trim()).find(part=>part.startsWith("wh_account_session="))?.slice("wh_account_session=".length) || "";
+  if (!/^[a-f0-9]{64}$/.test(token)) return null;
+  const sessionHash = await sha256(secret + ":account-session:" + token);
+  const now = Date.now();
+  const session = await env.DB.prepare(
+    "SELECT s.user_id,s.device_hash,u.email FROM account_sessions s JOIN account_users u ON u.user_id=s.user_id WHERE s.session_hash=? AND s.revoked_at IS NULL AND s.expires_at>? AND u.account_status='active' LIMIT 1"
+  ).bind(sessionHash,now).first();
+  if (!session || session.device_hash !== deviceHash) return null;
+  const binding = await env.DB.prepare(
+    "SELECT 1 AS ok FROM account_devices WHERE user_id=? AND device_hash=? AND binding_status='bound' LIMIT 1"
+  ).bind(session.user_id,deviceHash).first();
+  if (!binding) return null;
+  return {userId:session.user_id,email:session.email};
+}
+
 async function handle(request, env) {
   const url = new URL(request.url);
   const action = url.pathname.split("/").filter(Boolean).pop();
@@ -232,6 +252,8 @@ async function handle(request, env) {
   const now = Date.now();
 
   if (!env.DB) return json({ error: "D1 database binding DB is missing." }, 503);
+  const account = await getVerifiedAccount(request,env,deviceHash);
+  if (!account) return json({error:"يجب تسجيل الدخول بالبريد الإلكتروني وربط هذا الجهاز بحسابك قبل استخدام التطبيق."},401);
 
   if (action === "activate" && request.method === "POST") {
     if (!await allowLicenseAttempt(env, request)) {
@@ -281,8 +303,8 @@ async function handle(request, env) {
 
   if (action === "trial" && request.method === "POST") {
     await env.DB.prepare(
-      "INSERT OR IGNORE INTO trials (device_hash, started_at, expires_at, created_at) VALUES (?, ?, ?, ?)"
-    ).bind(deviceHash, now, now + TRIAL_MS, now).run();
+      "UPDATE account_users SET trial_started_at=COALESCE(trial_started_at,?), trial_expires_at=COALESCE(trial_expires_at,?), updated_at=? WHERE user_id=?"
+    ).bind(now,now+TRIAL_MS,now,account.userId).run();
   }
 
   if (action === "activate" && request.method === "POST") {
@@ -449,8 +471,8 @@ async function handle(request, env) {
   }
 
   const trial = await env.DB.prepare(
-    "SELECT started_at, expires_at FROM trials WHERE device_hash = ?"
-  ).bind(deviceHash).first();
+    "SELECT trial_started_at AS started_at, trial_expires_at AS expires_at FROM account_users WHERE user_id = ?"
+  ).bind(account.userId).first();
 
   if (!trial) {
     if (action === "status") return json({ status: "not_started" });
