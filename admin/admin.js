@@ -125,6 +125,8 @@
   const controlEventLabels = {
     license_revoked:"إلغاء ترخيص", license_reactivated:"إعادة تفعيل ترخيص",
     license_device_activated:"تفعيل جهاز", license_device_transferred:"نقل ترخيص إلى جهاز",
+    device_transfer_acknowledged:"الجهاز أكد فك الارتباط", paddle_device_activated:"تفعيل شراء Paddle على جهاز",
+    paddle_purchase_completed:"اكتمال عملية شراء Paddle",
     device_license_state_confirmed:"تأكيد حالة الترخيص من الجهاز",
     license_customer_updated:"تعديل بيانات العميل", paddle_adjustment_created:"تسجيل تسوية مالية من Paddle",
     paddle_adjustment_updated:"تحديث حالة استرداد أو اعتراض مالي", license_archived:"أرشفة سجل",
