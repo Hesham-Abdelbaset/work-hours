@@ -88,6 +88,50 @@
     renderFinance();
   }
 
+  const controlEventLabels = {
+    license_revoked:"إلغاء ترخيص", license_reactivated:"إعادة تفعيل ترخيص",
+    license_device_activated:"تفعيل جهاز", license_device_transferred:"نقل ترخيص إلى جهاز",
+    device_license_state_confirmed:"تأكيد حالة الترخيص من الجهاز",
+    license_customer_updated:"تعديل بيانات العميل", license_archived:"أرشفة سجل",
+    license_restored:"استعادة سجل", device_monitor_settings_updated:"تعديل مراقبة الأجهزة"
+  };
+  async function loadControlEvents() {
+    const host = $("#controlEventsList");
+    if (!host) return;
+    const data = await api("events?limit=150");
+    host.replaceChildren();
+    if (!data.events?.length) {
+      const empty = document.createElement("p");
+      empty.className = "footnote";
+      empty.textContent = "لا توجد أحداث مسجلة حتى الآن. ستظهر هنا عمليات التفعيل والإلغاء والتحقق والتغييرات الإدارية.";
+      host.append(empty);
+      return;
+    }
+    for (const event of data.events) {
+      const card = document.createElement("article");
+      card.className = "control-event-card";
+      const head = document.createElement("div");
+      head.className = "control-event-head";
+      const title = document.createElement("strong");
+      title.textContent = controlEventLabels[event.type] || event.type;
+      const status = document.createElement("span");
+      status.className = "control-event-status " + (event.outcome === "success" ? "is-success" : "is-warning");
+      status.textContent = event.outcome === "success" ? "تم" : event.outcome === "pending" ? "قيد الانتظار" : "فشل";
+      head.append(title, status);
+      const meta = document.createElement("p");
+      meta.className = "control-event-meta";
+      meta.textContent = dateTime(event.createdAt) + " · " +
+        (event.actor === "admin" ? "لوحة المطور" : event.actor === "client" ? "جهاز العميل" : event.actor === "paddle" ? "Paddle" : "النظام");
+      const detail = document.createElement("p");
+      detail.className = "control-event-detail";
+      const suffix = event.licenseHash ? "الترخيص: " + String(event.licenseHash).slice(-10) : "";
+      const device = event.deviceHash ? "الجهاز: " + String(event.deviceHash).slice(-10) : "";
+      detail.textContent = [suffix, device, event.details?.knownDevices != null ? "الأجهزة المعروفة: " + event.details.knownDevices : ""].filter(Boolean).join(" · ") || "لا توجد تفاصيل إضافية.";
+      card.append(head, meta, detail);
+      host.append(card);
+    }
+  }
+
   function filteredLicenseRows() {
     const status=$("#licenseStatusFilter")?.value||"all";
     const activation=$("#licenseActivationFilter")?.value||"all";
@@ -360,8 +404,11 @@
     button.addEventListener("click", () => {
       showPage(button.dataset.page);
       closeMobileNavigation();
+      if (button.dataset.page === "controlEventsPanel") loadControlEvents().catch(error => notify(error.message, "error"));
     });
   });
+  $("#refreshControlEvents")?.addEventListener("click", () => loadControlEvents().catch(error => notify(error.message, "error")));
+
   $("#goToRecords").addEventListener("click", () => showPage("recordsPanel"));
   $("#overviewRefresh").addEventListener("click", async () => {
     try { await loadLicenses(); await loadFinance().catch(error => notify("تعذر تحديث الملخص المالي: " + error.message, "error")); notify("تم تحديث بيانات لوحة المطور."); }
