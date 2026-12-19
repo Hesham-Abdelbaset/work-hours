@@ -31,9 +31,18 @@ async function handle(request, env) {
     return json({ error: "بيانات التحقق غير صالحة." }, 400);
   }
   const deviceHash = await sha256("work-hours-device-v1:" + deviceId);
+  const accountSecret=env.ACCOUNT_SESSION_SECRET||env.ADMIN_SESSION_SECRET;
+  const token=(request.headers.get("Cookie")||"").split(";").map(x=>x.trim()).find(x=>x.startsWith("wh_account_session="))?.slice("wh_account_session=".length)||"";
+  if(!accountSecret||accountSecret.length<32||! /^[a-f0-9]{64}$/.test(token)) return json({error:"يلزم تسجيل الدخول إلى حسابك قبل الوصول إلى النسخة الاحتياطية."},401);
+  const sessionHash=await sha256(accountSecret+":account-session:"+token);
+  const account=await env.DB.prepare("SELECT s.user_id,s.device_hash FROM account_sessions s JOIN account_users u ON u.user_id=s.user_id WHERE s.session_hash=? AND s.revoked_at IS NULL AND s.expires_at>? AND u.account_status='active' LIMIT 1")
+    .bind(sessionHash,Date.now()).first();
+  if(!account||account.device_hash!==deviceHash) return json({error:"جلسة الحساب غير صالحة لهذا الجهاز."},401);
+  const bound=await env.DB.prepare("SELECT 1 AS ok FROM account_devices WHERE user_id=? AND device_hash=? AND binding_status='bound' LIMIT 1").bind(account.user_id,deviceHash).first();
+  if(!bound) return json({error:"هذا الجهاز لم يعد مرتبطًا بالحساب."},403);
   const activation = await env.DB.prepare(
-    "SELECT 1 AS active FROM activations a JOIN licenses l ON l.license_hash = a.license_hash WHERE a.license_hash = ? AND a.device_hash = ? AND l.status = 'active' LIMIT 1"
-  ).bind(licenseHash, deviceHash).first();
+    "SELECT 1 AS active FROM activations a JOIN licenses l ON l.license_hash = a.license_hash JOIN account_licenses al ON al.license_hash=a.license_hash AND al.user_id=? AND al.unlinked_at IS NULL WHERE a.license_hash = ? AND a.device_hash = ? AND l.status = 'active' LIMIT 1"
+  ).bind(account.user_id,licenseHash, deviceHash).first();
   if (!activation) return json({ error: "الجهاز غير مرتبط بترخيص نشط." }, 403);
   const objectKey = "licenses/" + licenseHash + "/latest.enc";
   if (data.action === "restore") {
