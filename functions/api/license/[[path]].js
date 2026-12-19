@@ -406,10 +406,24 @@ async function handle(request, env) {
     "SELECT license_hash FROM license_devices WHERE device_hash = ? AND binding_status IN ('transferred','removed') ORDER BY updated_at DESC LIMIT 1"
   ).bind(deviceHash).first();
   if (removedBinding) {
-    await env.DB.prepare(
-      "UPDATE license_device_commands SET delivery_status = 'acknowledged', acknowledged_at = ?, result_json = ? WHERE license_hash = ? AND device_hash = ? AND command_type IN ('transfer','remove_device') AND delivery_status IN ('pending','sent')"
-    ).bind(now, JSON.stringify({status:"not_bound", checkedAt:now}), removedBinding.license_hash, deviceHash).run();
-    return json({status:"revoked", reason:"device_unbound", checkedAt:now});
+    const pendingTransfer = await env.DB.prepare(
+      "SELECT command_id FROM license_device_commands WHERE license_hash = ? AND device_hash = ? AND command_type IN ('transfer','remove_device') AND delivery_status IN ('pending','sent') LIMIT 1"
+    ).bind(removedBinding.license_hash, deviceHash).first();
+    await env.DB.batch([
+      env.DB.prepare(
+        "UPDATE license_device_commands SET delivery_status = 'acknowledged', acknowledged_at = ?, result_json = ? WHERE license_hash = ? AND device_hash = ? AND command_type IN ('transfer','remove_device') AND delivery_status IN ('pending','sent')"
+      ).bind(now, JSON.stringify({status:"not_bound", checkedAt:now}), removedBinding.license_hash, deviceHash),
+      env.DB.prepare(
+        "UPDATE license_devices SET last_verified_at = ?, last_verified_status = 'not_bound', updated_at = ? WHERE license_hash = ? AND device_hash = ?"
+      ).bind(now, now, removedBinding.license_hash, deviceHash)
+    ]);
+    if (pendingTransfer) {
+      await recordClientLicenseEvent(env, {
+        licenseHash:removedBinding.license_hash, deviceHash, type:"device_transfer_acknowledged",
+        previous:{status:"transferred"}, next:{status:"not_bound"}, details:{checkedAt:now}
+      });
+    }
+    return json({status:"revoked", reason:"device_unbound", checkedAt:now, commandAcknowledged:!!pendingTransfer});
   }
 
   const trial = await env.DB.prepare(
