@@ -429,10 +429,13 @@ async function handle(request, env) {
     const rows = await env.DB.prepare("SELECT device_hash FROM activations WHERE license_hash = ?").bind(id).all();
     const devices = rows.results || [];
     const now = Date.now(), correlationId = crypto.randomUUID();
+    const hasDeviceStatus = await hasActivationStatusColumn(env);
     const statements = [
       env.DB.prepare("UPDATE licenses SET status = 'revoked' WHERE license_hash = ? AND status = 'active'").bind(id),
       env.DB.prepare("UPDATE paddle_orders SET license_status = 'revoked' WHERE license_hash = ?").bind(id),
-      env.DB.prepare("UPDATE activations SET last_seen_at = 0, last_status = 'pending' WHERE license_hash = ?").bind(id),
+      hasDeviceStatus
+        ? env.DB.prepare("UPDATE activations SET last_seen_at = 0, last_status = 'pending' WHERE license_hash = ?").bind(id)
+        : env.DB.prepare("UPDATE activations SET last_seen_at = 0 WHERE license_hash = ?").bind(id),
       env.DB.prepare("UPDATE license_devices SET last_verified_status = 'pending', last_verified_at = NULL, updated_at = ? WHERE license_hash = ? AND binding_status = 'bound'").bind(now, id)
     ];
     for (const device of devices) {
@@ -462,10 +465,13 @@ async function handle(request, env) {
     const rows = await env.DB.prepare("SELECT device_hash FROM activations WHERE license_hash = ?").bind(id).all();
     const devices = rows.results || [];
     const now = Date.now(), correlationId = crypto.randomUUID();
+    const hasDeviceStatus = await hasActivationStatusColumn(env);
     const statements = [
       env.DB.prepare("UPDATE licenses SET status = 'active' WHERE license_hash = ? AND status = 'revoked'").bind(id),
       env.DB.prepare("UPDATE paddle_orders SET license_status = 'issued' WHERE license_hash = ?").bind(id),
-      env.DB.prepare("UPDATE activations SET last_seen_at = 0, last_status = 'pending' WHERE license_hash = ?").bind(id),
+      hasDeviceStatus
+        ? env.DB.prepare("UPDATE activations SET last_seen_at = 0, last_status = 'pending' WHERE license_hash = ?").bind(id)
+        : env.DB.prepare("UPDATE activations SET last_seen_at = 0 WHERE license_hash = ?").bind(id),
       env.DB.prepare("UPDATE license_devices SET last_verified_status = 'pending', last_verified_at = NULL, updated_at = ? WHERE license_hash = ? AND binding_status = 'bound'").bind(now, id)
     ];
     for (const device of devices) {
