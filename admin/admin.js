@@ -664,8 +664,16 @@
     finally { recordsAutoRefreshBusy = false; }
   }
   window.setInterval(refreshVisibleRecords, 15000);
+  window.setInterval(() => {
+    if (!dashboardView.hidden && !$("#controlEventsPanel").hidden) {
+      loadControlEvents().catch(() => {});
+    }
+  }, 15000);
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") refreshVisibleRecords();
+    if (document.visibilityState === "visible") {
+      refreshVisibleRecords();
+      if (!$("#controlEventsPanel").hidden) loadControlEvents().catch(() => {});
+    }
   });
 
   async function checkSession() {
