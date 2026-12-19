@@ -229,6 +229,26 @@ async function handle(request, env) {
     return env.LICENSE_EVENTS.get(id).fetch(request);
   }
   if (action === "session" && request.method === "GET") return json({authenticated:true});
+  if (action === "accounts" && request.method === "GET") {
+    const result = await env.DB.prepare(
+      "SELECT u.user_id,u.email,u.account_status,u.created_at,u.trial_started_at,u.trial_expires_at," +
+      "(SELECT COUNT(*) FROM account_devices d WHERE d.user_id=u.user_id) AS known_devices," +
+      "(SELECT COUNT(*) FROM account_devices d WHERE d.user_id=u.user_id AND d.binding_status='bound') AS active_devices," +
+      "(SELECT MAX(d.last_seen_at) FROM account_devices d WHERE d.user_id=u.user_id) AS last_device_seen," +
+      "(SELECT COUNT(*) FROM account_licenses al WHERE al.user_id=u.user_id AND al.unlinked_at IS NULL) AS linked_licenses," +
+      "(SELECT COUNT(*) FROM account_licenses al JOIN licenses l ON l.license_hash=al.license_hash WHERE al.user_id=u.user_id AND al.unlinked_at IS NULL AND l.status='active') AS active_licenses," +
+      "(SELECT COUNT(*) FROM account_device_transfers t WHERE t.user_id=u.user_id AND t.transfer_status='completed') AS transfers," +
+      "(SELECT MAX(t.completed_at) FROM account_device_transfers t WHERE t.user_id=u.user_id AND t.transfer_status='completed') AS last_transfer " +
+      "FROM account_users u ORDER BY u.created_at DESC LIMIT 500"
+    ).all();
+    return json({accounts:(result.results||[]).map(row=>({
+      id:row.user_id,email:row.email,status:row.account_status,createdAt:row.created_at,
+      trialStartedAt:row.trial_started_at,trialExpiresAt:row.trial_expires_at,
+      knownDevices:row.known_devices||0,activeDevices:row.active_devices||0,lastDeviceSeen:row.last_device_seen||null,
+      linkedLicenses:row.linked_licenses||0,activeLicenses:row.active_licenses||0,
+      transfers:row.transfers||0,lastTransfer:row.last_transfer||null
+    }))});
+  }
   if (action === "creator" && request.method === "POST") {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
     if (!env.LICENSE_PRIVATE_KEY_PKCS8) return json({error:"خدمة توقيع التراخيص غير مهيأة."}, 503);
