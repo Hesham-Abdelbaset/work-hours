@@ -28,3 +28,11 @@ crons = ["* * * * *"]
 [[r2_buckets]]
 binding = "BACKUPS"
 bucket_name = "work-hours-backups-preview"
+
+[[durable_objects.bindings]]
+name = "LICENSE_EVENTS"
+class_name = "LicenseEventsHub"
+
+[[migrations]]
+tag = "v1-license-events"
+new_sqlite_classes = ["LicenseEventsHub"]
