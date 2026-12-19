@@ -147,21 +147,35 @@ async function verifyCode(request, env) {
     "INSERT OR IGNORE INTO account_users (user_id,email,email_verified_at,account_status,created_at,updated_at) VALUES (?,?,?,'active',?,?)"
   ).bind(userId, email, now, now, now).run();
   const user = await env.DB.prepare(
-    "SELECT user_id,email,account_status FROM account_users WHERE email = ?"
+    "SELECT user_id,email,account_status,trial_started_at,trial_expires_at FROM account_users WHERE email = ?"
   ).bind(email).first();
   if (!user || user.account_status !== "active") return json({ error: "هذا الحساب موقوف. تواصل مع الدعم." }, 403);
+
+  const deviceId = typeof data.deviceId === "string" ? data.deviceId : "";
+  if (deviceId.length < 16 || deviceId.length > 100) return json({error:"معرّف الجهاز غير صالح."},400);
+  const deviceHash = await digest("work-hours-device-v1:" + deviceId);
+  const deviceStatus = await bindLoginDevice(env,user.user_id,deviceHash,request,now);
+  if (!user.trial_started_at) {
+    const previousTrial = await env.DB.prepare("SELECT started_at,expires_at FROM trials WHERE device_hash=?").bind(deviceHash).first();
+    const startedAt = Number(previousTrial?.started_at || now);
+    const expiresAtTrial = Number(previousTrial?.expires_at || (now + 7*24*60*60*1000));
+    await env.DB.prepare("UPDATE account_users SET trial_started_at=?,trial_expires_at=?,updated_at=? WHERE user_id=? AND trial_started_at IS NULL")
+      .bind(startedAt,expiresAtTrial,now,user.user_id).run();
+  }
+  await linkMatchingLicenses(env,user.user_id,email,now);
 
   const token = randomToken(32);
   const sessionHash = await digest(secret(env) + ":account-session:" + token);
   const expiresAt = now + SESSION_TTL_MS;
   const uaHash = await digest(request.headers.get("User-Agent") || "");
   await env.DB.prepare(
-    "INSERT INTO account_sessions (session_hash,user_id,created_at,expires_at,last_seen_at,user_agent_hash) VALUES (?,?,?,?,?,?)"
-  ).bind(sessionHash, user.user_id, now, expiresAt, now, uaHash).run();
+    "INSERT INTO account_sessions (session_hash,user_id,created_at,expires_at,last_seen_at,device_hash,user_agent_hash) VALUES (?,?,?,?,?,?,?)"
+  ).bind(sessionHash, user.user_id, now, expiresAt, now, deviceHash, uaHash).run();
 
   return json({
     authenticated: true,
     user: { id: user.user_id, email: user.email, emailVerified: true },
+    deviceStatus,
     expiresAt
   }, 200, { "set-cookie": cookie(token, SESSION_TTL_MS / 1000, new URL(request.url).protocol === "https:") });
 }
@@ -180,6 +194,134 @@ async function currentSession(request, env) {
   return { userId: row.user_id, email: row.email, expiresAt: row.expires_at, sessionHash };
 }
 
+
+async function linkMatchingLicenses(env, userId, email, now) {
+  const rows = await env.DB.prepare(
+    "SELECT DISTINCT l.license_hash, l.source FROM licenses l LEFT JOIN paddle_orders po ON po.license_hash = l.license_hash WHERE lower(COALESCE(l.recipient_email,'')) = ? OR lower(COALESCE(po.customer_email,'')) = ?"
+  ).bind(email, email).all();
+  for (const row of rows.results || []) {
+    await env.DB.prepare(
+      "INSERT OR IGNORE INTO account_licenses (license_hash,user_id,link_method,linked_at,linked_by) VALUES (?,?,?,?,?)"
+    ).bind(row.license_hash, userId, row.source === "paddle" ? "paddle_email" : "gift_email", now, "verified_email").run();
+  }
+}
+async function bindLoginDevice(env, userId, deviceHash, request, now) {
+  const current = await env.DB.prepare(
+    "SELECT device_hash FROM account_devices WHERE user_id = ? AND binding_status = 'bound' ORDER BY last_seen_at DESC LIMIT 1"
+  ).bind(userId).first();
+  if (!current) {
+    await env.DB.prepare(
+      "INSERT INTO account_devices (user_id,device_hash,binding_status,device_label,user_agent,first_seen_at,last_seen_at,created_at,updated_at) VALUES (?,?,'bound',?,?,?,?,?,?) ON CONFLICT(user_id,device_hash) DO UPDATE SET binding_status='bound',last_seen_at=excluded.last_seen_at,updated_at=excluded.updated_at"
+    ).bind(userId, deviceHash, "الجهاز الحالي", request.headers.get("User-Agent") || "", now, now, now, now).run();
+    return "bound";
+  }
+  if (current.device_hash === deviceHash) {
+    await env.DB.prepare("UPDATE account_devices SET last_seen_at=?,updated_at=? WHERE user_id=? AND device_hash=? AND binding_status='bound'")
+      .bind(now, now, userId, deviceHash).run();
+    return "bound";
+  }
+  return "transfer_required";
+}
+async function accountEncryptionKey(env) {
+  if (!env.BACKUP_ENCRYPTION_KEY) throw new Error("ACCOUNT_BACKUP_NOT_CONFIGURED");
+  const raw = Uint8Array.from(atob(env.BACKUP_ENCRYPTION_KEY), c => c.charCodeAt(0));
+  if (raw.length !== 32) throw new Error("ACCOUNT_BACKUP_NOT_CONFIGURED");
+  return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt","decrypt"]);
+}
+function toBase64(bytes) {
+  let binary = "";
+  const view = new Uint8Array(bytes);
+  for (let i=0;i<view.length;i+=0x8000) binary += String.fromCharCode(...view.subarray(i,i+0x8000));
+  return btoa(binary);
+}
+async function accountSync(request, env, session) {
+  if (!env.ACCOUNT_BACKUPS) return json({error:"خدمة المزامنة السحابية غير مهيأة."},503);
+  const key = "accounts/" + session.userId + "/latest.enc";
+  if (request.method === "GET") {
+    const object = await env.ACCOUNT_BACKUPS.get(key);
+    if (!object) return json({exists:false,updatedAt:0});
+    const envelope = await object.json();
+    const plain = await crypto.subtle.decrypt(
+      {name:"AES-GCM",iv:Uint8Array.from(atob(envelope.iv),c=>c.charCodeAt(0))},
+      await accountEncryptionKey(env),
+      Uint8Array.from(atob(envelope.data),c=>c.charCodeAt(0))
+    );
+    const backup = JSON.parse(new TextDecoder().decode(plain));
+    if (!backup || !Array.isArray(backup.records) || !backup.settings || typeof backup.settings !== "object") {
+      return json({error:"نسخة الحساب السحابية غير صالحة."},500);
+    }
+    return json({exists:true,backup,updatedAt:Number(envelope.updatedAt)||0});
+  }
+  if (request.method !== "POST") return json({error:"طريقة الطلب غير مسموحة."},405);
+  let data;
+  try { data = await request.json(); } catch { return json({error:"بيانات المزامنة غير صالحة."},400); }
+  const backup=data.backup;
+  if (!backup || !Array.isArray(backup.records) || !backup.settings || typeof backup.settings !== "object") {
+    return json({error:"بيانات النسخة السحابية غير مكتملة."},400);
+  }
+  const plain = new TextEncoder().encode(JSON.stringify({version:1,records:backup.records,settings:backup.settings,createdAt:Date.now()}));
+  if (plain.byteLength > 2*1024*1024) return json({error:"حجم بيانات الحساب أكبر من الحد المسموح."},413);
+  const existing = await env.ACCOUNT_BACKUPS.get(key);
+  const currentUpdatedAt = existing ? Number((await existing.json()).updatedAt)||0 : 0;
+  const baseUpdatedAt = Number(data.baseUpdatedAt);
+  if (!Number.isSafeInteger(baseUpdatedAt) || baseUpdatedAt !== currentUpdatedAt) {
+    return json({error:"توجد بيانات أحدث على جهاز آخر. استعد النسخة الأحدث قبل الحفظ.",conflict:true,updatedAt:currentUpdatedAt},409);
+  }
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},await accountEncryptionKey(env),plain);
+  const updatedAt=Date.now();
+  const options=existing?{onlyIf:{etagMatches:existing.etag}}:{onlyIf:{etagDoesNotMatch:"*"}};
+  const stored=await env.ACCOUNT_BACKUPS.put(key,JSON.stringify({iv:toBase64(iv),data:toBase64(cipher),updatedAt}),{
+    ...options,httpMetadata:{contentType:"application/json"}
+  });
+  if(!stored) return json({error:"تغيرت البيانات السحابية أثناء الحفظ. أعد تحميل أحدث نسخة.",conflict:true},409);
+  return json({saved:true,updatedAt});
+}
+async function transferAccountDevice(env, session, request, data) {
+  const deviceId = typeof data.deviceId === "string" ? data.deviceId : "";
+  if (deviceId.length < 16 || deviceId.length > 100) return json({error:"معرّف الجهاز غير صالح."},400);
+  const newHash = await digest("work-hours-device-v1:" + deviceId);
+  const now=Date.now();
+  const current=await env.DB.prepare("SELECT device_hash FROM account_devices WHERE user_id=? AND binding_status='bound' LIMIT 1").bind(session.userId).first();
+  if (!current) {
+    const status=await bindLoginDevice(env,session.userId,newHash,request,now);
+    return status==="bound"?json({transferred:false,deviceStatus:"bound"}):json({error:"تعذر تحديد الجهاز الحالي."},409);
+  }
+  if (current.device_hash===newHash) return json({transferred:false,deviceStatus:"bound"});
+  const licenses=await env.DB.prepare(
+    "SELECT l.license_hash,l.status FROM account_licenses al JOIN licenses l ON l.license_hash=al.license_hash WHERE al.user_id=? AND al.unlinked_at IS NULL"
+  ).bind(session.userId).all();
+  const batch=[];
+  for (const license of licenses.results||[]) {
+    if (license.status!=="active") continue;
+    const old=await env.DB.prepare("SELECT recovery_hash,activated_at FROM activations WHERE license_hash=? AND device_hash=?")
+      .bind(license.license_hash,current.device_hash).first();
+    if (!old) continue;
+    batch.push(env.DB.prepare(
+      "INSERT INTO activations (license_hash,device_hash,activated_at,last_seen_at,recovery_hash) VALUES (?,?,?,?,?) ON CONFLICT(license_hash,device_hash) DO UPDATE SET activated_at=excluded.activated_at,last_seen_at=excluded.last_seen_at,recovery_hash=excluded.recovery_hash"
+    ).bind(license.license_hash,newHash,now,now,old.recovery_hash));
+    batch.push(env.DB.prepare("DELETE FROM activations WHERE license_hash=? AND device_hash=?").bind(license.license_hash,current.device_hash));
+    batch.push(env.DB.prepare("UPDATE license_devices SET binding_status='transferred',last_verified_status='not_bound',updated_at=? WHERE license_hash=? AND device_hash=?")
+      .bind(now,license.license_hash,current.device_hash));
+    batch.push(env.DB.prepare(
+      "INSERT INTO license_devices (license_hash,device_hash,binding_status,activated_at,last_verified_at,last_verified_status,user_agent,created_at,updated_at) VALUES (?,?,'bound',?,?,'pending',?,?,?) ON CONFLICT(license_hash,device_hash) DO UPDATE SET binding_status='bound',last_verified_at=excluded.last_verified_at,last_verified_status='pending',user_agent=excluded.user_agent,updated_at=excluded.updated_at"
+    ).bind(license.license_hash,newHash,now,0,request.headers.get("User-Agent")||"",now,now));
+  }
+  batch.push(env.DB.prepare("UPDATE account_devices SET binding_status='transferred',transferred_at=?,updated_at=? WHERE user_id=? AND device_hash=? AND binding_status='bound'")
+    .bind(now,now,session.userId,current.device_hash));
+  batch.push(env.DB.prepare(
+    "INSERT INTO account_devices (user_id,device_hash,binding_status,device_label,user_agent,first_seen_at,last_seen_at,created_at,updated_at) VALUES (?,?,'bound','الجهاز الحالي',?,?,?,?,?) ON CONFLICT(user_id,device_hash) DO UPDATE SET binding_status='bound',last_seen_at=excluded.last_seen_at,transferred_at=NULL,updated_at=excluded.updated_at"
+  ).bind(session.userId,newHash,request.headers.get("User-Agent")||"",now,now,now,now));
+  batch.push(env.DB.prepare(
+    "INSERT INTO account_device_transfers (transfer_id,user_id,old_device_hash,new_device_hash,transfer_status,verification_method,created_at,expires_at,completed_at) VALUES (?,?,?,?,'completed','email_otp',?,?,?,?)"
+  ).bind(crypto.randomUUID(),session.userId,current.device_hash,newHash,now,now,now));
+  batch.push(env.DB.prepare(
+    "INSERT INTO account_audit_events (event_id,user_id,event_type,actor_type,actor_id,outcome,created_at) VALUES (?,?, 'device_transferred','user',?,'success',?)"
+  ).bind(crypto.randomUUID(),session.userId,session.email,now));
+  await env.DB.batch(batch);
+  return json({transferred:true,deviceStatus:"bound",movedLicenses:licenses.results?.length||0});
+}
+
 async function handle(request, env) {
   if (!env.DB) return json({ error: "خدمة الحسابات غير متاحة حاليًا." }, 503);
   if (!requestAllowed(request)) return json({ error: "الطلب غير مسموح." }, 403);
@@ -194,12 +336,28 @@ async function handle(request, env) {
     const licenses = await env.DB.prepare(
       "SELECT l.status,l.max_devices,l.created_at,l.source FROM account_licenses al JOIN licenses l ON l.license_hash = al.license_hash WHERE al.user_id = ? AND al.unlinked_at IS NULL ORDER BY al.linked_at DESC"
     ).bind(session.userId).all();
+    const device = await env.DB.prepare("SELECT device_hash,binding_status FROM account_devices WHERE user_id=? AND device_hash=(SELECT device_hash FROM account_sessions WHERE session_hash=?)")
+      .bind(session.userId,session.sessionHash).first();
+    const user = await env.DB.prepare("SELECT trial_started_at,trial_expires_at FROM account_users WHERE user_id=?").bind(session.userId).first();
     return json({
       authenticated: true,
       user: { id: session.userId, email: session.email, emailVerified: true },
+      deviceStatus: device?.binding_status || "transfer_required",
+      trial: {startedAt:user?.trial_started_at||null,expiresAt:user?.trial_expires_at||null},
       licenses: licenses.results || [],
       expiresAt: session.expiresAt
     });
+  }
+  if (path === "transfer-device" && request.method === "POST") {
+    const session = await currentSession(request, env);
+    if (!session) return json({authenticated:false},401);
+    let data; try { data=await request.json(); } catch { return json({error:"بيانات الجهاز غير صالحة."},400); }
+    return transferAccountDevice(env,session,request,data);
+  }
+  if (path === "sync" && (request.method === "GET" || request.method === "POST")) {
+    const session = await currentSession(request, env);
+    if (!session) return json({authenticated:false},401);
+    return accountSync(request,env,session);
   }
 
   if (path === "logout" && request.method === "POST") {
@@ -219,7 +377,9 @@ export async function onRequest(context) {
   } catch (error) {
     const message = error?.message === "ACCOUNT_AUTH_NOT_CONFIGURED"
       ? "تسجيل الدخول بالبريد غير مهيأ على الخادم."
-      : "تعذر إتمام طلب الحساب الآن.";
+      : error?.message === "ACCOUNT_BACKUP_NOT_CONFIGURED"
+        ? "خدمة المزامنة السحابية غير مهيأة على الخادم."
+        : "تعذر إتمام طلب الحساب الآن.";
     return json({ error: message }, 503);
   }
 }
