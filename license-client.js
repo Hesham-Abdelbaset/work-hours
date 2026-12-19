@@ -420,10 +420,49 @@
         }
       } finally {
         document.documentElement.classList.remove("license-checking");
+        connectLicenseEvents();
       }
     })();
     try { await initializePromise; } finally { initializePromise = null; }
   }
+  let licenseEventsSocket = null;
+  let licenseEventsReconnectTimer = null;
+  function connectLicenseEvents() {
+    if (!navigator.onLine || (state !== "licensed" && state !== "revoked") || !("WebSocket" in window)) return;
+    if (licenseEventsSocket && (licenseEventsSocket.readyState === WebSocket.OPEN || licenseEventsSocket.readyState === WebSocket.CONNECTING)) return;
+    try {
+      const protocol = location.protocol === "https:" ? "wss:" : "ws:";
+      const endpoint = protocol + "//" + location.host + API + "/events-stream?deviceId=" + encodeURIComponent(deviceId());
+      licenseEventsSocket = new WebSocket(endpoint);
+      licenseEventsSocket.addEventListener("message", event => {
+        let payload = {};
+        try { payload = JSON.parse(event.data); } catch { return; }
+        if (payload.type !== "license-control-update") return;
+        if (payload.event === "license_revoked" || payload.event === "license_reactivated" ||
+            payload.event === "license_device_transferred" || payload.event === "license_device_activated") {
+          refreshDeviceVerification();
+        }
+      });
+      licenseEventsSocket.addEventListener("close", () => {
+        licenseEventsSocket = null;
+        if (navigator.onLine && (state === "licensed" || state === "revoked")) {
+          clearTimeout(licenseEventsReconnectTimer);
+          licenseEventsReconnectTimer = window.setTimeout(connectLicenseEvents, 3000);
+        }
+      });
+      licenseEventsSocket.addEventListener("error", () => {
+        try { licenseEventsSocket?.close(); } catch {}
+      });
+    } catch {
+      licenseEventsSocket = null;
+      clearTimeout(licenseEventsReconnectTimer);
+      licenseEventsReconnectTimer = window.setTimeout(connectLicenseEvents, 5000);
+    }
+  }
+  window.addEventListener("online", connectLicenseEvents);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") connectLicenseEvents();
+  });
   let deviceStatusRefreshPromise = null;
   async function refreshDeviceVerification() {
     if (!navigator.onLine || (state !== "licensed" && state !== "revoked")) return;
@@ -481,6 +520,7 @@
   async function activate(licenseKey, recoveryCode) {
     const data = await request("activate", {licenseKey, recoveryCode});
     if (!await useEnvelope(data.entitlement)) throw new Error("تعذر التحقق من تصريح الترخيص الموقع.");
+    connectLicenseEvents();
     if (data.recoveryCodeEmailSent) {
       clearRecoveryCode();
       const box = document.getElementById("recoveryCodeResult");
