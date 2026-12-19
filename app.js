@@ -76,18 +76,8 @@ function requireWriteAccess(){
   $("validation").style.color = "#b45309";
   return false;
 }
-function persist(){
-  window.WorkHoursAccount.saveData({records,settings}).catch(error=>{
-    console.error("Cloud records save failed:",error);
-    showToast(error?.message||"تعذر حفظ السجلات في السحابة. تحقق من الاتصال ثم أعد المحاولة.","error");
-  });
-}
-function saveSettings(){
-  window.WorkHoursAccount.saveData({records,settings}).catch(error=>{
-    console.error("Cloud settings save failed:",error);
-    showToast(error?.message||"تعذر حفظ الإعدادات في السحابة. تحقق من الاتصال ثم أعد المحاولة.","error");
-  });
-}
+function persist(){ return window.WorkHoursAccount.saveData({records,settings}); }
+function saveSettings(){ return window.WorkHoursAccount.saveData({records,settings}); }
 window.WorkHoursBackup = {
   // Account snapshots are saved immediately through WorkHoursAccount.saveData.
   // The legacy lifetime-only backup endpoint is no longer used for app data.
@@ -375,9 +365,9 @@ async function saveReminderSchedules(){
     showToast("اختر يومًا واحدًا على الأقل للتنبيه العادي.","error");return;
   }
   settings={...settings,reminder:normal};
-  saveSettings();
   $("reminderOptions").classList.toggle("is-disabled",!normal.enabled);
   try{
+    await saveSettings();
     const token=localStorage.getItem(REMINDER_TOKEN_KEY);
     if(token&&"serviceWorker" in navigator){
       const registration=await getPushRegistration(),subscription=await registration.pushManager.getSubscription();
@@ -463,14 +453,14 @@ function updateCalculatedRate(){
   updateRateSettingsSummary();
   return rate;
 }
-function storeMonthlySalary(){
+async function storeMonthlySalary(){
   if(!requireWriteAccess())return;
   const key=$("salaryMonth").value;
   const raw=$("monthlySalary").value;
   if(!key || raw==="" || !Number.isFinite(Number(raw)) || Number(raw)<0)return;
   const rate=updateCalculatedRate();
   settings.monthlyRates[key]={salary:Number(raw),days:daysInMonth(key),dailyHours:Number(settings.normalHours),hourlyRate:rate};
-  saveSettings();
+  try{await saveSettings();}catch(error){showToast(error?.message||"تعذر حفظ الراتب في السحابة.","error");}
 }
 function syncSalaryMonthToWorkDate(){
   const key=monthKey($("workDate").value || todayISO());
@@ -769,7 +759,7 @@ $("carryOvertimeHours").addEventListener("click",()=>{
     showToast("لا توجد ساعات إضافية لترحيلها في هذا اليوم. ستظهر خيارات الترحيل عند تسجيل ساعات إضافية.","warning");
   }
 });
-$("workForm").addEventListener("submit",e=>{
+$("workForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!requireWriteAccess())return;
   const existingId=$("recordId").value;
   const selectedDate=$("workDate").value;
@@ -780,11 +770,14 @@ $("workForm").addEventListener("submit",e=>{
     return;
   }
   const c=calculate();if(!c)return;
+  const previousRecords=records;
   const id=existingId||crypto.randomUUID?.()||String(Date.now());
   const oldIndex=records.findIndex(r=>String(r.id)===String(id));
   const item={...c,id};
   if(oldIndex>=0)records[oldIndex]=item;else records.push(item);
-  records.sort((a,b)=>b.date.localeCompare(a.date));persist();resetForm();renderMiniSummary();
+  records.sort((a,b)=>b.date.localeCompare(a.date));
+  try{await persist();}catch(error){records=previousRecords;showToast(error?.message||"تعذر حفظ السجل في السحابة. لم يتم اعتماد التعديل.","error");return;}
+  resetForm();renderMiniSummary();
   $("validation").textContent="تم حفظ سجل اليوم بنجاح.";
 $("validation").style.color="#16834b";
 
@@ -806,14 +799,14 @@ function fillSettings(){
   populateCurrencyOptions();$("currency").value=settings.currency||"AED";updateCurrencyLabels();
   fillReminderSettings();
 }
-$("settingsForm").addEventListener("submit",e=>{
+$("settingsForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!requireWriteAccess())return;
   const nextCurrency=$("currency").value||"AED";
   if(records.length&&nextCurrency!==(settings.currency||"AED")&&!confirm("تغيير العملة سيغيّر رمز العملة المعروض لجميع سجلاتك السابقة أيضًا، دون تحويل قيمها. هل تريد المتابعة؟")){$("currency").value=settings.currency||"AED";return;}
   const weeklyRestDays=[...document.querySelectorAll("[data-weekly-rest-day]:checked")].map(input=>Number(input.value));
   settings={...settings,workerName:$("workerName").value.trim(),normalHours:Number($("normalHours").value),overtimeMultiplier:Number($("overtimeMultiplier").value),currency:nextCurrency,weeklyRestDays};
   updateCurrencyLabels();
-  saveSettings();
+  try{await saveSettings();}catch(error){showToast(error?.message||"تعذر حفظ الإعدادات في السحابة.","error");return;}
   reminderTimezoneLastSynced="";
   initializeReminderPush();
   fillReminderSettings();
@@ -992,7 +985,7 @@ function renderHistory(){
   renderWeeklyReview(restRange[0],restRange[1],list);
 }
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-$("recordsList").addEventListener("click",e=>{
+$("recordsList").addEventListener("click",async e=>{
   const details=e.target.closest("[data-rest-details]");
   if(details){
     const date=details.dataset.restDetails,panel=$("recordsList").querySelector('[data-rest-details-panel="'+date+'"]');
@@ -1009,11 +1002,13 @@ $("recordsList").addEventListener("click",e=>{
     if(entered===null)return;
     const multiplier=Number(entered);
     if(!Number.isFinite(multiplier)||multiplier<1||multiplier>5){showToast("أدخل معاملًا صحيحًا من 1 إلى 5.");return;}
+    const previous={...r};
     const regularPay=(Number(r.regularMinutes)||0)/60*Number(r.rate||0);
     const payableMinutes=Math.max(0,(Number(r.overtimeMinutes)||0)-(Number(r.carryOvertimeMinutes)||0));
     const overtimePay=payableMinutes/60*Number(r.rate||0)*multiplier;
     r.overtimeMultiplier=multiplier;r.payableOvertimeMinutes=payableMinutes;r.overtimePay=overtimePay;r.pay=regularPay+overtimePay;
-    persist();renderHistory();renderMiniSummary();
+    try{await persist();}catch(error){Object.assign(r,previous);showToast(error?.message||"تعذر حفظ التعديل في السحابة.","error");return;}
+    renderHistory();renderMiniSummary();
     return;
   }
   if(edit){
@@ -1034,7 +1029,12 @@ $("recordsList").addEventListener("click",e=>{
     window.scrollTo({top:0,behavior:"smooth"});
   }
   if(del&&!requireWriteAccess())return;
-  if(del&&confirm("هل تريد حذف هذا السجل؟")){records=records.filter(r=>r.id!==del);persist();renderHistory();renderMiniSummary();}
+  if(del&&confirm("هل تريد حذف هذا السجل؟")){
+    const previousRecords=records;
+    records=records.filter(r=>r.id!==del);
+    try{await persist();}catch(error){records=previousRecords;showToast(error?.message||"تعذر حذف السجل من السحابة.","error");}
+    renderHistory();renderMiniSummary();
+  }
 });
 $("monthFilter").addEventListener("change",renderHistory);
 $("historyFilterMode").addEventListener("change",renderHistory);
@@ -1071,8 +1071,11 @@ $("restoreFile").addEventListener("change",async e=>{
   try{
     const data=JSON.parse(await f.text());if(!Array.isArray(data.records))throw Error();
     if(!confirm("استعادة النسخة ستستبدل السجلات والإعدادات الحالية. هل تريد المتابعة؟"))return;
+    const previousRecords=records,previousSettings=settings;
     records=data.records;settings={...DEFAULT_SETTINGS,...settings,...(data.settings||{}),rateMode:"monthly"};settings.monthlyRates=settings.monthlyRates||{};settings.monthlyOvertimeSettlements=settings.monthlyOvertimeSettlements||{};
-    persist();saveSettings();fillSettings();renderHistory();renderMiniSummary();showToast("تمت استعادة النسخة بنجاح.");
+    try{await window.WorkHoursAccount.saveData({records,settings});}
+    catch(error){records=previousRecords;settings=previousSettings;throw error;}
+    fillSettings();renderHistory();renderMiniSummary();showToast("تمت استعادة النسخة السحابية بنجاح.");
   }catch{showToast("ملف النسخة الاحتياطية غير صالح.");}
   e.target.value="";
 });
@@ -1105,8 +1108,13 @@ function applyAppTheme(theme, persistChoice=true){
   const feedback=$("appearanceFeedback");
   if(feedback) feedback.textContent=selected==="classic"?"تم تفعيل التصميم الأصلي.":"تم تفعيل التصميم المالي الفاخر.";
   if(persistChoice){
+    const previous=settings.appearanceTheme||"classic";
     settings.appearanceTheme=selected;
-    saveSettings();
+    saveSettings().catch(error=>{
+      settings.appearanceTheme=previous;
+      applyAppTheme(previous,false);
+      showToast(error?.message||"تعذر حفظ مظهر التطبيق في السحابة.","error");
+    });
   }
 }
 const savedAppTheme=settings.appearanceTheme||"classic";
