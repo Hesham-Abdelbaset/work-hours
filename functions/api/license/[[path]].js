@@ -16,7 +16,9 @@ async function ensureDeviceMonitoringSchema(env) {
     "CREATE INDEX IF NOT EXISTS idx_device_heartbeats_license_seen ON device_heartbeats (license_hash, last_seen_at)"
   ).run();
 }
+let licenseControlSchemaReady = false;
 async function ensureLicenseControlSchema(env) {
+  if (licenseControlSchemaReady) return;
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS license_devices (
     license_hash TEXT NOT NULL, device_hash TEXT NOT NULL,
     binding_status TEXT NOT NULL DEFAULT 'bound' CHECK (binding_status IN ('bound','removed','transferred')),
@@ -42,6 +44,7 @@ async function ensureLicenseControlSchema(env) {
     FOREIGN KEY (license_hash) REFERENCES licenses(license_hash) ON DELETE RESTRICT
   )`).run();
   await env.DB.prepare("INSERT OR IGNORE INTO license_devices (license_hash, device_hash, binding_status, activated_at, last_verified_status, created_at, updated_at) SELECT license_hash, device_hash, 'bound', activated_at, 'pending', activated_at, activated_at FROM activations").run();
+  licenseControlSchemaReady = true;
 }
 async function publishLicenseControlSignal(env, payload) {
   if (!env.LICENSE_EVENTS) return false;
