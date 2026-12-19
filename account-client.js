@@ -147,7 +147,11 @@
     }
     if (profile.deviceStatus !== "bound") throw new Error("تعذر تأكيد ارتباط هذا الجهاز بالحساب.");
     el("accountSignedEmail").textContent = profile.user?.email || email;
-    await reconcileCloud();
+    try {
+      await reconcileCloud();
+    } catch (error) {
+      message("تم تسجيل الدخول، لكن تعذرت المزامنة السحابية الآن. ستظل بيانات هذا الجهاز متاحة، وسنحاول المزامنة عند عودة الاتصال. " + error.message,"warning");
+    }
     finishReady();
     return true;
   }
