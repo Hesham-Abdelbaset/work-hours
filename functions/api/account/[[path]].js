@@ -303,6 +303,7 @@ async function transferAccountDevice(env, session, request, data) {
     "SELECT l.license_hash,l.status FROM account_licenses al JOIN licenses l ON l.license_hash=al.license_hash WHERE al.user_id=? AND al.unlinked_at IS NULL"
   ).bind(session.userId).all();
   const batch=[];
+  let movedLicenseCount=0;
   for (const license of licenses.results||[]) {
     if (license.status!=="active") continue;
     const old=await env.DB.prepare("SELECT recovery_hash,activated_at FROM activations WHERE license_hash=? AND device_hash=?")
@@ -310,6 +311,7 @@ async function transferAccountDevice(env, session, request, data) {
     const savedRecovery=old?.recovery_hash ? old : await env.DB.prepare("SELECT recovery_hash FROM license_recovery_codes WHERE license_hash=?")
       .bind(license.license_hash).first();
     if (!savedRecovery?.recovery_hash) continue;
+    movedLicenseCount++;
     batch.push(env.DB.prepare(
       "INSERT INTO activations (license_hash,device_hash,activated_at,last_seen_at,recovery_hash) VALUES (?,?,?,?,?) ON CONFLICT(license_hash,device_hash) DO UPDATE SET activated_at=excluded.activated_at,last_seen_at=excluded.last_seen_at,recovery_hash=excluded.recovery_hash"
     ).bind(license.license_hash,newHash,now,now,savedRecovery.recovery_hash));
@@ -347,7 +349,7 @@ async function transferAccountDevice(env, session, request, data) {
       emailSent=notice.ok;
     } catch(_) {}
   }
-  return json({transferred:true,deviceStatus:"bound",movedLicenses:licenses.results?.length||0,emailSent});
+  return json({transferred:true,deviceStatus:"bound",movedLicenses:movedLicenseCount,emailSent});
 }
 
 async function handle(request, env) {
