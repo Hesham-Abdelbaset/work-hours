@@ -123,7 +123,7 @@
   }
 
   const controlEventLabels = {
-    license_revoked:"إلغاء ترخيص", license_reactivated:"إعادة تفعيل ترخيص",
+    license_issued:"إصدار ترخيص محلي", license_revoked:"إلغاء ترخيص", license_reactivated:"إعادة تفعيل ترخيص",
     license_device_activated:"تفعيل جهاز", license_device_transferred:"نقل ترخيص إلى جهاز",
     device_transfer_acknowledged:"الجهاز أكد فك الارتباط", license_device_removed:"إيقاف جهاز محدد",
     license_device_restored:"إعادة السماح لجهاز", paddle_device_activated:"تفعيل شراء Paddle على جهاز",
@@ -145,7 +145,7 @@
         let payload = {};
         try { payload = JSON.parse(event.data); } catch { return; }
         if (payload.type !== "license-control-update") return;
-        if (!$("#recordsPanel").hidden) loadLicenses().catch(() => {});
+        loadLicenses().catch(() => {});
         if (!$("#controlEventsPanel").hidden) loadControlEvents().catch(() => {});
         if (["paddle_order_completed","paddle_refund_recorded","license_payment_adjusted","paddle_adjustment_updated"].includes(payload.event)) {
           loadFinance().catch(() => {});
