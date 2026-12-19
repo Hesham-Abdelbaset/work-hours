@@ -16,6 +16,42 @@ async function ensureDeviceMonitoringSchema(env) {
     "CREATE INDEX IF NOT EXISTS idx_device_heartbeats_license_seen ON device_heartbeats (license_hash, last_seen_at)"
   ).run();
 }
+async function ensureLicenseControlSchema(env) {
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS license_devices (
+    license_hash TEXT NOT NULL, device_hash TEXT NOT NULL,
+    binding_status TEXT NOT NULL DEFAULT 'bound' CHECK (binding_status IN ('bound','removed','transferred')),
+    activated_at INTEGER NOT NULL, last_verified_at INTEGER,
+    last_verified_status TEXT NOT NULL DEFAULT 'pending' CHECK (last_verified_status IN ('pending','licensed','revoked','not_bound')),
+    last_heartbeat_at INTEGER, device_label TEXT, user_agent TEXT,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL,
+    PRIMARY KEY (license_hash, device_hash),
+    FOREIGN KEY (license_hash) REFERENCES licenses(license_hash) ON DELETE RESTRICT
+  )`).run();
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS license_control_events (
+    event_id TEXT PRIMARY KEY, license_hash TEXT, device_hash TEXT, event_type TEXT NOT NULL,
+    actor_type TEXT NOT NULL CHECK (actor_type IN ('admin','client','paddle','system')),
+    actor_id TEXT, outcome TEXT NOT NULL DEFAULT 'success' CHECK (outcome IN ('success','failure','pending')),
+    previous_state_json TEXT, new_state_json TEXT, details_json TEXT, correlation_id TEXT, created_at INTEGER NOT NULL,
+    FOREIGN KEY (license_hash) REFERENCES licenses(license_hash) ON DELETE RESTRICT
+  )`).run();
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS license_device_commands (
+    command_id TEXT PRIMARY KEY, license_hash TEXT NOT NULL, device_hash TEXT,
+    command_type TEXT NOT NULL CHECK (command_type IN ('revoke','reactivate','remove_device','transfer')),
+    delivery_status TEXT NOT NULL DEFAULT 'pending' CHECK (delivery_status IN ('pending','sent','acknowledged','failed','expired')),
+    created_at INTEGER NOT NULL, sent_at INTEGER, acknowledged_at INTEGER, result_json TEXT,
+    FOREIGN KEY (license_hash) REFERENCES licenses(license_hash) ON DELETE RESTRICT
+  )`).run();
+}
+async function recordClientLicenseEvent(env, event) {
+  await env.DB.prepare(
+    "INSERT INTO license_control_events (event_id, license_hash, device_hash, event_type, actor_type, actor_id, outcome, previous_state_json, new_state_json, details_json, correlation_id, created_at) VALUES (?, ?, ?, ?, 'client', 'license-client', 'success', ?, ?, ?, ?, ?)"
+  ).bind(crypto.randomUUID(), event.licenseHash, event.deviceHash, event.type,
+    event.previous == null ? null : JSON.stringify(event.previous),
+    event.next == null ? null : JSON.stringify(event.next),
+    event.details == null ? null : JSON.stringify(event.details),
+    event.correlationId || null, Date.now()).run();
+}
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -181,6 +217,7 @@ async function handle(request, env) {
   }
 
   if (action === "heartbeat" && request.method === "POST") {
+    await ensureLicenseControlSchema(env);
     await ensureDeviceMonitoringSchema(env);
     const saved = await env.DB.prepare("SELECT setting_value FROM admin_settings WHERE setting_key = 'device_monitor'").first();
     let settings = {enabled:true, intervalMinutes:1};
@@ -191,10 +228,17 @@ async function handle(request, env) {
       "SELECT license_hash FROM activations WHERE device_hash = ? LIMIT 1"
     ).bind(deviceHash).first();
     if (!activation) return json({enabled:true, intervalMinutes, recorded:false});
-    await env.DB.prepare(
-      "INSERT INTO device_heartbeats (license_hash, device_hash, last_seen_at) VALUES (?, ?, ?) " +
-      "ON CONFLICT(license_hash, device_hash) DO UPDATE SET last_seen_at = excluded.last_seen_at"
-    ).bind(activation.license_hash, deviceHash, now).run();
+    await env.DB.batch([
+      env.DB.prepare(
+        "INSERT INTO device_heartbeats (license_hash, device_hash, last_seen_at) VALUES (?, ?, ?) " +
+        "ON CONFLICT(license_hash, device_hash) DO UPDATE SET last_seen_at = excluded.last_seen_at"
+      ).bind(activation.license_hash, deviceHash, now),
+      env.DB.prepare(
+        "INSERT INTO license_devices (license_hash, device_hash, binding_status, activated_at, last_heartbeat_at, device_label, user_agent, created_at, updated_at) " +
+        "SELECT ?, ?, 'bound', a.activated_at, ?, ?, ?, ?, ? FROM activations a WHERE a.license_hash = ? AND a.device_hash = ? " +
+        "ON CONFLICT(license_hash, device_hash) DO UPDATE SET last_heartbeat_at = excluded.last_heartbeat_at, user_agent = excluded.user_agent, updated_at = excluded.updated_at"
+      ).bind(activation.license_hash, deviceHash, now, String(data.deviceLabel || "").slice(0,80), request.headers.get("User-Agent") || "", now, now, activation.license_hash, deviceHash)
+    ]);
     return json({enabled:true, intervalMinutes, recorded:true, checkedAt:now});
   }
 
@@ -205,6 +249,7 @@ async function handle(request, env) {
   }
 
   if (action === "activate" && request.method === "POST") {
+    await ensureLicenseControlSchema(env);
     const licenseKey = typeof data.licenseKey === "string" ? data.licenseKey.trim().toUpperCase() : "";
     const recoveryInput = typeof data.recoveryCode === "string" ? data.recoveryCode.trim().toUpperCase() : "";
     if (licenseKey.length < 8 && recoveryInput.length < 16) return json({ error: "أدخل مفتاح الترخيص أو رمز الاسترداد." }, 400);
@@ -270,6 +315,7 @@ async function handle(request, env) {
     });
   }
   if (action !== "status" && action !== "trial") return json({ error: "Unknown license action." }, 404);
+  if (action === "status") await ensureLicenseControlSchema(env);
 
   const activation = await env.DB.prepare(
     "SELECT a.license_hash, l.status FROM activations a JOIN licenses l ON l.license_hash = a.license_hash WHERE a.device_hash = ? ORDER BY a.last_seen_at DESC LIMIT 1"
@@ -278,31 +324,37 @@ async function handle(request, env) {
   // Device confirmation is core license behavior. Try writing the optional
   // status column, but never let missing schema metadata prevent last_seen_at
   // from being updated or the authoritative license state reaching the client.
-  if (activation?.status === "revoked") {
+  if (activation?.status === "revoked" || activation?.status === "active") {
+    const verifiedStatus = activation.status === "revoked" ? "revoked" : "licensed";
+    const previousDevice = await env.DB.prepare(
+      "SELECT last_verified_status FROM license_devices WHERE license_hash = ? AND device_hash = ?"
+    ).bind(activation.license_hash, deviceHash).first();
     try {
-      await env.DB.prepare("UPDATE activations SET last_seen_at = ?, last_status = 'revoked' WHERE license_hash = ? AND device_hash = ?")
-        .bind(now, activation.license_hash, deviceHash).run();
+      await env.DB.prepare("UPDATE activations SET last_seen_at = ?, last_status = ? WHERE license_hash = ? AND device_hash = ?")
+        .bind(now, verifiedStatus, activation.license_hash, deviceHash).run();
     } catch (_) {
-      try {
-        await env.DB.prepare("UPDATE activations SET last_seen_at = ? WHERE license_hash = ? AND device_hash = ?")
-          .bind(now, activation.license_hash, deviceHash).run();
-      } catch (_) {}
-    }
-    return json({ status: "revoked", checkedAt: now });
-  }
-
-  if (activation?.status === "active") {
-    try {
-      await env.DB.prepare("UPDATE activations SET last_seen_at = ?, last_status = 'licensed' WHERE license_hash = ? AND device_hash = ?")
+      await env.DB.prepare("UPDATE activations SET last_seen_at = ? WHERE license_hash = ? AND device_hash = ?")
         .bind(now, activation.license_hash, deviceHash).run();
-    } catch (_) {
-      try {
-        await env.DB.prepare("UPDATE activations SET last_seen_at = ? WHERE license_hash = ? AND device_hash = ?")
-          .bind(now, activation.license_hash, deviceHash).run();
-      } catch (_) {}
     }
+    await env.DB.prepare(
+      "INSERT INTO license_devices (license_hash, device_hash, binding_status, activated_at, last_verified_at, last_verified_status, user_agent, created_at, updated_at) " +
+      "SELECT ?, ?, 'bound', a.activated_at, ?, ?, ?, a.activated_at, ? FROM activations a WHERE a.license_hash = ? AND a.device_hash = ? " +
+      "ON CONFLICT(license_hash, device_hash) DO UPDATE SET binding_status = 'bound', last_verified_at = excluded.last_verified_at, last_verified_status = excluded.last_verified_status, user_agent = excluded.user_agent, updated_at = excluded.updated_at"
+    ).bind(activation.license_hash, deviceHash, now, verifiedStatus, request.headers.get("User-Agent") || "", now, activation.license_hash, deviceHash).run();
+    if (previousDevice?.last_verified_status !== verifiedStatus) {
+      await recordClientLicenseEvent(env, {
+        licenseHash:activation.license_hash, deviceHash, type:"device_license_state_confirmed",
+        previous:{status:previousDevice?.last_verified_status || "pending"},
+        next:{status:verifiedStatus}, details:{checkedAt:now}
+      });
+    }
+    await env.DB.prepare(
+      "UPDATE license_device_commands SET delivery_status = 'acknowledged', acknowledged_at = ?, result_json = ? " +
+      "WHERE license_hash = ? AND device_hash = ? AND command_type = ? AND delivery_status IN ('pending','sent')"
+    ).bind(now, JSON.stringify({status:verifiedStatus, checkedAt:now}), activation.license_hash, deviceHash, verifiedStatus === "revoked" ? "revoke" : "reactivate").run();
+    if (verifiedStatus === "revoked") return json({status:"revoked", checkedAt:now, commandAcknowledged:true});
     const signed = await entitlement(env, "lifetime", deviceHash, now + OFFLINE_MS, activation.license_hash);
-    return json({ status: "licensed", checkedAt: now, entitlement: signed });
+    return json({status:"licensed", checkedAt:now, entitlement:signed, commandAcknowledged:true});
   }
 
   const trial = await env.DB.prepare(
