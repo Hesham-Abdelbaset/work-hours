@@ -420,8 +420,8 @@ async function handle(request, env) {
   if (activation?.status === "revoked" || activation?.status === "active") {
     const verifiedStatus = activation.status === "revoked" ? "revoked" : "licensed";
     const previousDevice = await env.DB.prepare(
-      "SELECT last_verified_status FROM license_devices WHERE license_hash = ? AND device_hash = ?"
-    ).bind(activation.license_hash, deviceHash).first();
+      "SELECT last_verified_status, (SELECT MAX(created_at) FROM license_control_events WHERE license_hash = ? AND device_hash = ? AND event_type = 'device_license_verification_succeeded') AS last_success_event_at FROM license_devices WHERE license_hash = ? AND device_hash = ?"
+    ).bind(activation.license_hash, deviceHash, activation.license_hash, deviceHash).first();
     try {
       await env.DB.prepare("UPDATE activations SET last_seen_at = ?, last_status = ? WHERE license_hash = ? AND device_hash = ?")
         .bind(now, verifiedStatus, activation.license_hash, deviceHash).run();
@@ -434,11 +434,15 @@ async function handle(request, env) {
       "SELECT ?, ?, 'bound', a.activated_at, ?, ?, ?, a.activated_at, ? FROM activations a WHERE a.license_hash = ? AND a.device_hash = ? " +
       "ON CONFLICT(license_hash, device_hash) DO UPDATE SET binding_status = 'bound', last_verified_at = excluded.last_verified_at, last_verified_status = excluded.last_verified_status, user_agent = excluded.user_agent, updated_at = excluded.updated_at"
     ).bind(activation.license_hash, deviceHash, now, verifiedStatus, request.headers.get("User-Agent") || "", now, activation.license_hash, deviceHash).run();
-    if (previousDevice?.last_verified_status !== verifiedStatus) {
-      const verificationFailed = verifiedStatus === "revoked";
+    const verificationFailed = verifiedStatus === "revoked";
+    const stateChanged = previousDevice?.last_verified_status !== verifiedStatus;
+    const successLogDue = !verificationFailed &&
+      (!Number(previousDevice?.last_success_event_at || 0) || now - Number(previousDevice.last_success_event_at) >= 5 * 60 * 1000);
+    if (stateChanged || (verificationFailed && stateChanged) || successLogDue) {
       await recordClientLicenseEvent(env, {
         licenseHash:activation.license_hash, deviceHash,
-        type:verificationFailed ? "device_license_verification_failed" : "device_license_state_confirmed",
+        type:verificationFailed ? "device_license_verification_failed"
+          : successLogDue ? "device_license_verification_succeeded" : "device_license_state_confirmed",
         outcome:verificationFailed ? "failure" : "success",
         previous:{status:previousDevice?.last_verified_status || "pending"},
         next:{status:verifiedStatus},
