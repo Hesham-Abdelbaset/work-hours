@@ -29,6 +29,10 @@ crons = ["* * * * *"]
 binding = "BACKUPS"
 bucket_name = "work-hours-backups-preview"
 
+[[r2_buckets]]
+binding = "ACCOUNT_BACKUPS"
+bucket_name = "work-hours-backups-preview"
+
 [[durable_objects.bindings]]
 name = "LICENSE_EVENTS"
 class_name = "LicenseEventsHub"
