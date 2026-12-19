@@ -1393,10 +1393,7 @@ body{
       function getStartDestination() {
         try {
           const setupComplete = localStorage.getItem(SETUP_KEY) === "true";
-          const savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
-          return setupComplete && savedSettings
-            ? "index.html?from-intro=1"
-            : "settings.html";
+          return setupComplete ? "index.html?from-intro=1" : "settings.html";
         } catch (_) {
           // If storage is unavailable, do not skip the required first-time setup.
           return "settings.html";
