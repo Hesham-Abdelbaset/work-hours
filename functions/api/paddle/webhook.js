@@ -170,6 +170,21 @@ async function deriveRecoveryCode(secret, transactionId) {
   return hex(await crypto.subtle.sign("HMAC", key, message)).slice(0, 36).toUpperCase();
 }
 
+async function publishPaddleEvent(env, payload) {
+  if (!env.LICENSE_EVENTS) return;
+  const names = ["admin-license-control-events"];
+  if (payload.licenseHash) names.push("license-device:" + payload.licenseHash);
+  for (const name of names) {
+    try {
+      const id = env.LICENSE_EVENTS.idFromName(name);
+      await env.LICENSE_EVENTS.get(id).fetch("https://license-events.internal/publish", {
+        method:"POST", headers:{"content-type":"application/json"},
+        body:JSON.stringify({type:"license-control-update", ...payload, emittedAt:Date.now()})
+      });
+    } catch (_) {}
+  }
+}
+
 export async function onRequest({ request, env }) {
   if (request.method !== "POST") {
     return json({ error: "Method not allowed." }, 405);
@@ -309,6 +324,13 @@ export async function onRequest({ request, env }) {
 
   const now = Date.now();
   try {
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS license_control_events (
+      event_id TEXT PRIMARY KEY, license_hash TEXT, device_hash TEXT, event_type TEXT NOT NULL,
+      actor_type TEXT NOT NULL CHECK (actor_type IN ('admin','client','paddle','system')),
+      actor_id TEXT, outcome TEXT NOT NULL DEFAULT 'success' CHECK (outcome IN ('success','failure','pending')),
+      previous_state_json TEXT, new_state_json TEXT, details_json TEXT, correlation_id TEXT, created_at INTEGER NOT NULL,
+      FOREIGN KEY (license_hash) REFERENCES licenses(license_hash) ON DELETE RESTRICT
+    )`).run();
     // The same transaction always derives the same key, making retries and concurrent
     // deliveries idempotent. Only the SHA-256 hash is stored in the licenses table.
     await env.DB.batch([
@@ -342,10 +364,17 @@ export async function onRequest({ request, env }) {
         "INSERT OR IGNORE INTO paddle_events (event_id, event_type, transaction_id, received_at) VALUES (?, ?, ?, ?)"
       ).bind(event.event_id, event.event_type, transaction.id, now)
     ]);
+    await env.DB.prepare(
+      "INSERT OR IGNORE INTO license_control_events (event_id, license_hash, event_type, actor_type, actor_id, outcome, new_state_json, details_json, correlation_id, created_at) VALUES (?, ?, 'paddle_purchase_completed', 'paddle', ?, 'success', ?, ?, ?, ?)"
+    ).bind(event.event_id, licenseHash, transaction.id,
+      JSON.stringify({paymentStatus:"completed", licenseStatus:"active"}),
+      JSON.stringify({amount:totalAmount, currency:currencyCode, customerEmailCaptured:!!customerEmail}),
+      event.event_id, now).run();
   } catch {
     // Return a failure so Paddle can retry rather than silently losing a paid order.
     return json({ error: "Unable to record completed transaction and issue its license." }, 500);
   }
+  await publishPaddleEvent(env, {event:"paddle_order_completed", licenseHash, transactionId:transaction.id});
 
   // Deliver the license to the buyer's verified Paddle customer email.
   // Resend's transaction-scoped idempotency key protects webhook retries.
