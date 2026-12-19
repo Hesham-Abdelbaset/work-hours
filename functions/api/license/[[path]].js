@@ -42,6 +42,18 @@ async function ensureLicenseControlSchema(env) {
     FOREIGN KEY (license_hash) REFERENCES licenses(license_hash) ON DELETE RESTRICT
   )`).run();
 }
+async function publishLicenseControlSignal(env, payload) {
+  if (!env.LICENSE_EVENTS) return false;
+  try {
+    const id = env.LICENSE_EVENTS.idFromName("admin-license-control-events");
+    await env.LICENSE_EVENTS.get(id).fetch("https://license-events.internal/publish", {
+      method:"POST", headers:{"content-type":"application/json"},
+      body:JSON.stringify({type:"license-control-update", ...payload, emittedAt:Date.now()})
+    });
+    return true;
+  } catch (_) { return false; }
+}
+
 async function recordClientLicenseEvent(env, event) {
   await env.DB.prepare(
     "INSERT INTO license_control_events (event_id, license_hash, device_hash, event_type, actor_type, actor_id, outcome, previous_state_json, new_state_json, details_json, correlation_id, created_at) VALUES (?, ?, ?, ?, 'client', 'license-client', 'success', ?, ?, ?, ?, ?)"
@@ -50,6 +62,7 @@ async function recordClientLicenseEvent(env, event) {
     event.next == null ? null : JSON.stringify(event.next),
     event.details == null ? null : JSON.stringify(event.details),
     event.correlationId || null, Date.now()).run();
+  await publishLicenseControlSignal(env, {event:event.type, licenseHash:event.licenseHash, deviceHash:event.deviceHash});
 }
 
 function json(data, status = 200) {
@@ -239,6 +252,7 @@ async function handle(request, env) {
         "ON CONFLICT(license_hash, device_hash) DO UPDATE SET last_heartbeat_at = excluded.last_heartbeat_at, user_agent = excluded.user_agent, updated_at = excluded.updated_at"
       ).bind(activation.license_hash, deviceHash, now, String(data.deviceLabel || "").slice(0,80), request.headers.get("User-Agent") || "", now, now, activation.license_hash, deviceHash)
     ]);
+    await publishLicenseControlSignal(env, {event:"device_heartbeat", licenseHash:activation.license_hash, deviceHash, checkedAt:now});
     return json({enabled:true, intervalMinutes, recorded:true, checkedAt:now});
   }
 
