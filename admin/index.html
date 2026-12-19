@@ -1718,7 +1718,71 @@
     .admin-live-connection[data-state="disconnected"]::before{background:#d58b2c;box-shadow:0 0 0 3px #d58b2c20}
     @media(max-width:850px){.admin-live-connection{align-self:flex-start}}
 
-</style>
+
+    /* Live device state is shown inside each customer card. */
+    #recordsPanel .license-record-header{flex-wrap:wrap}
+    #recordsPanel .license-record-live-status{
+      display:inline-flex;align-items:center;gap:7px;max-width:100%;
+      padding:6px 11px;border:1px solid #ffffff45;border-radius:30px;
+      background:#ffffff18;color:#fff;font-size:11px;font-weight:850;
+      line-height:1.5;overflow-wrap:anywhere
+    }
+    #recordsPanel .license-record-live-status::before{
+      content:"";width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#f0c46a
+    }
+    #recordsPanel .license-record-live-status.is-connected::before{background:#7ce0ad;box-shadow:0 0 0 3px #7ce0ad28}
+    #recordsPanel .license-record-live-status.is-offline::before{background:#ffc17a;box-shadow:0 0 0 3px #ffc17a28}
+    #recordsPanel .license-record-live-status.is-disabled::before{background:#d6e0eb}
+    #recordsPanel .license-device-table-wrap{width:100%;max-width:100%;overflow-x:auto;border:1px solid #e1e9f1;border-radius:12px;background:#fff}
+    #recordsPanel .license-device-table{width:100%;min-width:1180px;border-collapse:separate;border-spacing:0;font-size:11px}
+    #recordsPanel .license-device-table th{
+      position:static;padding:11px 9px;background:#edf3f9;color:#526b83;
+      border-bottom:1px solid #dfe8f1;text-align:right;white-space:nowrap;font-size:10px
+    }
+    #recordsPanel .license-device-table td{
+      padding:10px 9px;border-bottom:1px solid #edf1f5;color:#3c566f;
+      vertical-align:middle;text-align:right;line-height:1.6;overflow-wrap:anywhere
+    }
+    #recordsPanel .license-device-table tr:last-child td{border-bottom:0}
+    #recordsPanel .license-device-table .license-device-audit-identity{min-width:115px}
+    #recordsPanel .license-device-table .license-device-audit-identity small{direction:ltr;text-align:right}
+    #recordsPanel .license-device-table td:nth-child(2){min-width:180px;max-width:230px;direction:ltr;text-align:left;font-size:10px}
+    #recordsPanel .device-connection-cell[data-state="connected"]{color:#137c59;font-weight:900}
+    #recordsPanel .device-connection-cell[data-state="offline"]{color:#b7791f;font-weight:850}
+    #recordsPanel .device-connection-cell[data-state="disabled"]{color:#718096;font-weight:800}
+    #recordsPanel .license-device-table td:last-child{min-width:150px}
+    #recordsPanel .license-device-table .license-device-audit-actions{margin:0;min-width:130px}
+    #recordsPanel .license-device-audit-body{min-width:0}
+    @media(max-width:700px){
+      #recordsPanel .license-record-header{align-items:flex-start;gap:8px;padding:12px 14px}
+      #recordsPanel .license-record-live-status{width:100%;justify-content:flex-start;font-size:10px}
+      #recordsPanel .license-device-table-wrap{overflow:visible;border:0;background:transparent}
+      #recordsPanel .license-device-table{min-width:0;display:block}
+      #recordsPanel .license-device-table thead{display:none}
+      #recordsPanel .license-device-table tbody{display:grid;gap:10px}
+      #recordsPanel .license-device-table tr{
+        display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;
+        padding:9px 11px;border:1px solid #e1e9f1;border-radius:12px;background:#fff;
+        box-shadow:0 3px 10px rgba(25,61,96,.045)
+      }
+      #recordsPanel .license-device-table td{
+        display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+        min-width:0;max-width:none;padding:8px 2px;border-bottom:1px dashed #edf1f5;
+        text-align:right;white-space:normal;overflow-wrap:anywhere;font-size:11px
+      }
+      #recordsPanel .license-device-table td::before{
+        content:attr(data-label);display:block;margin-bottom:3px;color:#8292a5;
+        font-size:9px;font-weight:800;line-height:1.4
+      }
+      #recordsPanel .license-device-table td:first-child{grid-column:1/-1}
+      #recordsPanel .license-device-table td:nth-child(2){min-width:0;max-width:none;direction:ltr;text-align:right;font-size:10px}
+      #recordsPanel .license-device-table td:last-child{grid-column:1/-1;min-width:0;border:0;padding-top:10px}
+      #recordsPanel .license-device-table td:last-child::before{margin-bottom:7px}
+      #recordsPanel .license-device-table .license-device-audit-actions{min-width:0;width:100%}
+      #recordsPanel .license-device-table .license-device-audit-actions button{flex:1 1 auto}
+    }
+
+  </style>
 </head>
 <body>
   <div id="adminToast" class="toast" role="status" aria-live="polite"></div>
