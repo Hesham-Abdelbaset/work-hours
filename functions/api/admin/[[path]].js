@@ -372,12 +372,16 @@ async function handle(request, env) {
     const recovery = await env.DB.prepare("SELECT recovery_hash FROM license_recovery_codes WHERE license_hash = ?").bind(id).first();
     if (!recovery?.recovery_hash) return json({error:"لا يوجد رمز استرداد صالح لإعادة ربط الجهاز."}, 409);
     const now = Date.now(), correlationId = crypto.randomUUID();
-    await env.DB.batch([
+    const hasDeviceStatus = await hasActivationStatusColumn(env);
+    const statements = [
       env.DB.prepare("UPDATE license_devices SET binding_status = 'bound', last_verified_status = 'pending', last_verified_at = NULL, updated_at = ? WHERE license_hash = ? AND device_hash = ?").bind(now, id, deviceHash),
-      env.DB.prepare("INSERT INTO activations (license_hash, device_hash, activated_at, last_seen_at, recovery_hash, last_status) VALUES (?, ?, ?, 0, ?, 'pending') ON CONFLICT(license_hash, device_hash) DO UPDATE SET last_seen_at = 0, recovery_hash = excluded.recovery_hash, last_status = 'pending'").bind(id, deviceHash, device.activated_at || now, recovery.recovery_hash),
+      hasDeviceStatus
+        ? env.DB.prepare("INSERT INTO activations (license_hash, device_hash, activated_at, last_seen_at, recovery_hash, last_status) VALUES (?, ?, ?, 0, ?, 'pending') ON CONFLICT(license_hash, device_hash) DO UPDATE SET last_seen_at = 0, recovery_hash = excluded.recovery_hash, last_status = 'pending'").bind(id, deviceHash, device.activated_at || now, recovery.recovery_hash)
+        : env.DB.prepare("INSERT INTO activations (license_hash, device_hash, activated_at, last_seen_at, recovery_hash) VALUES (?, ?, ?, 0, ?) ON CONFLICT(license_hash, device_hash) DO UPDATE SET last_seen_at = 0, recovery_hash = excluded.recovery_hash").bind(id, deviceHash, device.activated_at || now, recovery.recovery_hash),
       env.DB.prepare("INSERT INTO license_device_commands (command_id, license_hash, device_hash, command_type, delivery_status, created_at) VALUES (?, ?, ?, 'reactivate', 'pending', ?)").bind(crypto.randomUUID(), id, deviceHash, now),
       env.DB.prepare("INSERT INTO license_control_events (event_id, license_hash, device_hash, event_type, actor_type, actor_id, outcome, previous_state_json, new_state_json, details_json, correlation_id, created_at) VALUES (?, ?, ?, 'license_device_restored', 'admin', 'developer-dashboard', 'success', ?, ?, ?, ?, ?)").bind(crypto.randomUUID(), id, deviceHash, JSON.stringify({bindingStatus:device.binding_status}), JSON.stringify({bindingStatus:"bound"}), JSON.stringify({command:"restore_device"}), correlationId, now)
-    ]);
+    ];
+    await env.DB.batch(statements);
     await publishLicenseControlEvent(env, {event:"license_device_restored", licenseHash:id, deviceHash, correlationId});
     await audit(env, "license_device_restored", id.slice(-12) + ":" + deviceHash.slice(-10));
     return json({ok:true, deviceStatus:"bound", commandDelivery:"pending", correlationId});
