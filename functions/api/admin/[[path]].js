@@ -43,6 +43,19 @@ async function recordLicenseControlEvent(env, event) {
   return eventId;
 }
 
+async function publishLicenseControlEvent(env, payload) {
+  if (!env.LICENSE_EVENTS) return false;
+  try {
+    const id = env.LICENSE_EVENTS.idFromName("admin-license-control-events");
+    const stub = env.LICENSE_EVENTS.get(id);
+    await stub.fetch("https://license-events.internal/publish", {
+      method:"POST", headers:{"content-type":"application/json"},
+      body:JSON.stringify({type:"license-control-update", ...payload, emittedAt:Date.now()})
+    });
+    return true;
+  } catch (_) { return false; }
+}
+
 async function ensureDeviceMonitoringSchema(env) {
   await env.DB.prepare(
     "CREATE TABLE IF NOT EXISTS admin_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL, updated_at INTEGER NOT NULL)"
@@ -193,6 +206,12 @@ async function handle(request, env) {
     return json({ok:true}, 200, {"set-cookie":"wh_admin_session=; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=0"});
   }
   if (!env.DB || !await verifySession(env, cookieValue(request, "wh_admin_session"))) return json({error:"انتهت جلسة الدخول. سجّل الدخول مرة أخرى."}, 401);
+  if (action === "events-stream" && request.method === "GET") {
+    if (request.headers.get("Upgrade") !== "websocket") return json({error:"يلزم اتصال WebSocket."}, 426);
+    if (!env.LICENSE_EVENTS) return json({error:"خدمة الأحداث اللحظية غير مهيأة في نسخة الاختبار."}, 503);
+    const id = env.LICENSE_EVENTS.idFromName("admin-license-control-events");
+    return env.LICENSE_EVENTS.get(id).fetch(request);
+  }
   if (action === "session" && request.method === "GET") return json({authenticated:true});
   if (action === "creator" && request.method === "POST") {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
@@ -484,6 +503,7 @@ async function handle(request, env) {
       JSON.stringify({knownDevices:devices.length, queuedCommands:devices.length}), correlationId, now));
     const results = await env.DB.batch(statements);
     if (!results[0]?.meta?.changes) return json({error:"لم يتم تثبيت الإلغاء؛ لم تتغير حالة الترخيص."}, 409);
+    await publishLicenseControlEvent(env, {event:"license_revoked", licenseHash:id, correlationId, queuedCommands:devices.length});
     await audit(env, "license_revoked", id.slice(-12));
     return json({ok:true, serverStatus:"revoked", activeDevices:0, knownDevices:devices.length,
       queuedCommands:devices.length, commandDelivery:"pending", correlationId});
@@ -520,6 +540,7 @@ async function handle(request, env) {
       JSON.stringify({knownDevices:devices.length, queuedCommands:devices.length}), correlationId, now));
     const results = await env.DB.batch(statements);
     if (!results[0]?.meta?.changes) return json({error:"لم يتم تثبيت إعادة التفعيل على الخادم."}, 409);
+    await publishLicenseControlEvent(env, {event:"license_reactivated", licenseHash:id, correlationId, queuedCommands:devices.length});
     await audit(env, "license_reactivated", id.slice(-12));
     return json({ok:true, serverStatus:"active", activeDevices:devices.length, knownDevices:devices.length,
       queuedCommands:devices.length, commandDelivery:"pending", correlationId});
