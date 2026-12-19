@@ -280,7 +280,7 @@ async function handle(request, env) {
     const saved = await env.DB.prepare("SELECT setting_value FROM admin_settings WHERE setting_key = 'device_monitor'").first();
     let settings = {enabled:true, intervalMinutes:0.5};
     try { if (saved?.setting_value) settings = {...settings, ...JSON.parse(saved.setting_value)}; } catch {}
-    const intervalMinutes = [0.5,1,2,5,10,15,30].includes(Number(settings.intervalMinutes)) ? Number(settings.intervalMinutes) : 1;
+    const intervalMinutes = [0.5,1,2,5,10,15,30].includes(Number(settings.intervalMinutes)) ? Number(settings.intervalMinutes)  : 0.5;
     if (settings.enabled === false) return json({enabled:false, intervalMinutes});
     const activation = await env.DB.prepare(
       "SELECT a.license_hash FROM activations a JOIN account_licenses al ON al.license_hash=a.license_hash AND al.user_id=? AND al.unlinked_at IS NULL WHERE a.device_hash = ? LIMIT 1"
