@@ -1709,6 +1709,15 @@
     @media(max-width:620px){.revenue-net-grid{grid-template-columns:1fr}.revenue-net-grid>div{padding:10px 12px}.revenue-net-grid strong{font-size:14px}}
 
     .toast{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto}
+
+    .admin-live-connection{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #d9e6f2;border-radius:30px;background:#f5f9fd;color:#637a90;font-size:10px;font-weight:850;white-space:nowrap}
+    .admin-live-connection::before{content:"";width:7px;height:7px;border-radius:50%;background:#d5a23c;box-shadow:0 0 0 3px #d5a23c20}
+    .admin-live-connection[data-state="connected"]{color:#147653;background:#effaf4;border-color:#d4eee0}
+    .admin-live-connection[data-state="connected"]::before{background:#1a9a67;box-shadow:0 0 0 3px #1a9a6720}
+    .admin-live-connection[data-state="disconnected"]{color:#9a5b1c;background:#fff8ed;border-color:#f1dfc3}
+    .admin-live-connection[data-state="disconnected"]::before{background:#d58b2c;box-shadow:0 0 0 3px #d58b2c20}
+    @media(max-width:850px){.admin-live-connection{align-self:flex-start}}
+
 </style>
 </head>
 <body>
@@ -1727,6 +1736,7 @@
     <section id="adminDashboardView" hidden>
       <header class="admin-header">
         <div class="brand"><div class="brand-mark">WH</div><div><strong>Work Hours</strong><small>منطقة إدارة المطور</small></div></div>
+        <div id="adminLiveConnection" class="admin-live-connection" data-state="connecting" role="status" aria-live="polite">جارٍ الاتصال المباشر...</div>
         <button id="mobileMenuToggle" class="mobile-menu-toggle" type="button" aria-label="فتح قائمة التنقل" aria-expanded="false" aria-controls="adminNavigation"><span></span><span></span><span></span></button>
         <nav id="adminNavigation" class="admin-nav" aria-label="التنقل داخل لوحة المطور">
           <button type="button" data-page="overviewPanel" aria-current="page">الرئيسية</button>
