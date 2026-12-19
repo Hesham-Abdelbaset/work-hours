@@ -89,7 +89,7 @@
       const result = await api("sync",{method:"POST",body:{backup:snapshot,baseUpdatedAt:cloudUpdatedAt,force}});
       if (result.saved) {
         cloudUpdatedAt = Number(result.updatedAt)||Date.now();
-          }
+      }
       return !!result.saved;
     };
     const pending = syncQueue.then(run,run);
