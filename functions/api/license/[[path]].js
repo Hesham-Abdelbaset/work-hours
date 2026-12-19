@@ -320,6 +320,10 @@ async function handle(request, env) {
       if (found) { licenseHash = found.license_hash; license = found; }
     }
     if (!license || license.status !== "active") return json({ error: "مفتاح الترخيص أو رمز الاسترداد غير صالح أو الترخيص موقوف." }, 403);
+    const accountLicense = await env.DB.prepare(
+      "SELECT 1 AS linked FROM account_licenses WHERE license_hash=? AND user_id=? AND unlinked_at IS NULL LIMIT 1"
+    ).bind(licenseHash,account.userId).first();
+    if (!accountLicense) return json({error:"هذا الترخيص غير مرتبط ببريد حسابك الموثق. سجّل الدخول بالبريد الذي تم شراء الترخيص أو استلامه عليه، أو اطلب من المطور ربطه بحسابك."},403);
     const deviceBinding = await env.DB.prepare(
       "SELECT binding_status FROM license_devices WHERE license_hash = ? AND device_hash = ? LIMIT 1"
     ).bind(licenseHash, deviceHash).first();
