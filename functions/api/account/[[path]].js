@@ -290,6 +290,9 @@ async function transferAccountDevice(env, session, request, data) {
   const newHash = await digest("work-hours-device-v1:" + deviceId);
   if (session.deviceHash !== newHash) return json({error:"لا يمكن نقل الحساب إلى جهاز مختلف عن الجهاز الذي سجل الدخول الحالي."},403);
   const now=Date.now();
+  const recentTransfers=await env.DB.prepare("SELECT COUNT(*) AS count FROM account_device_transfers WHERE user_id=? AND transfer_status='completed' AND created_at>?")
+    .bind(session.userId,now-24*60*60*1000).first();
+  if(Number(recentTransfers?.count||0)>=3) return json({error:"تم بلوغ الحد الآمن لنقل الأجهزة خلال 24 ساعة. حاول غدًا أو تواصل مع الدعم."},429);
   const current=await env.DB.prepare("SELECT device_hash FROM account_devices WHERE user_id=? AND binding_status='bound' LIMIT 1").bind(session.userId).first();
   if (!current) {
     const status=await bindLoginDevice(env,session.userId,newHash,request,now);
@@ -327,7 +330,19 @@ async function transferAccountDevice(env, session, request, data) {
     "INSERT INTO account_audit_events (event_id,user_id,event_type,actor_type,actor_id,outcome,created_at) VALUES (?,?, 'device_transferred','user',?,'success',?)"
   ).bind(crypto.randomUUID(),session.userId,session.email,now));
   await env.DB.batch(batch);
-  return json({transferred:true,deviceStatus:"bound",movedLicenses:licenses.results?.length||0});
+  let emailSent=false;
+  if(env.RESEND_API_KEY && session.email) {
+    try {
+      const notice=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"authorization":"Bearer "+env.RESEND_API_KEY,"content-type":"application/json"},body:JSON.stringify({
+        from:"Work Hours <licenses@itsheco.com>",
+        to:[session.email],
+        subject:"تم نقل حساب Work Hours إلى جهاز جديد",
+        html:'<div dir="rtl" style="font-family:Arial,sans-serif;max-width:520px;margin:auto;padding:24px;color:#18324b"><h2>تم نقل حسابك بنجاح</h2><p>تم نقل ارتباط حساب Work Hours وتراخيصه إلى جهاز جديد بعد التحقق من بريدك الإلكتروني.</p><p>إذا لم تكن أنت من أجرى هذه العملية، غيّر الوصول إلى بريدك الإلكتروني وتواصل مع الدعم فورًا.</p></div>'
+      })});
+      emailSent=notice.ok;
+    } catch(_) {}
+  }
+  return json({transferred:true,deviceStatus:"bound",movedLicenses:licenses.results?.length||0,emailSent});
 }
 
 async function handle(request, env) {
@@ -341,6 +356,7 @@ async function handle(request, env) {
   if (path === "me" && request.method === "GET") {
     const session = await currentSession(request, env);
     if (!session) return json({ authenticated: false }, 401);
+    await linkMatchingLicenses(env,session.userId,session.email,Date.now());
     const licenses = await env.DB.prepare(
       "SELECT l.status,l.max_devices,l.created_at,l.source FROM account_licenses al JOIN licenses l ON l.license_hash = al.license_hash WHERE al.user_id = ? AND al.unlinked_at IS NULL ORDER BY al.linked_at DESC"
     ).bind(session.userId).all();
