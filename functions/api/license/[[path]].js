@@ -302,6 +302,19 @@ async function handle(request, env) {
       await env.DB.prepare("INSERT INTO activations (license_hash, device_hash, activated_at, last_seen_at, recovery_hash, last_status) VALUES (?, ?, ?, ?, ?, 'licensed') ON CONFLICT(license_hash, device_hash) DO UPDATE SET last_seen_at = excluded.last_seen_at, recovery_hash = excluded.recovery_hash, last_status = 'licensed'").bind(licenseHash, deviceHash, now, now, recoveryHash).run();
       await env.DB.prepare("INSERT INTO license_recovery_codes (license_hash, recovery_hash, created_at) VALUES (?, ?, ?) ON CONFLICT(license_hash) DO UPDATE SET recovery_hash = excluded.recovery_hash, created_at = excluded.created_at").bind(licenseHash, recoveryHash, now).run();
     }
+    if (recoveryInput) {
+      await env.DB.prepare("UPDATE license_devices SET binding_status = 'transferred', last_verified_status = 'not_bound', updated_at = ? WHERE license_hash = ? AND device_hash != ? AND binding_status = 'bound'").bind(now, licenseHash, deviceHash).run();
+    }
+    await env.DB.prepare(
+      "INSERT INTO license_devices (license_hash, device_hash, binding_status, activated_at, last_verified_at, last_verified_status, user_agent, created_at, updated_at) " +
+      "SELECT ?, ?, 'bound', a.activated_at, ?, 'licensed', ?, a.activated_at, ? FROM activations a WHERE a.license_hash = ? AND a.device_hash = ? " +
+      "ON CONFLICT(license_hash, device_hash) DO UPDATE SET binding_status = 'bound', last_verified_at = excluded.last_verified_at, last_verified_status = 'licensed', user_agent = excluded.user_agent, updated_at = excluded.updated_at"
+    ).bind(licenseHash, deviceHash, now, request.headers.get("User-Agent") || "", now, licenseHash, deviceHash).run();
+    await recordClientLicenseEvent(env, {
+      licenseHash, deviceHash, type:recoveryInput ? "license_device_transferred" : "license_device_activated",
+      previous:{status:sameDevice ? "bound" : "not_bound"},
+      next:{status:"licensed"}, details:{recoveryTransfer:!!recoveryInput, activatedAt:now}
+    });
     const signed = await entitlement(env, "lifetime", deviceHash, now + OFFLINE_MS, licenseHash);
     const recoveryCodeEmailSent = recoveryCode
       ? await sendRecoveryCodeEmail(env, licenseHash, recoveryCode)
