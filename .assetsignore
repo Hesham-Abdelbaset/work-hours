@@ -10,3 +10,4 @@ wrangler.preview.toml
 # Exclude development metadata from public assets
 /.git/
 /.wrangler/
+/node_modules/
