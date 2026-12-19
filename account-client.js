@@ -7,6 +7,7 @@
   let challengeId = "";
   let email = "";
   let busy = false;
+  let syncTimer = null;
   let resolveReady;
   let readyDone = false;
   const ready = new Promise(resolve => { resolveReady = resolve; });
@@ -165,12 +166,15 @@
     ready,
     async sync() {
       if (!readyDone || !navigator.onLine) return false;
-      try { return await syncNow(false); }
-      catch (error) {
-        if (error.status === 409) message("توجد نسخة أحدث من بيانات الحساب. افتح التطبيق على الجهاز الذي يحتوي على أحدث البيانات لمراجعتها.", "warning");
-        else console.warn("Account sync failed:",error);
-        return false;
-      }
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(async () => {
+        try { await syncNow(false); }
+        catch (error) {
+          if (error.status === 409) message("توجد نسخة أحدث من بيانات الحساب. افتح التطبيق على الجهاز الذي يحتوي على أحدث البيانات لمراجعتها.", "warning");
+          else console.warn("Account sync failed:",error);
+        }
+      },1200);
+      return true;
     },
     getUser() { return el("accountSignedEmail")?.textContent || ""; },
     async logout() {
@@ -245,5 +249,7 @@
     const logout = el("accountLogoutButton");
     if (logout) logout.addEventListener("click",() => window.WorkHoursAccount.logout());
     restoreSession();
+    window.addEventListener("online",() => window.WorkHoursAccount?.sync?.());
+    document.addEventListener("visibilitychange",() => { if(document.visibilityState==="visible") window.WorkHoursAccount?.sync?.(); });
   });
 })();
