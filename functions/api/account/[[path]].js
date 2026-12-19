@@ -317,6 +317,9 @@ async function transferAccountDevice(env, session, request, data) {
     batch.push(env.DB.prepare(
       "INSERT INTO license_devices (license_hash,device_hash,binding_status,activated_at,last_verified_at,last_verified_status,user_agent,created_at,updated_at) VALUES (?,?,'bound',?,?,'pending',?,?,?) ON CONFLICT(license_hash,device_hash) DO UPDATE SET binding_status='bound',last_verified_at=excluded.last_verified_at,last_verified_status='pending',user_agent=excluded.user_agent,updated_at=excluded.updated_at"
     ).bind(license.license_hash,newHash,now,0,request.headers.get("User-Agent")||"",now,now));
+    batch.push(env.DB.prepare(
+      "INSERT INTO license_control_events (event_id,license_hash,device_hash,event_type,actor_type,actor_id,outcome,previous_state_json,new_state_json,details_json,correlation_id,created_at) VALUES (?,?,?,'account_device_transferred','client',?,'success',?,?,?,?,?)"
+    ).bind(crypto.randomUUID(),license.license_hash,newHash,session.email,JSON.stringify({deviceHash:current.device_hash}),JSON.stringify({deviceHash:newHash}),JSON.stringify({selfService:true}),crypto.randomUUID(),now));
   }
   batch.push(env.DB.prepare("UPDATE account_devices SET binding_status='transferred',transferred_at=?,updated_at=? WHERE user_id=? AND device_hash=? AND binding_status='bound'")
     .bind(now,now,session.userId,current.device_hash));
