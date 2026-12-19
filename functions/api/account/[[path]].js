@@ -271,7 +271,7 @@ async function accountSync(request, env, session) {
   const existing = await env.ACCOUNT_BACKUPS.get(key);
   const currentUpdatedAt = existing ? Number((await existing.json()).updatedAt)||0 : 0;
   const baseUpdatedAt = Number(data.baseUpdatedAt);
-  if (!Number.isSafeInteger(baseUpdatedAt) || baseUpdatedAt !== currentUpdatedAt) {
+  if (!Number.isSafeInteger(baseUpdatedAt) || (!data.force && baseUpdatedAt !== currentUpdatedAt)) {
     return json({error:"توجد بيانات أحدث على جهاز آخر. استعد النسخة الأحدث قبل الحفظ.",conflict:true,updatedAt:currentUpdatedAt},409);
   }
   const iv=crypto.getRandomValues(new Uint8Array(12));
