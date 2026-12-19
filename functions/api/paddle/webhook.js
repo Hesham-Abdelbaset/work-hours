@@ -204,6 +204,65 @@ export async function onRequest({ request, env }) {
     return json({ error: "Invalid JSON payload." }, 400);
   }
 
+  // Record Paddle adjustments separately from immutable original transaction totals.
+  if (["adjustment.created", "adjustment.updated"].includes(event?.event_type)) {
+    const adjustment = event.data || {};
+    if (!event.event_id || !adjustment.id || !adjustment.transaction_id || !adjustment.action || !adjustment.status) {
+      return json({error:"Invalid Paddle adjustment event."}, 400);
+    }
+    const amount = adjustment.totals?.total ?? "0";
+    const currency = adjustment.currency_code || adjustment.totals?.currency_code || "";
+    const now = Date.now();
+    try {
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS license_payment_adjustments (
+        adjustment_id TEXT PRIMARY KEY, transaction_id TEXT NOT NULL, adjustment_type TEXT NOT NULL,
+        status TEXT NOT NULL, amount TEXT, currency_code TEXT, occurred_at TEXT,
+        paddle_event_id TEXT, recorded_at INTEGER NOT NULL
+      )`).run();
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS license_control_events (
+        event_id TEXT PRIMARY KEY, license_hash TEXT, device_hash TEXT, event_type TEXT NOT NULL,
+        actor_type TEXT NOT NULL CHECK (actor_type IN ('admin','client','paddle','system')),
+        actor_id TEXT, outcome TEXT NOT NULL DEFAULT 'success' CHECK (outcome IN ('success','failure','pending')),
+        previous_state_json TEXT, new_state_json TEXT, details_json TEXT, correlation_id TEXT, created_at INTEGER NOT NULL,
+        FOREIGN KEY (license_hash) REFERENCES licenses(license_hash) ON DELETE RESTRICT
+      )`).run();
+      const order = await env.DB.prepare("SELECT license_hash FROM paddle_orders WHERE transaction_id = ? LIMIT 1")
+        .bind(adjustment.transaction_id).first();
+      await env.DB.batch([
+        env.DB.prepare(
+          "INSERT INTO license_payment_adjustments (adjustment_id, transaction_id, adjustment_type, status, amount, currency_code, occurred_at, paddle_event_id, recorded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) " +
+          "ON CONFLICT(adjustment_id) DO UPDATE SET adjustment_type = excluded.adjustment_type, status = excluded.status, amount = excluded.amount, currency_code = excluded.currency_code, occurred_at = excluded.occurred_at, paddle_event_id = excluded.paddle_event_id, recorded_at = excluded.recorded_at"
+        ).bind(adjustment.id, adjustment.transaction_id, adjustment.action, adjustment.status, String(amount), currency, event.occurred_at || adjustment.updated_at || null, event.event_id, now),
+        env.DB.prepare("INSERT OR IGNORE INTO paddle_events (event_id, event_type, transaction_id, received_at) VALUES (?, ?, ?, ?)")
+          .bind(event.event_id, event.event_type, adjustment.transaction_id, now),
+        ...(order?.license_hash ? [env.DB.prepare(
+          "INSERT OR IGNORE INTO license_control_events (event_id, license_hash, event_type, actor_type, actor_id, outcome, new_state_json, details_json, correlation_id, created_at) VALUES (?, ?, ?, 'paddle', ?, 'success', ?, ?, ?, ?)"
+        ).bind(event.event_id, order.license_hash, "paddle_" + event.event_type.replace(".", "_"), adjustment.id,
+          JSON.stringify({action:adjustment.action, status:adjustment.status}),
+          JSON.stringify({transactionId:adjustment.transaction_id, amount:String(amount), currency, reason:adjustment.reason || ""}),
+          event.event_id, now)] : [])
+      ]);
+      if (env.LICENSE_EVENTS) {
+        const names = ["admin-license-control-events"];
+        if (order?.license_hash) names.push("license-device:" + order.license_hash);
+        for (const name of names) {
+          try {
+            const id = env.LICENSE_EVENTS.idFromName(name);
+            await env.LICENSE_EVENTS.get(id).fetch("https://license-events.internal/publish", {
+              method:"POST", headers:{"content-type":"application/json"},
+              body:JSON.stringify({type:"license-control-update", event:"paddle_adjustment_updated",
+                licenseHash:order?.license_hash || null, transactionId:adjustment.transaction_id,
+                adjustmentId:adjustment.id, action:adjustment.action, status:adjustment.status, emittedAt:now})
+            });
+          } catch (_) {}
+        }
+      }
+    } catch {
+      return json({error:"Unable to record Paddle adjustment."}, 500);
+    }
+    return json({received:true, recorded:true, adjustmentId:adjustment.id, status:adjustment.status});
+  }
+
   // This integration only provisions one-time Work Hours purchases.
   if (event?.event_type !== "transaction.completed") {
     return json({ received: true, ignored: true });
