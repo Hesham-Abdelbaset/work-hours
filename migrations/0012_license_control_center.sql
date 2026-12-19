@@ -106,10 +106,8 @@ SELECT
   'bound',
   a.activated_at,
   CASE WHEN a.last_seen_at > 0 THEN a.last_seen_at ELSE NULL END,
-  CASE WHEN a.last_status IN ('licensed', 'revoked') THEN a.last_status ELSE 'pending' END,
-  (SELECT MAX(h.last_seen_at)
-   FROM device_heartbeats h
-   WHERE h.license_hash = a.license_hash AND h.device_hash = a.device_hash),
+  'pending',
+  NULL,
   a.activated_at,
   CASE WHEN a.last_seen_at > 0 THEN a.last_seen_at ELSE a.activated_at END
 FROM activations a;
