@@ -1851,7 +1851,7 @@
         <button id="goToRecords" type="button">عرض سجل التراخيص</button>
       </section>
       <section id="deviceMonitorPanel" class="panel admin-page" data-admin-page="deviceMonitorPanel" hidden>
-        <div class="page-heading"><div><h2>مراقبة اتصال الأجهزة</h2><p class="muted">تحكم في متابعة اتصال أجهزة العملاء بالإنترنت بشكل مستقل عن التحقق من صلاحية التراخيص.</p></div></div>
+        <div class="page-heading"><div><h2>مراقبة اتصال الأجهزة</h2><p class="muted">تحكم في متابعة اتصال أجهزة العملاء كل 30 ثانية افتراضيًا، بشكل مستقل عن التحقق من صلاحية التراخيص.</p></div></div>
         <form id="deviceMonitorForm">
           <div class="gift-grid">
             <div class="wide">
@@ -1861,6 +1861,7 @@
             <div>
               <label for="deviceMonitorInterval">التحقق من الاتصال كل</label>
               <select id="deviceMonitorInterval">
+                <option value="0.5">30 ثانية</option>
                 <option value="1">دقيقة واحدة</option>
                 <option value="2">دقيقتين</option>
                 <option value="5">5 دقائق</option>
