@@ -1672,6 +1672,18 @@
   }
   #recordsPanel .license-record-phone-value{overflow-wrap:anywhere!important;word-break:break-word!important}
 }
+
+    .control-events-list{display:grid;gap:10px;margin-top:16px}
+    .control-event-card{padding:14px 16px;border:1px solid #dce6f0;border-radius:14px;background:#fff}
+    .control-event-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .control-event-head strong{color:#173c5d;font-size:14px;font-weight:900}
+    .control-event-status{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:850}
+    .control-event-status.is-success{background:#e8f7f0;color:#147653}
+    .control-event-status.is-warning{background:#fff5e5;color:#9a6715}
+    .control-event-meta{margin:7px 0 4px;color:#74869a;font-size:11px}
+    .control-event-detail{margin:0;color:#36536e;font-size:12px;overflow-wrap:anywhere}
+    @media(max-width:620px){.control-event-card{padding:12px}.control-event-head strong{font-size:12px}.control-event-detail{font-size:11px}}
+
 </style>
 </head>
 <body>
@@ -1696,6 +1708,7 @@
           <button type="button" data-page="recordsPanel">سجل التراخيص</button>
           <button type="button" data-page="giftPanel">إصدار ترخيص</button>
           <button type="button" data-page="deviceMonitorPanel">مراقبة الأجهزة</button>
+          <button type="button" data-page="controlEventsPanel">سجل الأحداث</button>
           <button type="button" data-page="creatorPanel">جهاز المطور</button>
         </nav>
       </header>
@@ -1746,6 +1759,15 @@
           <div class="edit-actions"><button id="saveDeviceMonitorSettings" type="submit">حفظ إعدادات المراقبة</button></div>
         </form>
         <p class="footnote">يُعد الجهاز متصلاً إذا أرسل إشارة اتصال خلال ضعفي ونصف فترة التحقق المحددة. وقد تعني حالة «غير متصل» أن الجهاز مغلق أو أن الاتصال بالإنترنت أو بالخادم انقطع.</p>
+      </section>
+      <section id="controlEventsPanel" class="panel admin-page" data-admin-page="controlEventsPanel" hidden>
+        <div class="page-heading">
+          <div><h2>سجل أحداث التراخيص</h2><p class="muted">سجل رقابي لعمليات المطور والأجهزة والخادم، مع نتيجة كل عملية ووقتها.</p></div>
+          <button id="refreshControlEvents" class="secondary" type="button">تحديث الأحداث</button>
+        </div>
+        <div id="controlEventsList" class="control-events-list" aria-live="polite">
+          <p class="footnote">افتح الصفحة لتحميل أحدث الأحداث.</p>
+        </div>
       </section>
       <section id="creatorPanel" class="panel admin-page" data-admin-page="creatorPanel" hidden>
         <div class="page-heading"><div><h2>إدارة جهاز المطور</h2><p class="muted">تفعيل جهازك الشخصي بصلاحية المطور الدائمة.</p></div></div>
