@@ -2,6 +2,47 @@ const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const MAX_LOGIN_ATTEMPTS = 5;
 
+async function ensureLicenseControlSchema(env) {
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS license_devices (
+    license_hash TEXT NOT NULL, device_hash TEXT NOT NULL,
+    binding_status TEXT NOT NULL DEFAULT 'bound' CHECK (binding_status IN ('bound','removed','transferred')),
+    activated_at INTEGER NOT NULL, last_verified_at INTEGER,
+    last_verified_status TEXT NOT NULL DEFAULT 'pending' CHECK (last_verified_status IN ('pending','licensed','revoked','not_bound')),
+    last_heartbeat_at INTEGER, device_label TEXT, user_agent TEXT,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL,
+    PRIMARY KEY (license_hash, device_hash),
+    FOREIGN KEY (license_hash) REFERENCES licenses(license_hash) ON DELETE RESTRICT
+  )`).run();
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS license_control_events (
+    event_id TEXT PRIMARY KEY, license_hash TEXT, device_hash TEXT, event_type TEXT NOT NULL,
+    actor_type TEXT NOT NULL CHECK (actor_type IN ('admin','client','paddle','system')),
+    actor_id TEXT, outcome TEXT NOT NULL DEFAULT 'success' CHECK (outcome IN ('success','failure','pending')),
+    previous_state_json TEXT, new_state_json TEXT, details_json TEXT, correlation_id TEXT, created_at INTEGER NOT NULL,
+    FOREIGN KEY (license_hash) REFERENCES licenses(license_hash) ON DELETE RESTRICT
+  )`).run();
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS license_device_commands (
+    command_id TEXT PRIMARY KEY, license_hash TEXT NOT NULL, device_hash TEXT,
+    command_type TEXT NOT NULL CHECK (command_type IN ('revoke','reactivate','remove_device','transfer')),
+    delivery_status TEXT NOT NULL DEFAULT 'pending' CHECK (delivery_status IN ('pending','sent','acknowledged','failed','expired')),
+    created_at INTEGER NOT NULL, sent_at INTEGER, acknowledged_at INTEGER, result_json TEXT,
+    FOREIGN KEY (license_hash) REFERENCES licenses(license_hash) ON DELETE RESTRICT
+  )`).run();
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_license_control_events_license_time ON license_control_events(license_hash, created_at DESC)").run();
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_license_device_commands_pending ON license_device_commands(delivery_status, created_at)").run();
+}
+async function recordLicenseControlEvent(env, event) {
+  const now = Date.now();
+  const eventId = crypto.randomUUID();
+  await env.DB.prepare(
+    "INSERT INTO license_control_events (event_id, license_hash, device_hash, event_type, actor_type, actor_id, outcome, previous_state_json, new_state_json, details_json, correlation_id, created_at) VALUES (?, ?, ?, ?, 'admin', 'developer-dashboard', ?, ?, ?, ?, ?, ?)"
+  ).bind(eventId, event.licenseHash || null, event.deviceHash || null, event.type, event.outcome || "success",
+    event.previous == null ? null : JSON.stringify(event.previous),
+    event.next == null ? null : JSON.stringify(event.next),
+    event.details == null ? null : JSON.stringify(event.details),
+    event.correlationId || eventId, now).run();
+  return eventId;
+}
+
 async function ensureDeviceMonitoringSchema(env) {
   await env.DB.prepare(
     "CREATE TABLE IF NOT EXISTS admin_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL, updated_at INTEGER NOT NULL)"
@@ -378,57 +419,69 @@ async function handle(request, env) {
   }
   if (action === "revoke" && request.method === "POST") {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
-    let data;
-    try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
+    let data; try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
     const id = typeof data.id === "string" ? data.id : "";
     if (!/^[a-f0-9]{64}$/.test(id)) return json({error:"الترخيص المحدد غير صالح."}, 400);
-    const hasDeviceStatus = await hasActivationStatusColumn(env);
+    await ensureLicenseControlSchema(env);
+    const existing = await env.DB.prepare("SELECT status FROM licenses WHERE license_hash = ?").bind(id).first();
+    if (!existing) return json({error:"لم يتم العثور على الترخيص."}, 404);
+    if (existing.status === "revoked") return json({ok:true, alreadyRevoked:true, serverStatus:"revoked"});
+    const rows = await env.DB.prepare("SELECT device_hash FROM activations WHERE license_hash = ?").bind(id).all();
+    const devices = rows.results || [];
+    const now = Date.now(), correlationId = crypto.randomUUID();
     const statements = [
       env.DB.prepare("UPDATE licenses SET status = 'revoked' WHERE license_hash = ? AND status = 'active'").bind(id),
-      env.DB.prepare("UPDATE paddle_orders SET license_status = 'revoked' WHERE license_hash = ?").bind(id)
+      env.DB.prepare("UPDATE paddle_orders SET license_status = 'revoked' WHERE license_hash = ?").bind(id),
+      env.DB.prepare("UPDATE activations SET last_seen_at = 0, last_status = 'pending' WHERE license_hash = ?").bind(id),
+      env.DB.prepare("UPDATE license_devices SET last_verified_status = 'pending', last_verified_at = NULL, updated_at = ? WHERE license_hash = ? AND binding_status = 'bound'").bind(now, id)
     ];
-    if (hasDeviceStatus) {
-      statements.push(env.DB.prepare("UPDATE activations SET last_seen_at = 0, last_status = 'pending' WHERE license_hash = ?").bind(id));
-    } else {
-      statements.push(env.DB.prepare("UPDATE activations SET last_seen_at = 0 WHERE license_hash = ?").bind(id));
+    for (const device of devices) {
+      statements.push(env.DB.prepare(
+        "INSERT INTO license_device_commands (command_id, license_hash, device_hash, command_type, delivery_status, created_at) VALUES (?, ?, ?, 'revoke', 'pending', ?)"
+      ).bind(crypto.randomUUID(), id, device.device_hash, now));
     }
+    statements.push(env.DB.prepare(
+      "INSERT INTO license_control_events (event_id, license_hash, event_type, actor_type, actor_id, outcome, previous_state_json, new_state_json, details_json, correlation_id, created_at) VALUES (?, ?, 'license_revoked', 'admin', 'developer-dashboard', 'success', ?, ?, ?, ?, ?)"
+    ).bind(crypto.randomUUID(), id, JSON.stringify({status:existing.status}), JSON.stringify({status:"revoked"}),
+      JSON.stringify({knownDevices:devices.length, queuedCommands:devices.length}), correlationId, now));
     const results = await env.DB.batch(statements);
-    if (!results[0]?.meta?.changes) return json({error:"لم يتم العثور على ترخيص نشط."}, 404);
+    if (!results[0]?.meta?.changes) return json({error:"لم يتم تثبيت الإلغاء؛ لم تتغير حالة الترخيص."}, 409);
     await audit(env, "license_revoked", id.slice(-12));
-    const devices = await env.DB.prepare("SELECT COUNT(*) AS known FROM activations WHERE license_hash = ?").bind(id).first();
-    return json({
-      ok:true, serverStatus:"revoked", activeDevices:0, knownDevices:devices?.known || 0,
-      deviceVerification:hasDeviceStatus ? "pending" : "unavailable",
-      deviceVerificationAvailable:hasDeviceStatus
-    });
+    return json({ok:true, serverStatus:"revoked", activeDevices:0, knownDevices:devices.length,
+      queuedCommands:devices.length, commandDelivery:"pending", correlationId});
   }
   if (action === "reactivate" && request.method === "POST") {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
-    let data;
-    try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
+    let data; try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
     const id = typeof data.id === "string" ? data.id : "";
     if (!/^[a-f0-9]{64}$/.test(id)) return json({error:"الترخيص المحدد غير صالح."}, 400);
+    await ensureLicenseControlSchema(env);
     const existing = await env.DB.prepare("SELECT status FROM licenses WHERE license_hash = ?").bind(id).first();
     if (!existing) return json({error:"لم يتم العثور على الترخيص."}, 404);
-    if (existing.status === "active") return json({ok:true, alreadyActive:true});
-    const hasDeviceStatus = await hasActivationStatusColumn(env);
+    if (existing.status === "active") return json({ok:true, alreadyActive:true, serverStatus:"active"});
+    const rows = await env.DB.prepare("SELECT device_hash FROM activations WHERE license_hash = ?").bind(id).all();
+    const devices = rows.results || [];
+    const now = Date.now(), correlationId = crypto.randomUUID();
     const statements = [
-      env.DB.prepare("UPDATE licenses SET status = 'active' WHERE license_hash = ?").bind(id),
-      env.DB.prepare("UPDATE paddle_orders SET license_status = 'issued' WHERE license_hash = ?").bind(id)
+      env.DB.prepare("UPDATE licenses SET status = 'active' WHERE license_hash = ? AND status = 'revoked'").bind(id),
+      env.DB.prepare("UPDATE paddle_orders SET license_status = 'issued' WHERE license_hash = ?").bind(id),
+      env.DB.prepare("UPDATE activations SET last_seen_at = 0, last_status = 'pending' WHERE license_hash = ?").bind(id),
+      env.DB.prepare("UPDATE license_devices SET last_verified_status = 'pending', last_verified_at = NULL, updated_at = ? WHERE license_hash = ? AND binding_status = 'bound'").bind(now, id)
     ];
-    if (hasDeviceStatus) {
-      statements.push(env.DB.prepare("UPDATE activations SET last_seen_at = 0, last_status = 'pending' WHERE license_hash = ?").bind(id));
-    } else {
-      statements.push(env.DB.prepare("UPDATE activations SET last_seen_at = 0 WHERE license_hash = ?").bind(id));
+    for (const device of devices) {
+      statements.push(env.DB.prepare(
+        "INSERT INTO license_device_commands (command_id, license_hash, device_hash, command_type, delivery_status, created_at) VALUES (?, ?, ?, 'reactivate', 'pending', ?)"
+      ).bind(crypto.randomUUID(), id, device.device_hash, now));
     }
-    await env.DB.batch(statements);
+    statements.push(env.DB.prepare(
+      "INSERT INTO license_control_events (event_id, license_hash, event_type, actor_type, actor_id, outcome, previous_state_json, new_state_json, details_json, correlation_id, created_at) VALUES (?, ?, 'license_reactivated', 'admin', 'developer-dashboard', 'success', ?, ?, ?, ?, ?)"
+    ).bind(crypto.randomUUID(), id, JSON.stringify({status:existing.status}), JSON.stringify({status:"active"}),
+      JSON.stringify({knownDevices:devices.length, queuedCommands:devices.length}), correlationId, now));
+    const results = await env.DB.batch(statements);
+    if (!results[0]?.meta?.changes) return json({error:"لم يتم تثبيت إعادة التفعيل على الخادم."}, 409);
     await audit(env, "license_reactivated", id.slice(-12));
-    const devices = await env.DB.prepare("SELECT COUNT(*) AS known FROM activations WHERE license_hash = ?").bind(id).first();
-    return json({
-      ok:true, serverStatus:"active", activeDevices:devices?.known || 0, knownDevices:devices?.known || 0,
-      deviceVerification:hasDeviceStatus ? "pending" : "unavailable",
-      deviceVerificationAvailable:hasDeviceStatus
-    });
+    return json({ok:true, serverStatus:"active", activeDevices:devices.length, knownDevices:devices.length,
+      queuedCommands:devices.length, commandDelivery:"pending", correlationId});
   }
   if (action === "transfer-device" && request.method === "POST") {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
