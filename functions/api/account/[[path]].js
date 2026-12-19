@@ -187,11 +187,11 @@ async function currentSession(request, env) {
   const sessionHash = await digest(secret(env) + ":account-session:" + token);
   const now = Date.now();
   const row = await env.DB.prepare(
-    "SELECT s.session_hash,s.user_id,s.expires_at,u.email,u.account_status FROM account_sessions s JOIN account_users u ON u.user_id = s.user_id WHERE s.session_hash = ? AND s.revoked_at IS NULL AND s.expires_at > ? LIMIT 1"
+    "SELECT s.session_hash,s.user_id,s.device_hash,s.expires_at,u.email,u.account_status FROM account_sessions s JOIN account_users u ON u.user_id = s.user_id WHERE s.session_hash = ? AND s.revoked_at IS NULL AND s.expires_at > ? LIMIT 1"
   ).bind(sessionHash, now).first();
   if (!row || row.account_status !== "active") return null;
   await env.DB.prepare("UPDATE account_sessions SET last_seen_at = ? WHERE session_hash = ?").bind(now, sessionHash).run();
-  return { userId: row.user_id, email: row.email, expiresAt: row.expires_at, sessionHash };
+  return { userId: row.user_id, email: row.email, deviceHash: row.device_hash, expiresAt: row.expires_at, sessionHash };
 }
 
 
@@ -281,6 +281,7 @@ async function transferAccountDevice(env, session, request, data) {
   const deviceId = typeof data.deviceId === "string" ? data.deviceId : "";
   if (deviceId.length < 16 || deviceId.length > 100) return json({error:"معرّف الجهاز غير صالح."},400);
   const newHash = await digest("work-hours-device-v1:" + deviceId);
+  if (session.deviceHash !== newHash) return json({error:"لا يمكن نقل الحساب إلى جهاز مختلف عن الجهاز الذي سجل الدخول الحالي."},403);
   const now=Date.now();
   const current=await env.DB.prepare("SELECT device_hash FROM account_devices WHERE user_id=? AND binding_status='bound' LIMIT 1").bind(session.userId).first();
   if (!current) {
@@ -313,7 +314,7 @@ async function transferAccountDevice(env, session, request, data) {
     "INSERT INTO account_devices (user_id,device_hash,binding_status,device_label,user_agent,first_seen_at,last_seen_at,created_at,updated_at) VALUES (?,?,'bound','الجهاز الحالي',?,?,?,?,?) ON CONFLICT(user_id,device_hash) DO UPDATE SET binding_status='bound',last_seen_at=excluded.last_seen_at,transferred_at=NULL,updated_at=excluded.updated_at"
   ).bind(session.userId,newHash,request.headers.get("User-Agent")||"",now,now,now,now));
   batch.push(env.DB.prepare(
-    "INSERT INTO account_device_transfers (transfer_id,user_id,old_device_hash,new_device_hash,transfer_status,verification_method,created_at,expires_at,completed_at) VALUES (?,?,?,?,'completed','email_otp',?,?,?,?)"
+    "INSERT INTO account_device_transfers (transfer_id,user_id,old_device_hash,new_device_hash,transfer_status,verification_method,created_at,expires_at,completed_at) VALUES (?,?,?,?,'completed','email_otp',?,?,?)"
   ).bind(crypto.randomUUID(),session.userId,current.device_hash,newHash,now,now,now));
   batch.push(env.DB.prepare(
     "INSERT INTO account_audit_events (event_id,user_id,event_type,actor_type,actor_id,outcome,created_at) VALUES (?,?, 'device_transferred','user',?,'success',?)"
@@ -336,8 +337,8 @@ async function handle(request, env) {
     const licenses = await env.DB.prepare(
       "SELECT l.status,l.max_devices,l.created_at,l.source FROM account_licenses al JOIN licenses l ON l.license_hash = al.license_hash WHERE al.user_id = ? AND al.unlinked_at IS NULL ORDER BY al.linked_at DESC"
     ).bind(session.userId).all();
-    const device = await env.DB.prepare("SELECT device_hash,binding_status FROM account_devices WHERE user_id=? AND device_hash=(SELECT device_hash FROM account_sessions WHERE session_hash=?)")
-      .bind(session.userId,session.sessionHash).first();
+    const device = await env.DB.prepare("SELECT device_hash,binding_status FROM account_devices WHERE user_id=? AND device_hash=?")
+      .bind(session.userId,session.deviceHash).first();
     const user = await env.DB.prepare("SELECT trial_started_at,trial_expires_at FROM account_users WHERE user_id=?").bind(session.userId).first();
     return json({
       authenticated: true,
