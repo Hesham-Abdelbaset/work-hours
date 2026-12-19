@@ -1,9 +1,9 @@
 const $ = id => document.getElementById(id);
-const STORAGE_KEY = "work-hours-records-v1";
-const SETTINGS_KEY = "work-hours-settings-v1";
 const DEFAULT_SETTINGS = {normalHours:8, overtimeMultiplier:1, rateMode:"monthly", currency:"AED", weeklyRestDays:[], monthlyRates:{}, monthlyOvertimeSettlements:{}};
-let records = load(STORAGE_KEY, []);
-const savedSettings = load(SETTINGS_KEY, {});
+const cloudBootstrap = window.WorkHoursAccount?.getData?.();
+if (!cloudBootstrap) throw new Error("لم تصل بيانات الحساب السحابية قبل تشغيل الحاسبة.");
+let records = Array.isArray(cloudBootstrap.records) ? cloudBootstrap.records : [];
+const savedSettings = cloudBootstrap.settings && typeof cloudBootstrap.settings === "object" ? cloudBootstrap.settings : {};
 let settings = {...DEFAULT_SETTINGS, ...savedSettings};
 // Replace the former untouched default (1.5) with 1, while preserving custom values.
 if (savedSettings.overtimeMultiplier === undefined || savedSettings.overtimeMultiplier === 1.5) settings.overtimeMultiplier = 1;
@@ -76,51 +76,24 @@ function requireWriteAccess(){
   $("validation").style.color = "#b45309";
   return false;
 }
-function load(key, fallback){try{return JSON.parse(localStorage.getItem(key)) ?? fallback}catch{return fallback}}
-const BACKUP_DIRTY_KEY = "work-hours-cloud-backup-dirty-v1";
-const BACKUP_SYNC_KEY = "work-hours-cloud-backup-sync-v1";
-function persist(){localStorage.setItem(STORAGE_KEY, JSON.stringify(records));try{localStorage.setItem(BACKUP_DIRTY_KEY,"1")}catch{}window.WorkHoursAccount?.sync?.();}
-function saveSettings(){localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));try{localStorage.setItem(BACKUP_DIRTY_KEY,"1")}catch{}window.WorkHoursAccount?.sync?.();}
+function persist(){
+  window.WorkHoursAccount.saveData({records,settings}).catch(error=>{
+    console.error("Cloud records save failed:",error);
+    showToast(error?.message||"تعذر حفظ السجلات في السحابة. تحقق من الاتصال ثم أعد المحاولة.","error");
+  });
+}
+function saveSettings(){
+  window.WorkHoursAccount.saveData({records,settings}).catch(error=>{
+    console.error("Cloud settings save failed:",error);
+    showToast(error?.message||"تعذر حفظ الإعدادات في السحابة. تحقق من الاتصال ثم أعد المحاولة.","error");
+  });
+}
 window.WorkHoursBackup = {
   async sync(){
-    if(!navigator.onLine || window.WorkHoursLicense?.getState?.()!=="licensed") return;
-    const last=Number(localStorage.getItem(BACKUP_SYNC_KEY)||0);
-    const dirty=localStorage.getItem(BACKUP_DIRTY_KEY)==="1";
-    if(!dirty && Date.now()-last<7*24*60*60*1000) return;
-    try{
-      const baseUpdatedAt=Number(localStorage.getItem(BACKUP_SYNC_KEY)||0);
-      const result=await window.WorkHoursLicense.backupRequest("save",{records,settings},baseUpdatedAt);
-      if(result?.saved){
-        localStorage.setItem(BACKUP_SYNC_KEY,String(result.updatedAt||Date.now()));
-        localStorage.removeItem(BACKUP_DIRTY_KEY);
-      } else {
-        throw new Error("لم يؤكد الخادم حفظ النسخة الاحتياطية.");
-      }
-    }catch(error){
-      console.warn("Cloud backup failed:",error);
-      showToast("تعذر رفع النسخة الاحتياطية: "+(error?.message||"خطأ غير معروف"),"error");
-    }
+    try { await window.WorkHoursAccount?.syncNow?.(); }
+    catch(error){ console.warn("Cloud account sync failed:",error); }
   },
-  async offerRestore(){
-    if(!navigator.onLine || window.WorkHoursLicense?.getState?.()!=="licensed") return;
-    try{
-      const result=await window.WorkHoursLicense.backupRequest("restore");
-      if(!result?.exists) return;
-      const date=result.updatedAt?new Date(result.updatedAt).toLocaleString():"";
-      if(!confirm("عثرنا على نسخة احتياطية من جهازك السابق"+(date?" بتاريخ "+date:"")+".\nهل تريد استعادة سجلات العمل والإعدادات؟\nستُستبدل البيانات الحالية على هذا الجهاز.")) return;
-      if(!Array.isArray(result.backup?.records) || !result.backup?.settings) throw new Error("Invalid backup");
-      records=result.backup.records;
-      settings={...DEFAULT_SETTINGS,...result.backup.settings,rateMode:"monthly"};
-      settings.monthlyRates=settings.monthlyRates||{};
-      settings.monthlyOvertimeSettlements=settings.monthlyOvertimeSettlements||{};
-      persist();saveSettings();fillSettings();renderHistory();renderMiniSummary();
-      localStorage.removeItem(BACKUP_DIRTY_KEY);
-      localStorage.setItem(BACKUP_SYNC_KEY,String(result.updatedAt||Date.now()));
-      showToast("تم استعادة سجلاتك وإعداداتك بنجاح.","success");
-    }catch(error){
-      showToast("تعذر استعادة النسخة الاحتياطية الآن. بيانات هذا الجهاز لم تتغير.","error");
-    }
-  }
+  async offerRestore(){ return false; }
 };
 function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
 function minutesToTime(mins){const h=Math.floor(mins/60),m=mins%60;return `${h}:${String(m).padStart(2,"0")}`}
