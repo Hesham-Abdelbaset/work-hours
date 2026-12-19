@@ -240,23 +240,25 @@
     }
     populateCurrencyOptions();
 
-    try {
-      const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
-      if (saved) {
-        document.getElementById("setupWorkerName").value = saved.workerName ?? "";
-        document.getElementById("setupNormalHours").value = saved.normalHours ?? 8;
-        document.getElementById("setupOvertimeMultiplier").value = saved.overtimeMultiplier ?? 1;
-        const restDays = Array.isArray(saved.weeklyRestDays) ? saved.weeklyRestDays.map(Number) : [];
-        document.querySelectorAll("[data-setup-rest-day]").forEach(input => {
-          input.checked = restDays.includes(Number(input.value));
-        });
-        document.getElementById("setupCurrency").value = saved.currency ?? "AED";
-        if (saved.currency && !document.getElementById("setupCurrency").value) {
-          const option = document.createElement("option"); option.value = saved.currency; option.textContent = saved.currency;
-          document.getElementById("setupCurrency").appendChild(option); document.getElementById("setupCurrency").value = saved.currency;
-        }
+    function applySavedSetup(saved) {
+      if (!saved) return;
+      document.getElementById("setupWorkerName").value = saved.workerName ?? "";
+      document.getElementById("setupNormalHours").value = saved.normalHours ?? 8;
+      document.getElementById("setupOvertimeMultiplier").value = saved.overtimeMultiplier ?? 1;
+      const restDays = Array.isArray(saved.weeklyRestDays) ? saved.weeklyRestDays.map(Number) : [];
+      document.querySelectorAll("[data-setup-rest-day]").forEach(input => {
+        input.checked = restDays.includes(Number(input.value));
+      });
+      document.getElementById("setupCurrency").value = saved.currency ?? "AED";
+      if (saved.currency && !document.getElementById("setupCurrency").value) {
+        const option = document.createElement("option"); option.value = saved.currency; option.textContent = saved.currency;
+        document.getElementById("setupCurrency").appendChild(option); document.getElementById("setupCurrency").value = saved.currency;
       }
-    } catch (_) {}
+    }
+    window.WorkHoursAccount?.ready?.then(() => {
+      const data = window.WorkHoursAccount.getData();
+      applySavedSetup(data?.settings || {});
+    }).catch(error => showSetupToast(error.message || "تعذر تحميل إعدادات الحساب من السحابة."));
 
     function showSetupToast(message) {
       const region = document.getElementById("toastRegion");
@@ -331,18 +333,15 @@
 
       try {
         // دمج القيم الجديدة مع الإعدادات الموجودة للحفاظ على الرواتب الشهرية والتسويات وباقي البيانات.
-        const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+        await window.WorkHoursAccount.ready;
+        const cloud = window.WorkHoursAccount.getData() || {records:[],settings:{}};
+        const saved = cloud.settings || {};
         const workerName = document.getElementById("setupWorkerName").value.trim();
         const weeklyRestDays = [...document.querySelectorAll("[data-setup-rest-day]:checked")].map(input => Number(input.value));
         const updated = { ...saved, workerName, weeklyRestDays, normalHours, overtimeMultiplier, currency };
-        localStorage.setItem(SETTINGS_KEY, JSON.stringify(updated));
+        const savedToCloud = await window.WorkHoursAccount.saveData({records:cloud.records,settings:updated});
+        if (!savedToCloud) throw new Error("لم يؤكد الخادم حفظ الإعدادات السحابية.");
         localStorage.setItem(SETUP_KEY, "true");
-
-        if (localStorage.getItem(SETUP_KEY) !== "true") {
-          throw new Error("تعذر التحقق من حفظ الإعدادات");
-        }
-        try { await window.WorkHoursAccount?.syncNow?.(); }
-        catch (syncError) { console.warn("Initial settings cloud sync failed:",syncError); }
 
         // Authorize the immediate move from first-time setup to the calculator.
         // The calculator consumes this one-time session flag before opening.
