@@ -293,6 +293,12 @@ async function handle(request, env) {
       if (found) { licenseHash = found.license_hash; license = found; }
     }
     if (!license || license.status !== "active") return json({ error: "مفتاح الترخيص أو رمز الاسترداد غير صالح أو الترخيص موقوف." }, 403);
+    const deviceBinding = await env.DB.prepare(
+      "SELECT binding_status FROM license_devices WHERE license_hash = ? AND device_hash = ? LIMIT 1"
+    ).bind(licenseHash, deviceHash).first();
+    if (deviceBinding && deviceBinding.binding_status !== "bound") {
+      return json({error:"تم منع هذا الجهاز من استخدام الترخيص. اطلب من المطور إعادة السماح به من لوحة التحكم."}, 403);
+    }
     const current = await env.DB.prepare("SELECT device_hash, recovery_hash FROM activations WHERE license_hash = ?").bind(licenseHash).all();
     const sameDevice = (current.results || []).find(x => x.device_hash === deviceHash);
     let recoveryCode = null;
