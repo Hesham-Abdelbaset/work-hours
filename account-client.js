@@ -109,6 +109,9 @@
     return new Promise(resolve => {
       const area = el("accountConflictChoice");
       if (!area) { resolve(false); return; }
+      // The app shell remains hidden until account and license startup complete.
+      // Reveal the account gate so the cloud/local choice is visible during that wait.
+      gate(true);
       area.hidden = false;
       el("accountRestoreCloud").onclick = () => {
         try { applyBackup(backup,updatedAt); location.reload(); } catch (_) { message("تعذر استعادة بيانات الحساب.", "error"); }
@@ -138,6 +141,9 @@
   async function enterAccount(data) {
     const profile = data || await api("me");
     if (profile.deviceStatus === "transfer_required" || profile.deviceStatus === "transferred" || profile.deviceStatus === "revoked") {
+      // accountGate starts hidden to prevent a login flash; explicitly show it
+      // when this session requires the user to transfer the account to this device.
+      gate(true);
       el("accountLoginForm").hidden = true;
       el("accountCodeForm").hidden = true;
       el("accountTransferPanel").hidden = false;
