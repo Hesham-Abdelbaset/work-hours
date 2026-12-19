@@ -2,7 +2,9 @@ const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const MAX_LOGIN_ATTEMPTS = 5;
 
+let licenseControlSchemaReady = false;
 async function ensureLicenseControlSchema(env) {
+  if (licenseControlSchemaReady) return;
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS license_devices (
     license_hash TEXT NOT NULL, device_hash TEXT NOT NULL,
     binding_status TEXT NOT NULL DEFAULT 'bound' CHECK (binding_status IN ('bound','removed','transferred')),
@@ -36,6 +38,7 @@ async function ensureLicenseControlSchema(env) {
   )`).run();
   await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_license_payment_adjustments_transaction ON license_payment_adjustments(transaction_id, recorded_at DESC)").run();
   await env.DB.prepare("INSERT OR IGNORE INTO license_devices (license_hash, device_hash, binding_status, activated_at, last_verified_status, created_at, updated_at) SELECT license_hash, device_hash, 'bound', activated_at, 'pending', activated_at, activated_at FROM activations").run();
+  licenseControlSchemaReady = true;
 }
 async function recordLicenseControlEvent(env, event) {
   const now = Date.now();
