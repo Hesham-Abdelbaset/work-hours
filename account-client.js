@@ -1,10 +1,7 @@
 (() => {
   const API = "/api/account";
   const DEVICE_KEY = "work-hours-license-device-v1";
-  const RECORDS_KEY = "work-hours-records-v1";
-  const SETTINGS_KEY = "work-hours-settings-v1";
   const SYNC_KEY = "work-hours-account-sync-v1";
-  const MIGRATION_KEY = "work-hours-cloud-migration-id-v1";
   let challengeId = "";
   let email = "";
   let busy = false;
@@ -71,12 +68,6 @@
     resolveReady(true);
     window.dispatchEvent(new CustomEvent("workhours:account-ready"));
   }
-  function localData() {
-    let records = [], settings = {};
-    try { records = JSON.parse(localStorage.getItem(RECORDS_KEY) || "[]"); } catch (_) {}
-    try { settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"); } catch (_) {}
-    return {records:Array.isArray(records)?records:[],settings:settings&&typeof settings==="object"?settings:{}};
-  }
   function cloneData(data) {
     return JSON.parse(JSON.stringify({
       records:Array.isArray(data?.records)?data.records:[],
@@ -116,79 +107,16 @@
     cloudData = snapshot;
     return true;
   }
-  async function migrateLocalData(data) {
-    if (!navigator.onLine) throw new Error("يلزم الاتصال بالإنترنت لنقل بياناتك إلى السحابة.");
-    let migrationId = localStorage.getItem(MIGRATION_KEY) || "";
-    if (!/^[a-f0-9-]{36}$/i.test(migrationId)) {
-      migrationId = crypto.randomUUID();
-      localStorage.setItem(MIGRATION_KEY,migrationId);
-    }
-    const result = await api("migrate",{method:"POST",body:{backup:data,migrationId}});
-    if (!result.saved) throw new Error("لم يؤكد الخادم اكتمال نقل البيانات.");
-    const verified = await api("sync");
-    if (!verified.exists || !Array.isArray(verified.backup?.records) || !verified.backup?.settings) {
-      throw new Error("تعذر التحقق من البيانات بعد رفعها إلى السحابة.");
-    }
-    if (verified.backup.records.length !== data.records.length ||
-        JSON.stringify(verified.backup.records) !== JSON.stringify(data.records) ||
-        JSON.stringify(verified.backup.settings) !== JSON.stringify(data.settings)) {
-      throw new Error("لم تتطابق البيانات السحابية مع بيانات الجهاز. احتفظنا بالنسخة المحلية دون تغيير.");
-    }
-    cloudData = cloneData(verified.backup);
-    cloudUpdatedAt = Number(verified.updatedAt)||Date.now();
-    localStorage.setItem(SYNC_KEY,String(cloudUpdatedAt));
-    return true;
-  }
   async function reconcileCloud() {
+    if (!navigator.onLine) throw new Error("الاتصال بالإنترنت مطلوب لفتح بيانات الحساب.");
     const result = await api("sync");
-    const local = localData();
-    const hasLocal = local.records.length > 0 || Object.keys(local.settings).length > 0;
     if (!result.exists) {
-      await migrateLocalData(local);
-      return;
+      throw new Error("لا توجد نسخة سحابية لهذا الحساب. أوقفنا فتح التطبيق حفاظًا على البيانات؛ يلزم فحص النسخة الاحتياطية قبل أي ترحيل.");
     }
-    const knownVersion = Number(localStorage.getItem(SYNC_KEY)||0);
-    if (!hasLocal || (knownVersion && knownVersion === Number(result.updatedAt))) {
-      applyBackup(result.backup,result.updatedAt);
-      return;
+    if (!Array.isArray(result.backup?.records) || !result.backup?.settings || typeof result.backup.settings !== "object") {
+      throw new Error("النسخة السحابية غير مكتملة أو غير صالحة. لم نفتح التطبيق حفاظًا على بياناتك.");
     }
-    const accepted = await chooseCloudVersion(result.backup,result.updatedAt);
-    if (!accepted) throw new Error("لم يتم حسم تعارض البيانات. لم نفتح التطبيق حفاظًا على سجلاتك.");
-  }
-  function chooseCloudVersion(backup, updatedAt) {
-    return new Promise(resolve => {
-      const area = el("accountConflictChoice");
-      if (!area) { resolve(false); return; }
-      // The app shell remains hidden until account and license startup complete.
-      // Reveal the account gate so the cloud/local choice is visible during that wait.
-      gate(true);
-      area.hidden = false;
-      el("accountRestoreCloud").onclick = () => {
-        try { applyBackup(backup,updatedAt); area.hidden = true; resolve(true); }
-        catch (_) { message("تعذر استعادة بيانات الحساب.", "error"); resolve(false); }
-      };
-      el("accountKeepLocal").onclick = async () => {
-        el("accountRestoreCloud").disabled = true;
-        el("accountKeepLocal").disabled = true;
-        try {
-          const data = localData();
-          const result = await api("sync",{method:"POST",body:{backup:data,baseUpdatedAt:updatedAt,force:true}});
-          if (result.saved) {
-            cloudData = data;
-            cloudUpdatedAt = Number(result.updatedAt)||Date.now();
-            localStorage.setItem(SYNC_KEY,String(cloudUpdatedAt));
-            area.hidden = true;
-            message("تم اعتماد بيانات هذا الجهاز ومزامنتها مع الحساب.", "success");
-            resolve(true);
-          }
-        } catch (error) {
-          message(error.message,"error");
-          el("accountRestoreCloud").disabled = false;
-          el("accountKeepLocal").disabled = false;
-          resolve(false);
-        }
-      };
-    });
+    applyBackup(result.backup,result.updatedAt);
   }
   async function enterAccount(data) {
     const profile = data || await api("me");
