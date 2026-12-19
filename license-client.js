@@ -4,7 +4,7 @@
   const CACHE_KEY = "work-hours-license-entitlement-v1";
   const RECOVERY_CODE_KEY = "work-hours-license-recovery-code-v1";
   const API = "./api/license";
-  const OFFLINE_WINDOW_MS = 30 * 1000;
+  const OFFLINE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
   // Public Ed25519 SPKI key; the matching private key stays in Cloudflare Secrets.
   const PUBLIC_KEY_SPKI_BASE64 = "MCowBQYDK2VwAyEA2Ttl2IiRfd9sPQN6FQzbQG6Kx+sXMX+aawcOlGUQAFw=";
   let state = "pending";
@@ -152,7 +152,7 @@
       gate = document.createElement("section");
       gate.id = "offlineAccessGate";
       gate.hidden = true;
-      gate.innerHTML = '<div class="offline-gate-card"><div class="offline-gate-icon" aria-hidden="true">↻</div><h1>يلزم الاتصال بالإنترنت</h1><p>انتهت مدة الاستخدام دون اتصال، وهي خمسة أيام من آخر تحقق ناجح. اتصل بالإنترنت للتحقق من الترخيص وتحميل آخر تحديثات ومزايا التطبيق، ثم يمكنك متابعة استخدامه بشكل طبيعي. سجلاتك وإعداداتك محفوظة على هذا الجهاز.</p><button type="button" id="offlineAccessRetry">الاتصال والتحقق الآن</button><small class="offline-gate-help" id="offlineAccessHelp">تأكد من اتصال جهازك بالإنترنت ثم اضغط على الزر.</small></div>';
+      gate.innerHTML = '<div class="offline-gate-card"><div class="offline-gate-icon" aria-hidden="true">↻</div><h1>يلزم الاتصال بالإنترنت</h1><p>انتهت مدة الاستخدام دون اتصال، وهي سبعة أيام من آخر تحقق ناجح. اتصل بالإنترنت للتحقق من الترخيص وتحميل آخر تحديثات ومزايا التطبيق، ثم يمكنك متابعة استخدامه بشكل طبيعي. سجلاتك وإعداداتك محفوظة على هذا الجهاز.</p><button type="button" id="offlineAccessRetry">الاتصال والتحقق الآن</button><small class="offline-gate-help" id="offlineAccessHelp">تأكد من اتصال جهازك بالإنترنت ثم اضغط على الزر.</small></div>';
       document.body.appendChild(gate);
       gate.querySelector("#offlineAccessRetry").addEventListener("click", async () => {
         if (state === "verification_required" && detail?.kind === "creator") {
@@ -183,7 +183,7 @@
       help.textContent = "يلزم تسجيل الدخول إلى لوحة المطور لتجديد الصلاحية.";
     } else {
       title.textContent = "يلزم الاتصال بالإنترنت";
-      description.textContent = "انتهت مدة الاستخدام دون اتصال، وهي خمسة أيام من آخر تحقق ناجح. اتصل بالإنترنت للتحقق من الترخيص وتحميل آخر تحديثات ومزايا التطبيق، ثم يمكنك متابعة استخدامه بشكل طبيعي. سجلاتك وإعداداتك محفوظة على هذا الجهاز.";
+      description.textContent = "انتهت مدة الاستخدام دون اتصال، وهي سبعة أيام من آخر تحقق ناجح. اتصل بالإنترنت للتحقق من الترخيص وتحميل آخر تحديثات ومزايا التطبيق، ثم يمكنك متابعة استخدامه بشكل طبيعي. سجلاتك وإعداداتك محفوظة على هذا الجهاز.";
       button.textContent = "الاتصال والتحقق الآن";
       help.textContent = "تأكد من اتصال جهازك بالإنترنت ثم اضغط على الزر.";
     }
