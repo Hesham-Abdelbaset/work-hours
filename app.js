@@ -1084,9 +1084,18 @@ function printCurrentReport(){
 }
 $("printReport").addEventListener("click",printCurrentReport);
 $("printReportBottom").addEventListener("click",printCurrentReport);
-$("clearData").addEventListener("click",()=>{if(!requireWriteAccess())return;if(confirm("سيتم حذف جميع السجلات من هذا الجهاز، ثم إعادة تحميل التطبيق. هل أنت متأكد؟")){records=[];persist();window.location.reload();}});
+$("clearData").addEventListener("click",async()=>{
+  if(!requireWriteAccess())return;
+  if(!confirm("سيتم حذف جميع سجلات العمل من حسابك السحابي نهائيًا. هل أنت متأكد؟"))return;
+  records=[];
+  try{
+    await window.WorkHoursAccount.saveData({records,settings});
+    window.location.reload();
+  }catch(error){
+    showToast(error?.message||"تعذر حذف السجلات من السحابة. لم نغلق التطبيق.","error");
+  }
+});
 // Appearance themes are stored separately from work settings and backups.
-const APP_THEME_KEY = "work-hours-appearance-v1";
 const APP_THEMES = ["classic","premium"];
 function applyAppTheme(theme, persistChoice=true){
   const selected=APP_THEMES.includes(theme)?theme:"classic";
@@ -1094,10 +1103,12 @@ function applyAppTheme(theme, persistChoice=true){
   document.querySelectorAll("[data-app-theme-choice]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.appThemeChoice===selected)));
   const feedback=$("appearanceFeedback");
   if(feedback) feedback.textContent=selected==="classic"?"تم تفعيل التصميم الأصلي.":"تم تفعيل التصميم المالي الفاخر.";
-  if(persistChoice){try{localStorage.setItem(APP_THEME_KEY,selected);}catch{}}
+  if(persistChoice){
+    settings.appearanceTheme=selected;
+    saveSettings();
+  }
 }
-let savedAppTheme="classic";
-try{savedAppTheme=localStorage.getItem(APP_THEME_KEY)||"classic";}catch{}
+const savedAppTheme=settings.appearanceTheme||"classic";
 applyAppTheme(savedAppTheme,false);
 document.querySelectorAll("[data-app-theme-choice]").forEach(button=>button.addEventListener("click",()=>applyAppTheme(button.dataset.appThemeChoice,true)));
 $("restoreOriginalTheme")?.addEventListener("click",()=>applyAppTheme("classic",true));
