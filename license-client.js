@@ -797,9 +797,18 @@
       }
     } catch (_) {}
     window.setInterval(() => {
-      if (state === "trial" || state === "expired") renderTrialDays();
+      const lastVerifiedAt = Number(detail?.checkedAt || detail?.issuedAt || 0);
+      const verificationExpired = lastVerifiedAt > 0 && Date.now() - lastVerifiedAt >= OFFLINE_WINDOW_MS;
+      if ((state === "licensed" || state === "trial") && verificationExpired) {
+        state = "verification_required";
+        render();
+        return;
+      }
+      if (state === "trial" && navigator.onLine) initialize();
+      else if (state === "verification_required" && navigator.onLine) initialize();
+      else if (state === "expired") renderTrialDays();
       else refreshDeviceVerification();
-    }, 60000);
+    }, 15000);
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") refreshDeviceVerification();
     });
