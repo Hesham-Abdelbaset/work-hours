@@ -147,12 +147,15 @@
     }
     if (profile.deviceStatus !== "bound") throw new Error("تعذر تأكيد ارتباط هذا الجهاز بالحساب.");
     el("accountSignedEmail").textContent = profile.user?.email || email;
+    let syncWarning="";
     try {
       await reconcileCloud();
     } catch (error) {
-      message("تم تسجيل الدخول، لكن تعذرت المزامنة السحابية الآن. ستظل بيانات هذا الجهاز متاحة، وسنحاول المزامنة عند عودة الاتصال. " + error.message,"warning");
+      syncWarning="تم تسجيل الدخول، لكن تعذرت المزامنة السحابية الآن. ستظل بيانات هذا الجهاز متاحة، وسنحاول المزامنة عند عودة الاتصال.";
+      console.warn("Initial account sync failed:",error);
     }
     finishReady();
+    if(syncWarning) window.setTimeout(()=>window.showToast?.(syncWarning,"warning"),250);
     return true;
   }
   async function restoreSession() {
