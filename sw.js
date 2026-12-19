@@ -1,4 +1,4 @@
-const CACHE = "work-hours-cache-v120";
+const CACHE = "work-hours-cache-v121";
 const ASSETS = [
   "./welcome.html", "./index.html", "./settings.html", "./styles.css",
   "./app.js", "./install.js", "./account-client.js", "./license-client.js", "./manifest.webmanifest", "./icon.svg"
@@ -80,71 +80,47 @@ self.addEventListener("notificationclick", event => {
   })());
 });
 
+// Only immutable application assets are eligible for Cache Storage.
+// Account data and all other dynamic responses are never cached here.
+const STATIC_ASSETS = new Set([
+  "welcome.html", "index.html", "settings.html", "styles.css",
+  "app.js", "install.js", "account-client.js", "license-client.js",
+  "manifest.webmanifest", "icon.svg", "my-photo.jpg"
+]);
+
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
 
   const requestUrl = new URL(request.url);
-  if (requestUrl.origin !== self.location.origin || requestUrl.pathname.startsWith("/api/")) return;
+  if (requestUrl.origin !== self.location.origin) return;
+
+  // Navigation must reach the network. In particular, never serve a cached
+  // calculator/settings page while offline; account access requires connectivity.
+  if (request.mode === "navigate") return;
+
+  const relativePath = requestUrl.pathname.startsWith(new URL(self.registration.scope).pathname)
+    ? requestUrl.pathname.slice(new URL(self.registration.scope).pathname.length)
+    : "";
+  if (!STATIC_ASSETS.has(relativePath)) return;
 
   const cacheUrl = new URL(request.url);
   cacheUrl.search = "";
   cacheUrl.hash = "";
   const cacheRequest = new Request(cacheUrl.href, { method: "GET" });
 
-  if (request.mode === "navigate") {
-    // Navigation is network-first: this prevents an old cached HTML page from
-    // being served after an update, while preserving an offline fallback.
-    event.respondWith((async () => {
-      let cache = null;
-      try { cache = await caches.open(CACHE); } catch (_) {}
-
-      try {
-        const response = await fetch(request);
-        if (response && response.ok && cache) {
-          try { await cache.put(cacheRequest, response.clone()); } catch (_) {}
-        }
-        return response;
-      } catch (_) {
-        if (cache) {
-          try {
-            const cached = await cache.match(cacheRequest);
-            if (cached) return cached;
-          } catch (_) {}
-          try {
-            const indexPage = await cache.match(new URL("./index.html", self.registration.scope).href);
-            if (indexPage) return indexPage;
-          } catch (_) {}
-          try {
-            const welcomePage = await cache.match(new URL("./welcome.html", self.registration.scope).href);
-            if (welcomePage) return welcomePage;
-          } catch (_) {}
-        }
-        return new Response("لا يوجد اتصال بالإنترنت ولم يتم تخزين التطبيق على هذا الجهاز بعد.", {
-          status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" }
-        });
-      }
-    })());
-    return;
-  }
-
-  const refreshPromise = caches.open(CACHE).then(async cache => {
-    const response = await fetch(request);
-    if (response && response.ok) await cache.put(cacheRequest, response.clone());
-    return response;
-  });
-  event.waitUntil(refreshPromise.then(() => undefined).catch(() => undefined));
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const cached = await cache.match(cacheRequest);
-    if (cached) return cached;
-
     try {
-      return await refreshPromise;
-    } catch (_) {
-      return new Response("لا يوجد اتصال بالإنترنت", {
-        status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" }
-      });
+      const response = await fetch(request);
+      if (response && response.ok) {
+        try { await cache.put(cacheRequest, response.clone()); } catch (_) {}
+      }
+      return response;
+    } catch (error) {
+      const cached = await cache.match(cacheRequest);
+      if (cached) return cached;
+      throw error;
     }
   })());
 });
