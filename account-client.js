@@ -4,6 +4,7 @@
   const RECORDS_KEY = "work-hours-records-v1";
   const SETTINGS_KEY = "work-hours-settings-v1";
   const SYNC_KEY = "work-hours-account-sync-v1";
+  const MIGRATION_KEY = "work-hours-cloud-migration-id-v1";
   let challengeId = "";
   let email = "";
   let busy = false;
@@ -88,12 +89,33 @@
     if (result.saved) localStorage.setItem(SYNC_KEY,String(result.updatedAt||Date.now()));
     return !!result.saved;
   }
+  async function migrateLocalData(data) {
+    if (!navigator.onLine) throw new Error("يلزم الاتصال بالإنترنت لنقل بياناتك إلى السحابة.");
+    let migrationId = localStorage.getItem(MIGRATION_KEY) || "";
+    if (!/^[a-f0-9-]{36}$/i.test(migrationId)) {
+      migrationId = crypto.randomUUID();
+      localStorage.setItem(MIGRATION_KEY,migrationId);
+    }
+    const result = await api("migrate",{method:"POST",body:{backup:data,migrationId}});
+    if (!result.saved) throw new Error("لم يؤكد الخادم اكتمال نقل البيانات.");
+    const verified = await api("sync");
+    if (!verified.exists || !Array.isArray(verified.backup?.records) || !verified.backup?.settings) {
+      throw new Error("تعذر التحقق من البيانات بعد رفعها إلى السحابة.");
+    }
+    if (verified.backup.records.length !== data.records.length ||
+        JSON.stringify(verified.backup.records) !== JSON.stringify(data.records) ||
+        JSON.stringify(verified.backup.settings) !== JSON.stringify(data.settings)) {
+      throw new Error("لم تتطابق البيانات السحابية مع بيانات الجهاز. احتفظنا بالنسخة المحلية دون تغيير.");
+    }
+    localStorage.setItem(SYNC_KEY,String(verified.updatedAt||Date.now()));
+    return true;
+  }
   async function reconcileCloud() {
     const result = await api("sync");
     const local = localData();
     const hasLocal = local.records.length > 0 || Object.keys(local.settings).length > 0;
     if (!result.exists) {
-      await syncNow(false);
+      await migrateLocalData(local);
       return;
     }
     const knownVersion = Number(localStorage.getItem(SYNC_KEY)||0);
