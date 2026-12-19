@@ -1,4 +1,5 @@
 import { onRequest as handleLicenseRequest } from "./functions/api/license/[[path]].js";
+import { onRequest as handleAccountRequest } from "./functions/api/account/[[path]].js";
 import { onRequest as handleBackupRequest } from "./functions/api/backup/[[path]].js";
 import { onRequest as handleAdminRequest } from "./functions/api/admin/[[path]].js";
 import { onRequest as handlePaddleWebhook } from "./functions/api/paddle/webhook.js";
@@ -39,6 +40,9 @@ export default {
       headers.set("Referrer-Policy", "no-referrer");
       headers.set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' wss:; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'");
       return new Response(response.body, {status:response.status, statusText:response.statusText, headers});
+    }
+    if (url.pathname === "/api/account" || url.pathname.startsWith("/api/account/")) {
+      return handleAccountRequest({ request, env, waitUntil: promise => ctx.waitUntil(promise) });
     }
     if (url.pathname === "/api/admin" || url.pathname.startsWith("/api/admin/")) {
       return handleAdminRequest({ request, env, waitUntil: promise => ctx.waitUntil(promise) });
