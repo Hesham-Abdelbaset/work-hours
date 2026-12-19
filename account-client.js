@@ -175,6 +175,7 @@
 
   window.WorkHoursAccount = {
     ready,
+    async syncNow() { if (!readyDone || !navigator.onLine) return false; return syncNow(false); },
     async sync() {
       if (!readyDone || !navigator.onLine) return false;
       clearTimeout(syncTimer);
