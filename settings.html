@@ -255,10 +255,12 @@
         document.getElementById("setupCurrency").appendChild(option); document.getElementById("setupCurrency").value = saved.currency;
       }
     }
-    window.WorkHoursAccount?.ready?.then(() => {
-      const data = window.WorkHoursAccount.getData();
-      applySavedSetup(data?.settings || {});
-    }).catch(error => showSetupToast(error.message || "تعذر تحميل إعدادات الحساب من السحابة."));
+    document.addEventListener("DOMContentLoaded", () => {
+      window.WorkHoursAccount.ready.then(() => {
+        const data = window.WorkHoursAccount.getData();
+        applySavedSetup(data?.settings || {});
+      }).catch(error => showSetupToast(error.message || "تعذر تحميل إعدادات الحساب من السحابة."));
+    });
 
     function showSetupToast(message) {
       const region = document.getElementById("toastRegion");
