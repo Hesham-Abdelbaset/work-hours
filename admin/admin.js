@@ -25,7 +25,8 @@
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      const error = new Error(data.error || "تعذر تنفيذ الطلب.");
+      const error = new Error(data.details ? (data.error || "تعذر تنفيذ الطلب.") + "\n\n" + data.details : (data.error || "تعذر تنفيذ الطلب."));
+      error.details = data.details || "";
       error.status = response.status;
       throw error;
     }
