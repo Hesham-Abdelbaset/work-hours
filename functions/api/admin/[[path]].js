@@ -286,6 +286,41 @@ async function handle(request, env) {
       };
     }), deviceVerificationAvailable:hasDeviceStatus});
   }
+  if (action === "devices" && request.method === "GET") {
+    await ensureLicenseControlSchema(env);
+    const id = url.searchParams.get("id") || "";
+    if (!/^[a-f0-9]{64}$/.test(id)) return json({error:"معرّف الترخيص غير صالح."}, 400);
+    const result = await env.DB.prepare(
+      "SELECT d.device_hash, d.binding_status, d.activated_at, d.last_verified_at, d.last_verified_status, d.last_heartbeat_at, d.device_label, d.user_agent, " +
+      "(SELECT COUNT(*) FROM license_device_commands c WHERE c.license_hash = d.license_hash AND c.device_hash = d.device_hash AND c.delivery_status IN ('pending','sent')) AS pending_commands " +
+      "FROM license_devices d WHERE d.license_hash = ? ORDER BY d.updated_at DESC"
+    ).bind(id).all();
+    return json({devices:(result.results || []).map(row=>({
+      deviceIdSuffix:String(row.device_hash || "").slice(-10),
+      deviceHash:row.device_hash, bindingStatus:row.binding_status,
+      activatedAt:row.activated_at, lastVerifiedAt:row.last_verified_at,
+      lastVerifiedStatus:row.last_verified_status, lastHeartbeatAt:row.last_heartbeat_at,
+      deviceLabel:row.device_label || "", userAgent:row.user_agent || "",
+      pendingCommands:row.pending_commands || 0
+    }))});
+  }
+  if (action === "events" && request.method === "GET") {
+    await ensureLicenseControlSchema(env);
+    const id = url.searchParams.get("id") || "";
+    const limit = Math.min(200, Math.max(1, Number(url.searchParams.get("limit")) || 100));
+    if (id && !/^[a-f0-9]{64}$/.test(id)) return json({error:"معرّف الترخيص غير صالح."}, 400);
+    const result = id
+      ? await env.DB.prepare("SELECT event_id, license_hash, device_hash, event_type, actor_type, actor_id, outcome, previous_state_json, new_state_json, details_json, correlation_id, created_at FROM license_control_events WHERE license_hash = ? ORDER BY created_at DESC LIMIT ?").bind(id, limit).all()
+      : await env.DB.prepare("SELECT event_id, license_hash, device_hash, event_type, actor_type, actor_id, outcome, previous_state_json, new_state_json, details_json, correlation_id, created_at FROM license_control_events ORDER BY created_at DESC LIMIT ?").bind(limit).all();
+    return json({events:(result.results || []).map(row=>({
+      id:row.event_id, licenseHash:row.license_hash, deviceHash:row.device_hash,
+      type:row.event_type, actor:row.actor_type, actorId:row.actor_id,
+      outcome:row.outcome, previous:row.previous_state_json ? JSON.parse(row.previous_state_json) : null,
+      next:row.new_state_json ? JSON.parse(row.new_state_json) : null,
+      details:row.details_json ? JSON.parse(row.details_json) : null,
+      correlationId:row.correlation_id, createdAt:row.created_at
+    }))});
+  }
   if (action === "finance" && request.method === "GET") {
     const result = await env.DB.prepare(
       "SELECT currency, SUM(amount) AS total, COUNT(*) AS transactions FROM (" +
