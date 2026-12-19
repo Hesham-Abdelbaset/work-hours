@@ -242,10 +242,10 @@ async function accountSync(request, env, session) {
   const bound = await env.DB.prepare("SELECT 1 AS ok FROM account_devices WHERE user_id=? AND device_hash=? AND binding_status='bound' LIMIT 1")
     .bind(session.userId,session.deviceHash).first();
   if (!bound) return json({error:"هذا الجهاز لم يعد مرتبطًا بالحساب. سجّل الدخول من الجهاز المسموح أو انقل الحساب إلى هذا الجهاز."},403);
-  if (!env.ACCOUNT_BACKUPS) return json({error:"خدمة المزامنة السحابية غير مهيأة."},503);
+  if (!env.BACKUPS) return json({error:"خدمة المزامنة السحابية غير مهيأة."},503);
   const key = "accounts/" + session.userId + "/latest.enc";
   if (request.method === "GET") {
-    const object = await env.ACCOUNT_BACKUPS.get(key);
+    const object = await env.BACKUPS.get(key);
     if (!object) return json({exists:false,updatedAt:0});
     const envelope = await object.json();
     const plain = await crypto.subtle.decrypt(
@@ -268,7 +268,7 @@ async function accountSync(request, env, session) {
   }
   const plain = new TextEncoder().encode(JSON.stringify({version:1,records:backup.records,settings:backup.settings,createdAt:Date.now()}));
   if (plain.byteLength > 2*1024*1024) return json({error:"حجم بيانات الحساب أكبر من الحد المسموح."},413);
-  const existing = await env.ACCOUNT_BACKUPS.get(key);
+  const existing = await env.BACKUPS.get(key);
   const currentUpdatedAt = existing ? Number((await existing.json()).updatedAt)||0 : 0;
   const baseUpdatedAt = Number(data.baseUpdatedAt);
   if (!Number.isSafeInteger(baseUpdatedAt) || (!data.force && baseUpdatedAt !== currentUpdatedAt)) {
@@ -278,7 +278,7 @@ async function accountSync(request, env, session) {
   const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},await accountEncryptionKey(env),plain);
   const updatedAt=Date.now();
   const options=existing?{onlyIf:{etagMatches:existing.etag}}:{onlyIf:{etagDoesNotMatch:"*"}};
-  const stored=await env.ACCOUNT_BACKUPS.put(key,JSON.stringify({iv:toBase64(iv),data:toBase64(cipher),updatedAt}),{
+  const stored=await env.BACKUPS.put(key,JSON.stringify({iv:toBase64(iv),data:toBase64(cipher),updatedAt}),{
     ...options,httpMetadata:{contentType:"application/json"}
   });
   if(!stored) return json({error:"تغيرت البيانات السحابية أثناء الحفظ. أعد تحميل أحدث نسخة.",conflict:true},409);
