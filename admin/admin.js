@@ -363,7 +363,58 @@
       });
       actions.append(archive);
 
-      card.append(header, summary, details, price, actions);
+      const deviceAudit = make("details", "license-device-audit");
+      const deviceAuditSummary = make("summary", "", "عرض الأجهزة وسجل هذا الترخيص");
+      const deviceAuditBody = make("div", "license-device-audit-body", "افتح القسم لتحميل بيانات الأجهزة والأحداث من الخادم.");
+      deviceAudit.append(deviceAuditSummary, deviceAuditBody);
+      let deviceAuditLoaded = false;
+      deviceAudit.addEventListener("toggle", async () => {
+        if (!deviceAudit.open || deviceAuditLoaded) return;
+        deviceAuditLoaded = true;
+        deviceAuditBody.textContent = "جارٍ تحميل الأجهزة والأحداث...";
+        try {
+          const [deviceData, eventData] = await Promise.all([
+            api("devices?id=" + encodeURIComponent(item.id)),
+            api("events?id=" + encodeURIComponent(item.id) + "&limit=20")
+          ]);
+          deviceAuditBody.replaceChildren();
+          const deviceTitle = make("strong", "license-device-audit-title", "الأجهزة المرتبطة");
+          deviceAuditBody.append(deviceTitle);
+          if (!deviceData.devices?.length) {
+            deviceAuditBody.append(make("p", "footnote", "لا توجد أجهزة مسجلة في سجل الأجهزة الجديد بعد. قد تحتاج البيانات القديمة إلى تطبيق الترحيل."));
+          }
+          for (const device of deviceData.devices || []) {
+            const row = make("div", "license-device-audit-row");
+            const identity = make("div", "license-device-audit-identity");
+            identity.append(make("strong", "", device.deviceLabel || ("جهاز ينتهي بـ " + device.deviceIdSuffix)));
+            identity.append(make("small", "", device.userAgent || "معلومات المتصفح غير متاحة"));
+            const state = device.bindingStatus === "bound" ? "مرتبط" : device.bindingStatus === "transferred" ? "تم نقله" : "تم فك ارتباطه";
+            const verification = device.lastVerifiedStatus === "licensed" ? "أكد أن الترخيص نشط"
+              : device.lastVerifiedStatus === "revoked" ? "أكد استلام الإلغاء"
+              : device.lastVerifiedStatus === "not_bound" ? "لم يعد مرتبطًا" : "بانتظار التحقق";
+            const meta = make("p", "license-device-audit-meta",
+              state + " · " + verification + " · آخر تحقق: " + dateTime(device.lastVerifiedAt) +
+              " · آخر اتصال: " + dateTime(device.lastHeartbeatAt) +
+              (device.pendingCommands ? " · أوامر معلقة: " + device.pendingCommands : ""));
+            row.append(identity, meta);
+            deviceAuditBody.append(row);
+          }
+          deviceAuditBody.append(make("strong", "license-device-audit-title", "آخر الأحداث"));
+          if (!eventData.events?.length) deviceAuditBody.append(make("p", "footnote", "لا توجد أحداث لهذا الترخيص بعد."));
+          for (const event of eventData.events || []) {
+            const line = make("div", "license-device-audit-event");
+            const label = controlEventLabels[event.type] || event.type;
+            line.textContent = dateTime(event.createdAt) + " · " + label + " · " +
+              (event.actor === "admin" ? "المطور" : event.actor === "client" ? "الجهاز" : event.actor);
+            deviceAuditBody.append(line);
+          }
+        } catch (error) {
+          deviceAuditLoaded = false;
+          deviceAuditBody.textContent = "تعذر تحميل تفاصيل الأجهزة: " + error.message;
+        }
+      });
+
+      card.append(header, summary, details, price, actions, deviceAudit);
       tableBody.append(card);
     }
   }
