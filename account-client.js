@@ -1,7 +1,8 @@
 (() => {
   const API = "/api/account";
   const DEVICE_KEY = "work-hours-license-device-v1";
-  const SYNC_KEY = "work-hours-account-sync-v1";
+  const LEGACY_SYNC_KEY = "work-hours-account-sync-v1";
+  try { localStorage.removeItem(LEGACY_SYNC_KEY); } catch (_) {}
   let challengeId = "";
   let email = "";
   let busy = false;
@@ -77,7 +78,6 @@
   function applyBackup(backup, updatedAt) {
     cloudData = cloneData(backup);
     cloudUpdatedAt = Number(updatedAt)||0;
-    localStorage.setItem(SYNC_KEY,String(cloudUpdatedAt));
   }
   // Serialize account snapshot writes so two rapid edits cannot race and
   // overwrite a newer snapshot with an older request.
@@ -89,8 +89,7 @@
       const result = await api("sync",{method:"POST",body:{backup:snapshot,baseUpdatedAt:cloudUpdatedAt,force}});
       if (result.saved) {
         cloudUpdatedAt = Number(result.updatedAt)||Date.now();
-        localStorage.setItem(SYNC_KEY,String(cloudUpdatedAt));
-      }
+          }
       return !!result.saved;
     };
     const pending = syncQueue.then(run,run);
