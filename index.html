@@ -501,6 +501,14 @@
     @media(max-width:420px){.account-gate-card{padding:24px 18px;border-radius:21px}.account-gate-card h2{font-size:21px}}
   </style>
 
+
+  <style>
+    .account-profile-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:10px 14px;border:1px solid #dce8f5;border-radius:13px;background:#fff;color:#4b617b;font-size:12px}
+    .account-profile-bar[hidden]{display:none}
+    .account-profile-bar strong{color:#1d568b;direction:ltr;unicode-bidi:plaintext}
+    .account-profile-bar button{border:0;background:transparent;color:#2674b9;font:inherit;font-weight:700;cursor:pointer}
+  </style>
+
 </head>
 <body>
   <section id="accountGate" class="account-gate" aria-label="تسجيل الدخول" role="dialog" aria-modal="true">
@@ -524,7 +532,7 @@
         <p class="account-gate-intro">هذا البريد مرتبط بحسابك، لكن هناك جهازًا آخر مرتبطًا به حاليًا.</p>
         <strong id="accountSignedEmail"></strong>
         <button id="accountTransferButton" class="account-gate-primary" type="button">نقل الحساب إلى هذا الجهاز</button>
-        <button id="accountLogoutButton" class="account-gate-secondary" type="button">تسجيل الخروج</button>
+        <button id="accountTransferLogoutButton" class="account-gate-secondary" type="button">تسجيل الخروج</button>
       </div>
       <div id="accountConflictChoice" class="account-conflict-choice" hidden>
         <p>وجدنا بيانات محفوظة في حسابك السحابي وبيانات موجودة على هذا الجهاز. اختر النسخة التي تريد الاحتفاظ بها.</p>
@@ -574,6 +582,7 @@
   </header>
 
   <main class="container">
+  <div id="accountProfileBar" class="account-profile-bar" hidden><span>الحساب: <strong id="accountProfileEmail"></strong></span><button id="accountLogoutButton" type="button">تسجيل الخروج</button></div>
   <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
     <section id="licensePanel" class="panel" aria-label="حالة الترخيص">
       <div class="license-status-summary">
