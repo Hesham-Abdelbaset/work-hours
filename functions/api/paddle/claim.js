@@ -56,6 +56,19 @@ async function publishPurchaseActivation(env, licenseHash, deviceHash) {
   } catch (_) {}
 }
 
+
+async function verifiedAccountForPurchase(request, env, deviceHash) {
+  const secret=env.ACCOUNT_SESSION_SECRET||env.ADMIN_SESSION_SECRET;
+  if(!secret||secret.length<32)return null;
+  const token=(request.headers.get("Cookie")||"").split(";").map(x=>x.trim()).find(x=>x.startsWith("wh_account_session="))?.slice("wh_account_session=".length)||"";
+  if(!/^[a-f0-9]{64}$/.test(token))return null;
+  const sessionHash=await sha256(secret+":account-session:"+token);
+  const session=await env.DB.prepare("SELECT s.user_id,s.device_hash,u.email FROM account_sessions s JOIN account_users u ON u.user_id=s.user_id WHERE s.session_hash=? AND s.revoked_at IS NULL AND s.expires_at>? AND u.account_status='active' LIMIT 1").bind(sessionHash,Date.now()).first();
+  if(!session||session.device_hash!==deviceHash)return null;
+  const bound=await env.DB.prepare("SELECT 1 AS ok FROM account_devices WHERE user_id=? AND device_hash=? AND binding_status='bound' LIMIT 1").bind(session.user_id,deviceHash).first();
+  return bound?{userId:session.user_id,email:session.email}:null;
+}
+
 const CLAIM_ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
 const MAX_CLAIM_ATTEMPTS = 10;
 
@@ -105,7 +118,7 @@ export async function onRequest({ request, env }) {
   if (!/^[a-f0-9]{64}$/.test(claimToken)) return json({ error: "Invalid purchase claim." }, 403);
 
   const order = await env.DB.prepare(
-    "SELECT license_hash, price_id, payment_status, email_status FROM paddle_orders WHERE transaction_id = ? LIMIT 1"
+    "SELECT license_hash, price_id, payment_status, email_status, customer_email FROM paddle_orders WHERE transaction_id = ? LIMIT 1"
   ).bind(transactionId).first();
   if (!order || order.payment_status !== "completed" || order.price_id !== env.PADDLE_PRICE_ID || !order.license_hash) {
     return json({ error: "PURCHASE_NOT_READY" }, 409);
@@ -123,6 +136,14 @@ export async function onRequest({ request, env }) {
   }
 
   const deviceHash = await sha256("work-hours-device-v1:" + deviceId);
+  const account = await verifiedAccountForPurchase(request,env,deviceHash);
+  if(!account) return json({error:"سجّل الدخول إلى حساب Work Hours بالبريد الإلكتروني قبل ربط عملية الشراء."},401);
+  if(String(order.customer_email||"").trim().toLowerCase()!==String(account.email||"").trim().toLowerCase()) {
+    return json({error:"يجب أن يطابق بريد حساب Work Hours البريد المستخدم في عملية الشراء. سجّل الدخول بالبريد الذي اشتريت به."},403);
+  }
+  const linked = await env.DB.prepare("INSERT OR IGNORE INTO account_licenses (license_hash,user_id,link_method,linked_at,linked_by) VALUES (?,?, 'paddle_email',?,'paddle_purchase')").bind(order.license_hash,account.userId,Date.now()).run();
+  const owner = await env.DB.prepare("SELECT user_id FROM account_licenses WHERE license_hash=? AND unlinked_at IS NULL").bind(order.license_hash).first();
+  if(!owner||owner.user_id!==account.userId) return json({error:"عملية الشراء مرتبطة بحساب آخر ولا يمكن نقلها بمجرد معرفة رقم العملية."},409);
   await ensureLicenseControlTables(env);
   const now = Date.now();
   const recovery = await env.DB.prepare(
