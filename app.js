@@ -79,8 +79,8 @@ function requireWriteAccess(){
 function load(key, fallback){try{return JSON.parse(localStorage.getItem(key)) ?? fallback}catch{return fallback}}
 const BACKUP_DIRTY_KEY = "work-hours-cloud-backup-dirty-v1";
 const BACKUP_SYNC_KEY = "work-hours-cloud-backup-sync-v1";
-function persist(){localStorage.setItem(STORAGE_KEY, JSON.stringify(records));try{localStorage.setItem(BACKUP_DIRTY_KEY,"1")}catch{}}
-function saveSettings(){localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));try{localStorage.setItem(BACKUP_DIRTY_KEY,"1")}catch{}}
+function persist(){localStorage.setItem(STORAGE_KEY, JSON.stringify(records));try{localStorage.setItem(BACKUP_DIRTY_KEY,"1")}catch{}window.WorkHoursAccount?.sync?.();}
+function saveSettings(){localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));try{localStorage.setItem(BACKUP_DIRTY_KEY,"1")}catch{}window.WorkHoursAccount?.sync?.();}
 window.WorkHoursBackup = {
   async sync(){
     if(!navigator.onLine || window.WorkHoursLicense?.getState?.()!=="licensed") return;
