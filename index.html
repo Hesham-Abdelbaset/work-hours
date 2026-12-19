@@ -1288,7 +1288,24 @@
 </footer>
   <script src="account-client.js"></script>
   <script src="license-client.js"></script>
-  <script src="app.js"></script>
+  <script>
+    // The calculator must not initialize until the verified cloud snapshot is ready.
+    window.WorkHoursAccount.ready.then(() => {
+      const appScript = document.createElement("script");
+      appScript.src = "app.js";
+      appScript.onerror = () => {
+        const gate = document.getElementById("accountGate");
+        const message = document.getElementById("accountMessage");
+        if (gate) gate.hidden = false;
+        if (message) {
+          message.hidden = false;
+          message.dataset.kind = "error";
+          message.textContent = "تعذر تحميل واجهة التطبيق. تحقق من الاتصال ثم أعد تحميل الصفحة.";
+        }
+      };
+      document.body.appendChild(appScript);
+    });
+  </script>
   <script>
   // Quick multiplier presets for the internal settings page.
   (() => {
