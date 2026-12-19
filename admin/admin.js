@@ -558,6 +558,37 @@
       tableBody.append(card);
     }
   }
+  function escapeAccountText(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  }
+  async function loadAccounts() {
+    const body=$("#accountsTableBody");
+    if(body) body.innerHTML='<tr><td class="empty-cell" colspan="9">جارٍ تحميل الحسابات…</td></tr>';
+    const data=await api("accounts");
+    const accounts=data.accounts||[];
+    if(!body)return;
+    if(!accounts.length) {
+      body.innerHTML='<tr><td class="empty-cell" colspan="9">لا توجد حسابات مسجلة حتى الآن.</td></tr>';
+      return;
+    }
+    body.innerHTML=accounts.map(account=>{
+      const status=account.status==="active"?"نشط":"موقوف";
+      const statusClass=account.status==="active"?"active":"revoked";
+      const devices=String(account.activeDevices||0)+" نشط / "+String(account.knownDevices||0)+" معروف";
+      const licenses=String(account.activeLicenses||0)+" / "+String(account.linkedLicenses||0);
+      return '<tr>'+
+        '<td class="account-email">'+escapeAccountText(account.email)+'</td>'+
+        '<td><span class="status-badge '+statusClass+'">'+status+'</span></td>'+
+        '<td>'+devices+'</td>'+
+        '<td>'+String(account.activeLicenses||0)+'</td>'+
+        '<td>'+String(account.linkedLicenses||0)+'</td>'+
+        '<td>'+escapeAccountText(account.trialExpiresAt?dateTime(account.trialExpiresAt):"—")+'</td>'+
+        '<td>'+escapeAccountText(account.lastDeviceSeen?dateTime(account.lastDeviceSeen):"لم يسجل")+'</td>'+
+        '<td>'+String(account.transfers||0)+'</td>'+
+        '<td>'+escapeAccountText(account.lastTransfer?dateTime(account.lastTransfer):"—")+'</td>'+
+        '</tr>';
+    }).join("");
+  }
   function showPage(pageId) {
     document.querySelectorAll("[data-admin-page]").forEach(page => {
       page.hidden = page.dataset.adminPage !== pageId;
@@ -596,9 +627,11 @@
       showPage(button.dataset.page);
       closeMobileNavigation();
       if (button.dataset.page === "controlEventsPanel") loadControlEvents().catch(error => notify(error.message, "error"));
+      if (button.dataset.page === "accountsPanel") loadAccounts().catch(error => notify(error.message, "error"));
     });
   });
   $("#refreshControlEvents")?.addEventListener("click", () => loadControlEvents().catch(error => notify(error.message, "error")));
+  $("#refreshAccounts")?.addEventListener("click", () => loadAccounts().then(()=>notify("تم تحديث حسابات المستخدمين.")).catch(error=>notify(error.message,"error")));
 
   $("#goToRecords").addEventListener("click", () => showPage("recordsPanel"));
   $("#overviewRefresh").addEventListener("click", async () => {
