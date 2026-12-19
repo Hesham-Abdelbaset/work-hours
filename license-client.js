@@ -152,7 +152,7 @@
       gate = document.createElement("section");
       gate.id = "offlineAccessGate";
       gate.hidden = true;
-      gate.innerHTML = '<div class="offline-gate-card"><div class="offline-gate-icon" aria-hidden="true">↻</div><h1>يلزم الاتصال بالإنترنت</h1><p>انتهت مدة الاستخدام دون اتصال، وهي سبعة أيام من آخر تحقق ناجح. اتصل بالإنترنت للتحقق من الترخيص وتحميل آخر تحديثات ومزايا التطبيق، ثم يمكنك متابعة استخدامه بشكل طبيعي. سجلاتك وإعداداتك محفوظة على هذا الجهاز.</p><button type="button" id="offlineAccessRetry">الاتصال والتحقق الآن</button><small class="offline-gate-help" id="offlineAccessHelp">تأكد من اتصال جهازك بالإنترنت ثم اضغط على الزر.</small></div>';
+      gate.innerHTML = '<div class="offline-gate-card"><div class="offline-gate-icon" aria-hidden="true">↻</div><h1>يلزم الاتصال بالإنترنت</h1><p>يتطلب استخدام Work Hours اتصالًا بالإنترنت. أعد الاتصال ثم اضغط على زر التحقق للمتابعة. بياناتك وسجلاتك محفوظة ولن يتم تسجيل خروجك بسبب انقطاع الاتصال.</p><button type="button" id="offlineAccessRetry">إعادة الاتصال والتحقق</button><small class="offline-gate-help" id="offlineAccessHelp">تأكد من اتصال جهازك بالإنترنت ثم اضغط على الزر.</small></div>';
       document.body.appendChild(gate);
       gate.querySelector("#offlineAccessRetry").addEventListener("click", async () => {
         if (state === "verification_required" && detail?.kind === "creator") {
@@ -183,8 +183,8 @@
       help.textContent = "يلزم تسجيل الدخول إلى لوحة المطور لتجديد الصلاحية.";
     } else {
       title.textContent = "يلزم الاتصال بالإنترنت";
-      description.textContent = "انتهت مدة الاستخدام دون اتصال، وهي سبعة أيام من آخر تحقق ناجح. اتصل بالإنترنت للتحقق من الترخيص وتحميل آخر تحديثات ومزايا التطبيق، ثم يمكنك متابعة استخدامه بشكل طبيعي. سجلاتك وإعداداتك محفوظة على هذا الجهاز.";
-      button.textContent = "الاتصال والتحقق الآن";
+      description.textContent = "يتطلب استخدام Work Hours اتصالًا بالإنترنت. أعد الاتصال ثم اضغط على زر التحقق للمتابعة. بياناتك وسجلاتك محفوظة ولن يتم تسجيل خروجك بسبب انقطاع الاتصال.";
+      button.textContent = "إعادة الاتصال والتحقق";
       help.textContent = "تأكد من اتصال جهازك بالإنترنت ثم اضغط على الزر.";
     }
     gate.hidden = !show;
@@ -266,7 +266,7 @@
       expired: "انتهت الفترة المجانية. التطبيق الآن في وضع العرض فقط؛ أدخل مفتاح التفعيل لمتابعة إضافة السجلات وتعديلها.",
       revoked: "تم إيقاف هذا الترخيص من لوحة المطور. إذا كان ذلك بالخطأ، يرجى التواصل مع الدعم بعد اتصال التطبيق بالإنترنت.",
       device_mismatch: "تعذر مطابقة هذا الجهاز مع التفعيل المحفوظ. لم يتم إلغاء الترخيص؛ أدخل رمز نقل التفعيل إلى جهاز آخر لإعادة ربطه بهذا الجهاز.",
-      verification_required: "انتهت مهلة العمل دون اتصال. اتصل بالإنترنت للمتابعة.",
+      verification_required: "الاتصال بالإنترنت مطلوب. أعد الاتصال للمتابعة.",
       error: "تعذر التحقق من الترخيص. تحقق من اتصال الإنترنت."
     };
     el.textContent = labels[state] || labels.error;
@@ -311,6 +311,13 @@
       cachedEntitlementExpired = false;
       cachedLicensedDeviceMismatch = false;
       try {
+        // Internet is mandatory: never unlock the app from a locally cached entitlement.
+        if (!navigator.onLine) {
+          state = "verification_required";
+          detail = null;
+          render();
+          return;
+        }
         // Remove the legacy developer key if storage is available; never persist admin credentials in the browser.
         try { localStorage.removeItem("work-hours-creator-access-key-v1"); } catch (_) {}
         // Keep storage access inside the guarded block: if the browser blocks
@@ -348,19 +355,6 @@
               render();
             }
           } catch (_) {}
-        }
-
-        // When the device is offline, do not wait for the API timeout.
-        // A previously verified and still-valid signed entitlement is enough
-        // to unlock local work for the configured offline window.
-        if (!navigator.onLine) {
-          if (cachedEntitlementExpired) {
-            state = "verification_required";
-          } else if (state !== "trial" && state !== "licensed" && state !== "creator" && state !== "expired") {
-            state = "error";
-          }
-          render();
-          return;
         }
 
         const controller = new AbortController();
@@ -460,7 +454,17 @@
       licenseEventsReconnectTimer = window.setTimeout(connectLicenseEvents, 5000);
     }
   }
-  window.addEventListener("online", connectLicenseEvents);
+  window.addEventListener("offline", () => {
+    state = "verification_required";
+    detail = null;
+    try { licenseEventsSocket?.close(); } catch {}
+    licenseEventsSocket = null;
+    render();
+  });
+  window.addEventListener("online", async () => {
+    await initialize();
+    connectLicenseEvents();
+  });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") connectLicenseEvents();
   });
