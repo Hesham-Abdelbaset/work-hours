@@ -467,7 +467,43 @@
               state + " · " + verification + " · آخر تحقق: " + dateTime(device.lastVerifiedAt) +
               " · آخر اتصال: " + dateTime(device.lastHeartbeatAt) +
               (device.pendingCommands ? " · أوامر معلقة: " + device.pendingCommands : ""));
-            row.append(identity, meta);
+            const controls = make("div", "license-device-audit-actions");
+            if (device.bindingStatus === "bound") {
+              const remove = make("button", "record-action record-action-danger", "إيقاف هذا الجهاز");
+              remove.type = "button";
+              remove.addEventListener("click", async () => {
+                if (!confirm("سيتم فك ارتباط هذا الجهاز ومنعه من إعادة التفعيل ذاتيًا. هل تريد المتابعة؟")) return;
+                remove.disabled = true;
+                try {
+                  const result = await api("remove-device", {method:"POST", body:{id:item.id, deviceHash:device.deviceHash}});
+                  notify("تم فك ارتباط الجهاز وإرسال أمر الإيقاف اللحظي.");
+                  deviceAuditLoaded = false;
+                  deviceAudit.open = false;
+                  await loadLicenses();
+                } catch (error) { notify(error.message, "error"); }
+                finally { remove.disabled = false; }
+              });
+              controls.append(remove);
+            } else if (item.status === "active") {
+              const restore = make("button", "record-action record-action-edit", "إعادة السماح بهذا الجهاز");
+              restore.type = "button";
+              restore.addEventListener("click", async () => {
+                if (!confirm("سيُعاد ربط هذا الجهاز بالترخيص النشط وإرسال أمر السماح له. هل تريد المتابعة؟")) return;
+                restore.disabled = true;
+                try {
+                  await api("restore-device", {method:"POST", body:{id:item.id, deviceHash:device.deviceHash}});
+                  notify("تمت إعادة السماح بالجهاز. ننتظر تأكيده من التطبيق.");
+                  deviceAuditLoaded = false;
+                  deviceAudit.open = false;
+                  await loadLicenses();
+                } catch (error) { notify(error.message, "error"); }
+                finally { restore.disabled = false; }
+              });
+              controls.append(restore);
+            } else {
+              controls.append(make("span", "footnote", "أعد تفعيل الترخيص أولاً لإعادة السماح بهذا الجهاز."));
+            }
+            row.append(identity, meta, controls);
             deviceAuditBody.append(row);
           }
           deviceAuditBody.append(make("strong", "license-device-audit-title", "آخر الأحداث"));
