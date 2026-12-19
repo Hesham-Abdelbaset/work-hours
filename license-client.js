@@ -675,7 +675,8 @@
     refresh: initialize,
     backupRequest
   };
-  document.addEventListener("DOMContentLoaded", () => {
+  document.addEventListener("DOMContentLoaded", async () => {
+    if (window.WorkHoursAccount?.ready) await window.WorkHoursAccount.ready;
     render();
     setupCodeDownloads();
     const purchaseButton = document.getElementById("licensePurchaseButton");
