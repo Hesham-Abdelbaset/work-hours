@@ -316,6 +316,14 @@ async function handle(request, env) {
       // Consume the recovery code, revoke the previous device, and activate
       // the new device in one atomic D1 batch. Conditional statements ensure
       // a stale/replayed code cannot revoke an existing activation.
+      const hasStatusColumn = await hasActivationStatusColumn(env);
+      const activationStatement = hasStatusColumn
+        ? env.DB.prepare(
+          "INSERT INTO activations (license_hash, device_hash, activated_at, last_seen_at, recovery_hash, last_status) SELECT ?, ?, ?, ?, ?, 'licensed' WHERE EXISTS (SELECT 1 FROM license_recovery_codes WHERE license_hash = ? AND recovery_hash = ?) ON CONFLICT(license_hash, device_hash) DO UPDATE SET activated_at = excluded.activated_at, last_seen_at = excluded.last_seen_at, recovery_hash = excluded.recovery_hash, last_status = 'licensed'"
+        ).bind(licenseHash, deviceHash, now, now, recoveryHash, licenseHash, recoveryHash)
+        : env.DB.prepare(
+          "INSERT INTO activations (license_hash, device_hash, activated_at, last_seen_at, recovery_hash) SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM license_recovery_codes WHERE license_hash = ? AND recovery_hash = ?) ON CONFLICT(license_hash, device_hash) DO UPDATE SET activated_at = excluded.activated_at, last_seen_at = excluded.last_seen_at, recovery_hash = excluded.recovery_hash"
+        ).bind(licenseHash, deviceHash, now, now, recoveryHash, licenseHash, recoveryHash);
       const results = await env.DB.batch([
         env.DB.prepare(
           "UPDATE license_recovery_codes SET recovery_hash = ?, created_at = ? WHERE license_hash = ? AND recovery_hash = ?"
@@ -323,9 +331,7 @@ async function handle(request, env) {
         env.DB.prepare(
           "DELETE FROM activations WHERE license_hash = ? AND device_hash != ? AND EXISTS (SELECT 1 FROM license_recovery_codes WHERE license_hash = ? AND recovery_hash = ?)"
         ).bind(licenseHash, deviceHash, licenseHash, recoveryHash),
-        env.DB.prepare(
-          "INSERT INTO activations (license_hash, device_hash, activated_at, last_seen_at, recovery_hash, last_status) SELECT ?, ?, ?, ?, ?, 'licensed' WHERE EXISTS (SELECT 1 FROM license_recovery_codes WHERE license_hash = ? AND recovery_hash = ?) ON CONFLICT(license_hash, device_hash) DO UPDATE SET activated_at = excluded.activated_at, last_seen_at = excluded.last_seen_at, recovery_hash = excluded.recovery_hash, last_status = 'licensed'"
-        ).bind(licenseHash, deviceHash, now, now, recoveryHash, licenseHash, recoveryHash)
+        activationStatement
       ]);
       if (!results[0]?.meta?.changes) {
         return json({ error: "تم استخدام رمز الاسترداد بالفعل. استخدم أحدث رمز لديك." }, 409);
@@ -342,7 +348,12 @@ async function handle(request, env) {
       else { recoveryCode = newCode(); recoveryHash = await sha256(recoveryCode); }
     }
     if (!activationHandled) {
-      await env.DB.prepare("INSERT INTO activations (license_hash, device_hash, activated_at, last_seen_at, recovery_hash, last_status) VALUES (?, ?, ?, ?, ?, 'licensed') ON CONFLICT(license_hash, device_hash) DO UPDATE SET last_seen_at = excluded.last_seen_at, recovery_hash = excluded.recovery_hash, last_status = 'licensed'").bind(licenseHash, deviceHash, now, now, recoveryHash).run();
+      const hasStatusColumn = await hasActivationStatusColumn(env);
+      if (hasStatusColumn) {
+        await env.DB.prepare("INSERT INTO activations (license_hash, device_hash, activated_at, last_seen_at, recovery_hash, last_status) VALUES (?, ?, ?, ?, ?, 'licensed') ON CONFLICT(license_hash, device_hash) DO UPDATE SET last_seen_at = excluded.last_seen_at, recovery_hash = excluded.recovery_hash, last_status = 'licensed'").bind(licenseHash, deviceHash, now, now, recoveryHash).run();
+      } else {
+        await env.DB.prepare("INSERT INTO activations (license_hash, device_hash, activated_at, last_seen_at, recovery_hash) VALUES (?, ?, ?, ?, ?) ON CONFLICT(license_hash, device_hash) DO UPDATE SET last_seen_at = excluded.last_seen_at, recovery_hash = excluded.recovery_hash").bind(licenseHash, deviceHash, now, now, recoveryHash).run();
+      }
       await env.DB.prepare("INSERT INTO license_recovery_codes (license_hash, recovery_hash, created_at) VALUES (?, ?, ?) ON CONFLICT(license_hash) DO UPDATE SET recovery_hash = excluded.recovery_hash, created_at = excluded.created_at").bind(licenseHash, recoveryHash, now).run();
     }
     if (recoveryInput) {
