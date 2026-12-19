@@ -438,7 +438,7 @@ async function handle(request, env) {
     const stateChanged = previousDevice?.last_verified_status !== verifiedStatus;
     const successLogDue = !verificationFailed &&
       (!Number(previousDevice?.last_success_event_at || 0) || now - Number(previousDevice.last_success_event_at) >= 5 * 60 * 1000);
-    if (stateChanged || (verificationFailed && stateChanged) || successLogDue) {
+    if (stateChanged || successLogDue) {
       await recordClientLicenseEvent(env, {
         licenseHash:activation.license_hash, deviceHash,
         type:verificationFailed ? "device_license_verification_failed"
