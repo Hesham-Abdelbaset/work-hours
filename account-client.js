@@ -60,6 +60,10 @@
   function finishReady() {
     if (readyDone) return;
     readyDone = true;
+    const profileBar=el("accountProfileBar");
+    if(profileBar) profileBar.hidden=false;
+    const profileEmail=el("accountProfileEmail");
+    if(profileEmail) profileEmail.textContent=el("accountSignedEmail")?.textContent||email;
     gate(false);
     resolveReady(true);
     window.dispatchEvent(new CustomEvent("workhours:account-ready"));
@@ -247,7 +251,9 @@
       finally { busy = false; transferButton.disabled = false; }
     });
     const logout = el("accountLogoutButton");
+    const transferLogout = el("accountTransferLogoutButton");
     if (logout) logout.addEventListener("click",() => window.WorkHoursAccount.logout());
+    if (transferLogout) transferLogout.addEventListener("click",() => window.WorkHoursAccount.logout());
     restoreSession();
     window.addEventListener("online",() => window.WorkHoursAccount?.sync?.());
     document.addEventListener("visibilitychange",() => { if(document.visibilityState==="visible") window.WorkHoursAccount?.sync?.(); });
