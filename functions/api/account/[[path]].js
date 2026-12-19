@@ -155,6 +155,7 @@ async function verifyCode(request, env) {
   if (deviceId.length < 16 || deviceId.length > 100) return json({error:"معرّف الجهاز غير صالح."},400);
   const deviceHash = await digest("work-hours-device-v1:" + deviceId);
   const deviceStatus = await bindLoginDevice(env,user.user_id,deviceHash,request,now);
+  if (deviceStatus === "account_conflict") return json({error:"هذا الجهاز مرتبط بحساب آخر. سجّل الخروج من الحساب السابق أو تواصل مع الدعم."},409);
   if (!user.trial_started_at) {
     const previousTrial = await env.DB.prepare("SELECT started_at,expires_at FROM trials WHERE device_hash=?").bind(deviceHash).first();
     const startedAt = Number(previousTrial?.started_at || now);
@@ -206,6 +207,9 @@ async function linkMatchingLicenses(env, userId, email, now) {
   }
 }
 async function bindLoginDevice(env, userId, deviceHash, request, now) {
+  const otherAccount = await env.DB.prepare("SELECT user_id FROM account_devices WHERE device_hash=? AND user_id!=? AND binding_status='bound' LIMIT 1")
+    .bind(deviceHash,userId).first();
+  if (otherAccount) return "account_conflict";
   const current = await env.DB.prepare(
     "SELECT device_hash FROM account_devices WHERE user_id = ? AND binding_status = 'bound' ORDER BY last_seen_at DESC LIMIT 1"
   ).bind(userId).first();
@@ -235,6 +239,9 @@ function toBase64(bytes) {
   return btoa(binary);
 }
 async function accountSync(request, env, session) {
+  const bound = await env.DB.prepare("SELECT 1 AS ok FROM account_devices WHERE user_id=? AND device_hash=? AND binding_status='bound' LIMIT 1")
+    .bind(session.userId,session.deviceHash).first();
+  if (!bound) return json({error:"هذا الجهاز لم يعد مرتبطًا بالحساب. سجّل الدخول من الجهاز المسموح أو انقل الحساب إلى هذا الجهاز."},403);
   if (!env.ACCOUNT_BACKUPS) return json({error:"خدمة المزامنة السحابية غير مهيأة."},503);
   const key = "accounts/" + session.userId + "/latest.enc";
   if (request.method === "GET") {
