@@ -167,7 +167,7 @@ export async function onRequest({ request, env }) {
     deviceHash,
     licenseHash: order.license_hash,
     issuedAt: now,
-    expiresAt: now + 5 * 24 * 60 * 60 * 1000
+    expiresAt: now + 30 * 1000
   };
   const entitlement = await signEntitlement(env, payload);
   return json({ status: "licensed", entitlement, recoveryCodeEmailSent: true });
