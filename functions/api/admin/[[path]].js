@@ -607,12 +607,29 @@ async function handle(request, env) {
       })
     });
     if (!mail.ok) return json({error:"تعذر إرسال رمز النقل إلى العميل؛ لم يتم تغيير ارتباط الجهاز."}, 502);
-    await env.DB.batch([
+    await ensureLicenseControlSchema(env);
+    const oldDevices = await env.DB.prepare("SELECT device_hash FROM activations WHERE license_hash = ?").bind(id).all();
+    const devices = oldDevices.results || [];
+    const now = Date.now(), correlationId = crypto.randomUUID();
+    const statements = [
       env.DB.prepare("DELETE FROM activations WHERE license_hash = ?").bind(id),
-      env.DB.prepare("INSERT INTO license_recovery_codes (license_hash, recovery_hash, created_at) VALUES (?, ?, ?) ON CONFLICT(license_hash) DO UPDATE SET recovery_hash = excluded.recovery_hash, created_at = excluded.created_at").bind(id, recoveryHash, Date.now())
-    ]);
+      env.DB.prepare("INSERT INTO license_recovery_codes (license_hash, recovery_hash, created_at) VALUES (?, ?, ?) ON CONFLICT(license_hash) DO UPDATE SET recovery_hash = excluded.recovery_hash, created_at = excluded.created_at").bind(id, recoveryHash, now),
+      env.DB.prepare("UPDATE license_devices SET binding_status = 'transferred', last_verified_status = 'not_bound', updated_at = ? WHERE license_hash = ? AND binding_status = 'bound'").bind(now, id)
+    ];
+    for (const device of devices) {
+      statements.push(env.DB.prepare(
+        "INSERT INTO license_device_commands (command_id, license_hash, device_hash, command_type, delivery_status, created_at) VALUES (?, ?, ?, 'transfer', 'pending', ?)"
+      ).bind(crypto.randomUUID(), id, device.device_hash, now));
+    }
+    statements.push(env.DB.prepare(
+      "INSERT INTO license_control_events (event_id, license_hash, event_type, actor_type, actor_id, outcome, previous_state_json, new_state_json, details_json, correlation_id, created_at) VALUES (?, ?, 'license_device_transfer_prepared', 'admin', 'developer-dashboard', 'success', ?, ?, ?, ?, ?)"
+    ).bind(crypto.randomUUID(), id, JSON.stringify({boundDevices:devices.length}),
+      JSON.stringify({boundDevices:0, transferCodeIssued:true}),
+      JSON.stringify({emailSent:true, queuedCommands:devices.length}), correlationId, now));
+    await env.DB.batch(statements);
+    await publishLicenseControlEvent(env, {event:"license_device_transferred", licenseHash:id, correlationId, queuedCommands:devices.length});
     await audit(env, "license_device_transfer_prepared", id.slice(-12));
-    return json({ok:true,emailSent:true});
+    return json({ok:true,emailSent:true,queuedCommands:devices.length,correlationId});
   }
   if (action === "archive" && request.method === "POST") {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
