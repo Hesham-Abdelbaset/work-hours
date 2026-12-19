@@ -1,5 +1,5 @@
 const TRIAL_MS = 7 * 24 * 60 * 60 * 1000;
-const OFFLINE_MS = 5 * 24 * 60 * 60 * 1000;
+const OFFLINE_MS = 30 * 1000;
 
 async function hasActivationStatusColumn(env) {
   const columns = await env.DB.prepare("PRAGMA table_info(activations)").all();
