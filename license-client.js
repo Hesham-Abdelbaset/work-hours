@@ -405,13 +405,9 @@
           window.WorkHoursBackup?.sync?.();
         }
       } catch (_) {
-        if (cachedEntitlementExpired) {
-          state = "verification_required";
-          render();
-        } else if (state !== "trial" && state !== "licensed" && state !== "creator" && state !== "expired") {
-          state = "error";
-          render();
-        }
+        // A cached entitlement never substitutes for a successful online check.
+        state = "verification_required";
+        render();
       } finally {
         document.documentElement.classList.remove("license-checking");
         connectLicenseEvents();
