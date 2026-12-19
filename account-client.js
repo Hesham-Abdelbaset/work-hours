@@ -249,13 +249,14 @@
       transferButton.disabled = true;
       message("جارٍ نقل ارتباط الحساب والترخيص إلى هذا الجهاز…");
       try {
-        await api("transfer-device",{method:"POST",body:{deviceId:deviceId()}});
+        const transferResult=await api("transfer-device",{method:"POST",body:{deviceId:deviceId()}});
         const profile = await api("me");
         if (profile.deviceStatus !== "bound") throw new Error("لم يكتمل ربط الجهاز الجديد.");
         let syncWarning="";
         try { await reconcileCloud(); } catch(error) { syncWarning="تم نقل الجهاز بنجاح، لكن تعذرت استعادة النسخة السحابية الآن."; console.warn("Post-transfer account sync failed:",error); }
         finishReady();
         if(syncWarning) window.setTimeout(()=>window.showToast?.(syncWarning,"warning"),250);
+        else window.setTimeout(()=>window.showToast?.(transferResult.emailSent?"تم نقل الحساب والتراخيص إلى هذا الجهاز وإرسال إشعار إلى بريدك.":"تم نقل الحساب والتراخيص إلى هذا الجهاز.", "success"),250);
       } catch (error) { message(error.message,"error"); }
       finally { busy = false; transferButton.disabled = false; }
     });
