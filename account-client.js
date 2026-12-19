@@ -110,9 +110,10 @@
     if (!readyDone) throw new Error("لم يكتمل تحميل بيانات الحساب السحابية بعد.");
     if (!navigator.onLine) throw new Error("الاتصال بالإنترنت مطلوب لحفظ بياناتك.");
     const snapshot = cloneData(data);
-    cloudData = snapshot;
     const saved = await syncNow(false,snapshot);
     if (!saved) throw new Error("لم يؤكد الخادم حفظ بيانات الحساب.");
+    // Promote the snapshot to the in-memory source of truth only after the server confirms it.
+    cloudData = snapshot;
     return true;
   }
   async function migrateLocalData(data) {
