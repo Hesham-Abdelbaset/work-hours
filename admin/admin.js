@@ -95,6 +95,43 @@
     license_customer_updated:"تعديل بيانات العميل", license_archived:"أرشفة سجل",
     license_restored:"استعادة سجل", device_monitor_settings_updated:"تعديل مراقبة الأجهزة"
   };
+  let controlEventsSocket = null;
+  let controlEventsReconnectTimer = null;
+  function connectControlEvents() {
+    if (dashboardView.hidden || !("WebSocket" in window)) return;
+    if (controlEventsSocket && (controlEventsSocket.readyState === WebSocket.OPEN || controlEventsSocket.readyState === WebSocket.CONNECTING)) return;
+    try {
+      const protocol = location.protocol === "https:" ? "wss:" : "ws:";
+      controlEventsSocket = new WebSocket(protocol + "//" + location.host + "/api/admin/events-stream");
+      controlEventsSocket.addEventListener("message", event => {
+        let payload = {};
+        try { payload = JSON.parse(event.data); } catch { return; }
+        if (payload.type !== "license-control-update") return;
+        if (!$("#recordsPanel").hidden) loadLicenses().catch(() => {});
+        if (!$("#controlEventsPanel").hidden) loadControlEvents().catch(() => {});
+        if (["paddle_order_completed","paddle_refund_recorded","license_payment_adjusted"].includes(payload.event)) {
+          loadFinance().catch(() => {});
+        }
+      });
+      controlEventsSocket.addEventListener("close", () => {
+        controlEventsSocket = null;
+        if (!dashboardView.hidden) {
+          clearTimeout(controlEventsReconnectTimer);
+          controlEventsReconnectTimer = window.setTimeout(connectControlEvents, 3000);
+        }
+      });
+      controlEventsSocket.addEventListener("error", () => {
+        try { controlEventsSocket?.close(); } catch {}
+      });
+    } catch {
+      controlEventsSocket = null;
+      clearTimeout(controlEventsReconnectTimer);
+      controlEventsReconnectTimer = window.setTimeout(connectControlEvents, 5000);
+    }
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") connectControlEvents();
+  });
   async function loadControlEvents() {
     const host = $("#controlEventsList");
     if (!host) return;
@@ -573,6 +610,7 @@
     }
     showDashboard(true);
     showPage("overviewPanel");
+    connectControlEvents();
     try { await loadDeviceMonitorSettings(); }
     catch(error) { notify("تعذر تحميل إعدادات مراقبة الأجهزة: "+error.message,"error"); }
     try { await loadLicenses(); }
@@ -608,6 +646,7 @@
       await api("verify-code", {method:"POST", body:{code:$("#adminCode").value}});
       $("#adminCode").value = "";
       showDashboard(true); showPage("overviewPanel"); message(loginMessage, "");
+      connectControlEvents();
       try { await loadDeviceMonitorSettings(); }
       catch(error) { notify("تعذر تحميل إعدادات مراقبة الأجهزة: " + error.message, "error"); }
       try { await loadLicenses(); }
@@ -696,6 +735,9 @@
   $("#logoutButton").addEventListener("click", async () => {
     try { await api("logout", {method:"POST", body:{}}); } catch {}
     showDashboard(false);
+    try { controlEventsSocket?.close(); } catch {}
+    controlEventsSocket = null;
+    clearTimeout(controlEventsReconnectTimer);
     notify("تم تسجيل الخروج بأمان.");
   });
   const licenseSearchRow = $("#licenseSearchRow");
