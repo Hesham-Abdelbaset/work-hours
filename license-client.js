@@ -439,7 +439,8 @@
         try { payload = JSON.parse(event.data); } catch { return; }
         if (payload.type !== "license-control-update") return;
         if (payload.event === "license_revoked" || payload.event === "license_reactivated" ||
-            payload.event === "license_device_transferred" || payload.event === "license_device_activated") {
+            payload.event === "license_device_transferred" || payload.event === "license_device_activated" ||
+            payload.event === "license_device_removed" || payload.event === "license_device_restored") {
           refreshDeviceVerification();
         }
       });
@@ -502,7 +503,8 @@
     }
     deviceHeartbeatBusy = true;
     try {
-      const data = await request("heartbeat", {});
+      const deviceLabel = String(navigator.userAgentData?.platform || navigator.platform || "متصفح").slice(0, 80);
+      const data = await request("heartbeat", {deviceLabel});
       if (Number.isFinite(Number(data.intervalMinutes)) && [1,2,5,10,15,30].includes(Number(data.intervalMinutes))) {
         deviceHeartbeatIntervalMinutes = Number(data.intervalMinutes);
       }
