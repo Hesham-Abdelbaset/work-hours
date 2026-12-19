@@ -1,5 +1,5 @@
 const TRIAL_MS = 7 * 24 * 60 * 60 * 1000;
-const OFFLINE_MS = 30 * 1000;
+const OFFLINE_MS = 7 * 24 * 60 * 60 * 1000;
 
 async function hasActivationStatusColumn(env) {
   const columns = await env.DB.prepare("PRAGMA table_info(activations)").all();
@@ -161,7 +161,7 @@ async function entitlement(env, kind, deviceHash, expiresAt, licenseHash = null)
     licenseHash,
     issuedAt: now,
     // Trial expiry is the full 7-day trial end; offline authorization is
-    // independently limited by the client's issuedAt + OFFLINE_WINDOW_MS check.
+    // independently limited by the client's seven-day offline verification window.
     expiresAt: kind === "trial"
       ? expiresAt
       : Math.min(expiresAt || (now + OFFLINE_MS), now + OFFLINE_MS)
