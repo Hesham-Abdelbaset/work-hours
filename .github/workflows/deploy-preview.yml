@@ -1,6 +1,9 @@
 name: Deploy Work Hours Preview
 
 on:
+  push:
+    branches:
+      - feature/license-system-cloudflare
   workflow_dispatch:
 
 permissions:
