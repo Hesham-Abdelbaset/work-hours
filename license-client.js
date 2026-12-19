@@ -4,7 +4,7 @@
   const CACHE_KEY = "work-hours-license-entitlement-v1";
   const RECOVERY_CODE_KEY = "work-hours-license-recovery-code-v1";
   const API = "./api/license";
-  const OFFLINE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+  const OFFLINE_WINDOW_MS = 30 * 1000;
   // Public Ed25519 SPKI key; the matching private key stays in Cloudflare Secrets.
   const PUBLIC_KEY_SPKI_BASE64 = "MCowBQYDK2VwAyEA2Ttl2IiRfd9sPQN6FQzbQG6Kx+sXMX+aawcOlGUQAFw=";
   let state = "pending";
