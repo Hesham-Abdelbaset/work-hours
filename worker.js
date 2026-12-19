@@ -5,6 +5,27 @@ import { onRequest as handlePaddleWebhook } from "./functions/api/paddle/webhook
 import { onRequest as handlePaddleClaim } from "./functions/api/paddle/claim.js";
 import { onReminderRequest, sendDueReminders } from "./functions/api/reminders.js";
 
+export class LicenseEventsHub {
+  constructor(state, env) { this.state = state; this.env = env; }
+  async fetch(request) {
+    const url = new URL(request.url);
+    if (url.pathname.endsWith("/publish") && request.method === "POST") {
+      const message = await request.text();
+      for (const socket of this.state.getWebSockets()) {
+        try { socket.send(message); } catch {}
+      }
+      return new Response("published");
+    }
+    if (request.headers.get("Upgrade") !== "websocket") return new Response("WebSocket upgrade required", {status:426});
+    const pair = new WebSocketPair();
+    this.state.acceptWebSocket(pair[1]);
+    return new Response(null, {status:101, webSocket:pair[0]});
+  }
+  webSocketMessage() {}
+  webSocketClose() {}
+  webSocketError() {}
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
