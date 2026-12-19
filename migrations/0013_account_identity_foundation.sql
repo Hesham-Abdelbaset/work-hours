@@ -66,6 +66,12 @@ CREATE INDEX IF NOT EXISTS idx_account_devices_device
 CREATE INDEX IF NOT EXISTS idx_account_devices_user_status
   ON account_devices(user_id, binding_status, last_seen_at DESC);
 
+-- Enforce one currently-bound device per account and one account per bound device.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_account_devices_one_bound_per_user
+  ON account_devices(user_id) WHERE binding_status = 'bound';
+CREATE UNIQUE INDEX IF NOT EXISTS idx_account_devices_one_account_per_device
+  ON account_devices(device_hash) WHERE binding_status = 'bound';
+
 -- A license may belong to only one verified account at a time.
 -- This table does not create or modify any license entitlement.
 CREATE TABLE IF NOT EXISTS account_licenses (
