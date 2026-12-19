@@ -26,6 +26,36 @@ async function signEntitlement(env, payload) {
 }
 
 
+async function ensureLicenseControlTables(env) {
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS license_devices (
+    license_hash TEXT NOT NULL, device_hash TEXT NOT NULL,
+    binding_status TEXT NOT NULL DEFAULT 'bound' CHECK (binding_status IN ('bound','removed','transferred')),
+    activated_at INTEGER NOT NULL, last_verified_at INTEGER,
+    last_verified_status TEXT NOT NULL DEFAULT 'pending' CHECK (last_verified_status IN ('pending','licensed','revoked','not_bound')),
+    last_heartbeat_at INTEGER, device_label TEXT, user_agent TEXT,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL,
+    PRIMARY KEY (license_hash, device_hash),
+    FOREIGN KEY (license_hash) REFERENCES licenses(license_hash) ON DELETE RESTRICT
+  )`).run();
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS license_control_events (
+    event_id TEXT PRIMARY KEY, license_hash TEXT, device_hash TEXT, event_type TEXT NOT NULL,
+    actor_type TEXT NOT NULL CHECK (actor_type IN ('admin','client','paddle','system')),
+    actor_id TEXT, outcome TEXT NOT NULL DEFAULT 'success' CHECK (outcome IN ('success','failure','pending')),
+    previous_state_json TEXT, new_state_json TEXT, details_json TEXT, correlation_id TEXT, created_at INTEGER NOT NULL,
+    FOREIGN KEY (license_hash) REFERENCES licenses(license_hash) ON DELETE RESTRICT
+  )`).run();
+}
+async function publishPurchaseActivation(env, licenseHash, deviceHash) {
+  if (!env.LICENSE_EVENTS) return;
+  try {
+    const id = env.LICENSE_EVENTS.idFromName("admin-license-control-events");
+    await env.LICENSE_EVENTS.get(id).fetch("https://license-events.internal/publish", {
+      method:"POST", headers:{"content-type":"application/json"},
+      body:JSON.stringify({type:"license-control-update", event:"paddle_device_activated", licenseHash, deviceHash, emittedAt:Date.now()})
+    });
+  } catch (_) {}
+}
+
 const CLAIM_ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
 const MAX_CLAIM_ATTEMPTS = 10;
 
@@ -93,6 +123,7 @@ export async function onRequest({ request, env }) {
   }
 
   const deviceHash = await sha256("work-hours-device-v1:" + deviceId);
+  await ensureLicenseControlTables(env);
   const now = Date.now();
   const recovery = await env.DB.prepare(
     "SELECT recovery_hash FROM license_recovery_codes WHERE license_hash = ? LIMIT 1"
@@ -117,6 +148,18 @@ export async function onRequest({ request, env }) {
       return json({ error: "LICENSE_ALREADY_BOUND_TO_ANOTHER_DEVICE" }, 409);
     }
   }
+  await env.DB.batch([
+    env.DB.prepare(
+      "INSERT INTO license_devices (license_hash, device_hash, binding_status, activated_at, last_verified_at, last_verified_status, created_at, updated_at) " +
+      "SELECT ?, ?, 'bound', a.activated_at, ?, 'licensed', a.activated_at, ? FROM activations a WHERE a.license_hash = ? AND a.device_hash = ? " +
+      "ON CONFLICT(license_hash, device_hash) DO UPDATE SET binding_status = 'bound', last_verified_at = excluded.last_verified_at, last_verified_status = 'licensed', updated_at = excluded.updated_at"
+    ).bind(order.license_hash, deviceHash, now, now, order.license_hash, deviceHash),
+    env.DB.prepare(
+      "INSERT INTO license_control_events (event_id, license_hash, device_hash, event_type, actor_type, actor_id, outcome, new_state_json, details_json, created_at) VALUES (?, ?, ?, 'paddle_device_activated', 'paddle', ?, 'success', ?, ?, ?)"
+    ).bind(crypto.randomUUID(), order.license_hash, deviceHash, transactionId,
+      JSON.stringify({status:"licensed"}), JSON.stringify({purchaseClaim:true}), now)
+  ]);
+  await publishPurchaseActivation(env, order.license_hash, deviceHash);
 
   const payload = {
     v: 1,
