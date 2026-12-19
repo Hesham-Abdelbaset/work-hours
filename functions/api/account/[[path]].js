@@ -98,7 +98,7 @@ async function requestCode(request, env) {
   const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
   const codeHash = await digest(secret(env) + ":account-otp:" + challengeId + ":" + email + ":" + code);
   await env.DB.prepare(
-    "INSERT INTO account_email_challenges (challenge_id,email,code_hash,attempts,max_attempts,created_at,expires_at,request_ip_hash,last_sent_at) VALUES (?,?,?,0,5,?,?,?,?,?)"
+    "INSERT INTO account_email_challenges (challenge_id,email,code_hash,attempts,max_attempts,created_at,expires_at,request_ip_hash,last_sent_at) VALUES (?,?,?,0,5,?,?,?,?)"
   ).bind(challengeId, email, codeHash, now, now + CODE_TTL_MS, ipHash, now).run();
 
   try {
