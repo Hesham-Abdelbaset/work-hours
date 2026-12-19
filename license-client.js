@@ -10,8 +10,7 @@
   let state = "pending";
   let detail = null;
   let generatedRecoveryCode = (() => { try { return localStorage.getItem(RECOVERY_CODE_KEY) || ""; } catch (_) { return ""; } })();
-  const PADDLE_CLIENT_TOKEN = "test_d6b84247682870bd158a20ecc18";
-  const PADDLE_PRICE_ID = "pri_01m95gas6p6ctd1cxmgde9knpk";
+  let paddleConfig = null;
   let paddleReady = false;
   let pendingPurchaseClaimToken = "";
   let purchaseClaimStarted = false;
@@ -106,18 +105,35 @@
       });
     }
   }
+  async function loadPaddleConfig() {
+    if (paddleConfig) return paddleConfig;
+    const response = await fetch("/api/paddle/config", { cache: "no-store" });
+    let data = {};
+    try { data = await response.json(); } catch (_) {}
+    if (!response.ok) throw new Error(data.error || "Paddle checkout configuration unavailable");
+    const environment = String(data.environment || "").toLowerCase();
+    const clientToken = String(data.clientToken || "").trim();
+    const priceId = String(data.priceId || "").trim();
+    const expectedPrefix = environment === "sandbox" ? "test_" : environment === "production" ? "live_" : "";
+    if (!expectedPrefix || !clientToken.startsWith(expectedPrefix) || !/^pri_[a-z0-9]{26}$/.test(priceId)) {
+      throw new Error("Paddle checkout configuration is invalid for this environment.");
+    }
+    paddleConfig = { environment, clientToken, priceId };
+    return paddleConfig;
+  }
+
   async function updateLocalizedPurchasePrice() {
     const button = document.getElementById("licensePurchaseButton");
     const message = document.getElementById("licensePurchaseMessage");
     if (state === "licensed" || state === "creator") { if (message) message.hidden = true; return; }
     if (message) message.hidden = false;
-    if (!button || !window.Paddle || typeof window.Paddle.PricePreview !== "function") return;
+    if (!button || !paddleConfig || !window.Paddle || typeof window.Paddle.PricePreview !== "function") return;
     try {
       const preview = await window.Paddle.PricePreview({
-        items: [{ priceId: PADDLE_PRICE_ID, quantity: 1 }]
+        items: [{ priceId: paddleConfig.priceId, quantity: 1 }]
       });
       const items = preview?.data?.details?.lineItems || [];
-      const lineItem = items.find(item => item?.price?.id === PADDLE_PRICE_ID) || items[0];
+      const lineItem = items.find(item => item?.price?.id === paddleConfig.priceId) || items[0];
       const localizedTotal = lineItem?.formattedTotals?.total;
       if (typeof localizedTotal !== "string" || !localizedTotal.trim()) {
         throw new Error("Localized price is unavailable");
@@ -684,9 +700,10 @@
     if (purchaseButton) {
       if (window.Paddle) {
         try {
-          window.Paddle.Environment.set("sandbox");
+          const config = await loadPaddleConfig();
+          window.Paddle.Environment.set(config.environment);
           window.Paddle.Initialize({
-            token: PADDLE_CLIENT_TOKEN,
+            token: config.clientToken,
             eventCallback: event => {
               if (event?.name === "checkout.completed") {
                 const transactionId = event?.data?.transaction_id || event?.data?.transactionId;
@@ -734,7 +751,7 @@
           pendingPurchaseClaimToken = claimToken;
           try { sessionStorage.setItem("work-hours-pending-paddle-claim-v1", claimToken); } catch (_) {}
           window.Paddle.Checkout.open({
-            items: [{ priceId: PADDLE_PRICE_ID, quantity: 1 }],
+            items: [{ priceId: paddleConfig.priceId, quantity: 1 }],
             customer: { email: window.WorkHoursAccount?.getUser?.() || undefined },
             customData: { work_hours_claim_token: claimToken },
             settings: { displayMode: "overlay", theme: "light" }
