@@ -112,7 +112,9 @@
     if (!navigator.onLine) throw new Error("الاتصال بالإنترنت مطلوب لحفظ بياناتك.");
     const snapshot = cloneData(data);
     cloudData = snapshot;
-    return syncNow(false,snapshot);
+    const saved = await syncNow(false,snapshot);
+    if (!saved) throw new Error("لم يؤكد الخادم حفظ بيانات الحساب.");
+    return true;
   }
   async function migrateLocalData(data) {
     if (!navigator.onLine) throw new Error("يلزم الاتصال بالإنترنت لنقل بياناتك إلى السحابة.");
