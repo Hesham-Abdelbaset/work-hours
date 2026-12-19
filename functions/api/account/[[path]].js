@@ -263,7 +263,7 @@ function toBase64(bytes) {
   for (let i=0;i<view.length;i+=0x8000) binary += String.fromCharCode(...view.subarray(i,i+0x8000));
   return btoa(binary);
 }
-async function accountSync(request, env, session) {
+async function accountSync(request, env, session, migrationOnly = false) {
   const bound = await env.DB.prepare("SELECT 1 AS ok FROM account_devices WHERE user_id=? AND device_hash=? AND binding_status='bound' LIMIT 1")
     .bind(session.userId,session.deviceHash).first();
   if (!bound) return json({error:"هذا الجهاز لم يعد مرتبطًا بالحساب. سجّل الدخول من الجهاز المسموح أو انقل الحساب إلى هذا الجهاز."},403);
@@ -285,7 +285,7 @@ async function accountSync(request, env, session) {
     if (!backup || !Array.isArray(backup.records) || !backup.settings || typeof backup.settings !== "object") {
       return json({error:"نسخة الحساب السحابية غير صالحة."},500);
     }
-    return json({exists:true,backup,updatedAt:Number(envelope.updatedAt)||0});
+    return json({exists:true,backup,updatedAt:Number(envelope.updatedAt)||0,migrationId:envelope.migrationId||null});
   }
   if (request.method !== "POST") return json({error:"طريقة الطلب غير مسموحة."},405);
   let data;
@@ -294,23 +294,41 @@ async function accountSync(request, env, session) {
   if (!backup || !Array.isArray(backup.records) || !backup.settings || typeof backup.settings !== "object") {
     return json({error:"بيانات النسخة السحابية غير مكتملة."},400);
   }
+  const existing = await env.BACKUPS.get(key);
+  const currentEnvelope = existing ? await existing.json() : null;
+  const currentUpdatedAt = Number(currentEnvelope?.updatedAt)||0;
+  const migrationId = migrationOnly ? String(data.migrationId||"") : "";
+  if (migrationOnly) {
+    if (!/^[a-f0-9-]{36}$/i.test(migrationId)) return json({error:"معرّف نقل البيانات غير صالح."},400);
+    if (existing) {
+      if (currentEnvelope?.migrationId === migrationId) {
+        return json({saved:true,idempotent:true,updatedAt:currentUpdatedAt});
+      }
+      return json({error:"توجد بيانات سحابية محفوظة بالفعل. لم يتم استبدالها أو تعديلها.",conflict:true,exists:true,updatedAt:currentUpdatedAt},409);
+    }
+  } else {
+    const baseUpdatedAt = Number(data.baseUpdatedAt);
+    if (!Number.isSafeInteger(baseUpdatedAt) || (!data.force && baseUpdatedAt !== currentUpdatedAt)) {
+      return json({error:"توجد بيانات أحدث على جهاز آخر. استعد النسخة الأحدث قبل الحفظ.",conflict:true,updatedAt:currentUpdatedAt},409);
+    }
+  }
   const plain = new TextEncoder().encode(JSON.stringify({version:1,records:backup.records,settings:backup.settings,createdAt:Date.now()}));
   if (plain.byteLength > 2*1024*1024) return json({error:"حجم بيانات الحساب أكبر من الحد المسموح."},413);
-  const existing = await env.BACKUPS.get(key);
-  const currentUpdatedAt = existing ? Number((await existing.json()).updatedAt)||0 : 0;
-  const baseUpdatedAt = Number(data.baseUpdatedAt);
-  if (!Number.isSafeInteger(baseUpdatedAt) || (!data.force && baseUpdatedAt !== currentUpdatedAt)) {
-    return json({error:"توجد بيانات أحدث على جهاز آخر. استعد النسخة الأحدث قبل الحفظ.",conflict:true,updatedAt:currentUpdatedAt},409);
-  }
   const iv=crypto.getRandomValues(new Uint8Array(12));
   const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},await accountEncryptionKey(env),plain);
   const updatedAt=Date.now();
+  const storedEnvelope={iv:toBase64(iv),data:toBase64(cipher),updatedAt,migrationId:migrationOnly?migrationId:(currentEnvelope?.migrationId||null)};
   const options=existing?{onlyIf:{etagMatches:existing.etag}}:{onlyIf:{etagDoesNotMatch:"*"}};
-  const stored=await env.BACKUPS.put(key,JSON.stringify({iv:toBase64(iv),data:toBase64(cipher),updatedAt}),{
+  const stored=await env.BACKUPS.put(key,JSON.stringify(storedEnvelope),{
     ...options,httpMetadata:{contentType:"application/json"}
   });
-  if(!stored) return json({error:"تغيرت البيانات السحابية أثناء الحفظ. أعد تحميل أحدث نسخة.",conflict:true},409);
-  return json({saved:true,updatedAt});
+  if(!stored) {
+    const latest=await env.BACKUPS.get(key);
+    const latestEnvelope=latest?await latest.json():null;
+    if (migrationOnly && latestEnvelope?.migrationId===migrationId) return json({saved:true,idempotent:true,updatedAt:Number(latestEnvelope.updatedAt)||0});
+    return json({error:"تغيرت البيانات السحابية أثناء الحفظ. أعد تحميل أحدث نسخة.",conflict:true,updatedAt:Number(latestEnvelope?.updatedAt)||0},409);
+  }
+  return json({saved:true,updatedAt,migrated:migrationOnly});
 }
 async function transferAccountDevice(env, session, request, data) {
   const deviceId = typeof data.deviceId === "string" ? data.deviceId : "";
@@ -423,6 +441,11 @@ async function handle(request, env) {
     const session = await currentSession(request, env);
     if (!session) return json({authenticated:false},401);
     return accountSync(request,env,session);
+  }
+  if (path === "migrate" && request.method === "POST") {
+    const session = await currentSession(request, env);
+    if (!session) return json({authenticated:false},401);
+    return accountSync(request,env,session,true);
   }
 
   if (path === "logout" && request.method === "POST") {
