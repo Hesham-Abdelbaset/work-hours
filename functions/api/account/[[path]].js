@@ -315,7 +315,9 @@ async function transferAccountDevice(env, session, request, data) {
     batch.push(env.DB.prepare(
       "INSERT INTO activations (license_hash,device_hash,activated_at,last_seen_at,recovery_hash) VALUES (?,?,?,?,?) ON CONFLICT(license_hash,device_hash) DO UPDATE SET activated_at=excluded.activated_at,last_seen_at=excluded.last_seen_at,recovery_hash=excluded.recovery_hash"
     ).bind(license.license_hash,newHash,now,now,savedRecovery.recovery_hash));
-    if(old) batch.push(env.DB.prepare("DELETE FROM activations WHERE license_hash=? AND device_hash=?").bind(license.license_hash,current.device_hash));
+    batch.push(env.DB.prepare("DELETE FROM activations WHERE license_hash=? AND device_hash!=?").bind(license.license_hash,newHash));
+    batch.push(env.DB.prepare("UPDATE license_devices SET binding_status='transferred',last_verified_status='not_bound',updated_at=? WHERE license_hash=? AND device_hash!=? AND binding_status='bound'")
+      .bind(now,license.license_hash,newHash));
     batch.push(env.DB.prepare("UPDATE license_devices SET binding_status='transferred',last_verified_status='not_bound',updated_at=? WHERE license_hash=? AND device_hash=?")
       .bind(now,license.license_hash,current.device_hash));
     batch.push(env.DB.prepare(
