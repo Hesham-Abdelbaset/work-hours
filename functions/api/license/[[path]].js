@@ -240,6 +240,8 @@ async function handle(request, env) {
   }
 
   if (action === "events-stream" && request.method === "GET") {
+    const origin = request.headers.get("Origin");
+    if (!origin || origin !== url.origin) return json({error:"طلب اتصال غير مسموح."}, 403);
     if (request.headers.get("Upgrade") !== "websocket") return json({error:"يلزم اتصال WebSocket."}, 426);
     if (!env.LICENSE_EVENTS) return json({error:"خدمة الاتصال اللحظي غير مهيأة."}, 503);
     const activation = await env.DB.prepare(
