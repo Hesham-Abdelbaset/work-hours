@@ -17,6 +17,28 @@ function json(data, status = 200, headers = {}) {
   });
 }
 
+async function publishAccountTransferSignal(env, licenseHash, oldDeviceHash, newDeviceHash) {
+  if (!env.LICENSE_EVENTS) return false;
+  try {
+    const id = env.LICENSE_EVENTS.idFromName("admin-license-control-events");
+    await env.LICENSE_EVENTS.get(id).fetch("https://license-events.internal/publish", {
+      method: "POST",
+      headers: {"content-type":"application/json"},
+      body: JSON.stringify({
+        type: "license-control-update",
+        event: "account_device_transferred",
+        licenseHash,
+        deviceHash: newDeviceHash,
+        previousDeviceHash: oldDeviceHash,
+        emittedAt: Date.now()
+      })
+    });
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
 function normalizeEmail(value) {
   return typeof value === "string" ? value.trim().toLowerCase() : "";
 }
@@ -349,6 +371,7 @@ async function transferAccountDevice(env, session, request, data) {
     "SELECT l.license_hash,l.status FROM account_licenses al JOIN licenses l ON l.license_hash=al.license_hash WHERE al.user_id=? AND al.unlinked_at IS NULL"
   ).bind(session.userId).all();
   const batch=[];
+  const movedLicenseHashes=[];
   let movedLicenseCount=0;
   for (const license of licenses.results||[]) {
     if (license.status!=="active") continue;
@@ -358,6 +381,7 @@ async function transferAccountDevice(env, session, request, data) {
       .bind(license.license_hash).first();
     if (!savedRecovery?.recovery_hash) continue;
     movedLicenseCount++;
+    movedLicenseHashes.push(license.license_hash);
     batch.push(env.DB.prepare(
       "INSERT INTO activations (license_hash,device_hash,activated_at,last_seen_at,recovery_hash) VALUES (?,?,?,?,?) ON CONFLICT(license_hash,device_hash) DO UPDATE SET activated_at=excluded.activated_at,last_seen_at=excluded.last_seen_at,recovery_hash=excluded.recovery_hash"
     ).bind(license.license_hash,newHash,now,now,savedRecovery.recovery_hash));
@@ -389,6 +413,9 @@ async function transferAccountDevice(env, session, request, data) {
     "INSERT INTO account_audit_events (event_id,user_id,event_type,actor_type,actor_id,outcome,created_at) VALUES (?,?, 'device_transferred','user',?,'success',?)"
   ).bind(crypto.randomUUID(),session.userId,session.email,now));
   await env.DB.batch(batch);
+  await Promise.all(movedLicenseHashes.map(licenseHash =>
+    publishAccountTransferSignal(env, licenseHash, current.device_hash, newHash)
+  ));
   let emailSent=false;
   if(env.RESEND_API_KEY && session.email) {
     try {
