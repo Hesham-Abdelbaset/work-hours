@@ -155,6 +155,11 @@
         gate(true);
         message(error.message,"error");
       }
+    } finally {
+      // A revoked session on a previously transferred device must reveal the
+      // login gate instead of leaving the global startup spinner running.
+      // The application remains gated until enterAccount() completes.
+      document.documentElement.classList.remove("license-checking");
     }
   }
 
