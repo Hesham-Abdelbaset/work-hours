@@ -6,12 +6,12 @@ const path = require("node:path");
 const source = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
 
 test("service worker cache is versioned and contains interface assets only", () => {
-  assert.match(source, /const CACHE = "work-hours-cache-v\\d+"/);
-  const assets = source.match(/const ASSETS = \\[([\\s\\S]*?)\\];/);
-  const staticAssets = source.match(/const STATIC_ASSETS = new Set\\(\\[([\\s\\S]*?)\\]\\);/);
+  assert.match(source, /const CACHE = "work-hours-cache-v\d+"/);
+  const assets = source.match(/const ASSETS = \[([\s\S]*?)\];/);
+  const staticAssets = source.match(/const STATIC_ASSETS = new Set\(\[([\s\S]*?)\]\);/);
   assert.ok(assets && staticAssets, "both cache allowlists must exist");
   for (const block of [assets[1], staticAssets[1]]) {
-    assert.doesNotMatch(block, /\\.html|\\/api\\//i, "HTML pages and API routes must not be cached");
+    assert.doesNotMatch(block, /\.html|\/api\//i, "HTML pages and API routes must not be cached");
   }
 });
 
