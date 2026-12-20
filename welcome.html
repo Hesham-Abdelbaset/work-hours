@@ -1219,14 +1219,30 @@ body{
   justify-content:flex-end;
   padding-bottom:clamp(112px,17vh,148px);
 }
-.slide:not(.creator-slide)>.visual .visual-art{
+/* Move the complete visual frame as one unit: border, animated ornaments,
+   background, tag and centered artwork all travel together. */
+.slide:not(.creator-slide)>.visual{
   position:absolute;
-  top:clamp(28px,8vh,86px);
-  left:50%;
+  top:clamp(18px,4vh,38px);
+  left:clamp(16px,4vw,42px);
+  right:clamp(16px,4vw,42px);
+  width:auto;
+  height:clamp(205px,34vh,285px);
+  min-height:0;
+  flex:none;
+  margin:0;
+  border:1px solid #ffffff55;
+  border-radius:27px;
+  overflow:hidden;
+}
+.slide:not(.creator-slide)>.visual .visual-art{
+  position:relative;
+  top:auto;
+  left:auto;
   width:min(230px,48vw);
   height:clamp(170px,28vh,250px);
   margin:0;
-  transform:translateX(-50%);
+  transform:none;
 }
 .slide:not(.creator-slide)>.copy{
   position:relative;
@@ -1252,8 +1268,14 @@ body{
 }
 @media(max-width:700px){
   .slide:not(.creator-slide){padding-bottom:clamp(104px,16vh,132px)}
+  .slide:not(.creator-slide)>.visual{
+    top:clamp(14px,3vh,24px);
+    left:12px;
+    right:12px;
+    height:clamp(190px,31vh,235px);
+    border-radius:24px;
+  }
   .slide:not(.creator-slide)>.visual .visual-art{
-    top:clamp(24px,7vh,62px);
     width:min(190px,50vw);
     height:clamp(145px,23vh,205px);
   }
@@ -1261,10 +1283,8 @@ body{
 }
 @media(max-height:650px){
   .slide:not(.creator-slide){padding-bottom:100px}
-  .slide:not(.creator-slide)>.visual .visual-art{
-    top:22px;
-    height:clamp(130px,24vh,165px);
-  }
+  .slide:not(.creator-slide)>.visual{top:10px;height:clamp(160px,30vh,190px)}
+  .slide:not(.creator-slide)>.visual .visual-art{height:clamp(125px,22vh,155px)}
 }
 
 </style>
