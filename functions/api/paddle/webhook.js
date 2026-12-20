@@ -7,6 +7,37 @@ function json(data, status = 200) {
     }
   });
 }
+async function readTextLimited(request, maxBytes) {
+  const declared = Number(request.headers.get("content-length") || 0);
+  if (Number.isFinite(declared) && declared > maxBytes) {
+    const error = new Error("PAYLOAD_TOO_LARGE"); error.status = 413; throw error;
+  }
+  if (!request.body) { const error = new Error("EMPTY_BODY"); error.status = 400; throw error; }
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        try { await reader.cancel(); } catch {}
+        const error = new Error("PAYLOAD_TOO_LARGE"); error.status = 413; throw error;
+      }
+      chunks.push(value);
+    }
+  } catch (error) {
+    if (error?.status) throw error;
+    const invalid = new Error("INVALID_BODY"); invalid.status = 400; throw invalid;
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+  catch { const error = new Error("INVALID_BODY"); error.status = 400; throw error; }
+}
+
 
 function hex(bytes) {
   return [...new Uint8Array(bytes)].map(value => value.toString(16).padStart(2, "0")).join("");
@@ -197,11 +228,10 @@ export async function onRequest({ request, env }) {
     return json({ error: "License issuance secret must be at least 32 characters." }, 503);
   }
 
-  const contentLength = Number(request.headers.get("content-length") || 0);
-  if (contentLength > 1024 * 1024) return json({ error: "Payload too large." }, 413);
-
-  // Signature verification must use the exact raw body sent by Paddle.
-  const rawBody = await request.text();
+  // Read the exact raw bytes with a hard streaming limit before signature verification.
+  let rawBody;
+  try { rawBody = await readTextLimited(request, 1024 * 1024); }
+  catch (error) { return json({ error: error?.status === 413 ? "Payload too large." : "Invalid request body." }, error?.status || 400); }
   const signature = request.headers.get("Paddle-Signature");
 
   let verified = false;
