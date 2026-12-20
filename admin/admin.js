@@ -208,43 +208,74 @@
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") connectControlEvents();
   });
+  const controlEventRows = new Map();
+  let controlEventsEmpty = null;
+  let controlEventsBusy = false;
+  function controlEventKey(event, index) {
+    return String(event.id ?? event.eventId ?? [event.createdAt,event.type,event.licenseHash,event.deviceHash,event.actor,index].join("|"));
+  }
+  function updateControlEventCard(card, event) {
+    const title = card.querySelector(".control-event-head strong");
+    const status = card.querySelector(".control-event-status");
+    const meta = card.querySelector(".control-event-meta");
+    const detail = card.querySelector(".control-event-detail");
+    title.textContent = controlEventLabels[event.type] || event.type;
+    status.className = "control-event-status " + (event.outcome === "success" ? "is-success" : "is-warning");
+    status.textContent = event.outcome === "success" ? "تم" : event.outcome === "pending" ? "قيد الانتظار" : "فشل";
+    meta.textContent = dateTime(event.createdAt) + " · " +
+      (event.actor === "admin" ? "لوحة المطور" : event.actor === "client" ? "جهاز العميل" : event.actor === "paddle" ? "Paddle" : "النظام");
+    const suffix = event.licenseHash ? "الترخيص: " + String(event.licenseHash).slice(-10) : "";
+    const device = event.deviceHash ? "الجهاز: " + String(event.deviceHash).slice(-10) : "";
+    const reasonLabels = {license_active:"الترخيص نشط وصالح", license_revoked:"الترخيص ملغى", device_unbound:"الجهاز لم يعد مرتبطًا بالترخيص"};
+    detail.textContent = [suffix, device, reasonLabels[event.details?.reason] || "",
+      event.details?.knownDevices != null ? "الأجهزة المعروفة: " + event.details.knownDevices : ""].filter(Boolean).join(" · ") || "لا توجد تفاصيل إضافية.";
+  }
   async function loadControlEvents() {
     const host = $("#controlEventsList");
-    if (!host) return;
-    const data = await api("events?limit=150");
-    host.replaceChildren();
-    if (!data.events?.length) {
-      const empty = document.createElement("p");
-      empty.className = "footnote";
-      empty.textContent = "لا توجد أحداث مسجلة حتى الآن. ستظهر هنا عمليات التفعيل والإلغاء والتحقق والتغييرات الإدارية.";
-      host.append(empty);
-      return;
-    }
-    for (const event of data.events) {
-      const card = document.createElement("article");
-      card.className = "control-event-card";
-      const head = document.createElement("div");
-      head.className = "control-event-head";
-      const title = document.createElement("strong");
-      title.textContent = controlEventLabels[event.type] || event.type;
-      const status = document.createElement("span");
-      status.className = "control-event-status " + (event.outcome === "success" ? "is-success" : "is-warning");
-      status.textContent = event.outcome === "success" ? "تم" : event.outcome === "pending" ? "قيد الانتظار" : "فشل";
-      head.append(title, status);
-      const meta = document.createElement("p");
-      meta.className = "control-event-meta";
-      meta.textContent = dateTime(event.createdAt) + " · " +
-        (event.actor === "admin" ? "لوحة المطور" : event.actor === "client" ? "جهاز العميل" : event.actor === "paddle" ? "Paddle" : "النظام");
-      const detail = document.createElement("p");
-      detail.className = "control-event-detail";
-      const suffix = event.licenseHash ? "الترخيص: " + String(event.licenseHash).slice(-10) : "";
-      const device = event.deviceHash ? "الجهاز: " + String(event.deviceHash).slice(-10) : "";
-      const reasonLabels = {license_active:"الترخيص نشط وصالح", license_revoked:"الترخيص ملغى", device_unbound:"الجهاز لم يعد مرتبطًا بالترخيص"};
-      const reason = reasonLabels[event.details?.reason] || "";
-      detail.textContent = [suffix, device, reason, event.details?.knownDevices != null ? "الأجهزة المعروفة: " + event.details.knownDevices : ""].filter(Boolean).join(" · ") || "لا توجد تفاصيل إضافية.";
-      card.append(head, meta, detail);
-      host.append(card);
-    }
+    if (!host || controlEventsBusy) return;
+    controlEventsBusy = true;
+    try {
+      const data = await api("events?limit=150");
+      const events = data.events || [];
+      const current = new Set();
+      if (!events.length) {
+        if (!controlEventsEmpty) {
+          controlEventsEmpty = document.createElement("p");
+          controlEventsEmpty.className = "footnote";
+          controlEventsEmpty.textContent = "لا توجد أحداث مسجلة حتى الآن. ستظهر هنا عمليات التفعيل والإلغاء والتحقق والتغييرات الإدارية.";
+        }
+        if (!controlEventsEmpty.isConnected) host.append(controlEventsEmpty);
+      } else {
+        controlEventsEmpty?.remove();
+        events.forEach((event, index) => {
+          const key = controlEventKey(event, index);
+          current.add(key);
+          let card = controlEventRows.get(key);
+          if (!card) {
+            card = document.createElement("article");
+            card.className = "control-event-card";
+            const head = document.createElement("div");
+            head.className = "control-event-head";
+            const title = document.createElement("strong");
+            const status = document.createElement("span");
+            status.className = "control-event-status";
+            head.append(title, status);
+            const meta = document.createElement("p");
+            meta.className = "control-event-meta";
+            const detail = document.createElement("p");
+            detail.className = "control-event-detail";
+            card.append(head, meta, detail);
+            controlEventRows.set(key, card);
+          }
+          updateControlEventCard(card, event);
+          const expected = host.children[index];
+          if (expected !== card) host.insertBefore(card, expected || null);
+        });
+      }
+      for (const [key, card] of controlEventRows) {
+        if (!current.has(key)) { card.remove(); controlEventRows.delete(key); }
+      }
+    } finally { controlEventsBusy = false; }
   }
 
   function filteredLicenseRows() {
@@ -606,16 +637,32 @@
           deviceAuditStatus.hidden = hasDevices;
           deviceAuditStatus.textContent = "لا توجد أجهزة مسجلة لهذا الترخيص حتى الآن.";
           const events = eventData.events || [];
-          deviceEventsHost.replaceChildren();
-          for (const event of events) {
-            const line = make("div", "license-device-audit-event");
-            line.textContent = dateTime(event.createdAt) + " · " +
-              (controlEventLabels[event.type] || event.type) + " · " +
-              (event.actor === "admin" ? "المطور" : event.actor === "client" ? "الجهاز" : event.actor);
-            deviceEventsHost.append(line);
+          const currentEventKeys = new Set();
+          if (!deviceEventsHost._eventRows) deviceEventsHost._eventRows = new Map();
+          if (!deviceEventsHost._emptyEvent) deviceEventsHost._emptyEvent = make("p", "footnote", "لا توجد أحداث لهذا الترخيص بعد.");
+          if (!events.length) {
+            for (const [key, line] of deviceEventsHost._eventRows) { line.remove(); deviceEventsHost._eventRows.delete(key); }
+            if (!deviceEventsHost._emptyEvent.isConnected) deviceEventsHost.append(deviceEventsHost._emptyEvent);
+          } else {
+            deviceEventsHost._emptyEvent.remove();
+            events.forEach((event, index) => {
+              const key = String(event.id ?? event.eventId ?? [event.createdAt,event.type,event.actor,index].join("|"));
+              currentEventKeys.add(key);
+              let line = deviceEventsHost._eventRows.get(key);
+              if (!line) {
+                line = make("div", "license-device-audit-event");
+                deviceEventsHost._eventRows.set(key, line);
+              }
+              line.textContent = dateTime(event.createdAt) + " · " +
+                (controlEventLabels[event.type] || event.type) + " · " +
+                (event.actor === "admin" ? "المطور" : event.actor === "client" ? "الجهاز" : event.actor);
+              const expected = deviceEventsHost.children[index];
+              if (expected !== line) deviceEventsHost.insertBefore(line, expected || null);
+            });
+            for (const [key, line] of deviceEventsHost._eventRows) {
+              if (!currentEventKeys.has(key)) { line.remove(); deviceEventsHost._eventRows.delete(key); }
+            }
           }
-          const noEvents = make("p", "footnote", "لا توجد أحداث لهذا الترخيص بعد.");
-          if (!events.length) deviceEventsHost.append(noEvents);
           deviceEventsTitle.hidden = false;
           deviceEventsHost.hidden = false;
           deviceAuditLoaded = true;
