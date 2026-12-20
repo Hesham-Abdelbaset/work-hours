@@ -29,6 +29,8 @@ jobs:
           node-version: "22"
       - name: Run financial calculation tests
         run: npm test
+      - name: Check application and API syntax
+        run: npm run check:syntax
       - name: Deploy preview only
         uses: cloudflare/wrangler-action@v3
         with:
