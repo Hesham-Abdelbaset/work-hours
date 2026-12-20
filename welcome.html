@@ -1384,6 +1384,125 @@ body{
 @keyframes sceneRotate{to{transform:rotate(360deg)}}
 @media(max-width:700px){.motion-slide .actions{width:min(360px,86%);margin-bottom:max(20px,env(safe-area-inset-bottom))}.motion-slide .motion-scene{min-height:100%}}
 @media(prefers-reduced-motion:reduce){.motion-slide .scene-object,.motion-slide .scene-orbit{animation:none!important}}
+
+/* Responsive composition fix: keep the full SVG artwork and embedded Arabic copy
+   inside a portrait-safe canvas on wide screens instead of cropping its top/bottom. */
+.motion-slide{
+  position:relative;
+  min-width:0;
+  min-height:0;
+  background:
+    radial-gradient(ellipse at 50% 18%,#163d63 0%,#0b2948 48%,#07182f 100%)!important;
+}
+.motion-slide>.motion-scene{
+  display:block;
+  height:100%;
+  max-height:100%;
+  pointer-events:none;
+}
+.motion-slide:not(.creator-slide)>.motion-scene{
+  preserveAspectRatio:xMidYMid;
+}
+.motion-slide:not(.creator-slide) .spacer{display:none!important}
+.motion-slide:not(.creator-slide){
+  padding:0!important;
+  justify-content:flex-end!important;
+}
+.motion-slide.creator-slide{
+  padding:0!important;
+  justify-content:flex-end!important;
+}
+.motion-slide .developer-photo{
+  display:block;
+  object-fit:cover;
+  object-position:50% 35%;
+}
+@media(min-width:701px){
+  .app-shell{
+    height:min(920px,calc(100dvh - 52px));
+    min-height:620px;
+  }
+  .app-shell>.slides{
+    min-height:0;
+    overflow:hidden;
+  }
+  .app-shell .slide.motion-slide{
+    width:100%;
+    height:100%;
+    min-height:0;
+    overflow:hidden;
+  }
+  .motion-slide:not(.creator-slide)>.motion-scene,
+  .motion-slide.creator-slide>.motion-scene{
+    position:absolute;
+    top:0;
+    left:50%;
+    width:min(100%,620px);
+    height:100%;
+    max-width:100%;
+    transform:translateX(-50%);
+  }
+  .motion-slide.creator-slide .developer-photo{
+    top:clamp(54px,8vh,92px);
+    width:clamp(142px,11vw,176px);
+    height:clamp(142px,11vw,176px);
+  }
+  .motion-slide.creator-slide .actions{
+    position:absolute;
+    left:50%;
+    bottom:clamp(24px,4vh,42px);
+    transform:translateX(-50%);
+    width:min(390px,76%);
+    margin:0;
+  }
+}
+@media(max-width:700px){
+  .app-shell{
+    width:100%;
+    height:min(860px,calc(100dvh - 24px));
+    min-height:min(620px,calc(100dvh - 24px));
+  }
+  .slides{
+    min-height:0;
+    overflow:hidden;
+  }
+  .slide.motion-slide{
+    min-height:0;
+    height:100%;
+    overflow:hidden;
+  }
+  .motion-slide:not(.creator-slide)>.motion-scene,
+  .motion-slide.creator-slide>.motion-scene{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    max-width:none;
+    transform:none;
+  }
+  .motion-slide.creator-slide .developer-photo{
+    top:clamp(58px,9vh,88px);
+    width:clamp(126px,34vw,154px);
+    height:clamp(126px,34vw,154px);
+  }
+  .motion-slide.creator-slide .actions{
+    position:absolute;
+    left:50%;
+    bottom:max(22px,env(safe-area-inset-bottom));
+    transform:translateX(-50%);
+    width:min(340px,88%);
+    margin:0;
+  }
+}
+@media(max-height:680px){
+  .motion-slide.creator-slide .developer-photo{
+    top:38px;
+    width:108px;
+    height:108px;
+  }
+  .motion-slide.creator-slide .actions{bottom:12px}
+}
+
 </style>
 
   <script src="install.js" defer></script>
