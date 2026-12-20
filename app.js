@@ -723,29 +723,35 @@ function setBreakDurationValue(minutes){
 
 function calculate(){
   $("validation").textContent="";$("validation").style.color="";
-  const start=timeToMinutes($("startTime").value),end0=timeToMinutes($("endTime").value);
-  const rate=isEditingRecord && editingOriginalRate!==null ? editingOriginalRate : getEffectiveRate(),breakM=Number($("breakMinutes").value||0);
-  if(!Number.isFinite(start)||!Number.isFinite(end0)){$("validation").textContent="يرجى إدخال وقت حضور وانصراف صحيح.";return null;}
-  let end=end0;if(end<=start)end+=1440;
-  const gross=end-start;
-  if(breakM<0||breakM>=gross){$("validation").textContent="مدة الاستراحة يجب أن تكون أقل من مدة الدوام.";return null;}
-  if(!Number.isFinite(rate)||rate<0){$("validation").textContent="أدخل الراتب الشهري لهذا الشهر وتأكد من عدد ساعات العمل اليومية في الإعدادات.";return null;}
-  const net=gross-breakM,normal=Math.round(Number(settings.normalHours)*60);
-  // Work performed on a configured weekly rest day is entirely overtime.
-  const restDayWork=isWeeklyRestDate($("workDate").value);
-  const regular=restDayWork?0:Math.min(net,normal),overtime=restDayWork?net:Math.max(0,net-normal);
-  const overtimeMultiplier=overtime<=0?0:(isEditingRecord&&Number(editingOriginalMultiplier)>=1?Number(editingOriginalMultiplier):(Number(settings.overtimeMultiplier)||1));
+  const rate=isEditingRecord && editingOriginalRate!==null ? editingOriginalRate : getEffectiveRate();
+  const breakM=Number($("breakMinutes").value||0);
+  const overtimeMultiplier=Number(isEditingRecord&&Number(editingOriginalMultiplier)>=1?editingOriginalMultiplier:(Number(settings.overtimeMultiplier)||1));
   const carryInput=$("carryOvertimeHours");
-  populateCarryOvertimeOptions(overtime);
-  const carryNumber=Number(carryInput?.value)||0;
-  const carryOvertimeMinutes=carryNumber;
-  const payableOvertimeMinutes=overtime-carryOvertimeMinutes;
-  const regularPay=regular/60*rate,overtimePay=payableOvertimeMinutes/60*rate*overtimeMultiplier;
-  currentCalc={overtimeMultiplier,date:$("workDate").value,start:$("startTime").value,end:$("endTime").value,breakMinutes:breakM,rate,rateMode:"monthly",rateMonth:$("salaryMonth").value,monthlySalary:Number($("monthlySalary").value),notes:$("notes").value.trim(),settlementNotes:$("settlementNotes").value.trim(),netMinutes:net,regularMinutes:regular,overtimeMinutes:overtime,carryOvertimeMinutes,payableOvertimeMinutes,pay:regularPay+overtimePay,overtimePay};
-  $("netHours").textContent=minutesToTime(net);$("dailyPay").textContent=moneyAmount(currentCalc.pay);
-  $("regularHours").textContent=minutesToTime(regular);$("overtimeHours").textContent=minutesToTime(overtime);$("overtimePay").textContent=moneyAmount(overtimePay);
-  $("carryOvertimeDisplay").textContent=minutesToTime(carryOvertimeMinutes);
-  $("payableOvertimeDisplay").textContent=minutesToTime(payableOvertimeMinutes);
+  const preliminary=window.WorkHoursCore.calculateWorkday({
+    start:$("startTime").value,end:$("endTime").value,breakMinutes:breakM,
+    normalHours:Number(settings.normalHours),rate,overtimeMultiplier,
+    restDay:isWeeklyRestDate($("workDate").value),carryOvertimeMinutes:0
+  });
+  if(preliminary.error==="invalid-time"){$("validation").textContent="يرجى إدخال وقت حضور وانصراف صحيح.";return null;}
+  if(preliminary.error==="invalid-break"){$("validation").textContent="مدة الاستراحة يجب أن تكون أقل من مدة الدوام.";return null;}
+  if(preliminary.error==="invalid-rate-or-hours"){$("validation").textContent="أدخل الراتب الشهري لهذا الشهر وتأكد من عدد ساعات العمل اليومية في الإعدادات.";return null;}
+  populateCarryOvertimeOptions(preliminary.overtimeMinutes);
+  const carryOvertimeMinutes=Number(carryInput?.value)||0;
+  const result=window.WorkHoursCore.calculateWorkday({
+    start:$("startTime").value,end:$("endTime").value,breakMinutes:breakM,
+    normalHours:Number(settings.normalHours),rate,overtimeMultiplier,
+    restDay:isWeeklyRestDate($("workDate").value),carryOvertimeMinutes
+  });
+  if(result.error==="invalid-carry"){$("validation").textContent="الساعات المرحلة لا يمكن أن تتجاوز الساعات الإضافية المسجلة.";return null;}
+  if(result.error){$("validation").textContent="تحقق من بيانات الحساب ومعامل الساعات الإضافية.";return null;}
+  currentCalc={...result,date:$("workDate").value,start:$("startTime").value,end:$("endTime").value,
+    breakMinutes:breakM,rate,rateMode:"monthly",rateMonth:$("salaryMonth").value,
+    monthlySalary:Number($("monthlySalary").value),notes:$("notes").value.trim(),
+    settlementNotes:$("settlementNotes").value.trim()};
+  $("netHours").textContent=minutesToTime(result.netMinutes);$("dailyPay").textContent=moneyAmount(result.pay);
+  $("regularHours").textContent=minutesToTime(result.regularMinutes);$("overtimeHours").textContent=minutesToTime(result.overtimeMinutes);$("overtimePay").textContent=moneyAmount(result.overtimePay);
+  $("carryOvertimeDisplay").textContent=minutesToTime(result.carryOvertimeMinutes);
+  $("payableOvertimeDisplay").textContent=minutesToTime(result.payableOvertimeMinutes);
   $("result").classList.remove("hidden");return currentCalc;
 }
 $("calculateBtn").addEventListener("click",()=>{if(calculate()) $("result").scrollIntoView({behavior:"smooth",block:"center"});});
