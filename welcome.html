@@ -346,6 +346,22 @@
  .motion-slide.creator-slide .actions{margin-bottom:16px}
 }
 
+
+/* Consistent portrait composition for all introduction slides. */
+.motion-slide:not(.creator-slide){justify-content:flex-end!important;padding:0 0 clamp(104px,15vh,140px)!important}
+.motion-slide:not(.creator-slide)>.motion-scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.motion-slide:not(.creator-slide) .actions{position:absolute;bottom:clamp(20px,4vh,44px);left:50%;transform:translateX(-50%);width:min(92%,520px);margin:0;z-index:4}
+.motion-slide:not(.creator-slide) .actions>*{min-height:54px}
+.motion-slide:not(.creator-slide)>.motion-scene text{paint-order:stroke;stroke:rgba(5,20,40,.10);stroke-width:1px}
+@media(max-width:700px){
+ .motion-slide:not(.creator-slide){padding-bottom:clamp(100px,14vh,128px)!important}
+ .motion-slide:not(.creator-slide) .actions{bottom:clamp(16px,3vh,28px);width:min(90%,420px)}
+}
+@media(max-height:680px){
+ .motion-slide:not(.creator-slide){padding-bottom:94px!important}
+ .motion-slide:not(.creator-slide) .actions{bottom:12px}
+}
+
 </style>
   <meta name="theme-color" content="#173c7a">
   <meta name="description" content="تعرّف على تطبيق حساب ساعات العمل">
@@ -1394,36 +1410,32 @@ body{
 
     <main class="slides" id="introSlides">
       <section class="slide motion-slide active" data-slide="0" aria-label="الترحيب">
-  <svg class="motion-scene" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="وقتك يستحق أن تعرف قيمته">
-    <defs><radialGradient id="g0"><stop stop-color="#2469b9"/><stop offset="1" stop-color="#07182f"/></radialGradient><linearGradient id="t0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#9debd8"/></linearGradient></defs>
-    <rect width="1000" height="700" fill="url(#g0)"/><circle class="scene-orbit" cx="500" cy="300" r="190" fill="none" stroke="#8bded2" stroke-opacity=".25" stroke-width="2"/><circle class="scene-orbit orbit-two" cx="500" cy="300" r="245" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>
-    <g class="scene-object"><circle cx="500" cy="285" r="118" fill="#fff" fill-opacity=".07" stroke="#b5f5e6" stroke-width="3"/><circle cx="500" cy="285" r="91" fill="#fff" fill-opacity=".08"/><path d="M500 213v75l53 31" fill="none" stroke="url(#t0)" stroke-width="13" stroke-linecap="round"/></g>
-    <g fill="#fff" font-family="Arial,sans-serif" text-anchor="middle"><text x="500" y="505" font-size="54" font-weight="800">وقتك يستحق أن تعرف قيمته</text><text x="500" y="555" font-size="24" fill="#b9d9ef">كل ساعة لها قيمة… وكل جهد يستحق التقدير</text></g>
-  </svg><div class="spacer"></div>
+  <svg class="motion-scene" viewBox="0 0 800 1400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="وقتك يستحق أن تعرف قيمته">
+<defs><radialGradient id="g0"><stop stop-color="#2469b9"/><stop offset="1" stop-color="#07182f"/></radialGradient><linearGradient id="t0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#9debd8"/></linearGradient></defs>
+<rect width="800" height="1400" fill="url(#g0)"/><circle class="scene-orbit" cx="400" cy="470" r="210" fill="none" stroke="#8bded2" stroke-opacity=".25" stroke-width="2"/><circle class="scene-orbit orbit-two" cx="400" cy="470" r="260" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>
+<g class="scene-object"><circle cx="400" cy="455" r="132" fill="#fff" fill-opacity=".07" stroke="#b5f5e6" stroke-width="4"/><circle cx="400" cy="455" r="100" fill="#fff" fill-opacity=".08"/><path d="M400 370v85l65 38" fill="none" stroke="url(#t0)" stroke-width="15" stroke-linecap="round"/></g>
+<g fill="#fff" text-anchor="middle" font-family="Cairo,Tahoma,sans-serif"><text x="400" y="900" font-size="54" font-weight="800">وقتك يستحق أن تعرف قيمته</text><text x="400" y="975" font-size="27" fill="#b9d9ef">كل ساعة لها قيمة… وكل جهد يستحق التقدير</text></g></svg><div class="spacer"></div>
 </section>
 
       <section class="slide motion-slide" data-slide="1" aria-label="تسجيل ساعات العمل">
-  <svg class="motion-scene" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="سجّل ساعات عملك">
-    <defs><linearGradient id="g1" x2="1" y2="1"><stop stop-color="#0a2445"/><stop offset=".55" stop-color="#125c80"/><stop offset="1" stop-color="#0b263b"/></linearGradient></defs><rect width="1000" height="700" fill="url(#g1)"/>
-    <g class="scene-object"><rect x="365" y="125" width="270" height="310" rx="30" fill="#eaf5ff" fill-opacity=".12" stroke="#a9e8e0" stroke-width="3"/><path d="M365 195h270" stroke="#a9e8e0" stroke-width="3"/><g fill="#8fe3d2"><rect x="405" y="235" width="45" height="42" rx="8"/><rect x="478" y="235" width="45" height="42" rx="8"/><rect x="551" y="235" width="45" height="42" rx="8"/><rect x="405" y="305" width="45" height="42" rx="8"/><rect x="478" y="305" width="45" height="42" rx="8"/></g><rect x="551" y="305" width="45" height="42" rx="8" fill="#fff"/><path d="m560 325 10 10 19-24" stroke="#0b6572" stroke-width="6" fill="none" stroke-linecap="round"/></g>
-    <g fill="#fff" text-anchor="middle" font-family="Arial,sans-serif"><text x="500" y="530" font-size="60" font-weight="800">سجّل ساعات عملك</text><text x="500" y="580" font-size="25" fill="#bce7e9">نظّم أيامك وتابع وقتك بسهولة</text></g>
-  </svg><div class="spacer"></div>
+  <svg class="motion-scene" viewBox="0 0 800 1400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="سجّل ساعات عملك">
+<defs><linearGradient id="g1" x2="1" y2="1"><stop stop-color="#0a2445"/><stop offset=".55" stop-color="#125c80"/><stop offset="1" stop-color="#0b263b"/></linearGradient></defs><rect width="800" height="1400" fill="url(#g1)"/>
+<g class="scene-object"><rect x="270" y="300" width="260" height="330" rx="30" fill="#eaf5ff" fill-opacity=".12" stroke="#a9e8e0" stroke-width="4"/><path d="M270 375h260" stroke="#a9e8e0" stroke-width="4"/><g fill="#8fe3d2"><rect x="310" y="420" width="48" height="48" rx="8"/><rect x="376" y="420" width="48" height="48" rx="8"/><rect x="442" y="420" width="48" height="48" rx="8"/><rect x="310" y="495" width="48" height="48" rx="8"/><rect x="376" y="495" width="48" height="48" rx="8"/></g><rect x="442" y="495" width="48" height="48" rx="8" fill="#fff"/><path d="m452 517 10 10 20-25" stroke="#0b6572" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+<g fill="#fff" text-anchor="middle" font-family="Cairo,Tahoma,sans-serif"><text x="400" y="900" font-size="62" font-weight="800">سجّل ساعات عملك</text><text x="400" y="975" font-size="28" fill="#bce7e9">نظّم أيامك وتابع وقتك بسهولة</text></g></svg><div class="spacer"></div>
 </section>
 
       <section class="slide motion-slide" data-slide="2" aria-label="حساب الأجر">
-  <svg class="motion-scene" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="احسب أجرك والإضافي">
-    <defs><linearGradient id="g2" x2="1" y2="1"><stop stop-color="#102447"/><stop offset=".6" stop-color="#244e86"/><stop offset="1" stop-color="#0b1b36"/></linearGradient><linearGradient id="coin"><stop stop-color="#ffe6a0"/><stop offset="1" stop-color="#d69a36"/></linearGradient></defs><rect width="1000" height="700" fill="url(#g2)"/>
-    <g class="scene-object"><circle cx="500" cy="270" r="135" fill="url(#coin)" fill-opacity=".15" stroke="#ffdc8a" stroke-width="4"/><text x="500" y="315" text-anchor="middle" font-size="150" font-family="Arial" fill="#ffdc8a" font-weight="700">+</text><path d="M320 425h360" stroke="#9debd8" stroke-width="5" stroke-linecap="round"/><circle cx="370" cy="425" r="12" fill="#9debd8"/><circle cx="630" cy="425" r="12" fill="#9debd8"/></g>
-    <g fill="#fff" text-anchor="middle" font-family="Arial,sans-serif"><text x="500" y="530" font-size="60" font-weight="800">احسب أجرك والإضافي</text><text x="500" y="580" font-size="25" fill="#d5e6ff">اعرف مستحقاتك بوضوح ودقة</text></g>
-  </svg><div class="spacer"></div>
+  <svg class="motion-scene" viewBox="0 0 800 1400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="احسب أجرك والإضافي">
+<defs><linearGradient id="g2" x2="1" y2="1"><stop stop-color="#102447"/><stop offset=".6" stop-color="#244e86"/><stop offset="1" stop-color="#0b1b36"/></linearGradient><linearGradient id="coin"><stop stop-color="#ffe6a0"/><stop offset="1" stop-color="#d69a36"/></linearGradient></defs><rect width="800" height="1400" fill="url(#g2)"/>
+<g class="scene-object"><circle cx="400" cy="460" r="150" fill="url(#coin)" fill-opacity=".15" stroke="#ffdc8a" stroke-width="5"/><text x="400" y="515" text-anchor="middle" font-size="170" font-family="Cairo,Tahoma,sans-serif" fill="#ffdc8a" font-weight="700">+</text><path d="M230 650h340" stroke="#9debd8" stroke-width="6" stroke-linecap="round"/><circle cx="280" cy="650" r="13" fill="#9debd8"/><circle cx="520" cy="650" r="13" fill="#9debd8"/></g>
+<g fill="#fff" text-anchor="middle" font-family="Cairo,Tahoma,sans-serif"><text x="400" y="900" font-size="60" font-weight="800">احسب أجرك والإضافي</text><text x="400" y="975" font-size="28" fill="#d5e6ff">اعرف مستحقاتك بوضوح ودقة</text></g></svg><div class="spacer"></div>
 </section>
 
       <section class="slide motion-slide" data-slide="3" aria-label="التقارير">
-  <svg class="motion-scene" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="تابع تقاريرك ومستحقاتك">
-    <defs><linearGradient id="g3" x2="1" y2="1"><stop stop-color="#071b32"/><stop offset=".55" stop-color="#174b67"/><stop offset="1" stop-color="#112b4c"/></linearGradient></defs><rect width="1000" height="700" fill="url(#g3)"/>
-    <g class="scene-object" fill="#8fe3d2"><path d="M340 420V330h55v90zM430 420V265h55v155zM520 420V205h55v215zM610 420V145h55v275z" opacity=".85"/><path d="m340 290 115-65 110-50 110-80" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="m650 95 25 0-4 25" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/></g>
-    <g fill="#fff" text-anchor="middle" font-family="Arial,sans-serif"><text x="500" y="530" font-size="60" font-weight="800">تابع تقاريرك ومستحقاتك</text><text x="500" y="580" font-size="25" fill="#bce7e9">صورة واضحة عن ساعاتك وأجرك</text></g>
-  </svg><div class="spacer"></div>
+  <svg class="motion-scene" viewBox="0 0 800 1400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="تابع تقاريرك ومستحقاتك">
+<defs><linearGradient id="g3" x2="1" y2="1"><stop stop-color="#071b32"/><stop offset=".55" stop-color="#174b67"/><stop offset="1" stop-color="#112b4c"/></linearGradient></defs><rect width="800" height="1400" fill="url(#g3)"/>
+<g class="scene-object" fill="#8fe3d2"><path d="M230 650V510h65v140zM330 650V410h65v240zM430 650V330h65v320zM530 650V250h65v400z" opacity=".85"/><path d="m230 470 135-95 115-70 130-100" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="m585 205 28 0-5 28" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/></g>
+<g fill="#fff" text-anchor="middle" font-family="Cairo,Tahoma,sans-serif"><text x="400" y="900" font-size="55" font-weight="800">تابع تقاريرك ومستحقاتك</text><text x="400" y="975" font-size="28" fill="#bce7e9">صورة واضحة عن ساعاتك وأجرك</text></g></svg><div class="spacer"></div>
 </section>
 
       <section class="slide motion-slide creator-slide" data-slide="4" aria-label="صانع التطبيق">
