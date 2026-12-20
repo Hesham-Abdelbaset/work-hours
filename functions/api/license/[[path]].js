@@ -81,6 +81,13 @@ function json(data, status = 200) {
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
   });
 }
+function requestIsSameOrigin(request) {
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== new URL(request.url).origin) return false;
+  const site = request.headers.get("Sec-Fetch-Site");
+  if (site && site !== "same-origin" && site !== "none") return false;
+  return true;
+}
 async function readJsonLimited(request, maxBytes) {
   const declared = Number(request.headers.get("content-length") || 0);
   if (Number.isFinite(declared) && declared > maxBytes) {
@@ -265,6 +272,7 @@ async function getVerifiedAccount(request, env, deviceHash) {
 }
 
 async function handle(request, env) {
+  if (request.method === "POST" && !requestIsSameOrigin(request)) return json({error:"Cross-origin request denied."},403);
   const url = new URL(request.url);
   const action = url.pathname.split("/").filter(Boolean).pop();
   let data = {};
