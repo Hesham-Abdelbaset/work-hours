@@ -20,15 +20,19 @@
     document.documentElement.classList.add("license-checking","account-checking");
     try {
       const navigation = performance.getEntriesByType("navigation")[0];
-      if (!navigation || navigation.type !== "reload") {
+      if (navigation && navigation.type === "reload") {
+        // Keep the startup cover visible until app.js restores the last active page.
+        document.documentElement.classList.add("page-restoring");
+      } else {
         document.documentElement.classList.add("startup-message");
       }
     } catch (_) {}
   </script>
   <style>
-    html.license-checking body>*:not(#offlineAccessGate):not(#accountGate){visibility:hidden}
-    html.license-checking body{background:#eef4ff}
-    html.license-checking body::before{
+    html.license-checking body>*:not(#offlineAccessGate):not(#accountGate),
+    html.page-restoring body>*:not(#offlineAccessGate):not(#accountGate){visibility:hidden}
+    html.license-checking body,html.page-restoring body{background:#eef4ff}
+    html.license-checking body::before,html.page-restoring body::before{
       content:"";
       position:fixed;
       z-index:2147483647;
@@ -58,8 +62,14 @@
       text-align:center;
       pointer-events:none;
     }
+    html.page-restoring body::after{
+      content:"جارٍ استعادة الصفحة…";
+      position:fixed;z-index:2147483647;top:calc(50% + 20px);left:16px;right:16px;
+      color:#315477;font-family:inherit;font-size:14px;font-weight:700;line-height:1.8;
+      text-align:center;pointer-events:none;
+    }
     @keyframes work-hours-startup-spin{to{transform:rotate(360deg)}}
-    @media(prefers-reduced-motion:reduce){html.license-checking body::before{animation-duration:2s}}
+    @media(prefers-reduced-motion:reduce){html.license-checking body::before,html.page-restoring body::before{animation-duration:2s}}
   </style>
   <meta name="theme-color" content="#1264e8">
   <meta name="description" content="تطبيق شخصي لحساب ساعات العمل والأجر اليومي والشهري">
