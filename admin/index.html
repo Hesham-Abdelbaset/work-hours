@@ -6,2176 +6,364 @@
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#102b4e">
   <title>لوحة المطور | Work Hours</title>
-  <style>
-    *{box-sizing:border-box}body{margin:0;background:#f2f6fb;color:#18324f;font-family:Arial,Tahoma,sans-serif;line-height:1.7}
-    .shell{width:min(100% - 32px,980px);margin:42px auto}.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}.brand-mark{width:46px;height:46px;border-radius:15px;background:#1767c5;color:#fff;display:grid;place-items:center;font-weight:900;font-size:20px}.brand strong{display:block;font-size:18px}.brand small{color:#72839a}
-    .panel{background:#fff;border:1px solid #e0e8f2;border-radius:20px;padding:24px;box-shadow:0 12px 35px rgba(23,54,91,.06);margin-bottom:18px}.panel h1,.panel h2{margin:0 0 8px}.muted{color:#71839a;font-size:13px;margin:0 0 20px}
-    label{display:block;font-weight:700;font-size:13px;margin:14px 0 7px}input{width:100%;min-height:48px;border:1px solid #d5e0ec;border-radius:12px;padding:10px 13px;font:inherit;outline:none}input:focus{border-color:#2674d1;box-shadow:0 0 0 3px #2674d11a}
-    button{border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:800;cursor:pointer;background:#1767c5;color:#fff}button:disabled{opacity:.6;cursor:wait}.primary{width:100%;margin-top:16px}.secondary{background:#eaf2fc;color:#1b5ca7}.danger{background:#fff0ef;color:#b83b35}.text-button{padding:6px 10px;font-size:12px;background:#fff0ef;color:#b83b35}
-    [hidden]{display:none!important}.feedback{font-size:13px;margin:10px 0 0;color:#21734d}.feedback[data-state=error]{color:#b83b35}
-    .topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.topline h1{font-size:22px}.gift-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.gift-grid label{margin:0}.gift-grid .wide{grid-column:1/-1}.gift-grid button{min-height:48px;align-self:end}.gift-grid input,.gift-grid select,.gift-grid textarea{width:100%;min-height:48px;border:1px solid #d5e0ec;border-radius:12px;padding:10px 13px;font:inherit;background:#fff;color:inherit}.gift-grid textarea{min-height:82px;resize:vertical}.search-row{display:flex;gap:10px;margin:14px 0}.search-row input{flex:1;min-width:0}
-    .issued{margin-top:16px;padding:16px;border:1px solid #b9dfcc;background:#f1fbf5;border-radius:14px}.issued strong{display:block;margin-bottom:8px}.keyline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.keyline code{direction:ltr;unicode-bidi:plaintext;overflow-wrap:anywhere;background:#fff;padding:10px;border-radius:9px;border:1px solid #d7eadf;flex:1;font-size:14px}
-    .text-button.edit{background:#eaf2fc;color:#1b5ca7;margin-bottom:5px}
-    .edit-panel{border:1px solid #cbdcf0;background:#f7faff;border-radius:16px;padding:18px;margin:18px 0}
-    .edit-panel h3{margin:0 0 12px}
-    .edit-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-    .edit-actions button{min-width:130px}
-    .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}th,td{text-align:right;padding:13px 10px;border-bottom:1px solid #edf1f6}th{color:#71839a;font-weight:700}.status-badge{display:inline-block;border-radius:20px;padding:3px 10px;font-size:12px}.status-badge.active{background:#e8f7ef;color:#20744a}.status-badge.revoked{background:#fff0ef;color:#b83b35}.empty-cell{text-align:center;color:#8291a4;padding:28px}
-    .footnote{font-size:12px;color:#8090a4;margin:14px 0 0}@media(max-width:620px){.shell{margin:22px auto}.panel{padding:18px}.gift-grid{grid-template-columns:1fr}.gift-grid .wide{grid-column:auto}.gift-grid button{width:100%}.topline{align-items:flex-start}.search-row{flex-direction:column}}
-
-    body{background:radial-gradient(circle at 90% 0%,#e3efff 0,transparent 34%),linear-gradient(180deg,#f5f8fc,#edf3fa)}
-    .shell{width:min(100% - 34px,1180px);margin:30px auto 56px}
-    .admin-header{display:flex;align-items:center;justify-content:space-between;gap:22px;margin-bottom:22px}
-    .brand{padding:5px 4px;margin:0;flex:0 0 auto}
-    .admin-header .admin-nav{flex:1;max-width:760px;margin:0;position:static}
-    .dashboard-footer{margin-top:22px}
-    @media(max-width:850px){.admin-header{align-items:stretch;flex-direction:column;gap:12px}.admin-header .admin-nav{max-width:none}}
-    .brand-mark{background:linear-gradient(145deg,#1976d2,#123c70);box-shadow:0 8px 20px #1767c52b}
-    .brand strong{font-size:20px}.panel{border-radius:22px;padding:26px;border-color:#e1e9f3;box-shadow:0 14px 36px rgba(23,54,91,.055)}
-    .topline h1{font-size:25px}.admin-nav{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 18px}
-    .admin-nav a{padding:9px 14px;border-radius:12px;background:#e8f0fa;color:#28557f;text-decoration:none;font-size:13px;font-weight:800;border:1px solid #d9e5f2}
-    .admin-nav a:hover{background:#dceafd}.panel:target{outline:3px solid #2c7bd22a}
-    label{color:#29445f}input,select,textarea{transition:border-color .18s,box-shadow .18s}
-    input:hover,select:hover,textarea:hover{border-color:#b9cce1}button{transition:transform .16s,filter .16s,box-shadow .16s}
-    button:not(:disabled):hover{filter:brightness(1.04);box-shadow:0 5px 14px #174b7c1b}
-    button:not(:disabled):active{transform:translateY(1px)}.primary{box-shadow:0 7px 16px #1767c525}
-    .gift-grid{gap:15px}.table-wrap{border:1px solid #e7edf5;border-radius:15px;margin-top:10px}
-    table{min-width:900px}th{background:#f7f9fc;position:sticky;top:0;z-index:1}tbody tr:hover{background:#f8fbff}
-    .text-button{white-space:nowrap;border:1px solid transparent}.text-button.key-action{background:#eaf8f1;color:#176b46;border-color:#cdebdc;margin-inline-start:5px}
-    .status-badge{font-weight:800}.footnote{line-height:1.8}
-    .key-reveal{margin-top:16px;padding:18px;border:1px solid #c8d9ef;background:linear-gradient(135deg,#f4f8ff,#edf5ff);border-radius:18px}
-    .key-reveal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
-    .key-reveal code{display:block;direction:ltr;unicode-bidi:plaintext;overflow-wrap:anywhere;background:#fff;border:1px solid #d8e5f3;border-radius:12px;padding:14px;font-size:15px}
-    .key-reveal-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
-    .toast{position:fixed;z-index:1000;top:18px;left:50%;transform:translate(-50%,-18px);width:min(92vw,560px);padding:14px 18px;border-radius:15px;background:#173a5d;color:#fff;box-shadow:0 14px 35px #0d29453d;font-size:14px;font-weight:700;opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s;text-align:center}
-    .toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}.toast[data-state=error]{background:#9f302d}.toast[data-state=success]{background:#176b49}
-    .feedback{min-height:1.5em}
-    @media(max-width:620px){.shell{width:min(100% - 22px,1180px);margin:16px auto 35px}.panel{padding:17px;border-radius:18px}.brand{margin-bottom:15px}.topline h1{font-size:21px}.admin-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.admin-nav a{text-align:center;padding:10px 6px;font-size:12px}.key-reveal{padding:14px}.toast{top:10px}}
-
-    /* Organized developer workspace */
-    .admin-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:8px;background:#e9f0f8;border:1px solid #dce6f1;border-radius:17px;position:sticky;top:10px;z-index:20}
-    .admin-nav button{min-height:48px;padding:10px 12px;background:transparent;color:#49627e;border:1px solid transparent;border-radius:12px;font-size:13px}
-    .admin-nav button[aria-current="page"]{background:#fff;color:#155da8;border-color:#d8e6f6;box-shadow:0 5px 16px #163f6814}
-    .admin-page{animation:pageIn .2s ease both}.admin-page[hidden]{display:none!important}
-    @keyframes pageIn{from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:none}}
-    .page-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
-    .page-heading h2{margin:0 0 5px}.page-heading .muted{margin:0}
-    .overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-    .metric-card{padding:19px;border:1px solid #e2eaf4;border-radius:17px;background:linear-gradient(145deg,#fff,#f8fbff);min-width:0}
-    .metric-card span{display:block;color:#74869b;font-size:13px;font-weight:700}.metric-card strong{display:block;color:#173d65;font-size:30px;line-height:1.3;margin-top:7px;font-variant-numeric:tabular-nums}
-    .metric-card small{color:#8b9aae;font-size:12px}
-    .section-intro{padding:15px 17px;background:#f5f8fc;border:1px solid #e6edf5;border-radius:14px;color:#5c7188;font-size:13px;margin:0 0 18px}
-    .table-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
-    .table-toolbar .search-row{flex:1;min-width:min(100%,320px);margin:0}
-    .table-wrap{overflow:auto;border:1px solid #e3eaf2;border-radius:17px;background:#fff}
-    table{width:100%;min-width:980px;border-collapse:separate;border-spacing:0;font-size:13px}
-    thead th{padding:15px 13px;background:#f5f8fc;color:#637991;font-size:12px;letter-spacing:.1px;border-bottom:1px solid #e5ecf4}
-    tbody td{padding:14px 13px;border-bottom:1px solid #edf1f6;vertical-align:middle}
-    tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#f8fbff}
-    tbody td:first-child{font-weight:800;color:#234563}
-    .record-actions{display:flex;gap:6px;flex-wrap:wrap;max-width:230px}
-    .record-actions button{font-size:11px;padding:7px 9px;border-radius:9px}
-    .record-actions .text-button{margin:0!important}
-    .status-badge{padding:5px 11px;min-width:58px;text-align:center}
-    .status-badge.revoked{background:#fff0ef;color:#b83b35}
-    .status-badge.active{background:#e8f7ef;color:#20744a}
-    .admin-nav button:focus-visible,.record-actions button:focus-visible{outline:3px solid #2c7bd255;outline-offset:2px}
-
-    /* Desktop license-row actions */
-    @media(min-width:701px){
-      table{min-width:1120px}
-      thead th:last-child,tbody td:last-child{width:320px;min-width:320px}
-      .record-actions{display:flex;flex-wrap:nowrap;align-items:center;gap:7px;width:100%;max-width:none}
-      .record-actions button{
-        flex:1 1 0;min-width:0;min-height:38px;padding:8px 9px;
-        display:inline-flex;align-items:center;justify-content:center;
-        border-radius:10px;font-size:11px;font-weight:800;line-height:1.3;
-        white-space:nowrap;border:1px solid transparent;margin:0!important;
-      }
-      .record-actions .edit{background:#edf4ff;color:#205d9c;border-color:#d8e7fa}
-      .record-actions .key-action{background:#eaf8f1;color:#176b46;border-color:#cdebdc}
-      .record-actions .danger{background:#fff1f0;color:#ad3933;border-color:#f5d8d5}
-      .record-actions button:hover{filter:brightness(.97);box-shadow:0 4px 10px #183d6014}
-      .record-actions button:focus-visible{outline:3px solid #2c7bd255;outline-offset:2px}
-    }
-
-    @media(max-width:700px){
-      .admin-nav{grid-template-columns:repeat(2,minmax(0,1fr));position:static}
-      .overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-      .metric-card{padding:14px}.metric-card strong{font-size:25px}
-      .table-wrap{overflow:visible;border:0;background:transparent}
-      table{min-width:0;display:block}thead{display:none}tbody{display:grid;gap:11px}
-      tbody tr{display:block;background:#fff;border:1px solid #e2eaf3;border-radius:15px;padding:7px 13px;box-shadow:0 5px 16px #193d6010}
-      tbody td{display:grid;grid-template-columns:minmax(94px,35%) minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px dashed #e9eef4;white-space:normal;overflow-wrap:anywhere;text-align:start}
-      tbody td::before{content:attr(data-label);font-size:11px;color:#8292a5;font-weight:700}
-      tbody td:last-child{border:0;display:block;padding-top:12px}
-      tbody td:last-child::before{display:block;margin-bottom:8px}
-      .record-actions{max-width:none}
-      .record-actions button{font-size:11px}
-      .empty-cell{display:block!important;text-align:center!important;padding:24px!important}
-      .empty-cell::before{display:none}
-      .table-toolbar{align-items:stretch}.table-toolbar .search-row{min-width:100%}
-    }
-    @media(max-width:380px){.overview-grid{grid-template-columns:1fr}.admin-nav button{font-size:12px}}
-
-
-    /* Premium developer console refresh */
-    :root{--ink:#142d49;--muted:#71839a;--line:#e3eaf3;--blue:#2868d7;--violet:#7557d9;--mint:#159b75;--rose:#d84d68}
-    body{background:#f3f6fb;color:var(--ink)}
-    .shell{width:min(100% - 36px,1320px);margin:24px auto 46px}
-    .admin-header{padding:15px 18px;background:rgba(255,255,255,.9);border:1px solid #e2e9f2;border-radius:22px;box-shadow:0 8px 28px rgba(26,52,88,.055);backdrop-filter:blur(12px)}
-    .admin-header .brand{gap:12px}
-    .brand-mark{width:50px;height:50px;border-radius:16px;background:linear-gradient(145deg,#3979f6,#674bd0);box-shadow:0 8px 18px #4269d533}
-    .brand strong{font-size:19px;letter-spacing:.1px;color:#173553}
-    .brand small{font-size:12px;color:#8291a5}
-    .admin-nav{background:#f4f7fc;border:1px solid #e8edf5;padding:6px;gap:6px;border-radius:15px}
-    .admin-nav button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:11px;color:#5c6f87}
-    .admin-nav button::before{content:"";width:7px;height:7px;border-radius:50%;background:#a8b6c8;transition:.2s}
-    .admin-nav button[aria-current="page"]{background:#fff;color:#245fc2;border-color:#e1e9f5;box-shadow:0 4px 12px #1d416b12}
-    .admin-nav button[aria-current="page"]::before{background:#3478ec;box-shadow:0 0 0 4px #3478ec1c}
-    .panel{border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 26px rgba(26,52,88,.045);padding:27px}
-    .page-heading h2{font-size:21px;letter-spacing:-.2px;color:#183957}
-    .page-heading .muted{color:#8291a5}
-    .overview-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-    .metric-card{position:relative;overflow:hidden;min-height:154px;padding:20px 21px 18px 86px;border-radius:19px;background:#fff;border:1px solid #e7edf5;box-shadow:0 5px 18px #1b3c6108;transition:transform .2s,box-shadow .2s}
-    .metric-card:hover{transform:translateY(-3px);box-shadow:0 12px 24px #1b3c6112}
-    .metric-card::after{content:"";position:absolute;width:130px;height:130px;border-radius:50%;left:-45px;bottom:-78px;background:var(--metric-soft);opacity:.8}
-    .metric-card span{font-size:13px;color:#6f8197}
-    .metric-card strong{font-size:34px;margin:9px 0 3px;color:#1a3552;letter-spacing:-1px}
-    .metric-card small{font-size:12px;color:#8b9aae}
-    .metric-icon{position:absolute;right:auto;left:18px;top:20px;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:var(--metric-soft);color:var(--metric-color)}
-    .metric-icon svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-    .metric-total{--metric-color:#3975df;--metric-soft:#edf3ff}
-    .metric-active{--metric-color:#159b75;--metric-soft:#e9f8f2}    .metric-revoked{--metric-color:#d6536c;--metric-soft:#fff0f2}
-    .section-intro{background:linear-gradient(110deg,#f4f7ff,#f7f4ff);border:1px solid #e5e9fa;color:#5c6f8d;border-radius:15px}
-    #goToRecords{background:linear-gradient(110deg,#2868d7,#6654d7);box-shadow:0 7px 16px #4269d52c}
-    .table-toolbar{margin:20px 0 12px}
-    .table-toolbar input{background:#f9fbfe;border-color:#e0e8f2}
-    .table-wrap{border:1px solid #e2e9f2;border-radius:18px;box-shadow:0 5px 18px #1b3c6108}
-    table{min-width:1180px;font-size:13px}
-    thead th{position:sticky;top:0;z-index:2;padding:16px 14px;background:#f4f7fc;color:#637891;font-size:12px;font-weight:800;border-bottom:1px solid #e3eaf3}
-    tbody td{padding:15px 14px;border-bottom:1px solid #edf1f6;color:#405770}
-    tbody tr:nth-child(even){background:#fbfcfe}
-    tbody tr:hover{background:#f1f6ff}
-    tbody td:first-child{color:#1b3c5b;font-weight:800}
-    .status-badge{padding:6px 12px;border:1px solid transparent;font-size:11px;font-weight:800}
-    .status-badge.active{background:#e8f8f1;color:#137c59;border-color:#cceede}
-    .status-badge.revoked{background:#fff0f2;color:#bd4058;border-color:#f7d7de}
-    .record-actions button{min-height:36px}
-    .dashboard-footer{background:linear-gradient(115deg,#142f50,#1c4770);border:0;color:#fff;box-shadow:0 12px 30px #183b6022}
-    .dashboard-footer h2,.dashboard-footer .muted{color:#fff}
-    .dashboard-footer .muted{opacity:.72;margin:0}
-    .dashboard-footer .secondary{background:#ffffff18;color:#fff;border:1px solid #ffffff30}
-    .login-panel{box-shadow:0 18px 50px #1c3b6214}
-    .login-brand{margin:0 0 24px;padding:0 0 18px;border-bottom:1px solid #edf1f6}
-    @media(max-width:850px){.admin-header{padding:14px}.overview-grid{gap:10px}}
-    @media(max-width:700px){
-      .shell{width:min(100% - 22px,1320px);margin:14px auto 30px}
-      .admin-header{padding:13px;border-radius:18px}
-      .admin-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-      .admin-nav button{min-height:43px;font-size:12px}
-      .panel{padding:17px;border-radius:18px}
-      .overview-grid{grid-template-columns:1fr;gap:10px}
-      .metric-card{min-height:126px;padding:17px 76px 15px 15px}
-      .metric-icon{right:15px;left:auto;top:18px;width:45px;height:45px}
-      .metric-card strong{font-size:29px}
-      .table-wrap{box-shadow:none}
-      .dashboard-footer{padding:19px}
-    }
-
   
-    /* Compact license cards on phones: keep all fields without long vertical rows */
-    @media(max-width:700px){
-      #recordsPanel .table-wrap{width:100%;max-width:100%;overflow:visible}
-      #recordsPanel table{width:100%;min-width:0;display:block}
-      #recordsPanel tbody{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;width:100%}
-      #recordsPanel tbody tr{
-        display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;
-        width:100%;min-width:0;margin:0;padding:9px 12px;
-        border:1px solid #e2eaf3;border-radius:14px;background:#fff;
-        box-shadow:0 3px 10px rgba(25,61,96,.06)
-      }
-      #recordsPanel tbody td{
-        display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
-        gap:2px;min-width:0;padding:7px 2px;border:0;border-bottom:1px dashed #edf1f6;
-        white-space:normal;overflow-wrap:anywhere;text-align:start;font-size:12px;line-height:1.45
-      }
-      #recordsPanel tbody td::before{
-        display:block;margin:0;color:#8796a8;font-size:10px;font-weight:700;line-height:1.4
-      }
-      #recordsPanel tbody td:first-child{grid-column:1/-1;padding-top:3px;color:#1b3c5b;font-size:14px}
-      #recordsPanel tbody td:nth-child(3){overflow-wrap:anywhere;word-break:break-word}
-      #recordsPanel tbody td:nth-child(9){border-bottom:0}
-      #recordsPanel tbody td:last-child{
-        grid-column:1/-1;display:block;padding:9px 0 2px;border:0
-      }
-      #recordsPanel tbody td:last-child::before{margin-bottom:6px}
-      #recordsPanel .record-actions{
-        display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;
-        width:100%;max-width:none
-      }
-      #recordsPanel .record-actions button{
-        display:flex;align-items:center;justify-content:center;
-        min-width:0;min-height:38px;margin:0!important;padding:6px 4px;
-        white-space:normal;overflow-wrap:anywhere;text-align:center;
-        font-size:10px;line-height:1.35;border-radius:9px
-      }
-      #recordsPanel tbody td.empty-cell{
-        grid-column:1/-1;display:block!important;text-align:center!important;
-        padding:20px 8px!important;border:0!important
-      }
-      #recordsPanel tbody td.empty-cell::before{display:none}
-    }
-    @media(max-width:360px){
-      #recordsPanel tbody tr{gap:0 8px;padding:8px 10px}
-      #recordsPanel .record-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
-    }
-
-
-    /* Mobile navigation drawer */
-    .mobile-menu-toggle,.mobile-nav-backdrop{display:none}
-    @media(max-width:700px){
-      .admin-header{position:relative;z-index:1002;isolation:isolate;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
-      .admin-header .brand{margin:0;min-width:0}
-      .mobile-menu-toggle{
-        display:flex;flex:0 0 46px;width:46px;height:44px;padding:10px;
-        flex-direction:column;align-items:center;justify-content:center;gap:5px;
-        background:linear-gradient(145deg,#2868d7,#6654d7);border-radius:13px;
-        box-shadow:0 6px 15px #4269d52b
-      }
-      .mobile-menu-toggle span{display:block;width:20px;height:2px;border-radius:2px;background:#fff}
-      .admin-header .admin-nav{
-        position:fixed;z-index:1002;top:0;right:0;bottom:0;
-        width:min(82vw,310px);max-width:310px;height:100dvh;margin:0;padding:88px 17px 22px;
-        display:flex;flex-direction:column;align-items:stretch;gap:10px;
-        overflow-y:auto;background:#fff;border:0;border-radius:0 0 0 22px;
-        box-shadow:-18px 0 45px #102b4e26;
-        transform:translateX(110%);visibility:hidden;pointer-events:none;
-        transition:transform .24s ease,visibility .24s ease
-      }
-      .admin-header .admin-nav.mobile-open{transform:translateX(0);visibility:visible;pointer-events:auto}
-      .admin-header .admin-nav button{width:100%;min-height:52px;justify-content:flex-start;padding:12px 15px;font-size:14px;background:#f4f7fc;border:1px solid #e7edf5}
-      .admin-header .admin-nav button[aria-current="page"]{background:#edf4ff;border-color:#d8e7fa;color:#245fc2}
-      .mobile-nav-backdrop{
-        display:block;position:fixed;inset:0;z-index:1001;width:100%;height:100%;
-        padding:0;border:0;border-radius:0;background:rgba(12,29,49,.48);
-        opacity:0;visibility:hidden;pointer-events:none;transition:opacity .24s,visibility .24s
-      }
-      .mobile-nav-backdrop.visible{opacity:1;visibility:visible;pointer-events:auto}
-      body.mobile-nav-open{overflow:hidden}
-    }
-    @media(prefers-reduced-motion:reduce){
-      .admin-header .admin-nav,.mobile-nav-backdrop{transition:none!important}
-    }
-
-    /* Compact records header and tap-to-open search on mobile */
-    .search-toggle{display:none}
-    .search-toggle svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-    @media(max-width:700px){
-      .admin-header{padding:8px 11px;min-height:62px;gap:8px}
-      .admin-header .brand{gap:8px}
-      .admin-header .brand-mark{width:36px;height:36px;min-width:36px;border-radius:11px;font-size:15px}
-      .admin-header .brand strong{font-size:15px;line-height:1.25}
-      .admin-header .brand small{font-size:10px;line-height:1.2}
-      .mobile-menu-toggle{width:40px;height:39px;flex-basis:40px;padding:8px;border-radius:11px}
-      #recordsPanel .page-heading{gap:8px;margin-bottom:12px}
-      #recordsPanel .page-heading h2{font-size:18px}
-      #recordsPanel #refreshLicenses{min-height:36px;padding:7px 10px;font-size:11px}
-      #recordsPanel .table-toolbar{margin:10px 0}
-      #recordsPanel .search-row{display:flex;flex-direction:row;align-items:center;gap:7px;min-width:0;width:100%;margin:0}
-      #recordsPanel .search-toggle{display:flex;align-items:center;justify-content:center;flex:0 0 42px;width:42px;height:42px;padding:8px;border-radius:12px}
-      #recordsPanel .search-row input{display:none;min-width:0;flex:1;height:42px;min-height:42px;padding:7px 11px;font-size:13px}
-      #recordsPanel .search-row.search-expanded input{display:block}
-      #recordsPanel .search-row.search-expanded .search-toggle{flex-basis:42px}
-      #recordsPanel .search-clear{min-height:38px;padding:6px 9px;font-size:11px}
-      #recordsPanel .search-row.search-expanded .search-clear{display:block}
-      #recordsPanel .search-row.search-collapsed .search-clear{display:none}
-    }
-
-    /* Mobile-first license register: native app-style cards */
-    @media(max-width:700px){
-      body{background:#f2f5fa}
-      .shell{width:100%;margin:0 auto 24px;padding:0 10px}
-      #recordsPanel{
-        margin:9px 0 14px;padding:15px 12px 18px;
-        border:1px solid #e8edf5;border-radius:22px;
-        background:linear-gradient(180deg,#fff 0%,#fbfcff 100%);
-        box-shadow:0 7px 24px rgba(27,55,91,.055)
-      }
-      #recordsPanel .page-heading{
-        align-items:center;gap:9px;margin:0 -1px 12px;padding:1px 1px 11px;
-        border-bottom:1px solid #edf1f6
-      }
-      #recordsPanel .page-heading>div{min-width:0;flex:1}
-      #recordsPanel .page-heading h2{font-size:18px;font-weight:900;line-height:1.4;margin:0 0 3px;color:#173957}
-      #recordsPanel .page-heading .muted{font-size:11px;line-height:1.5;margin:0;color:#8997a9}
-      #recordsPanel #refreshLicenses{flex:0 0 auto;min-height:35px;padding:6px 10px;border-radius:11px;font-size:11px}
-      #recordsPanel .table-toolbar{margin:10px 0 13px}
-      #recordsPanel .search-row{gap:8px}
-      #recordsPanel .search-toggle{width:40px;height:40px;flex-basis:40px;background:#eef4ff;color:#2868c9;border:1px solid #dce8fa}
-      #recordsPanel .search-row input{height:40px;min-height:40px;border-radius:12px;background:#f7f9fc}
-      #recordsPanel .table-wrap{width:100%;border:0;border-radius:0;overflow:visible;box-shadow:none}
-      #recordsPanel table{width:100%;min-width:0;display:block}
-      #recordsPanel tbody{
-        display:grid;grid-template-columns:minmax(0,1fr);gap:11px;
-        width:100%;margin:0;padding:0
-      }
-      #recordsPanel tbody tr{
-        position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-        gap:0 10px;width:100%;min-width:0;margin:0;padding:12px 12px 10px;
-        border:1px solid #e5ebf3;border-radius:17px;
-        background:#fff;box-shadow:0 4px 13px rgba(24,53,88,.055);
-        transition:transform .16s ease,box-shadow .16s ease
-      }
-      #recordsPanel tbody tr:active{transform:scale(.992)}
-      #recordsPanel tbody td{
-        display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
-        gap:3px;min-width:0;min-height:48px;padding:7px 2px;
-        border:0;border-bottom:1px solid #f0f3f7;
-        color:#29435f;font-size:12px;line-height:1.45;
-        white-space:normal;overflow-wrap:anywhere;text-align:start
-      }
-      #recordsPanel tbody td::before{
-        content:attr(data-label);display:block;margin:0;
-        color:#98a4b4;font-size:10px;font-weight:700;line-height:1.3
-      }
-      /* Customer name is the card title; status is a compact corner badge. */
-      #recordsPanel tbody td:first-child{
-        grid-column:1/-1;min-height:40px;padding:0 0 11px;
-        padding-left:70px;border-bottom:1px solid #edf1f6;
-        color:#183b5d;font-size:14px;font-weight:900;line-height:1.45
-      }
-      #recordsPanel tbody td:first-child::before{font-size:9px;color:#9aa7b7}
-      #recordsPanel tbody td:nth-child(10){
-        position:absolute;top:13px;left:12px;display:block;
-        min-height:0;padding:0;border:0
-      }
-      #recordsPanel tbody td:nth-child(10)::before{display:none}
-      #recordsPanel .status-badge{
-        display:inline-flex;align-items:center;justify-content:center;
-        min-width:52px;padding:5px 9px;border-radius:20px;
-        font-size:10px;font-weight:900;line-height:1.2
-      }
-      #recordsPanel tbody td:nth-child(2),
-      #recordsPanel tbody td:nth-child(3),
-      #recordsPanel tbody td:nth-child(4),
-      #recordsPanel tbody td:nth-child(5),
-      #recordsPanel tbody td:nth-child(6),
-      #recordsPanel tbody td:nth-child(7){min-height:52px}
-      #recordsPanel tbody td:nth-child(3){direction:ltr;unicode-bidi:plaintext;text-align:right}
-      #recordsPanel tbody td:nth-child(3)::before{direction:rtl;align-self:flex-end}
-      #recordsPanel tbody td:nth-child(7){border-bottom:0}
-      #recordsPanel tbody td:last-child{
-        grid-column:1/-1;display:block;min-height:0;padding:10px 0 0;
-        margin-top:2px;border:0;border-top:1px solid #edf1f6
-      }
-      #recordsPanel tbody td:last-child::before{margin:0 0 8px;font-size:10px}
-      #recordsPanel .record-actions{
-        display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-        gap:7px;width:100%;max-width:none
-      }
-      #recordsPanel .record-actions button{
-        display:flex;align-items:center;justify-content:center;
-        width:100%;min-width:0;min-height:40px;margin:0!important;padding:8px 6px;
-        border:1px solid transparent;border-radius:11px;
-        font-size:11px;font-weight:800;line-height:1.35;
-        white-space:normal;overflow-wrap:anywhere;text-align:center
-      }
-      #recordsPanel .record-actions .edit{background:#edf4ff;color:#245fae;border-color:#dce8fa}
-      #recordsPanel .record-actions .key-action{background:#eaf8f1;color:#16734f;border-color:#d4eee1}
-      #recordsPanel .record-actions .danger{background:#fff0f1;color:#bd4058;border-color:#f6dce1}
-      #recordsPanel .record-actions button:only-child{grid-column:1/-1}
-      #recordsPanel .record-actions button:last-child:nth-child(3){grid-column:1/-1}
-      #recordsPanel tbody td.empty-cell{
-        display:block!important;grid-column:1/-1;min-height:100px;
-        padding:30px 12px!important;border:1px dashed #dce5f0!important;
-        border-radius:15px;background:#f9fbfe;text-align:center!important;
-        color:#8292a5;font-size:12px
-      }
-      #recordsPanel tbody td.empty-cell::before{display:none}
-      #recordsPanel>.footnote{padding:0 3px;font-size:10px;line-height:1.7}
-      #recordsPanel .edit-panel{padding:13px;border-radius:15px;margin:12px 0}
-      #recordsPanel .key-reveal{padding:13px;border-radius:15px;margin:12px 0}
-    }
-    @media(max-width:370px){
-      #recordsPanel{padding:13px 9px}
-      #recordsPanel tbody tr{padding:10px 10px 9px;gap:0 7px}
-      #recordsPanel tbody td{font-size:11px}
-      #recordsPanel tbody td:first-child{font-size:13px}
-      #recordsPanel .record-actions button{font-size:10px;min-height:38px}
-    }
-
-    /* Financial overview and advanced record tools */
-    .revenue-panel{margin-top:18px;padding:23px;border:1px solid #dfe8f3;border-radius:20px;background:linear-gradient(135deg,#142f50 0%,#1e4a76 58%,#275d89 100%);color:#fff;box-shadow:0 13px 32px #183b6020}
-    .revenue-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap}
-    .revenue-head .eyebrow{font-size:10px;font-weight:900;letter-spacing:1px;color:#9fc7f5}
-    .revenue-head h3{margin:5px 0;font-size:19px;color:#fff}
-    .revenue-head p{margin:0;color:#c0d2e4;font-size:12px}
-    .currency-picker{display:flex;align-items:center;gap:9px;color:#d4e2f0;font-size:12px;font-weight:700}
-    .currency-picker select{min-width:145px;min-height:40px;margin:0;padding:8px 12px;background:#ffffff16;color:#fff;border:1px solid #ffffff40;border-radius:11px}
-    .currency-picker option{color:#183957;background:#fff}
-    .revenue-total-row{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:19px 0 16px}
-    .revenue-total-row>strong{font-size:clamp(29px,4vw,42px);font-weight:900;letter-spacing:-1px;color:#fff;font-variant-numeric:tabular-nums}
-    .revenue-total-row>span{font-size:12px;color:#c5d8eb}
-    .revenue-total-row>span b{color:#fff;font-size:15px}
-    .revenue-breakdown{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:9px}
-    .revenue-breakdown-row{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:11px 13px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff0d}
-    .revenue-breakdown-row span{font-size:11px;color:#c4d7e9}
-    .revenue-breakdown-row strong{font-size:13px;color:#fff;white-space:nowrap}
-    .revenue-note{margin:12px 0 0;color:#b9cee2;font-size:10px}
-    .revenue-disclaimer{margin:8px 0 0;padding-top:9px;border-top:1px solid #ffffff20;color:#d3dfeb;font-size:10px;line-height:1.7}
-    .revenue-attribution{margin:7px 0 0;color:#b9cee2;font-size:10px}.revenue-attribution a{color:#fff;text-decoration:underline;text-underline-offset:3px}
-    .admin-record-tools{display:grid;grid-template-columns:minmax(220px,1fr);gap:11px}
-    .record-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-    .record-filters select{flex:1 1 150px;min-width:135px;min-height:40px;margin:0;padding:8px 11px;background:#f8fafd;border:1px solid #e1e8f1;border-radius:11px;color:#38536f;font-size:12px}
-    .record-filters button{min-height:40px;white-space:nowrap;background:#eaf2ff;color:#245fae;border:1px solid #d8e6fa;border-radius:11px}
-    #recordsPanel .record-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-width:250px}
-    #recordsPanel .record-actions button{min-width:0;min-height:35px;padding:7px 8px;font-size:10px;white-space:normal}
-    #recordsPanel .record-actions .edit{background:#edf4ff;color:#205d9c;border:1px solid #d8e7fa}
-    #recordsPanel .record-actions .key-action{background:#eaf8f1;color:#176b46;border:1px solid #cdebdc}
-    #recordsPanel .record-actions .danger{background:#fff1f0;color:#ad3933;border:1px solid #f5d8d5}
-    .status-badge.pending{background:#fff7e8;color:#9a6818;border:1px solid #f5e5bd}
-    @media(max-width:700px){
-      .revenue-panel{padding:17px;border-radius:17px}
-      .revenue-head{display:grid;grid-template-columns:1fr;gap:13px}
-      .currency-picker{justify-content:space-between}
-      .currency-picker select{flex:0 0 145px}
-      .revenue-total-row{margin:14px 0}
-      .revenue-breakdown{grid-template-columns:1fr}
-      .admin-record-tools{gap:9px}
-      .record-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-      .record-filters select{min-width:0;width:100%;font-size:11px}
-      .record-filters button{grid-column:1/-1}
-      #recordsPanel .record-actions{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}
-    }
-
-    /* Work Hours Admin — premium financial console */
+  <style>
+    /* Work Hours Admin — clean design system, rebuilt from a single stylesheet */
     :root{
       color-scheme:dark;
-      --admin-bg:#081321;--admin-surface:#101f31;--admin-surface-2:#14263b;
-      --admin-line:#263a51;--admin-text:#e8f0fa;--admin-muted:#8fa3ba;
-      --admin-blue:#4b91f5;--admin-green:#35c59a;--admin-red:#f07882;
+      --page:#0b1522;--surface:#111f30;--surface-2:#16283b;--surface-3:#1c334a;
+      --line:#2a4057;--line-soft:#22364b;--text:#edf3fa;--muted:#9fb0c2;
+      --blue:#4b91e8;--blue-strong:#3278d1;--green:#48c99a;--amber:#e9b85f;--red:#e87986;
+      --radius:16px;--shadow:0 12px 34px rgba(0,0,0,.22);
+      font-family:"Cairo",Tahoma,Arial,sans-serif;
     }
-    html{background:var(--admin-bg)}
-    body{background:radial-gradient(ellipse at 82% -10%,#173b61 0,transparent 34%),var(--admin-bg)!important;color:var(--admin-text)!important;min-height:100vh}
-    .shell{width:min(100% - 40px,1600px)!important;max-width:1600px!important;margin:22px auto 40px!important}
-    #adminDashboardView{display:grid;grid-template-columns:252px minmax(0,1fr);align-items:start;gap:22px}
+    *{box-sizing:border-box}
+    html{min-height:100%;background:var(--page)}
+    body{
+      margin:0;min-height:100vh;background:var(--page);color:var(--text);
+      font-family:"Cairo",Tahoma,Arial,sans-serif;font-size:14px;line-height:1.65;
+      direction:rtl;text-rendering:optimizeLegibility;
+    }
+    [hidden]{display:none!important}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    button:disabled{cursor:not-allowed;opacity:.55}
+    a{color:#8dbdff}
+    .shell{width:min(1500px,calc(100% - 44px));margin:24px auto 40px}
+    .panel,.admin-page{
+      min-width:0;padding:26px;background:var(--surface);
+      border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+    }
+    #adminLoginView{max-width:470px!important;margin:7vh auto!important;padding:30px!important}
+    .login-panel h1{margin:24px 0 8px;font-size:23px}
+    .login-panel form{display:grid;gap:14px;margin-top:22px}
+    .brand{display:flex;align-items:center;gap:12px;min-width:0}
+    .brand-mark{
+      display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;
+      border-radius:14px;background:linear-gradient(145deg,#4b9af4,#2865b8);
+      color:#fff;font-weight:950;letter-spacing:-1px;box-shadow:0 8px 20px #347bd333
+    }
+    .brand strong{display:block;color:#f4f8fd;font-size:15px;font-weight:900}
+    .brand small{display:block;color:var(--muted);font-size:10px}
+    .muted,.footnote{color:var(--muted)}
+    .muted{margin:5px 0;font-size:12px}
+    .footnote{margin:12px 0 0;font-size:11px;line-height:1.8}
+    .feedback{min-height:20px;margin:8px 0;color:#f1c46f;font-size:12px}
+    #adminDashboardView{
+      display:grid;grid-template-columns:244px minmax(0,1fr);
+      align-items:start;gap:18px;
+    }
     #adminDashboardView[hidden]{display:none!important}
     .admin-header{
-      grid-column:1;grid-row:1 / span 12;position:sticky!important;top:20px;
-      height:calc(100vh - 40px);min-height:620px;margin:0!important;padding:22px 16px!important;
-      display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:28px!important;
-      background:linear-gradient(180deg,#10243a,#0d1c2d)!important;border:1px solid #263c54!important;
-      border-radius:22px!important;box-shadow:0 20px 55px #0005!important;backdrop-filter:none!important
+      position:sticky;top:18px;grid-column:1;grid-row:1 / span 12;
+      display:flex;flex-direction:column;align-items:stretch;gap:22px;
+      min-width:0;min-height:calc(100vh - 36px);margin:0;padding:18px 14px;
+      background:var(--surface);border:1px solid var(--line);border-radius:18px;
+      box-shadow:var(--shadow);
     }
-    .admin-header .brand{padding:4px 5px 22px!important;border-bottom:1px solid #263b52;gap:12px}
-    .brand-mark{width:48px!important;height:48px!important;border-radius:15px!important;background:linear-gradient(145deg,#3989f4,#2860b7)!important;color:#fff!important;box-shadow:0 9px 24px #347ce64a!important}
-    .brand strong{color:#f2f7ff!important;font-size:18px!important;letter-spacing:.2px}
-    .brand small{color:#91a8c2!important}
-    .admin-nav{
-      display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;
-      width:100%;max-width:none!important;margin:0!important;padding:0!important;position:static!important;
-      background:transparent!important;border:0!important;border-radius:0!important
+    .admin-header .brand{padding:3px 4px 18px;border-bottom:1px solid var(--line)}
+    .admin-live-connection{
+      display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;
+      border:1px solid var(--line);border-radius:10px;background:var(--surface-2);
+      color:var(--muted);font-size:10px;font-weight:800;
     }
+    .admin-live-connection:before{content:"";width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:var(--amber)}
+    .admin-live-connection[data-state="connected"]{color:#9ce8c9;border-color:#286b55;background:#12372e}
+    .admin-live-connection[data-state="connected"]:before{background:var(--green);box-shadow:0 0 0 3px #48c99a22}
+    .admin-live-connection[data-state="disconnected"]{color:#f0c98a;border-color:#70542e;background:#382d1e}
+    .admin-nav{display:grid;gap:6px}
     .admin-nav button{
-      justify-content:flex-start!important;gap:12px!important;width:100%;min-height:49px!important;
-      padding:11px 13px!important;border:1px solid transparent!important;border-radius:12px!important;
-      background:transparent!important;color:#9db0c6!important;font-size:13px!important;font-weight:750!important;
-      text-align:right!important;box-shadow:none!important
+      width:100%;min-height:43px;padding:9px 12px;text-align:right;
+      color:#b6c4d3;background:transparent;border:1px solid transparent;border-radius:10px;
+      font-size:12px;font-weight:750;transition:background .16s,border-color .16s,color .16s;
     }
-    .admin-nav button::before{width:8px!important;height:8px!important;flex:0 0 8px;background:#536a83!important;box-shadow:none!important}
+    .admin-nav button:hover{color:#fff;background:#1b3045;border-color:#304a64}
     .admin-nav button[aria-current="page"]{
-      color:#fff!important;background:linear-gradient(100deg,#1c4775,#173655)!important;
-      border-color:#2c5d8e!important;box-shadow:inset -3px 0 #5ba0ff,0 8px 20px #06101d55!important
+      color:#fff;background:#1b4268;border-color:#315e87;
+      box-shadow:inset -3px 0 #6daaf3;
     }
-    .admin-nav button[aria-current="page"]::before{background:#65a7ff!important;box-shadow:0 0 0 4px #4d91ed25!important}
-    .admin-header::after{content:"WORK HOURS  •  ADMIN";margin-top:auto;padding:14px 5px 0;border-top:1px solid #263b52;color:#637d98;font-size:10px;font-weight:800;letter-spacing:1.2px;direction:ltr;text-align:center}
-    #adminDashboardView>.admin-page{grid-column:2;grid-row:auto;min-width:0;margin:0!important;padding:30px!important;background:linear-gradient(155deg,#12243a,#0f1d2e)!important;border:1px solid #263b52!important;border-radius:22px!important;box-shadow:0 18px 48px #0003!important;color:var(--admin-text)!important}
-    .page-heading{align-items:center;margin-bottom:25px!important;padding-bottom:20px;border-bottom:1px solid #263a50}
-    .page-heading h2{color:#f0f6ff!important;font-size:25px!important;font-weight:850;letter-spacing:-.4px}
-    .page-heading .muted,.muted{color:var(--admin-muted)!important}
-    .page-heading .muted{margin:4px 0 0!important}
-    .panel h1,.panel h2,.panel h3{color:#edf4fc}
-    .overview-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+    .mobile-menu-toggle{display:none}
+    .mobile-nav-backdrop{display:none}
+    .admin-header:after{
+      content:"WORK HOURS • ADMIN";margin-top:auto;padding-top:16px;
+      border-top:1px solid var(--line);color:#71869c;text-align:center;
+      font-size:9px;font-weight:850;letter-spacing:1.2px;
+    }
+    #adminDashboardView>.admin-page{grid-column:2;grid-row:1}
+    .page-heading{
+      display:flex;align-items:center;justify-content:space-between;gap:16px;
+      margin:0 0 22px;padding:0 0 17px;border-bottom:1px solid var(--line);
+    }
+    .page-heading h2{margin:0;color:#f3f7fc;font-size:22px;font-weight:900;line-height:1.4}
+    .page-heading p{margin:5px 0 0;color:var(--muted);font-size:12px}
+    .eyebrow{display:block;color:#8fb8e5;font-size:10px;font-weight:850}
+    .overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:18px}
     .metric-card{
-      min-height:150px!important;padding:22px 20px 18px 82px!important;
-      background:linear-gradient(145deg,#172c43,#13253a)!important;border:1px solid #2a415a!important;
-      border-radius:17px!important;box-shadow:inset 0 1px #ffffff08!important
+      position:relative;display:flex;flex-direction:column;gap:5px;min-width:0;min-height:132px;
+      padding:17px 18px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;
     }
-    .metric-card:hover{transform:translateY(-2px);box-shadow:0 12px 28px #0003!important}
-    .metric-card span{color:#9bb0c6!important;font-size:12px!important}
-    .metric-card strong{color:#f2f7ff!important;font-size:33px!important;font-weight:850!important}
-    .metric-card small{color:#758da7!important}
-    .metric-icon{border:1px solid #ffffff10}
-    .metric-total{--metric-color:#72aaff;--metric-soft:#1d3c60}
-    .metric-active{--metric-color:#54d4aa;--metric-soft:#174a43}
-    .metric-revoked{--metric-color:#ff8993;--metric-soft:#4b2938}
+    .metric-card span{color:#b4c3d2;font-size:11px;font-weight:750}
+    .metric-card strong{color:#f4f8fd;font-size:29px;font-weight:950;line-height:1.25}
+    .metric-card small{color:#91a4b8;font-size:10px}
+    .metric-icon{position:absolute;top:17px;left:17px;width:34px;height:34px;color:#8dbbfa}
+    .metric-icon svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .metric-active .metric-icon{color:var(--green)}
+    .metric-revoked .metric-icon{color:var(--red)}
     .revenue-panel{
-      margin-top:20px;padding:25px!important;border:1px solid #31506f!important;border-radius:19px!important;
-      background:radial-gradient(circle at 95% 0,#1b4269 0,transparent 38%),linear-gradient(135deg,#142d48,#10243a)!important;
-      box-shadow:inset 0 1px #ffffff0b,0 12px 30px #0002!important;color:#eaf3ff!important
-    }
-    .revenue-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
-    .revenue-head .eyebrow{color:#75aaff!important;font-size:11px;font-weight:900;letter-spacing:1px}
-    .revenue-head h3{margin:5px 0 4px;color:#f4f8ff!important;font-size:19px}
-    .revenue-head p{margin:0;color:#9ab0c8!important;font-size:12px}
-    .currency-picker{min-width:170px;color:#a9bdd2!important;font-size:12px}
-    .revenue-total-row{display:flex;align-items:end;justify-content:space-between;gap:15px;flex-wrap:wrap;margin:26px 0 18px;padding-bottom:20px;border-bottom:1px solid #ffffff18}
-    .revenue-total-row>strong{color:#fff!important;font-size:clamp(32px,4vw,48px)!important;line-height:1.15;font-weight:900;letter-spacing:-1px;font-variant-numeric:tabular-nums}
-    .revenue-total-row>span{color:#9eb5cc!important;font-size:12px}
-    .revenue-total-row b{color:#fff}
-    .revenue-breakdown{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-    .revenue-breakdown>div,.revenue-breakdown article{padding:12px 14px;border:1px solid #ffffff16;border-radius:12px;background:#ffffff08;color:#dce9f7}
-    .revenue-note,.revenue-disclaimer,.revenue-attribution{color:#8ea6bf!important;font-size:11px!important;line-height:1.8}
-    .revenue-disclaimer{padding:10px 12px;background:#0a1a2b;border-radius:10px}
-    .revenue-attribution a{color:#85b6ff!important}
-    .section-intro{background:#142b43!important;border:1px solid #29435e!important;color:#a5bad0!important}
-    #goToRecords{min-height:46px;padding:12px 20px;background:linear-gradient(110deg,#347ee5,#2860bd)!important;border:1px solid #5598f5;box-shadow:0 8px 20px #2768c833!important}
-    #creatorPanel>.muted{padding:18px;background:#142b43;border:1px solid #29435e;border-radius:14px}
-    .gift-grid{gap:16px!important}
-    label{color:#a9bdd1!important;font-size:12px!important}
-    input,select,textarea,.gift-grid input,.gift-grid select,.gift-grid textarea{
-      min-height:47px!important;background:#0b1929!important;border:1px solid #30465e!important;
-      border-radius:11px!important;color:#edf5ff!important;padding:10px 13px!important
-    }
-    input::placeholder,textarea::placeholder{color:#627a94!important}
-    input:focus,select:focus,textarea:focus{border-color:#4d94ed!important;box-shadow:0 0 0 3px #4389e52b!important;outline:0}
-    select option{background:#102238;color:#edf5ff}
-    button{border-radius:11px!important;font-weight:800}
-    button.primary,#activateCreatorDevice{background:linear-gradient(110deg,#347fe7,#2860bd)!important;color:#fff!important}
-    button.secondary{background:#1a3552!important;border:1px solid #315779!important;color:#c6dcf4!important}
-    button.danger,.text-button.danger{background:#482733!important;border:1px solid #713d4b!important;color:#ffabb2!important}
-    .edit-panel{background:#142b43!important;border:1px solid #355271!important;border-radius:16px!important}
-    .issued,.key-reveal{background:#12372f!important;border:1px solid #286c59!important;color:#d9fff1!important}
-    .issued code,.key-reveal code,.keyline code{background:#091c1c!important;border-color:#28614f!important;color:#baffdf!important}
-    .table-toolbar{margin:22px 0 14px!important}
-    .table-wrap{background:#0d1b2b!important;border:1px solid #2b4057!important;border-radius:15px!important;box-shadow:none!important}
-    table{min-width:1120px!important;color:#d9e5f2!important}
-    thead th{background:#172b41!important;color:#9eb4ca!important;border-bottom:1px solid #30465e!important}
-    tbody td{color:#c4d3e2!important;border-bottom:1px solid #21364b!important}
-    tbody td:first-child{color:#f0f6fd!important}
-    tbody tr:nth-child(even){background:#ffffff03!important}
-    tbody tr:hover{background:#1a3551!important}
-    .status-badge.active{background:#153d35!important;border:1px solid #246a56!important;color:#76e0b9!important}
-    .status-badge.revoked{background:#462631!important;border:1px solid #713c4a!important;color:#ff9da8!important}
-    .status-badge.pending{background:#3c3420!important;border:1px solid #69572d!important;color:#f2d58a!important}
-    .record-actions .edit,.text-button.edit{background:#1a3553!important;border:1px solid #315779!important;color:#acd0ff!important}
-    .record-actions .key-action,.text-button.key-action{background:#153b34!important;border:1px solid #286a55!important;color:#8be4c0!important}
-    .record-actions button{min-height:35px}
-    .dashboard-footer{background:#10263d!important;border:1px solid #2b4560!important;color:#dce9f7!important}
-    .footnote{color:#839ab2!important}
-    .toast{background:#193a5c!important;color:#f5f9ff!important}
-    .toast[data-state=error]{background:#702f3b!important}.toast[data-state=success]{background:#17634b!important}
-    #adminLoginView{max-width:480px!important;margin:9vh auto!important;padding:34px!important;background:linear-gradient(155deg,#142941,#0e1d2e)!important;border:1px solid #2a425c!important;border-radius:23px!important;box-shadow:0 28px 80px #0006!important}
-    #adminLoginView h1{color:#f2f7ff;font-size:24px}
-    #adminLoginView .login-brand{border-color:#2a4058}
-    #adminLoginView .login-brand strong{color:#fff}
-    #adminLoginView .login-brand small{color:#91a8c2}
-    #adminLoginView .muted{color:#91a7bf!important}
-    .mobile-menu-toggle{background:#17324e!important;border:1px solid #31506d!important;color:#fff!important}
-    .mobile-nav-backdrop{background:#020a13cc!important}
-    @media(max-width:900px){
-      .shell{width:min(100% - 28px,760px)!important;margin:14px auto 30px!important}
-      #adminDashboardView{grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
-      .admin-header{grid-column:1!important;grid-row:auto!important;position:relative!important;top:auto!important;height:auto!important;min-height:0!important;padding:14px 16px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px!important}
-      .admin-header .brand{padding:0!important;border:0!important}
-      .admin-header::after{display:none}
-      #adminDashboardView>.admin-page{grid-column:1!important;padding:22px!important}
-      .admin-nav{display:none!important}
-      .admin-nav.mobile-open{display:flex!important;position:fixed!important;z-index:1002!important;top:84px!important;right:14px!important;left:14px!important;width:auto!important;max-height:calc(100vh - 110px);overflow:auto;padding:12px!important;background:#102238!important;border:1px solid #36516e!important;border-radius:16px!important;box-shadow:0 20px 60px #0009!important}
-      .admin-nav.mobile-open button{width:100%!important}
-      .mobile-menu-toggle{display:flex!important;align-items:center;justify-content:center;flex-direction:column;gap:4px;width:44px;height:44px;padding:8px!important}
-      .mobile-menu-toggle span{display:block;width:19px;height:2px;background:#dcecff;border-radius:2px}
-      .overview-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-    }
-    @media(max-width:620px){
-      .shell{width:calc(100% - 20px)!important;margin:10px auto 22px!important}
-      #adminDashboardView>.admin-page{padding:16px!important;border-radius:17px!important}
-      .page-heading{align-items:flex-start!important;gap:12px!important}
-      .page-heading h2{font-size:20px!important}
-      .overview-grid{grid-template-columns:1fr!important}
-      .metric-card{min-height:112px!important;padding:17px 75px 14px 14px!important}
-      .metric-icon{right:14px!important;left:auto!important;top:16px!important}
-      .metric-card strong{font-size:27px!important}
-      .revenue-panel{padding:17px!important}
-      .revenue-total-row>strong{font-size:34px!important}
-      .gift-grid{grid-template-columns:1fr!important}
-      .gift-grid .wide{grid-column:auto!important}
-      .table-toolbar{align-items:stretch!important}
-      .table-toolbar>*{width:100%}
-      #recordsPanel .table-wrap{background:transparent!important;border:0!important}
-      #recordsPanel tbody tr{background:#13263b!important;border:1px solid #2a4058!important;box-shadow:none!important}
-      #recordsPanel tbody td{color:#d0deec!important;border-bottom:1px dashed #2b4057!important}
-      #recordsPanel tbody td::before{color:#849bb3!important}
-      #recordsPanel tbody td:first-child{color:#f3f7fc!important}
-      #recordsPanel .record-actions button{font-size:11px!important}
-      #adminLoginView{margin:8vh auto!important;padding:23px!important}
-    }
-
-  
-    /* Mobile-first finishing pass: 360px–900px */
-    html,body{max-width:100%;overflow-x:hidden}
-    img,svg,canvas{max-width:100%}
-    button,input,select,textarea{font:inherit;touch-action:manipulation}
-    @media(max-width:900px){
-      #adminDashboardView{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%;min-width:0}
-      #adminDashboardView>.admin-page{width:100%;min-width:0;max-width:100%;margin:0!important}
-      .admin-header{width:100%;min-width:0}
-      .admin-header .brand{min-width:0;gap:9px}
-      .brand-mark{flex:0 0 44px;width:44px;height:44px}
-      .admin-header .brand strong{font-size:16px}
-      .admin-header .brand small{font-size:10px}
-      .admin-nav.mobile-open{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
-      .admin-nav.mobile-open button{min-width:0;min-height:48px;padding:10px 8px!important;white-space:normal}
-      .mobile-nav-backdrop.visible{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important}
-      .page-heading{min-width:0}
-      .page-heading>div{min-width:0;flex:1 1 180px}
-      .page-heading>button{flex:0 0 auto;min-height:42px;padding:9px 12px!important}
-      .revenue-head{align-items:stretch!important}
-      .currency-picker{width:100%;min-width:0}
-      .currency-picker select{width:100%}
-      .revenue-total-row{align-items:flex-start!important;flex-direction:column!important;gap:8px!important;margin:19px 0 15px!important}
-      .revenue-breakdown{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-      .table-toolbar{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
-      .table-toolbar>*{width:100%!important;min-width:0!important}
-      .search-row{display:flex!important;flex-direction:row!important;gap:8px!important}
-      .search-row input{min-width:0!important;width:100%}
-      .gift-grid,.edit-panel .gift-grid{grid-template-columns:minmax(0,1fr)!important}
-      .gift-grid>*{min-width:0!important}
-      .gift-grid .wide{grid-column:1/-1!important}
-      .gift-grid button,.edit-actions button{width:100%;min-height:46px}
-      .edit-actions{display:grid!important;grid-template-columns:1fr!important}
-      .keyline,.key-reveal-head,.key-reveal-actions{align-items:stretch!important;flex-direction:column!important}
-      .keyline code,.key-reveal code{width:100%;min-width:0;overflow-wrap:anywhere}
-      .record-actions{width:100%!important;max-width:none!important}
-      #adminLoginView{width:100%;max-width:480px!important}
-    }
-    @media(max-width:620px){
-      .shell{width:calc(100% - 16px)!important;margin:8px auto 18px!important}
-      .admin-header{padding:11px 12px!important;border-radius:15px!important;gap:8px!important}
-      .mobile-menu-toggle{width:42px!important;height:42px!important;flex:0 0 42px}
-      .admin-nav.mobile-open{top:68px!important;right:8px!important;left:8px!important;max-height:calc(100dvh - 84px)!important}
-      #adminDashboardView>.admin-page{padding:14px!important;border-radius:15px!important}
-      .page-heading{gap:9px!important;margin-bottom:16px!important;padding-bottom:14px!important}
-      .page-heading h2{font-size:18px!important}
-      .page-heading .muted{font-size:11px!important;line-height:1.6}
-      .page-heading>button{font-size:11px!important;white-space:nowrap}
-      .overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
-      .metric-card{min-height:112px!important;padding:13px 58px 12px 10px!important;border-radius:13px!important}
-      .metric-card span{font-size:10px!important;line-height:1.5}
-      .metric-card strong{font-size:23px!important;overflow-wrap:anywhere}
-      .metric-card small{font-size:9px!important}
-      .metric-icon{width:36px!important;height:36px!important;right:10px!important;top:13px!important;border-radius:11px!important}
-      .metric-icon svg{width:19px!important;height:19px!important}
-      .revenue-panel{margin-top:12px!important;padding:14px!important;border-radius:15px!important}
-      .revenue-head h3{font-size:16px!important}
-      .revenue-head p{font-size:11px!important;line-height:1.6}
-      .revenue-total-row>strong{font-size:clamp(25px,8vw,34px)!important;overflow-wrap:anywhere}
-      .revenue-breakdown{grid-template-columns:1fr!important}
-      .section-intro{padding:12px!important;font-size:11px!important}
-      .table-toolbar .search-row{min-width:0!important}
-      #recordsPanel .table-wrap{overflow:visible!important}
-      #recordsPanel table{display:block!important;width:100%!important;min-width:0!important}
-      #recordsPanel tbody{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px!important;width:100%!important}
-      #recordsPanel tbody tr{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 10px!important;width:100%!important;min-width:0!important;padding:9px 10px!important;border-radius:13px!important}
-      #recordsPanel tbody td{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:3px!important;min-width:0!important;padding:7px 2px!important;border:0!important;border-bottom:1px dashed #2b4057!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;font-size:11px!important;line-height:1.5!important}
-      #recordsPanel tbody td::before{display:block!important;content:attr(data-label)!important;font-size:9px!important;line-height:1.4!important}
-      #recordsPanel tbody td:first-child{grid-column:1/-1!important;font-size:13px!important}
-      #recordsPanel tbody td:last-child{grid-column:1/-1!important;display:block!important;padding:9px 0 2px!important;border:0!important}
-      #recordsPanel tbody td:last-child::before{margin-bottom:7px!important}
-      #recordsPanel .record-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
-      #recordsPanel .record-actions button{min-width:0!important;min-height:42px!important;padding:8px 5px!important;font-size:10px!important;white-space:normal!important;line-height:1.35!important}
-      #recordsPanel tbody .empty-cell{grid-column:1/-1!important;display:block!important;text-align:center!important}
-      #recordsPanel tbody .empty-cell::before{display:none!important}
-      .table-wrap{box-shadow:none!important}
-      #adminLoginView{margin:5vh auto!important;padding:18px!important}
-      #adminLoginView h1{font-size:20px!important}
-      .dashboard-footer{padding:15px!important}
-    }
-    @media(max-width:380px){
-      .overview-grid{grid-template-columns:1fr!important}
-      .metric-card{min-height:98px!important}
-      .page-heading{flex-direction:column!important;align-items:stretch!important}
-      .page-heading>button{width:100%!important}
-      .admin-nav.mobile-open{grid-template-columns:1fr!important}
-      #recordsPanel tbody tr{grid-template-columns:minmax(0,1fr)!important}
-      #recordsPanel tbody td:first-child,#recordsPanel tbody td:last-child{grid-column:1!important}
-      #recordsPanel .record-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-    }
-    @media(prefers-reduced-motion:reduce){
-      *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
-    }
-
-  
-    /* Work Hours Developer Console — bright premium SaaS */
-    :root{
-      color-scheme:light;
-      --page:#f3f6fb;--surface:#ffffff;--surface-soft:#f8fafd;
-      --line:#e3eaf2;--line-strong:#d4deea;--ink:#172b43;
-      --muted:#718198;--blue:#286fc1;--blue-soft:#edf5ff;
-      --green:#16835f;--green-soft:#eaf7f1;--red:#c34b55;--red-soft:#fff0f1;
-      --amber:#a87519;--amber-soft:#fff7e7;
-    }
-    html{background:var(--page);scroll-behavior:smooth}
-    body{
-      color:var(--ink)!important;background:
-        radial-gradient(ellipse at 92% -10%,#e3efff 0,transparent 38%),
-        linear-gradient(180deg,#f7f9fc 0%,#f1f5fa 100%)!important;
-      font-family:"Cairo",Tahoma,Arial,sans-serif!important;min-height:100vh
-    }
-    .shell{width:min(100% - 36px,1320px)!important;margin:25px auto 110px!important}
-    .admin-header,.panel{
-      background:var(--surface)!important;color:var(--ink)!important;
-      border:1px solid var(--line)!important;border-radius:20px!important;
-      box-shadow:0 8px 28px rgba(28,54,87,.055)!important
-    }
-    .admin-header{padding:16px 22px!important}
-    .panel{padding:25px!important}
-    .brand strong,.panel h1,.panel h2,.panel h3,.page-heading h2{color:#18334f!important}
-    .brand small,.muted,.page-heading .muted,.footnote{color:var(--muted)!important}
-    .brand-mark{background:linear-gradient(145deg,#3989df,#2468b5)!important;box-shadow:0 7px 18px #286fc126!important}
-    .admin-nav{
-      background:#fff!important;border:1px solid var(--line)!important;
-      border-radius:15px!important;padding:6px!important;box-shadow:0 4px 14px #18334f08
-    }
-    .admin-nav button{color:#60738a!important;border-radius:10px!important}
-    .admin-nav button[aria-current="page"]{
-      color:#205d9d!important;background:#edf5ff!important;
-      border:1px solid #d9e9fb!important;box-shadow:none!important
-    }
-    .admin-nav button[aria-current="page"]::before{background:#347fca!important;box-shadow:0 0 0 4px #347fca18!important}
-    label{color:#52667e!important}
-    input,select,textarea,.gift-grid input,.gift-grid select,.gift-grid textarea{
-      color:#20364f!important;background:#fff!important;border:1px solid #d8e1ec!important;
-      border-radius:11px!important;caret-color:#286fc1
-    }
-    input::placeholder,textarea::placeholder{color:#9aa8b8!important;opacity:1}
-    input:focus,select:focus,textarea:focus{
-      border-color:#77a8df!important;box-shadow:0 0 0 3px #286fc11a!important;outline:0
-    }
-    button{border-radius:11px!important;font-weight:800!important}
-    button:not(.secondary):not(.danger):not(.text-button):not(.admin-nav button){
-      color:#fff!important;background:linear-gradient(135deg,#347fc9,#2467ad)!important;
-      border:1px solid #2b70b8!important;box-shadow:0 4px 12px #286fc11c!important
-    }
-    button.secondary,.record-actions .edit,.text-button.edit{
-      color:#2865a5!important;background:#edf5ff!important;border:1px solid #d5e6f8!important
-    }
-    button.danger,.record-actions .danger,.text-button.danger{
-      color:#b63f4c!important;background:#fff0f1!important;border:1px solid #f1d4d8!important
-    }
-    .text-button.key-action,.record-actions .key-action{
-      color:#147653!important;background:#eaf7f1!important;border:1px solid #cfeadd!important
-    }
-    .metric-card{
-      color:var(--ink)!important;background:linear-gradient(150deg,#fff,#f8fbff)!important;
-      border:1px solid var(--line)!important;border-radius:17px!important;
-      box-shadow:0 5px 18px rgba(28,54,87,.045)!important
-    }
-    .metric-card span,.metric-card small{color:#718198!important}
-    .metric-card strong{color:#1b3857!important}
-    .metric-total{--metric-color:#347fc9!important;--metric-soft:#eaf3ff!important}
-    .metric-active{--metric-color:#16835f!important;--metric-soft:#e8f7f0!important}
-    .metric-revoked{--metric-color:#c34b55!important;--metric-soft:#fff0f1!important}
-    .metric-icon{background:var(--metric-soft)!important;color:var(--metric-color)!important}
-    .section-intro{color:#52667e!important;background:#f7faff!important;border:1px solid var(--line)!important;border-radius:13px!important}
-    .revenue-panel{
-      background:linear-gradient(145deg,#fff,#f7fbff)!important;
-      border:1px solid #dce7f3!important;border-radius:19px!important;
-      box-shadow:0 7px 22px #18334f08!important
-    }
-    .revenue-head h3,.revenue-total-row>strong{color:#18334f!important}
-    .revenue-head p,.revenue-total-row>span,.revenue-note,.revenue-disclaimer,.revenue-attribution{color:#718198!important}
-    .revenue-breakdown-row{background:#f5f8fc!important;border:1px solid #e5ebf2!important;color:#53677f!important}
-    .revenue-breakdown-row strong{color:#1e3c5b!important}
-    .currency-picker select{background:#fff!important;color:#20364f!important}
-    #goToRecords{background:linear-gradient(135deg,#347fc9,#2467ad)!important}
-    .table-wrap{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
-    table{display:block!important;min-width:0!important;width:100%!important;color:#30465e!important}
-    thead{display:none!important}
-    tbody{
-      display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr))!important;
-      align-items:stretch!important;gap:17px!important;width:100%!important
-    }
-    tbody tr{
-      display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
-      align-content:start!important;gap:0 16px!important;
-      min-width:0!important;padding:19px 20px!important;
-      background:linear-gradient(160deg,#fff 0%,#fbfdff 100%)!important;
-      border:1px solid #dfe7f0!important;border-radius:18px!important;
-      box-shadow:0 7px 22px rgba(27,56,87,.055)!important;
-      transition:box-shadow .18s ease,border-color .18s ease,transform .18s ease
-    }
-    tbody tr:hover{border-color:#b9d1e9!important;box-shadow:0 11px 28px rgba(27,56,87,.09)!important;transform:translateY(-1px)}
-    tbody td{
-      display:flex!important;flex-direction:column!important;align-items:flex-start!important;
-      justify-content:center!important;gap:5px!important;min-width:0!important;
-      padding:12px 2px!important;white-space:normal!important;overflow-wrap:anywhere!important;
-      text-align:start!important;color:#263e58!important;border-bottom:1px solid #edf1f6!important;
-      font-size:13px!important;line-height:1.65!important
-    }
-    tbody td::before{
-      content:attr(data-label)!important;display:block!important;
-      color:#8493a5!important;font-size:10px!important;font-weight:800!important;
-      letter-spacing:.1px!important
-    }
-    tbody td:first-child{color:#173c61!important;font-size:16px!important;font-weight:900!important}
-    tbody td:nth-child(1),tbody td:nth-child(2){border-top:0!important}
-    tbody td:last-child{
-      grid-column:1/-1!important;display:block!important;padding:15px 0 0!important;
-      margin-top:2px!important;border:0!important
-    }
-    tbody td:last-child::before{margin-bottom:10px!important}
-    .record-actions{display:flex!important;flex-wrap:wrap!important;gap:8px!important;width:100%!important}
-    .record-actions button{min-height:39px!important;padding:8px 13px!important;font-size:12px!important}
-    .status-badge{display:inline-flex!important;align-items:center!important;gap:5px!important;border-radius:999px!important;font-weight:900!important;padding:6px 11px!important}
-    .status-badge.active{color:#147653!important;background:#e8f7f0!important;border:1px solid #ccebdc!important}
-    .status-badge.revoked{color:#b63f4c!important;background:#fff0f1!important;border:1px solid #f1d4d8!important}
-    .status-badge.pending{color:#986b17!important;background:#fff7e7!important;border:1px solid #f0e2bd!important}
-    .edit-panel,.key-reveal,.issued{background:#f8fbff!important;border:1px solid #dfe8f2!important;border-radius:16px!important;color:#20364f!important}
-    .key-reveal code,.keyline code{background:#f1f6fc!important;color:#176b4c!important;border:1px solid #dce7f2!important}
-    .dashboard-footer{background:#fff!important;border:1px solid var(--line)!important;border-radius:18px!important}
-    .dashboard-footer h2,.dashboard-footer .muted{color:#18334f!important}
-    .dashboard-footer .secondary{background:#f1f6fc!important;color:#315b85!important;border:1px solid #dce6f0!important}
-    #adminLoginView{background:#fff!important}
-    #adminLoginView .login-brand{border-color:#e3eaf2!important}
-    #adminLoginView h1{color:#18334f!important}
-    .empty-cell{color:#8190a2!important;background:#fff!important;border:1px dashed #dce5ef!important;border-radius:12px!important;padding:24px!important}
-    .admin-nav button:focus-visible,.record-actions button:focus-visible{outline:3px solid #347fc944!important;outline-offset:3px}
-    /* Notifications stay at the bottom edge, above the phone safe area. */
-    .toast{
-      position:fixed!important;z-index:99999!important;top:auto!important;
-      bottom:max(18px,calc(env(safe-area-inset-bottom) + 12px))!important;
-      left:50%!important;right:auto!important;transform:translate(-50%,14px)!important;
-      width:min(92vw,560px)!important;padding:14px 18px!important;
-      border-radius:14px!important;background:#245f98!important;color:#fff!important;
-      box-shadow:0 12px 32px rgba(24,51,79,.22)!important;
-      opacity:0!important;visibility:hidden!important;
-      transition:opacity .2s,transform .2s,visibility .2s!important;text-align:center!important
-    }
-    .toast.show{opacity:1!important;visibility:visible!important;transform:translate(-50%,0)!important}
-    .toast[data-state=success]{background:#167653!important}
-    .toast[data-state=error]{background:#b83f4a!important}
-    .feedback{color:#167653!important}.feedback[data-state=error]{color:#b83f4a!important}
-    @media(max-width:700px){
-      .shell{width:calc(100% - 20px)!important;margin:12px auto 100px!important}
-      .admin-header{border-radius:16px!important;padding:12px!important}
-      .panel{padding:16px!important;border-radius:16px!important}
-      .page-heading{border-bottom:1px solid #e8edf3!important}
-      .overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
-      .metric-card{min-height:106px!important;padding:13px!important}
-      .metric-card strong{font-size:24px!important}
-      .admin-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-      tbody{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
-      tbody tr{padding:15px!important;gap:0 12px!important;border-radius:16px!important}
-      tbody td{font-size:12px!important;padding:10px 1px!important}
-      tbody td::before{font-size:10px!important}
-      .record-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
-      .record-actions button{width:100%!important;min-height:43px!important;font-size:11px!important;padding:8px 6px!important}
-      .toast{width:calc(100% - 28px)!important;bottom:max(14px,calc(env(safe-area-inset-bottom) + 10px))!important}
-      .table-toolbar{gap:10px!important}
-      .record-filters{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
-      .record-filters select,.record-filters button{min-width:0!important;width:100%!important;font-size:11px!important}
-    }
-    @media(max-width:390px){
-      .overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-      tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-      tbody td{font-size:11px!important}
-    }
-    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}tbody tr{transition:none!important}}
-
-  
-    /* Final contrast correction: override legacy high-specificity dark workspace rules. */
-    #adminDashboardView>.admin-page,
-    #adminDashboardView>.admin-page.panel{
-      background:#ffffff!important;color:#20364f!important;
-      border:1px solid #e1e8f0!important;
-      box-shadow:0 8px 28px rgba(28,54,87,.055)!important
-    }
-    #adminDashboardView>.admin-page h1,
-    #adminDashboardView>.admin-page h2,
-    #adminDashboardView>.admin-page h3,
-    #adminDashboardView>.admin-page .page-heading h2{color:#18334f!important}
-    #adminDashboardView>.admin-page .muted,
-    #adminDashboardView>.admin-page .footnote{color:#718198!important}
-    #adminDashboardView>.admin-page .section-intro{
-      color:#52667e!important;background:#f7faff!important;border:1px solid #e3eaf2!important
-    }
-    #adminDashboardView>.admin-page .revenue-panel{
-      background:linear-gradient(145deg,#ffffff,#f7fbff)!important;
-      color:#20364f!important;border:1px solid #dce7f3!important
-    }
-    #adminDashboardView>.admin-page .revenue-head h3,
-    #adminDashboardView>.admin-page .revenue-total-row>strong{color:#18334f!important}
-    #adminDashboardView>.admin-page .revenue-head p,
-    #adminDashboardView>.admin-page .revenue-total-row>span,
-    #adminDashboardView>.admin-page .revenue-note,
-    #adminDashboardView>.admin-page .revenue-disclaimer,
-    #adminDashboardView>.admin-page .revenue-attribution{color:#718198!important}
-    #adminDashboardView>.admin-page .revenue-disclaimer{background:#f1f6fb!important}
-    #adminDashboardView>.admin-page .currency-picker{color:#52667e!important}
-    #adminDashboardView>.admin-page .currency-picker select{
-      background:#ffffff!important;color:#20364f!important;border-color:#d8e1ec!important
-    }
-    #adminDashboardView>.admin-page .revenue-breakdown-row{
-      background:#f5f8fc!important;border:1px solid #e5ebf2!important;color:#53677f!important
-    }
-    #adminDashboardView>.admin-page .revenue-breakdown-row strong{color:#1e3c5b!important}
-
-  
-    /* Final license-record card polish: clean light cards, explicit RTL/LTR */
-    #recordsPanel .table-wrap #licensesTableBody > tr{
-      display:grid!important;
-      grid-template-columns:repeat(2,minmax(0,1fr))!important;
-      gap:0 22px!important;
-      width:100%!important;min-width:0!important;
-      padding:20px 22px!important;margin:0!important;
-      background:#ffffff!important;
-      background-image:none!important;
-      color:#263b53!important;
-      border:1px solid #dce5ef!important;
-      border-radius:18px!important;
-      box-shadow:0 5px 18px rgba(30,58,89,.065)!important;
-      direction:rtl!important;
-    }
-    #recordsPanel .table-wrap #licensesTableBody > tr:hover{
-      background:#ffffff!important;border-color:#b9d2eb!important;
-      box-shadow:0 9px 24px rgba(30,58,89,.10)!important;
-    }
-    #recordsPanel .table-wrap #licensesTableBody > tr > td{
-      display:flex!important;flex-direction:column!important;
-      align-items:flex-start!important;justify-content:center!important;
-      gap:5px!important;min-width:0!important;
-      padding:12px 3px!important;margin:0!important;
-      color:#263b53!important;background:transparent!important;
-      border:0!important;border-bottom:1px solid #edf1f6!important;
-      font-family:"Cairo",Tahoma,Arial,sans-serif!important;
-      font-size:13px!important;font-weight:650!important;
-      line-height:1.7!important;text-align:right!important;
-      white-space:normal!important;overflow-wrap:anywhere!important;
-      direction:rtl!important;
-    }
-    #recordsPanel .table-wrap #licensesTableBody > tr > td::before{
-      display:block!important;position:static!important;
-      content:attr(data-label)!important;
-      color:#7a8ba0!important;font-size:10px!important;
-      line-height:1.5!important;font-weight:800!important;
-      margin:0 0 2px!important;letter-spacing:0!important;
-      text-align:right!important;direction:rtl!important;
-    }
-    #recordsPanel .table-wrap #licensesTableBody > tr > td:first-child{
-      color:#183d63!important;font-size:16px!important;font-weight:900!important;
-    }
-    #recordsPanel .table-wrap #licensesTableBody > tr > td:nth-child(2),
-    #recordsPanel .table-wrap #licensesTableBody > tr > td:nth-child(3),
-    #recordsPanel .table-wrap #licensesTableBody > tr > td:nth-child(6){
-      direction:ltr!important;text-align:left!important;align-items:flex-start!important;
-      unicode-bidi:plaintext!important;font-variant-numeric:tabular-nums!important;
-    }
-    #recordsPanel .table-wrap #licensesTableBody > tr > td:nth-child(5){
-      direction:rtl!important;unicode-bidi:plaintext!important;
-      font-variant-numeric:tabular-nums!important;color:#1c4f7d!important;
-      font-weight:850!important;
-    }
-    #recordsPanel .table-wrap #licensesTableBody > tr > td:nth-child(7),
-    #recordsPanel .table-wrap #licensesTableBody > tr > td:nth-child(8),
-    #recordsPanel .table-wrap #licensesTableBody > tr > td:nth-child(9),
-    #recordsPanel .table-wrap #licensesTableBody > tr > td:nth-child(10){
-      align-items:flex-start!important;
-    }
-    #recordsPanel .table-wrap #licensesTableBody > tr > td:nth-child(11){
-      grid-column:1/-1!important;display:block!important;
-      padding:16px 0 0!important;margin-top:3px!important;
-      border:0!important;border-top:1px solid #e8eef5!important;
-    }
-    #recordsPanel .table-wrap #licensesTableBody > tr > td:nth-child(11)::before{
-      margin-bottom:10px!important;
-    }
-    #recordsPanel .record-actions{
-      display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
-      gap:9px!important;width:100%!important;max-width:none!important;
-    }
-    #recordsPanel .record-actions button{
-      width:100%!important;min-width:0!important;min-height:43px!important;
-      padding:9px 10px!important;border-radius:11px!important;
-      font-family:"Cairo",Tahoma,Arial,sans-serif!important;
-      font-size:12px!important;font-weight:800!important;
-      white-space:normal!important;line-height:1.5!important;
-      box-shadow:none!important;
-    }
-    #recordsPanel .record-actions .edit{
-      color:#245f9d!important;background:#edf5ff!important;border:1px solid #d4e6f8!important;
-    }
-    #recordsPanel .record-actions .key-action{
-      color:#147653!important;background:#eaf7f1!important;border:1px solid #cfeadd!important;
-    }
-    #recordsPanel .record-actions .danger{
-      color:#b43f4b!important;background:#fff0f1!important;border:1px solid #f0d4d8!important;
-    }
-    #recordsPanel .status-badge{
-      display:inline-flex!important;align-items:center!important;justify-content:center!important;
-      width:max-content!important;max-width:100%!important;padding:6px 11px!important;
-      border-radius:999px!important;font-size:11px!important;line-height:1.5!important;
-      font-weight:850!important;white-space:normal!important;
-    }
-    #recordsPanel .status-badge.active{color:#147653!important;background:#e8f7f0!important;border:1px solid #ccebdc!important}
-    #recordsPanel .status-badge.revoked{color:#b43f4b!important;background:#fff0f1!important;border:1px solid #f0d4d8!important}
-    #recordsPanel .status-badge.pending{color:#986b17!important;background:#fff7e7!important;border:1px solid #f0e2bd!important}
-    #recordsPanel .table-wrap #licensesTableBody > tr > td.empty-cell{
-      grid-column:1/-1!important;display:block!important;
-      padding:22px!important;text-align:center!important;
-      color:#73849a!important;background:#f8fafd!important;
-      border:1px dashed #d8e2ed!important;border-radius:12px!important;
-    }
-    @media(max-width:700px){
-      #recordsPanel .table-wrap #licensesTableBody > tr{
-        grid-template-columns:repeat(2,minmax(0,1fr))!important;
-        gap:0 13px!important;padding:15px 16px!important;
-        border-radius:16px!important;
-      }
-      #recordsPanel .table-wrap #licensesTableBody > tr > td{
-        padding:10px 2px!important;font-size:12px!important;line-height:1.65!important;
-      }
-      #recordsPanel .table-wrap #licensesTableBody > tr > td:first-child{font-size:15px!important}
-      #recordsPanel .record-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
-      #recordsPanel .record-actions button{min-height:44px!important;font-size:11px!important;padding:8px 5px!important}
-    }
-    @media(max-width:370px){
-      #recordsPanel .table-wrap #licensesTableBody > tr{gap:0 9px!important;padding:13px!important}
-      #recordsPanel .table-wrap #licensesTableBody > tr > td{font-size:11px!important}
-      #recordsPanel .record-actions{grid-template-columns:1fr!important}
-    }
-
-  
-    /* License cards now share the visual language of the app's daily history cards. */
-    #recordsPanel .table-wrap #licensesTableBody > tr{
-      position:relative!important;display:grid!important;
-      grid-template-columns:repeat(2,minmax(0,1fr))!important;
-      align-content:start!important;gap:0 12px!important;
-      width:100%!important;min-width:0!important;
-      margin:0 0 15px!important;padding:0 14px 12px!important;
-      overflow:hidden!important;direction:rtl!important;
-      border:1px solid #d7e5f4!important;border-right:3px solid #2878c8!important;
-      border-radius:17px!important;
-      background:
-        radial-gradient(ellipse at 100% 0%,rgba(40,120,200,.09),transparent 44%),
-        linear-gradient(145deg,#fff 0%,#f1f6fc 100%)!important;
-      box-shadow:0 5px 16px rgba(24,70,120,.08),inset 0 1px 0 rgba(255,255,255,.9)!important;
-      transition:box-shadow .16s ease,border-color .16s ease!important;
-    }
-    #recordsPanel .table-wrap #licensesTableBody > tr:hover{
-      background:
-        radial-gradient(ellipse at 100% 0%,rgba(40,120,200,.09),transparent 44%),
-        linear-gradient(145deg,#fff 0%,#f1f6fc 100%)!important;
-      border-color:#c6d9ec!important;border-right-color:#2878c8!important;
-      box-shadow:0 7px 19px rgba(24,70,120,.11)!important;
-    }
-    #recordsPanel .table-wrap #licensesTableBody > tr > td{
-      display:flex!important;flex-direction:column!important;
-      align-items:flex-start!important;justify-content:center!important;
-      gap:4px!important;min-width:0!important;
-      margin:0!important;padding:11px 3px!important;
-      color:#294b6b!important;background:transparent!important;
-      border:0!important;border-bottom:1px solid #dce7f2!important;
-      font-family:"Cairo",Tahoma,Arial,sans-serif!important;
-      font-size:13px!important;font-weight:700!important;
-      line-height:1.65!important;text-align:right!important;
-      white-space:normal!important;overflow-wrap:anywhere!important;
-      direction:rtl!important;
-    }
-    #recordsPanel .table-wrap #licensesTableBody > tr > td::before{
-      display:block!important;position:static!important;
-      content:attr(data-label)!important;
-      color:#71869c!important;font-size:10px!important;
-      line-height:1.45!important;font-weight:750!important;
-      margin:0 0 2px!important;text-align:right!important;direction:rtl!important;
-    }
-    /* First row echoes the daily-card date/pay header. */
-    #recordsPanel .table-wrap #licensesTableBody > tr > td:nth-child(1),
-    #recordsPanel .table-wrap #licensesTableBody > tr > td:nth-child(2){
-      min-height:66px!important;padding-top:13px!important;padding-bottom:12px!important;
-      border-bottom:1px solid #dce7f2!important;
-    }
-    #recordsPanel .table-wrap #licensesTableBody > tr > td:nth-child(1){
-      color:#20364d!important;font-size:16px!important;font-weight:900!important;
-    }
-    #recordsPanel .table-wrap #licensesTableBody > tr > td:nth-child(2){
-      align-items:flex-end!important;text-align:right!important;
-    }
-    #recordsPanel .table-wrap #licensesTableBody > tr > td:nth-child(2) .status-badge{
-      margin-top:1px!important;
-    }
-    /* Contact details and numeric values use stable LTR direction. */
-    #recordsPanel .table-wrap #licensesTableBody > tr > td:nth-child(3),
-    #recordsPanel .table-wrap #licensesTableBody > tr > td:nth-child(4),
-    #recordsPanel .table-wrap #licensesTableBody > tr > td:nth-child(6){
-      direction:ltr!important;text-align:left!important;align-items:flex-start!important;
-      unicode-bidi:plaintext!important;font-variant-numeric:tabular-nums!important;
-    }
-    #recordsPanel .table-wrap #licensesTableBody > tr > td:nth-child(5){
-      color:#087f67!important;font-weight:900!important;
-      font-variant-numeric:tabular-nums!important;
-    }
-    #recordsPanel .table-wrap #licensesTableBody > tr > td:nth-child(7),
-    #recordsPanel .table-wrap #licensesTableBody > tr > td:nth-child(8),
-    #recordsPanel .table-wrap #licensesTableBody > tr > td:nth-child(9),
-    #recordsPanel .table-wrap #licensesTableBody > tr > td:nth-child(10){
-      align-items:flex-start!important;
-    }
-    /* Section title and actions mirror the daily-card footer divider. */
-    #recordsPanel .table-wrap #licensesTableBody > tr > td:nth-child(11){
-      grid-column:1/-1!important;display:block!important;
-      margin-top:2px!important;padding:13px 0 0!important;
-      border:0!important;border-top:1px solid #dce7f2!important;
-    }
-    #recordsPanel .table-wrap #licensesTableBody > tr > td:nth-child(11)::before{
-      margin-bottom:9px!important;color:#71869c!important;font-size:11px!important;
-    }
-    #recordsPanel .record-actions{
-      display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
-      align-items:stretch!important;gap:8px!important;width:100%!important;
-    }
-    #recordsPanel .record-actions button{
-      min-width:0!important;width:100%!important;min-height:42px!important;
-      padding:8px 7px!important;border-radius:10px!important;
-      font-family:"Cairo",Tahoma,Arial,sans-serif!important;
-      font-size:11px!important;font-weight:800!important;
-      white-space:normal!important;line-height:1.5!important;box-shadow:none!important;
-    }
-    #recordsPanel .record-actions button:last-child{
-      grid-column:1/-1!important;
-    }
-    #recordsPanel .record-actions .edit{
-      color:#245b8d!important;background:#eaf2fb!important;border:1px solid #d5e4f3!important;
-    }
-    #recordsPanel .record-actions .key-action{
-      color:#08745f!important;background:#e3f5ed!important;border:1px solid #c8eadb!important;
-    }
-    #recordsPanel .record-actions .danger{
-      color:#b94e59!important;background:#fff0f1!important;border:1px solid #f0d7d9!important;
-    }
-    #recordsPanel .status-badge{
-      display:inline-flex!important;align-items:center!important;justify-content:center!important;
-      width:max-content!important;max-width:100%!important;padding:6px 11px!important;
-      border-radius:999px!important;font-size:11px!important;line-height:1.5!important;
-      font-weight:850!important;white-space:normal!important;
-    }
-    #recordsPanel .status-badge.active{color:#08745f!important;background:#e3f5ed!important;border:1px solid #c8eadb!important}
-    #recordsPanel .status-badge.revoked{color:#b94e59!important;background:#fff0f1!important;border:1px solid #f0d7d9!important}
-    #recordsPanel .status-badge.pending{color:#986b17!important;background:#fff7e7!important;border:1px solid #f0e2bd!important}
-    @media(max-width:700px){
-      #recordsPanel .table-wrap #licensesTableBody > tr{
-        grid-template-columns:repeat(2,minmax(0,1fr))!important;
-        gap:0 10px!important;padding:0 11px 11px!important;border-radius:16px!important;
-      }
-      #recordsPanel .table-wrap #licensesTableBody > tr > td{
-        padding:10px 2px!important;font-size:12px!important;line-height:1.6!important;
-      }
-      #recordsPanel .table-wrap #licensesTableBody > tr > td:nth-child(1),
-      #recordsPanel .table-wrap #licensesTableBody > tr > td:nth-child(2){min-height:60px!important}
-      #recordsPanel .record-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
-      #recordsPanel .record-actions button{min-height:43px!important;font-size:10px!important;padding:8px 4px!important}
-    }
-    @media(max-width:370px){
-      #recordsPanel .table-wrap #licensesTableBody > tr{gap:0 7px!important}
-      #recordsPanel .table-wrap #licensesTableBody > tr > td{font-size:11px!important}
-      #recordsPanel .record-actions{grid-template-columns:1fr!important}
-    }
-
-  
-    /* Direction audit: keep Arabic labels RTL and isolate Latin/numeric values. */
-    #recordsPanel #licensesTableBody > tr{direction:rtl!important}
-    #recordsPanel #licensesTableBody > tr > td{
-      direction:rtl!important;text-align:right!important;
-      unicode-bidi:plaintext!important;
-    }
-    #recordsPanel #licensesTableBody > tr > td::before{
-      direction:rtl!important;text-align:right!important;
-      unicode-bidi:isolate!important;margin-inline:0!important;
-    }
-    /* Actual renderLicenses column order:
-       1 customer, 2 WhatsApp, 3 email, 4 sale channel, 5 amount,
-       6 issue date, 7 devices, 8 last verification, 9 activation,
-       10 license status, 11 actions. */
-    #recordsPanel #licensesTableBody > tr > td:nth-child(2),
-    #recordsPanel #licensesTableBody > tr > td:nth-child(3),
-    #recordsPanel #licensesTableBody > tr > td:nth-child(6),
-    #recordsPanel #licensesTableBody > tr > td:nth-child(7){
-      direction:ltr!important;text-align:left!important;
-      align-items:flex-start!important;unicode-bidi:plaintext!important;
-      font-variant-numeric:tabular-nums!important;
-    }
-    #recordsPanel #licensesTableBody > tr > td:nth-child(4),
-    #recordsPanel #licensesTableBody > tr > td:nth-child(5),
-    #recordsPanel #licensesTableBody > tr > td:nth-child(8),
-    #recordsPanel #licensesTableBody > tr > td:nth-child(9),
-    #recordsPanel #licensesTableBody > tr > td:nth-child(10){
-      direction:rtl!important;text-align:right!important;
-      align-items:flex-start!important;unicode-bidi:plaintext!important;
-    }
-    #recordsPanel #licensesTableBody > tr > td:nth-child(8){
-      line-height:1.75!important;overflow-wrap:anywhere!important;
-      word-break:normal!important;max-width:100%!important;
-    }
-    #recordsPanel #licensesTableBody > tr > td:nth-child(9) .status-badge,
-    #recordsPanel #licensesTableBody > tr > td:nth-child(10) .status-badge{
-      direction:rtl!important;unicode-bidi:isolate!important;
-    }
-    #recordsPanel #licensesTableBody > tr > td:nth-child(11){
-      direction:rtl!important;text-align:right!important;
-    }
-    #recordsPanel #licensesTableBody > tr > td:nth-child(11) .record-actions{
-      direction:rtl!important;
-    }
-
-
-    /* Rebuilt license records: one app-style card per customer, not a squeezed table. */
-    #recordsPanel .table-wrap{overflow:visible!important;border:0!important;background:transparent!important;margin-top:18px!important}
-    #recordsPanel .table-wrap table{display:block!important;width:100%!important;min-width:0!important;border:0!important;border-spacing:0!important}
-    #recordsPanel .table-wrap thead{display:none!important}
-    #recordsPanel #licensesTableBody{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
-    #recordsPanel #licensesTableBody>tr{
-      position:relative!important;display:grid!important;
-      grid-template-columns:repeat(2,minmax(0,1fr))!important;
-      gap:0 22px!important;width:100%!important;min-width:0!important;
-      padding:17px 20px 15px!important;margin:0!important;
-      background:linear-gradient(180deg,#fff 0%,#fbfdff 100%)!important;
-      border:1px solid #dce7f2!important;border-radius:17px!important;
-      border-inline-start:4px solid #3985d6!important;
-      box-shadow:0 5px 16px rgba(27,60,96,.055)!important;
-      direction:rtl!important;transition:box-shadow .18s,border-color .18s!important;
-    }
-    #recordsPanel #licensesTableBody>tr:hover{
-      background:#fff!important;border-color:#b9d1e9!important;
-      box-shadow:0 9px 23px rgba(27,60,96,.09)!important;
-    }
-    #recordsPanel #licensesTableBody>tr>td{
-      display:grid!important;grid-template-columns:minmax(100px,34%) minmax(0,1fr)!important;
-      align-items:center!important;justify-content:stretch!important;gap:12px!important;
-      min-width:0!important;padding:10px 2px!important;margin:0!important;
-      border:0!important;border-bottom:1px solid #edf2f7!important;
-      background:transparent!important;color:#29445f!important;
-      text-align:right!important;white-space:normal!important;
-      overflow-wrap:anywhere!important;word-break:normal!important;
-      font-family:inherit!important;font-size:13px!important;line-height:1.65!important;
-      direction:rtl!important;unicode-bidi:plaintext!important;
-    }
-    #recordsPanel #licensesTableBody>tr>td::before{
-      content:attr(data-label)!important;display:block!important;
-      color:#8292a5!important;font-size:11px!important;font-weight:800!important;
-      line-height:1.5!important;text-align:right!important;direction:rtl!important;
-      unicode-bidi:isolate!important;white-space:normal!important;
-    }
-    #recordsPanel #licensesTableBody>tr>td:nth-child(1){
-      grid-column:1/-1!important;grid-row:1!important;
-      display:flex!important;align-items:center!important;justify-content:flex-start!important;
-      min-height:48px!important;padding:2px 2px 12px!important;margin-bottom:2px!important;
-      border-bottom:1px solid #dfe9f3!important;color:#173c61!important;
-      font-size:17px!important;font-weight:900!important;
-    }
-    #recordsPanel #licensesTableBody>tr>td:nth-child(1)::before{content:"العميل"!important;min-width:100px!important}
-    #recordsPanel #licensesTableBody>tr>td:nth-child(2){grid-column:1!important;grid-row:2!important;direction:ltr!important;text-align:left!important}
-    #recordsPanel #licensesTableBody>tr>td:nth-child(3){grid-column:2!important;grid-row:2!important;direction:ltr!important;text-align:left!important}
-    #recordsPanel #licensesTableBody>tr>td:nth-child(4){grid-column:1!important;grid-row:3!important}
-    #recordsPanel #licensesTableBody>tr>td:nth-child(5){grid-column:2!important;grid-row:3!important;color:#087b55!important;font-weight:900!important}
-    #recordsPanel #licensesTableBody>tr>td:nth-child(6){grid-column:1!important;grid-row:4!important;direction:ltr!important;text-align:left!important}
-    #recordsPanel #licensesTableBody>tr>td:nth-child(7){grid-column:2!important;grid-row:4!important;direction:ltr!important;text-align:left!important}
-    #recordsPanel #licensesTableBody>tr>td:nth-child(8){grid-column:1/-1!important;grid-row:5!important;line-height:1.8!important}
-    #recordsPanel #licensesTableBody>tr>td:nth-child(9){grid-column:1!important;grid-row:6!important}
-    #recordsPanel #licensesTableBody>tr>td:nth-child(10){grid-column:2!important;grid-row:6!important}
-    #recordsPanel #licensesTableBody>tr>td:nth-child(11){
-      grid-column:1/-1!important;grid-row:7!important;display:block!important;
-      padding:13px 0 0!important;margin-top:2px!important;border:0!important;
-    }
-    #recordsPanel #licensesTableBody>tr>td:nth-child(11)::before{
-      display:block!important;margin:0 0 10px!important;
-    }
-    #recordsPanel #licensesTableBody>tr>td:nth-child(2),
-    #recordsPanel #licensesTableBody>tr>td:nth-child(3),
-    #recordsPanel #licensesTableBody>tr>td:nth-child(6),
-    #recordsPanel #licensesTableBody>tr>td:nth-child(7){
-      direction:ltr!important;text-align:left!important;unicode-bidi:plaintext!important;
-      font-variant-numeric:tabular-nums!important;
-    }
-    #recordsPanel #licensesTableBody .status-badge{
-      display:inline-flex!important;align-items:center!important;justify-content:center!important;
-      width:max-content!important;max-width:100%!important;padding:6px 12px!important;
-      border-radius:999px!important;font-size:11px!important;line-height:1.5!important;font-weight:850!important;
-      white-space:normal!important;direction:rtl!important;unicode-bidi:isolate!important;
-    }
-    #recordsPanel #licensesTableBody .status-badge.active{color:#08745f!important;background:#e3f5ed!important;border:1px solid #c8eadb!important}
-    #recordsPanel #licensesTableBody .status-badge.revoked{color:#b94e59!important;background:#fff0f1!important;border:1px solid #f0d7d9!important}
-    #recordsPanel #licensesTableBody .status-badge.pending{color:#986b17!important;background:#fff7e7!important;border:1px solid #f0e2bd!important}
-    #recordsPanel #licensesTableBody .record-actions{
-      display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
-      gap:8px!important;width:100%!important;max-width:none!important;direction:rtl!important;
-    }
-    #recordsPanel #licensesTableBody .record-actions button{
-      display:inline-flex!important;align-items:center!important;justify-content:center!important;
-      width:100%!important;min-width:0!important;min-height:42px!important;padding:9px 10px!important;
-      border-radius:11px!important;font-family:inherit!important;font-size:12px!important;
-      font-weight:800!important;line-height:1.4!important;white-space:normal!important;
-      border:1px solid transparent!important;margin:0!important;
-    }
-    #recordsPanel #licensesTableBody .record-actions .edit{background:#edf4ff!important;color:#205d9c!important;border-color:#d8e7fa!important}
-    #recordsPanel #licensesTableBody .record-actions .key-action{background:#eaf8f1!important;color:#176b46!important;border-color:#cdebdc!important}
-    #recordsPanel #licensesTableBody .record-actions .danger{background:#fff1f0!important;color:#ad3933!important;border-color:#f5d8d5!important}
-    #recordsPanel #licensesTableBody .record-actions button:last-child:nth-child(odd){grid-column:1/-1!important}
-    #recordsPanel #licensesTableBody>tr>td.empty-cell{display:block!important;grid-column:1/-1!important;text-align:center!important;padding:26px!important;color:#8291a4!important}
-    #recordsPanel #licensesTableBody>tr>td.empty-cell::before{display:none!important}
-    /* Keep all feedback notifications at the bottom edge, above the phone safe area. */
-    #adminToast.toast{
-      top:auto!important;bottom:max(20px,calc(env(safe-area-inset-bottom) + 18px))!important;
-      left:50%!important;right:auto!important;transform:translate(-50%,18px)!important;
-      width:min(92vw,560px)!important;text-align:center!important;
-    }
-    #adminToast.toast.show{transform:translate(-50%,0)!important}
-    @media(max-width:620px){
-      #recordsPanel #licensesTableBody>tr{padding:13px 14px 12px!important;gap:0 11px!important;border-radius:15px!important}
-      #recordsPanel #licensesTableBody>tr>td{grid-template-columns:minmax(76px,36%) minmax(0,1fr)!important;gap:7px!important;padding:9px 1px!important;font-size:11px!important;line-height:1.6!important}
-      #recordsPanel #licensesTableBody>tr>td::before{font-size:10px!important}
-      #recordsPanel #licensesTableBody>tr>td:nth-child(1){font-size:15px!important;min-height:43px!important}
-      #recordsPanel #licensesTableBody>tr>td:nth-child(1)::before{min-width:76px!important}
-      #recordsPanel #licensesTableBody .record-actions{gap:7px!important}
-      #recordsPanel #licensesTableBody .record-actions button{min-height:42px!important;font-size:10px!important;padding:8px 5px!important}
-      #adminToast.toast{bottom:max(18px,calc(env(safe-area-inset-bottom) + 16px))!important;width:calc(100% - 24px)!important}
-    }
-    @media(max-width:370px){
-      #recordsPanel #licensesTableBody>tr{grid-template-columns:minmax(0,1fr)!important}
-      #recordsPanel #licensesTableBody>tr>td:nth-child(n){grid-column:1!important;grid-row:auto!important}
-      #recordsPanel #licensesTableBody>tr>td:nth-child(1){grid-column:1!important}
-      #recordsPanel #licensesTableBody>tr>td:nth-child(11){grid-column:1!important}
-    }
-
-
-    /* Clean license card layout: colored table-like heading, client summary, then activation details. */
-    #recordsPanel .table-wrap{display:block!important;overflow:visible!important;border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important}
-    #recordsPanel .table-wrap>table{display:block!important;width:100%!important;min-width:0!important;border:0!important;border-collapse:separate!important;border-spacing:0!important;background:transparent!important}
-    #recordsPanel .table-wrap>table>thead{display:none!important}
-    #recordsPanel #licensesTableBody{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:18px!important}
-    #recordsPanel #licensesTableBody>.license-card-row{
-      display:block!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important;
-      border:1px solid #d5e1ed!important;border-radius:13px!important;overflow:hidden!important;
-      background:#fff!important;box-shadow:0 4px 15px rgba(25,55,88,.07)!important;
-      transform:none!important;direction:rtl!important;
-    }
-    #recordsPanel #licensesTableBody>.license-card-row:hover{background:#fff!important;border-color:#b9cde0!important;box-shadow:0 7px 20px rgba(25,55,88,.10)!important}
-    #recordsPanel #licensesTableBody>.license-card-row>.license-card-cell{
-      display:block!important;width:100%!important;max-width:none!important;padding:0!important;margin:0!important;
-      border:0!important;background:transparent!important;white-space:normal!important;
-    }
-    #recordsPanel .license-card{
-      display:block!important;width:100%!important;min-width:0!important;background:#fff!important;
-      color:#243b53!important;direction:rtl!important;font-family:inherit!important;
-    }
-    #recordsPanel .license-card-head{
-      display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;
-      min-height:48px!important;padding:12px 18px!important;
-      background:linear-gradient(105deg,#174d80 0%,#246da9 55%,#3185bd 100%)!important;
-      color:#fff!important;border:0!important;border-radius:0!important;
-    }
-    #recordsPanel .license-card-head-title{font-size:14px!important;font-weight:900!important;letter-spacing:.1px!important;color:#fff!important}
-    #recordsPanel .license-card-head-ref{font-size:11px!important;font-weight:750!important;color:#e7f3ff!important;background:#ffffff20!important;border:1px solid #ffffff45!important;border-radius:20px!important;padding:5px 10px!important}
-    #recordsPanel .license-card-summary{
-      display:grid!important;grid-template-columns:minmax(0,1fr) minmax(170px,30%)!important;
-      align-items:center!important;gap:18px!important;padding:18px 20px!important;
-      background:#f7fafd!important;border-bottom:1px solid #e1eaf2!important;
-    }
-    #recordsPanel .license-card-identity{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:7px!important;min-width:0!important;text-align:right!important}
-    #recordsPanel .license-card-name{margin:0!important;padding:0!important;color:#183d60!important;font-size:18px!important;line-height:1.5!important;font-weight:900!important;overflow-wrap:anywhere!important}
-    #recordsPanel .license-card-email{color:#61758a!important;font-size:13px!important;line-height:1.6!important;direction:ltr!important;text-align:right!important;unicode-bidi:plaintext!important;overflow-wrap:anywhere!important}
-    #recordsPanel .license-card-quick{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:9px!important;min-width:0!important;padding-inline-start:17px!important;border-inline-start:1px solid #dce6ef!important}
-    #recordsPanel .license-card-amount{color:#126b50!important;font-size:17px!important;font-weight:950!important;line-height:1.4!important;direction:auto!important;unicode-bidi:plaintext!important}
-    #recordsPanel .license-card-status{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:72px!important;padding:5px 13px!important;border-radius:30px!important;font-size:12px!important;font-weight:900!important}
-    #recordsPanel .license-card-status.is-active{background:#e5f5ed!important;color:#087451!important;border:1px solid #c4e7d4!important}
-    #recordsPanel .license-card-status.is-revoked{background:#fff0f1!important;color:#b43e4d!important;border:1px solid #f0d1d6!important}
-    #recordsPanel .license-card-phone{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important;color:#60758a!important;font-size:12px!important}
-    #recordsPanel .license-card-phone-value{color:#294760!important;font-size:13px!important;font-weight:800!important;direction:ltr!important;unicode-bidi:plaintext!important}
-    #recordsPanel .license-card-details{
-      display:table!important;width:calc(100% - 36px)!important;margin:16px 18px 13px!important;
-      border:1px solid #e1e9f1!important;border-collapse:separate!important;border-spacing:0!important;
-      border-radius:9px!important;overflow:hidden!important;background:#fff!important;
-    }
-    #recordsPanel .license-card-details tbody{display:table-row-group!important}
-    #recordsPanel .license-card-details tr{display:table-row!important;background:#fff!important;border:0!important;box-shadow:none!important;transform:none!important}
-    #recordsPanel .license-card-details tr:nth-child(even){background:#f7fafd!important}
-    #recordsPanel .license-card-details th,#recordsPanel .license-card-details td{
-      display:table-cell!important;padding:10px 13px!important;border:0!important;border-bottom:1px solid #e8eef4!important;
-      color:#304a63!important;font-size:12px!important;line-height:1.65!important;vertical-align:middle!important;
-      white-space:normal!important;overflow-wrap:anywhere!important;background:transparent!important;
-    }
-    #recordsPanel .license-card-details tr:last-child th,#recordsPanel .license-card-details tr:last-child td{border-bottom:0!important}
-    #recordsPanel .license-card-details th{width:29%!important;text-align:right!important;color:#718399!important;font-weight:800!important}
-    #recordsPanel .license-card-details td{text-align:right!important;font-weight:700!important}
-    #recordsPanel .license-card-details td[dir="ltr"]{text-align:left!important;direction:ltr!important;unicode-bidi:plaintext!important;font-variant-numeric:tabular-nums!important}
-    #recordsPanel .license-card .record-actions{
-      display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;
-      width:auto!important;max-width:none!important;margin:0 18px 17px!important;padding-top:13px!important;
-      border-top:1px solid #e7edf3!important;direction:rtl!important;
-    }
-    #recordsPanel .license-card .record-actions button{
-      display:inline-flex!important;align-items:center!important;justify-content:center!important;
-      width:auto!important;min-width:95px!important;min-height:38px!important;padding:8px 13px!important;
-      margin:0!important;border-radius:8px!important;font-family:inherit!important;font-size:11px!important;
-      font-weight:850!important;line-height:1.4!important;white-space:normal!important;border:1px solid transparent!important;
-    }
-    #recordsPanel .license-card .record-actions .edit{background:#edf4ff!important;color:#205d9c!important;border-color:#d8e7fa!important}
-    #recordsPanel .license-card .record-actions .key-action{background:#eaf8f1!important;color:#176b46!important;border-color:#cdebdc!important}
-    #recordsPanel .license-card .record-actions .danger{background:#fff1f0!important;color:#ad3933!important;border-color:#f5d8d5!important}
-    #recordsPanel #licensesTableBody>.license-card-row>.empty-cell{display:block!important;padding:25px!important;text-align:center!important}
-    #adminToast.toast{top:auto!important;bottom:max(20px,calc(env(safe-area-inset-bottom) + 18px))!important;left:50%!important;right:auto!important;transform:translate(-50%,18px)!important;width:min(92vw,560px)!important;text-align:center!important}
-    #adminToast.toast.show{transform:translate(-50%,0)!important}
-    @media(max-width:620px){
-      #recordsPanel #licensesTableBody{gap:13px!important}
-      #recordsPanel .license-card-head{min-height:44px!important;padding:10px 13px!important}
-      #recordsPanel .license-card-head-title{font-size:13px!important}
-      #recordsPanel .license-card-summary{grid-template-columns:minmax(0,1fr) minmax(118px,34%)!important;gap:10px!important;padding:14px 13px!important}
-      #recordsPanel .license-card-name{font-size:15px!important}
-      #recordsPanel .license-card-email{font-size:11px!important}
-      #recordsPanel .license-card-quick{padding-inline-start:10px!important;gap:7px!important}
-      #recordsPanel .license-card-amount{font-size:14px!important}
-      #recordsPanel .license-card-status{min-width:62px!important;font-size:10px!important;padding:4px 9px!important}
-      #recordsPanel .license-card-phone{font-size:10px!important;gap:5px!important}
-      #recordsPanel .license-card-phone-value{font-size:11px!important}
-      #recordsPanel .license-card-details{width:calc(100% - 24px)!important;margin:12px 12px 10px!important}
-      #recordsPanel .license-card-details th,#recordsPanel .license-card-details td{padding:8px 9px!important;font-size:11px!important}
-      #recordsPanel .license-card-details th{width:34%!important}
-      #recordsPanel .license-card .record-actions{margin:0 12px 13px!important;padding-top:10px!important;gap:6px!important}
-      #recordsPanel .license-card .record-actions button{min-width:0!important;min-height:38px!important;padding:7px 10px!important;font-size:10px!important}
-      #adminToast.toast{bottom:max(18px,calc(env(safe-area-inset-bottom) + 16px))!important;width:calc(100% - 24px)!important}
-    }
-    @media(max-width:370px){
-      #recordsPanel .license-card-summary{grid-template-columns:minmax(0,1fr) 112px!important;gap:8px!important}
-      #recordsPanel .license-card-details th{width:38%!important}
-    }
-
-
-    /* Final containment rules for license cards: prevent long values from escaping. */
-    #recordsPanel .table-wrap,
-    #recordsPanel .table-wrap>table,
-    #recordsPanel #licensesTableBody,
-    #recordsPanel #licensesTableBody>.license-card-row,
-    #recordsPanel .license-card-row>.license-card-cell,
-    #recordsPanel .license-card,
-    #recordsPanel .license-card-head,
-    #recordsPanel .license-card-summary,
-    #recordsPanel .license-card-identity,
-    #recordsPanel .license-card-quick,
-    #recordsPanel .license-card-details,
-    #recordsPanel .license-card .record-actions{
-      box-sizing:border-box!important;min-width:0!important;max-width:100%!important;
-    }
-    #recordsPanel #licensesTableBody>.license-card-row{overflow:hidden!important;width:100%!important}
-    #recordsPanel .license-card-head{flex-wrap:wrap!important;overflow-wrap:anywhere!important}
-    #recordsPanel .license-card-head-title,
-    #recordsPanel .license-card-head-ref,
-    #recordsPanel .license-card-name,
-    #recordsPanel .license-card-email,
-    #recordsPanel .license-card-amount,
-    #recordsPanel .license-card-phone,
-    #recordsPanel .license-card-phone-value,
-    #recordsPanel .license-card-details th,
-    #recordsPanel .license-card-details td{
-      min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important;word-break:break-word!important;
-    }
-    #recordsPanel .license-card-summary{grid-template-columns:minmax(0,1fr) minmax(0,30%)!important}
-    #recordsPanel .license-card-details{
-      display:table!important;width:calc(100% - 36px)!important;max-width:calc(100% - 36px)!important;
-      table-layout:fixed!important;border-collapse:collapse!important;
-    }
-    #recordsPanel .license-card-details tbody{width:100%!important}
-    #recordsPanel .license-card-details tr{width:100%!important}
-    #recordsPanel .license-card-details th{width:34%!important}
-    #recordsPanel .license-card-details td{width:66%!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important}
-    #recordsPanel .license-card .record-actions{display:flex!important;flex-wrap:wrap!important}
-    #recordsPanel .license-card .record-actions button{flex:0 1 auto!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important}
-    @media(max-width:480px){
-      #recordsPanel .license-card-summary{grid-template-columns:minmax(0,1fr)!important;gap:12px!important;padding:14px!important}
-      #recordsPanel .license-card-identity{width:100%!important}
-      #recordsPanel .license-card-quick{
-        width:100%!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;
-        align-items:center!important;justify-content:flex-start!important;gap:8px 12px!important;
-        padding:10px 0 0!important;border-inline-start:0!important;border-top:1px solid #dce6ef!important;
-      }
-      #recordsPanel .license-card-details{width:calc(100% - 24px)!important;max-width:calc(100% - 24px)!important;margin:12px!important}
-      #recordsPanel .license-card-details th{width:38%!important}
-      #recordsPanel .license-card-details td{width:62%!important}
-      #recordsPanel .license-card-head{padding:11px 13px!important}
-    }
-
-
-    /* One visible frame only: the license article owns the card surface. */
-    #recordsPanel.panel{
-      background:transparent!important;border:0!important;box-shadow:none!important;
-      border-radius:0!important;padding:0!important;margin-bottom:22px!important;
-    }
-    #recordsPanel #licensesTableBody>.license-card-row,
-    #recordsPanel #licensesTableBody>.license-card-row:hover{
-      border:0!important;border-radius:0!important;box-shadow:none!important;
-      background:transparent!important;overflow:visible!important;
-    }
-    #recordsPanel #licensesTableBody>.license-card-row>.license-card-cell{
-      padding:0!important;margin:0!important;border:0!important;background:transparent!important;
-    }
-    #recordsPanel .license-card{
-      border:1px solid #d5e1ed!important;border-radius:15px!important;
-      overflow:hidden!important;background:#fff!important;
-      box-shadow:0 5px 18px rgba(25,55,88,.09)!important;
-    }
-    #recordsPanel .license-card-head{border-radius:0!important}
-    @media(max-width:700px){
-      #recordsPanel.panel{padding:0!important;margin:8px 0 18px!important;background:transparent!important}
-    }
-
-
-  
-/* New license records page — independent layout, no legacy table/card styling. */
-#recordsPanel .license-list{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;width:100%;min-width:0;margin-top:18px}
-#recordsPanel .license-list-empty{display:grid;place-items:center;min-height:150px;padding:28px 18px;color:#71839a;background:#f8fafd;border:1px dashed #cbd8e7;border-radius:18px;text-align:center;font-size:14px;font-weight:700}
-#recordsPanel .license-record{display:block;width:100%;min-width:0;overflow:hidden;background:#fff;border:1px solid #dce6f0;border-radius:18px;box-shadow:0 7px 22px rgba(24,55,88,.065)}
-#recordsPanel .license-record-header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:12px 20px;background:linear-gradient(110deg,#174c78,#216da4);color:#fff}
-#recordsPanel .license-record-heading{font-size:14px;font-weight:900;letter-spacing:.1px}
-#recordsPanel .license-record-channel{max-width:55%;padding:5px 11px;border:1px solid #ffffff55;border-radius:30px;background:#ffffff1c;color:#fff;font-size:11px;font-weight:800;overflow-wrap:anywhere;text-align:center}
-#recordsPanel .license-record-summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,34%);align-items:center;gap:22px;padding:20px 22px;background:#f7fafd;border-bottom:1px solid #e5edf4}
-#recordsPanel .license-record-identity{min-width:0;text-align:right}
-#recordsPanel .license-record-name{margin:0;color:#173c5d;font-size:19px;line-height:1.5;font-weight:900;overflow-wrap:anywhere}
-#recordsPanel .license-record-email{margin:6px 0 0;color:#71839a;font-size:13px;line-height:1.6;direction:ltr;text-align:right;unicode-bidi:plaintext;overflow-wrap:anywhere}
-#recordsPanel .license-record-overview{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-width:0;padding-inline-start:20px;border-inline-start:1px solid #dce6ef}
-#recordsPanel .license-record-amount{color:#087451;font-size:18px;font-weight:950;line-height:1.4;direction:auto;unicode-bidi:plaintext;overflow-wrap:anywhere}
-#recordsPanel .license-record-status{display:inline-flex;align-items:center;justify-content:center;padding:5px 12px;border-radius:30px;font-size:11px;font-weight:900}
-#recordsPanel .license-record-status.is-active{color:#087451;background:#e7f6ee;border:1px solid #c9e9d7}
-#recordsPanel .license-record-status.is-revoked{color:#b43e4d;background:#fff0f1;border:1px solid #f0d1d6}
-#recordsPanel .license-record-phone{display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:#6c8095;font-size:12px}
-#recordsPanel .license-record-phone-value{color:#294760;font-size:13px;font-weight:850;direction:ltr;unicode-bidi:plaintext;overflow-wrap:anywhere}
-#recordsPanel .license-record-details{padding:16px 20px 8px}
-#recordsPanel .license-record-section-title{margin:0 0 9px;color:#254965;font-size:13px;font-weight:900}
-#recordsPanel .record-detail-row{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;min-width:0;padding:11px 13px;border-bottom:1px solid #edf1f5}
-#recordsPanel .record-detail-row:nth-child(odd){background:#f8fafd}
-#recordsPanel .record-detail-row:last-child{border-bottom:0}
-#recordsPanel .record-detail-label{flex:0 0 34%;min-width:0;color:#73869b;font-size:12px;font-weight:800;text-align:right;overflow-wrap:anywhere}
-#recordsPanel .record-detail-value{flex:1;min-width:0;color:#29465f;font-size:12px;font-weight:750;text-align:left;overflow-wrap:anywhere;word-break:break-word}
-#recordsPanel .license-record-actions{display:flex;align-items:stretch;justify-content:flex-start;flex-wrap:wrap;gap:9px;padding:14px 20px 18px;margin-top:5px;border-top:1px solid #edf1f5}
-#recordsPanel .record-action{display:inline-flex;align-items:center;justify-content:center;min-width:112px;max-width:100%;min-height:40px;padding:8px 14px;border:1px solid transparent;border-radius:10px;font:inherit;font-size:12px;font-weight:850;line-height:1.4;white-space:normal;overflow-wrap:anywhere;text-align:center;cursor:pointer}
-#recordsPanel .record-action-edit{background:#edf4ff;color:#205d9c;border-color:#d8e7fa}
-#recordsPanel .record-action-key{background:#eaf8f1;color:#176b46;border-color:#cdebdc}
-#recordsPanel .record-action-danger{background:#fff1f0;color:#ad3933;border-color:#f5d8d5}
-#recordsPanel .record-action:disabled{opacity:.55;cursor:wait}
-#recordsPanel .record-action:focus-visible{outline:3px solid #2c7bd255;outline-offset:2px}
-#recordsPanel .admin-record-tools{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
-#recordsPanel .admin-record-tools .search-row{width:100%;max-width:100%}
-#recordsPanel .admin-record-tools .record-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:9px;width:100%}
-#recordsPanel .admin-record-tools .record-filters select,#recordsPanel .admin-record-tools .record-filters button{min-width:0;width:100%;min-height:44px}
-@media(max-width:760px){
-#recordsPanel .license-list{gap:12px;margin-top:13px}
-#recordsPanel .license-record{border-radius:15px}
-#recordsPanel .license-record-header{min-height:47px;padding:10px 13px}
-#recordsPanel .license-record-heading{font-size:13px}
-#recordsPanel .license-record-channel{font-size:10px;padding:4px 8px}
-#recordsPanel .license-record-summary{grid-template-columns:minmax(0,1fr);gap:13px;padding:14px}
-#recordsPanel .license-record-name{font-size:16px}
-#recordsPanel .license-record-email{font-size:11px}
-#recordsPanel .license-record-overview{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 10px;padding:11px 0 0;border-inline-start:0;border-top:1px solid #dce6ef}
-#recordsPanel .license-record-amount{font-size:15px}
-#recordsPanel .license-record-status{justify-self:start;font-size:10px}
-#recordsPanel .license-record-phone{grid-column:1/-1}
-#recordsPanel .license-record-details{padding:12px 11px 5px}
-#recordsPanel .record-detail-row{gap:10px;padding:9px 8px}
-#recordsPanel .record-detail-label{flex-basis:39%;font-size:11px}
-#recordsPanel .record-detail-value{font-size:11px}
-#recordsPanel .license-record-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:11px 12px 13px}
-#recordsPanel .record-action{width:100%;min-width:0;min-height:40px;padding:7px 6px;font-size:11px}
-#recordsPanel .admin-record-tools .record-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
-#recordsPanel .admin-record-tools .record-filters button{grid-column:1/-1}
-}
-@media(max-width:360px){
-#recordsPanel .license-record-header{align-items:flex-start;flex-direction:column;gap:6px}
-#recordsPanel .license-record-channel{max-width:100%}
-#recordsPanel .record-detail-row{flex-direction:column;gap:3px}
-#recordsPanel .record-detail-label,#recordsPanel .record-detail-value{flex:initial;width:100%}
-#recordsPanel .record-detail-value{text-align:right}
-}
-
-  
-
-/* Phone details mirror the name/email stack on the opposite side of the summary. */
-#recordsPanel .license-record-phone{
-  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
-  justify-content:flex-start!important;gap:5px!important;flex-wrap:nowrap!important;
-  min-width:0!important;margin-top:3px!important;
-}
-#recordsPanel .license-record-phone-label{
-  color:#71839a!important;font-size:12px!important;font-weight:800!important;
-  line-height:1.5!important;text-align:right!important;
-}
-#recordsPanel .license-record-phone-value{
-  display:block!important;max-width:100%!important;color:#173c5d!important;
-  font-size:15px!important;font-weight:900!important;line-height:1.5!important;
-  direction:ltr!important;unicode-bidi:plaintext!important;overflow-wrap:anywhere!important;
-}
-@media(max-width:760px){
-  #recordsPanel .license-record-phone{grid-column:1/-1!important;align-items:flex-start!important}
-  #recordsPanel .license-record-phone-label{font-size:11px!important}
-  #recordsPanel .license-record-phone-value{font-size:13px!important}
-}
-
-/* License state badge in the record header. */
-#recordsPanel .license-record-header-status{
-  display:inline-flex;align-items:center;justify-content:center;
-  flex:0 0 auto;max-width:55%;padding:6px 13px;border-radius:30px;
-  font-size:11px;font-weight:900;line-height:1.4;text-align:center;
-  border:1px solid transparent;
-}
-#recordsPanel .license-record-header-status.is-active{
-  color:#e8fff2;background:#08745155;border-color:#b8f0d0aa;
-}
-#recordsPanel .license-record-header-status.is-revoked{
-  color:#fff0f1;background:#b43e4d66;border-color:#ffd0d6aa;
-}
-@media(max-width:760px){
-  #recordsPanel .license-record-header-status{max-width:100%;font-size:10px;padding:5px 10px}
-}
-
-
-/* Price is presented as a separate row beneath the activation details. */
-#recordsPanel .license-record-price{
-  display:flex;align-items:center;justify-content:space-between;gap:14px;
-  margin:0 16px;padding:12px 14px;border:1px solid #dfe8f2;
-  border-radius:12px;background:#f5f8fc;
-}
-#recordsPanel .license-record-price-label{
-  color:#71839a;font-size:12px;font-weight:800;line-height:1.5;
-}
-#recordsPanel .license-record-price-value{
-  color:#173c5d;font-size:16px;font-weight:900;line-height:1.5;
-  direction:rtl;text-align:left;unicode-bidi:plaintext;
-}
-@media(max-width:760px){
-  #recordsPanel .license-record-price{margin:0 10px;padding:10px 12px}
-  #recordsPanel .license-record-price-value{font-size:14px}
-}
-
-/* Keep customer identity and phone information side by side on compact cards. */
-@media(max-width:760px){
-  #recordsPanel .license-record-summary{
-    display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
-    align-items:start!important;gap:12px!important;
-  }
-  #recordsPanel .license-record-identity,
-  #recordsPanel .license-record-overview{min-width:0!important;width:100%!important}
-  #recordsPanel .license-record-overview{
-    display:flex!important;align-items:flex-start!important;justify-content:flex-start!important;
-    padding:0!important;border:0!important;min-height:0!important;
-  }
-  #recordsPanel .license-record-phone{
-    grid-column:auto!important;width:100%!important;max-width:100%!important;
-    margin:0!important;align-items:flex-start!important;
-  }
-  #recordsPanel .license-record-phone-value{overflow-wrap:anywhere!important;word-break:break-word!important}
-}
-
-    .control-events-list{display:grid;gap:10px;margin-top:16px}
-    .control-event-card{padding:14px 16px;border:1px solid #dce6f0;border-radius:14px;background:#fff}
-    .control-event-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-    .control-event-head strong{color:#173c5d;font-size:14px;font-weight:900}
-    .control-event-status{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:850}
-    .control-event-status.is-success{background:#e8f7f0;color:#147653}
-    .control-event-status.is-warning{background:#fff5e5;color:#9a6715}
-    .control-event-meta{margin:7px 0 4px;color:#74869a;font-size:11px}
-    .control-event-detail{margin:0;color:#36536e;font-size:12px;overflow-wrap:anywhere}
-    @media(max-width:620px){.control-event-card{padding:12px}.control-event-head strong{font-size:12px}.control-event-detail{font-size:11px}}
-
-
-    .license-device-audit{margin:0;border:0;border-top:1px solid #d9e5ef;border-radius:0;background:#f5f9fd;overflow:hidden}
-    .license-device-audit>summary{padding:12px 14px;color:#205d8c;font-size:12px;font-weight:900;cursor:pointer;list-style-position:inside}
-    .license-device-audit-body{padding:0 13px 13px;display:grid;gap:8px}
-    .license-device-audit-title{display:block;margin:5px 0;color:#294d6b;font-size:12px}
-    .license-device-audit-row{padding:10px 11px;border:1px solid #e1eaf2;border-radius:10px;background:#fff}
-    .license-device-audit-identity{display:flex;flex-direction:column;gap:4px;min-width:0}
-    .license-device-audit-identity strong{color:#244763;font-size:12px;overflow-wrap:anywhere}
-    .license-device-audit-identity small{color:#8292a3;font-size:10px;direction:ltr;text-align:right;overflow-wrap:anywhere}
-    .license-device-audit-meta,.license-device-audit-event{margin:6px 0 0;color:#60768a;font-size:11px;line-height:1.7;overflow-wrap:anywhere}
-    .license-device-audit-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
-    .license-device-audit-actions .record-action{min-height:34px;min-width:0;padding:6px 10px;font-size:10px}
-
-    .license-device-audit-event{padding:7px 9px;border-bottom:1px solid #e8eef4}
-    @media(max-width:620px){.license-device-audit{margin:0}.license-device-audit>summary{font-size:11px}.license-device-audit-meta,.license-device-audit-event{font-size:10px}}
-
-
+      padding:22px;background:var(--surface-2);border:1px solid #34516e;border-radius:15px;
+    }
+    .revenue-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+    .revenue-head h3{margin:4px 0;color:#f3f7fc;font-size:17px}
+    .revenue-head p{margin:4px 0;color:var(--muted);font-size:11px}
+    .currency-picker{min-width:150px}
+    .revenue-total-row{display:flex;align-items:baseline;gap:14px;margin:20px 0;padding:16px 0;border-block:1px solid var(--line)}
+    .revenue-total-row strong{color:#fff;font-size:30px;font-weight:950}
+    .revenue-total-row span{color:var(--muted);font-size:11px}
     .revenue-net-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:13px 0}
-    .revenue-net-grid>div{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border:1px solid #e1eaf2;border-radius:12px;background:#f8fbfe}
-    .revenue-net-grid span{color:#73859a;font-size:11px;font-weight:800}
-    .revenue-net-grid strong{color:#234c6d;font-size:16px;font-weight:950;overflow-wrap:anywhere}
-    .adjustment-breakdown{border-top:1px solid #e6edf4;padding-top:10px}
-    @media(max-width:620px){.revenue-net-grid{grid-template-columns:1fr}.revenue-net-grid>div{padding:10px 12px}.revenue-net-grid strong{font-size:14px}}
-
-    .toast{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto}
-
-    .admin-live-connection{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #d9e6f2;border-radius:30px;background:#f5f9fd;color:#637a90;font-size:10px;font-weight:850;white-space:nowrap}
-    .admin-live-connection::before{content:"";width:7px;height:7px;border-radius:50%;background:#d5a23c;box-shadow:0 0 0 3px #d5a23c20}
-    .admin-live-connection[data-state="connected"]{color:#147653;background:#effaf4;border-color:#d4eee0}
-    .admin-live-connection[data-state="connected"]::before{background:#1a9a67;box-shadow:0 0 0 3px #1a9a6720}
-    .admin-live-connection[data-state="disconnected"]{color:#9a5b1c;background:#fff8ed;border-color:#f1dfc3}
-    .admin-live-connection[data-state="disconnected"]::before{background:#d58b2c;box-shadow:0 0 0 3px #d58b2c20}
-    @media(max-width:850px){.admin-live-connection{align-self:flex-start}}
-
-
-    /* Live device state is shown inside each customer card. */
-    #recordsPanel .license-record-header{flex-wrap:wrap}
-    #recordsPanel .license-record-live-status{
-      display:inline-flex;align-items:center;gap:7px;max-width:100%;
-      padding:6px 11px;border:1px solid #ffffff45;border-radius:30px;
-      background:#ffffff18;color:#fff;font-size:11px;font-weight:850;
-      line-height:1.5;overflow-wrap:anywhere
+    .revenue-net-grid>div,.revenue-breakdown-row{
+      display:flex;flex-direction:column;gap:5px;padding:12px 14px;
+      background:#1b3045;border:1px solid var(--line);border-radius:11px;
     }
-    #recordsPanel .license-record-live-status::before{
-      content:"";width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#f0c46a
+    .revenue-net-grid span,.revenue-breakdown-row span{color:#aebfd0;font-size:10px}
+    .revenue-net-grid strong,.revenue-breakdown-row strong{color:#f3f7fc;font-size:15px}
+    .revenue-disclaimer{margin-top:12px;padding:10px 12px;background:#102235;border-radius:9px;color:var(--muted);font-size:10px}
+    .section-intro{margin:0 0 16px;padding:13px 15px;background:var(--surface-2);border:1px solid var(--line);border-radius:11px;color:#c0cedc;font-size:12px}
+    form{min-width:0}
+    .gift-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .gift-grid .wide{grid-column:1/-1}
+    label{display:block;margin:0 0 7px;color:#c4d1de;font-size:11px;font-weight:800}
+    input:not([type="checkbox"]),select,textarea{
+      display:block;width:100%;min-width:0;min-height:42px;padding:9px 12px;
+      color:var(--text);background:#0c1928;border:1px solid #344a61;border-radius:9px;
+      outline:none;transition:border-color .16s,box-shadow .16s;
     }
-    #recordsPanel .license-record-live-status.is-connected::before{background:#7ce0ad;box-shadow:0 0 0 3px #7ce0ad28}
-    #recordsPanel .license-record-live-status.is-offline::before{background:#ffc17a;box-shadow:0 0 0 3px #ffc17a28}
-    #recordsPanel .license-record-live-status.is-disabled::before{background:#d6e0eb}
-    #recordsPanel .license-device-table-wrap{width:100%;max-width:100%;overflow-x:auto;border:1px solid #e1e9f1;border-radius:12px;background:#fff}
-    #recordsPanel .license-device-table{width:100%;min-width:1180px;border-collapse:separate;border-spacing:0;font-size:11px}
-    #recordsPanel .license-device-table th{
-      position:static;padding:11px 9px;background:#edf3f9;color:#526b83;
-      border-bottom:1px solid #dfe8f1;text-align:right;white-space:nowrap;font-size:10px
+    textarea{min-height:94px;resize:vertical}
+    input::placeholder,textarea::placeholder{color:#71869b}
+    input:hover,select:hover,textarea:hover{border-color:#55718d}
+    input:focus,select:focus,textarea:focus{border-color:#6ba7ed;box-shadow:0 0 0 3px #4b91e82a}
+    input[type="checkbox"]{width:17px;height:17px;accent-color:var(--blue);vertical-align:middle}
+    select option{background:#122438;color:#edf3fa}
+    button,.record-action{
+      min-height:39px;padding:9px 15px;color:#f4f8fd;background:#286fc4;
+      border:1px solid #4388d8;border-radius:9px;font-size:11px;font-weight:850;
+      transition:background .16s,border-color .16s,transform .16s,box-shadow .16s;
     }
-    #recordsPanel .license-device-table td{
-      padding:10px 9px;border-bottom:1px solid #edf1f5;color:#3c566f;
-      vertical-align:middle;text-align:right;line-height:1.6;overflow-wrap:anywhere
-    }
-    #recordsPanel .license-device-table tr:last-child td{border-bottom:0}
-    #recordsPanel .license-device-table .license-device-audit-identity{min-width:115px}
-    #recordsPanel .license-device-table .license-device-audit-identity small{direction:ltr;text-align:right}
-    #recordsPanel .license-device-table td:nth-child(2){min-width:180px;max-width:230px;direction:ltr;text-align:left;font-size:10px}
-    #recordsPanel .device-connection-cell[data-state="connected"]{color:#137c59;font-weight:900}
-    #recordsPanel .device-connection-cell[data-state="offline"]{color:#b7791f;font-weight:850}
-    #recordsPanel .device-connection-cell[data-state="disabled"]{color:#718096;font-weight:800}
-    #recordsPanel .license-device-table td:last-child{min-width:150px}
-    #recordsPanel .license-device-table .license-device-audit-actions{margin:0;min-width:130px}
-    #recordsPanel .license-device-audit-body{min-width:0}
-    @media(max-width:700px){
-      #recordsPanel .license-record-header{align-items:flex-start;gap:8px;padding:12px 14px}
-      #recordsPanel .license-record-live-status{width:100%;justify-content:flex-start;font-size:10px}
-      #recordsPanel .license-device-table-wrap{overflow:visible;border:0;background:transparent}
-      #recordsPanel .license-device-table{min-width:0;display:block}
-      #recordsPanel .license-device-table thead{display:none}
-      #recordsPanel .license-device-table tbody{display:grid;gap:10px}
-      #recordsPanel .license-device-table tr{
-        display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;
-        padding:9px 11px;border:1px solid #e1e9f1;border-radius:12px;background:#fff;
-        box-shadow:0 3px 10px rgba(25,61,96,.045)
-      }
-      #recordsPanel .license-device-table td{
-        display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
-        min-width:0;max-width:none;padding:8px 2px;border-bottom:1px dashed #edf1f5;
-        text-align:right;white-space:normal;overflow-wrap:anywhere;font-size:11px
-      }
-      #recordsPanel .license-device-table td::before{
-        content:attr(data-label);display:block;margin-bottom:3px;color:#8292a5;
-        font-size:9px;font-weight:800;line-height:1.4
-      }
-      #recordsPanel .license-device-table td:first-child{grid-column:1/-1}
-      #recordsPanel .license-device-table td:nth-child(2){min-width:0;max-width:none;direction:ltr;text-align:right;font-size:10px}
-      #recordsPanel .license-device-table td:last-child{grid-column:1/-1;min-width:0;border:0;padding-top:10px}
-      #recordsPanel .license-device-table td:last-child::before{margin-bottom:7px}
-      #recordsPanel .license-device-table .license-device-audit-actions{min-width:0;width:100%}
-      #recordsPanel .license-device-table .license-device-audit-actions button{flex:1 1 auto}
-    }
-
-  
-    /* Readable, restrained hover states for records and audit history. */
-    #recordsPanel .license-record{
-      transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease;
-    }
-    #recordsPanel .license-record:hover{
-      background:linear-gradient(145deg,#192f48,#152940)!important;
-      border-color:#456b91!important;
-      box-shadow:0 10px 26px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.035)!important;
-      transform:translateY(-1px);
-    }
-    #recordsPanel .license-record:hover .license-record-heading,
-    #recordsPanel .license-record:hover .license-record-name,
-    #recordsPanel .license-record:hover .license-record-price-value,
-    #recordsPanel .license-record:hover .record-detail-value{
-      color:#f4f8ff!important;
-    }
-    #recordsPanel .license-record:hover .license-record-email,
-    #recordsPanel .license-record:hover .record-detail-label,
-    #recordsPanel .license-record:hover .license-record-price-label{
-      color:#b3c5d8!important;
-    }
-    #recordsPanel .license-device-audit{
-      margin-top:14px!important;
-      border:1px solid #38536f!important;
-      border-radius:13px!important;
-      background:#102238!important;
-    }
-    #recordsPanel .license-device-audit>summary{
-      display:flex;align-items:center;gap:9px;
-      padding:12px 15px!important;
-      color:#dcecff!important;
-      background:#18324d!important;
-      border-radius:12px;
-      list-style:none;
-      transition:background-color .18s ease,color .18s ease;
-    }
-    #recordsPanel .license-device-audit>summary::-webkit-details-marker{display:none}
-    #recordsPanel .license-device-audit>summary::before{
-      content:"＋";display:grid;place-items:center;flex:0 0 23px;width:23px;height:23px;
-      border:1px solid #55789b;border-radius:7px;color:#b9d8fa;font-size:15px;line-height:1;
-    }
-    #recordsPanel .license-device-audit[open]>summary::before{content:"−"}
-    #recordsPanel .license-device-audit>summary:hover,
-    #recordsPanel .license-device-audit>summary:focus-visible{
-      background:#203d5b!important;color:#fff!important;outline:2px solid #6ca8e8;outline-offset:2px;
-    }
-    #recordsPanel .license-device-audit-body{padding:13px!important}
-    #recordsPanel .license-device-audit-title{color:#dcecff!important}
-    #recordsPanel .license-device-audit-event{
-      color:#d5e2f0!important;background:#152b42!important;
-      border:1px solid #29435e!important;border-radius:9px;margin:0!important;
-    }
-    #recordsPanel .license-device-audit-event:hover{
-      background:#1b3550!important;border-color:#47698b!important;color:#fff!important;
-    }
-    #controlEventsPanel .control-event-card{
-      background:linear-gradient(145deg,#172d45,#14263b)!important;
-      border-color:#304a65!important;
-      transition:background-color .18s ease,border-color .18s ease,transform .18s ease;
-    }
-    #controlEventsPanel .control-event-card:hover{
-      background:linear-gradient(145deg,#1b3550,#172b43)!important;
-      border-color:#52769a!important;transform:translateY(-1px);
-    }
-    #controlEventsPanel .control-event-head strong{color:#f0f6ff!important}
-    #controlEventsPanel .control-event-meta{color:#a9bdd2!important}
-    #controlEventsPanel .control-event-detail{color:#d6e3f1!important}
-    #controlEventsPanel .control-event-card:hover .control-event-detail{color:#fff!important}
-    #recordsPanel .license-record :focus-visible,
-    #controlEventsPanel :focus-visible{outline-color:#80b9f2!important}
-    @media(prefers-reduced-motion:reduce){
-      #recordsPanel .license-record,#recordsPanel .license-device-audit>summary,
-      #controlEventsPanel .control-event-card{transition:none!important}
-    }
-
-  
-    /* One unified customer/license surface: device data is an inner section, actions are the footer. */
-    #recordsPanel .license-record{
-      display:flex!important;flex-direction:column!important;gap:0!important;
-      overflow:hidden!important;
-      background:linear-gradient(145deg,#142a41,#102238)!important;
-      border:1px solid #304b66!important;border-radius:17px!important;
-    }
-    #recordsPanel .license-record-header,
-    #recordsPanel .license-record-summary,
-    #recordsPanel .license-record-details,
-    #recordsPanel .license-record-price{
-      margin-left:18px!important;margin-right:18px!important;
-    }
-    #recordsPanel .license-record-header{margin-top:17px!important}
-    #recordsPanel .license-record-summary{margin-top:13px!important}
-    #recordsPanel .license-record-details{margin-top:12px!important}
-    #recordsPanel .license-record-price{margin-top:12px!important;margin-bottom:0!important}
-    #recordsPanel .license-device-audit{
-      margin:16px 0 0!important;
-      border:0!important;border-top:1px solid #304b66!important;
-      border-radius:0!important;background:rgba(5,17,30,.22)!important;
-      overflow:visible!important;
-    }
-    #recordsPanel .license-device-audit>summary{
-      padding:13px 18px!important;border-radius:0!important;
-      background:transparent!important;color:#dcecff!important;
-    }
-    #recordsPanel .license-device-audit>summary:hover,
-    #recordsPanel .license-device-audit>summary:focus-visible{
-      background:rgba(91,153,214,.12)!important;
-    }
-    #recordsPanel .license-device-audit-body{padding:5px 18px 17px!important}
-    #recordsPanel .license-record-actions{
-      display:flex!important;flex-wrap:wrap!important;align-items:center!important;
-      gap:9px!important;margin:0!important;padding:15px 18px 18px!important;
-      border-top:1px solid #304b66!important;
-      background:rgba(5,17,30,.25)!important;
-    }
-    #recordsPanel .license-record-actions .record-action{min-height:39px!important}
-    #recordsPanel .license-record:hover{
-      background:linear-gradient(145deg,#192f48,#152940)!important;
-    }
-    @media(max-width:620px){
-      #recordsPanel .license-record-header,
-      #recordsPanel .license-record-summary,
-      #recordsPanel .license-record-details,
-      #recordsPanel .license-record-price{margin-left:12px!important;margin-right:12px!important}
-      #recordsPanel .license-record-header{margin-top:13px!important}
-      #recordsPanel .license-record-actions{padding:12px!important}
-      #recordsPanel .license-device-audit-body{padding:5px 12px 13px!important}
-    }
-
-
-    /* Work Hours Admin — unified premium SaaS design system */
-    :root{
-      --wh-bg:#081321;--wh-panel:#101f31;--wh-card:#14283e;--wh-card-raised:#19334d;
-      --wh-line:#2a425b;--wh-line-soft:#22384f;--wh-text:#edf4fc;--wh-muted:#a1b4c9;
-      --wh-blue:#5b9df0;--wh-green:#55d5a8;--wh-amber:#efc36d;--wh-red:#f1848e;
-    }
-    html,body{background-color:var(--wh-bg)!important;color:var(--wh-text)!important}
-    body{background:radial-gradient(ellipse at 78% -12%,#1b4167 0,transparent 35%),linear-gradient(180deg,#091625,#081321 62%)!important}
-    .shell{width:min(100% - 48px,1680px)!important;max-width:1680px!important;margin:24px auto 44px!important}
-    #adminDashboardView{grid-template-columns:238px minmax(0,1fr)!important;gap:20px!important;align-items:start!important}
-    .admin-header{
-      padding:20px 15px!important;gap:22px!important;
-      background:linear-gradient(165deg,#11263c,#0d1b2c 82%)!important;
-      border:1px solid #2a4057!important;border-radius:20px!important;
-      box-shadow:0 18px 48px #0004!important;
-    }
-    .admin-header .brand{padding:4px 5px 19px!important;border-color:#2a4057!important}
-    .brand-mark{background:linear-gradient(145deg,#438ff0,#245cae)!important;box-shadow:0 8px 22px #347ce638!important}
-    .admin-live-connection{background:#142d42!important;border-color:#31536b!important;color:#b9cde0!important}
-    .admin-live-connection[data-state="connected"]{background:#12372f!important;border-color:#286b55!important;color:#8ce5c1!important}
-    .admin-live-connection[data-state="disconnected"]{background:#3b2d1c!important;border-color:#72542e!important;color:#f0ca85!important}
-    .admin-nav{gap:6px!important}
-    .admin-nav button{
-      min-height:46px!important;padding:10px 12px!important;border-radius:11px!important;
-      color:#a9bbce!important;transition:background .16s,border-color .16s,color .16s!important
-    }
-    .admin-nav button:hover:not([aria-current="page"]){
-      color:#f0f6ff!important;background:#172e46!important;border-color:#2b4965!important;
-    }
-    .admin-nav button[aria-current="page"]{
-      background:linear-gradient(100deg,#1d4b78,#183650)!important;
-      border-color:#35658e!important;box-shadow:inset -3px 0 #69aaff!important;
-    }
-    #adminDashboardView>.admin-page{
-      padding:27px!important;background:linear-gradient(155deg,#12253a,#0e1c2c)!important;
-      border:1px solid #2a4057!important;border-radius:20px!important;
-      box-shadow:0 18px 48px #0003!important;
-    }
-    .page-heading{margin-bottom:22px!important;padding-bottom:17px!important;border-color:#2a4057!important}
-    .page-heading h2{font-size:24px!important;letter-spacing:-.35px!important}
-    .page-heading .muted,.muted{color:#a1b4c9!important}
-    .page-heading .muted{font-size:12px!important;line-height:1.75!important}
-    .overview-grid{gap:13px!important}
-    .metric-card{
-      min-height:137px!important;padding:19px 18px 17px 76px!important;
-      border:1px solid #2b435d!important;border-radius:16px!important;
-      background:linear-gradient(145deg,#193149,#13263b)!important;
-      box-shadow:inset 0 1px #ffffff09!important;transition:transform .18s,border-color .18s,box-shadow .18s!important;
-    }
-    .metric-card:hover{transform:translateY(-2px);border-color:#45688b!important;box-shadow:0 12px 26px #0003!important}
-    .metric-card span{color:#b4c5d7!important}
-    .metric-card strong{color:#f4f8ff!important}
-    .metric-card small{color:#91a8bf!important}
-    .revenue-panel{
-      padding:23px!important;border:1px solid #345371!important;border-radius:17px!important;
-      background:radial-gradient(circle at 95% 0,#1b4269 0,transparent 38%),linear-gradient(140deg,#142d48,#102238)!important;
-      box-shadow:inset 0 1px #ffffff0a,0 10px 28px #0002!important;
-    }
-    .revenue-breakdown>div,.revenue-breakdown article,.revenue-net-grid>div{
-      background:#172e45!important;border-color:#304a64!important;
-    }
-    .revenue-breakdown-row{background:#172e45!important;border-color:#304a64!important}
-    .revenue-breakdown-row span,.revenue-net-grid span{color:#b5c7d9!important}
-    .revenue-breakdown-row strong,.revenue-net-grid strong{color:#f1f6fc!important}
-    .revenue-disclaimer{background:#0d1d2e!important;color:#a9bdd1!important}
-    .section-intro{background:#142b43!important;border:1px solid #304b66!important;color:#c1d0df!important;border-radius:12px!important}
-    label{color:#b9c9d9!important}
-    input,select,textarea,.gift-grid input,.gift-grid select,.gift-grid textarea{
-      background:#0c1b2c!important;border:1px solid #334c66!important;color:#eff5fc!important;
-      border-radius:10px!important;box-shadow:inset 0 1px #ffffff05!important;
-    }
-    input::placeholder,textarea::placeholder{color:#8096ad!important}
-    input:hover,select:hover,textarea:hover{border-color:#496784!important}
-    input:focus,select:focus,textarea:focus{border-color:#68a6f2!important;box-shadow:0 0 0 3px #4b91f52b!important}
-    select option{background:#102238!important;color:#eff5fc!important}
-    button{transition:background-color .16s,border-color .16s,color .16s,transform .16s,box-shadow .16s!important}
-    button:focus-visible{outline:2px solid #80b9f2!important;outline-offset:2px!important}
-    button.primary,#activateCreatorDevice,#goToRecords{
-      background:linear-gradient(110deg,#3988e8,#2864bd)!important;border:1px solid #5798e8!important;color:#fff!important;
-      box-shadow:0 6px 17px #2768c82b!important;
-    }
-    button.primary:hover,#activateCreatorDevice:hover,#goToRecords:hover{background:linear-gradient(110deg,#4a98f5,#3473ce)!important}
-    button.secondary{background:#1a3550!important;border:1px solid #3a5a79!important;color:#d6e6f7!important}
-    button.secondary:hover{background:#234461!important;border-color:#52799e!important}
-    button.danger,.text-button.danger{background:#482733!important;border:1px solid #784452!important;color:#ffb4bb!important}
-    button.danger:hover,.text-button.danger:hover{background:#5b2d3b!important}
+    button:hover:not(:disabled){background:#347fda;border-color:#6ba5e8}
+    button:active:not(:disabled){transform:translateY(1px)}
+    button:focus-visible{outline:2px solid #8bbcff;outline-offset:2px}
+    button.primary{background:#286fc4;border-color:#4388d8}
+    button.secondary{color:#d5e4f3;background:#1b3045;border-color:#3a536c}
+    button.secondary:hover{background:#25415d}
+    button.danger{color:#ffd1d5;background:#542c38;border-color:#804452}
+    button.danger:hover{background:#6a3544}
+    .edit-actions,.key-reveal-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
     .edit-panel,.key-reveal,.issued{
-      background:#142b42!important;border:1px solid #355574!important;border-radius:15px!important;color:#e7f0fa!important;
+      margin:0 0 18px;padding:18px;background:var(--surface-2);
+      border:1px solid #35516e;border-radius:13px;
     }
-    .issued{background:#12372f!important;border-color:#286c59!important}
-    .table-toolbar{gap:10px!important}
-    .table-wrap{background:#0d1b2b!important;border:1px solid #2b435c!important;border-radius:14px!important;overflow:auto!important}
-    table{color:#e0eaf5!important}
-    thead th{background:#182e45!important;color:#b8cadd!important;border-bottom:1px solid #38516b!important}
-    tbody td{color:#d2deeb!important;border-bottom:1px solid #253b52!important}
-    tbody td:first-child{color:#f3f7fd!important}
-    tbody tr:nth-child(even){background:#ffffff04!important}
-    tbody tr:hover{background:#1a344d!important}
-    .status-badge.active{background:#153d35!important;border:1px solid #286e59!important;color:#82e4bd!important}
-    .status-badge.revoked{background:#462631!important;border:1px solid #784452!important;color:#ffabb4!important}
-    .status-badge.pending{background:#3c3420!important;border:1px solid #705b30!important;color:#f4d58f!important}
-    .footnote{color:#9aafc4!important}
-    .dashboard-footer{background:#10263d!important;border-color:#2b4560!important;color:#dce9f7!important}
-    .toast{background:#1b3c5c!important;color:#f5f9ff!important;border:1px solid #416789!important}
-    .toast[data-state=error]{background:#702f3b!important}.toast[data-state=success]{background:#17634b!important}
-
-    /* License register: one coherent customer card with legible data and a true footer. */
+    .edit-panel h3{margin:0 0 16px;color:#f2f6fb;font-size:16px}
+    .key-reveal-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .key-reveal code,.issued code{display:block;direction:ltr;text-align:left;overflow-wrap:anywhere;color:#b9dcff}
+    .keyline{display:flex;align-items:center;gap:10px;margin-top:12px}
+    .keyline code{flex:1;min-width:0}
+    .table-toolbar,.record-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}
+    .table-toolbar{grid-template-columns:minmax(0,1fr) auto}
+    .record-filters>*{min-width:0}
+    .table-wrap{width:100%;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#0e1b2a}
+    table{width:100%;border-collapse:separate;border-spacing:0;color:#dce6f0;font-size:11px}
+    thead th{padding:12px 11px;background:#1a3046;color:#b9cadb;text-align:right;white-space:nowrap;border-bottom:1px solid #3a526b;font-weight:850}
+    tbody td{padding:11px;border-bottom:1px solid #23384d;color:#d3deea;vertical-align:middle;text-align:right}
+    tbody tr:last-child td{border-bottom:0}
+    tbody tr:hover td{background:#172d42}
+    tbody td:first-child{color:#f0f5fa;font-weight:750}
+    .empty-cell{text-align:center!important;color:var(--muted)!important;padding:25px!important}
+    .status-badge{display:inline-flex;align-items:center;padding:4px 9px;border-radius:30px;font-size:10px;font-weight:850}
+    .status-badge.active{color:#91e5c0;background:#123a30;border:1px solid #286c55}
+    .status-badge.revoked{color:#ffb3bb;background:#492934;border:1px solid #754250}
+    .status-badge.pending{color:#f2d18b;background:#3d321e;border:1px solid #725a2e}
+    .account-table-wrap .account-email{direction:ltr;text-align:right;font-weight:750;color:#b9d7f8}
+    .account-table-wrap .account-muted{color:#9fb0c2;font-size:11px}
+    .admin-page .feedback{color:#f0c574}
+    .toast{
+      position:fixed;z-index:1000;bottom:22px;left:22px;max-width:min(440px,calc(100vw - 32px));
+      padding:12px 16px;background:#1b4264;color:#fff;border:1px solid #47749b;border-radius:11px;
+      box-shadow:0 12px 30px #0006;opacity:0;pointer-events:none;transform:translateY(8px);
+      transition:opacity .2s,transform .2s;
+    }
+    .toast.show{opacity:1;transform:translateY(0)}
+    .dashboard-footer{margin-top:18px;padding:15px;border-top:1px solid var(--line);color:var(--muted);font-size:10px}
+    /* License cards: one card per customer, with devices inside and controls at the bottom. */
     #recordsPanel .license-record{
-      display:flex!important;flex-direction:column!important;gap:0!important;overflow:hidden!important;
-      background:linear-gradient(150deg,#142a41,#102238)!important;border:1px solid #304b66!important;
-      border-radius:17px!important;box-shadow:0 8px 24px #0002!important;
+      display:flex;flex-direction:column;min-width:0;margin:0 0 15px;overflow:hidden;
+      background:var(--surface-2);border:1px solid #304a63;border-radius:14px;
     }
     #recordsPanel .license-record-header{
-      display:flex!important;align-items:center!important;gap:10px!important;flex-wrap:wrap!important;
-      margin:0!important;padding:14px 18px!important;background:#183b5a!important;
-      border-bottom:1px solid #365774!important;
+      display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+      padding:13px 16px;background:#1b3a56;border-bottom:1px solid #35516a;
     }
-    #recordsPanel .license-record-heading{color:#f4f8ff!important;font-size:13px!important}
-    #recordsPanel .license-record-summary,
-    #recordsPanel .license-record-details,
-    #recordsPanel .license-record-price{
-      margin-left:18px!important;margin-right:18px!important;
+    #recordsPanel .license-record-heading{color:#f1f6fc;font-size:12px;font-weight:900}
+    #recordsPanel .license-record-header-status,#recordsPanel .license-record-live-status{
+      display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:30px;
+      font-size:10px;font-weight:850;
     }
+    #recordsPanel .license-record-header-status.is-active{color:#9ce8c6;background:#123b31;border:1px solid #286b55}
+    #recordsPanel .license-record-header-status.is-revoked{color:#ffb8bf;background:#492934;border:1px solid #754250}
+    #recordsPanel .license-record-live-status{color:#d8e8f8;background:#203a53;border:1px solid #3c5c7a}
+    #recordsPanel .license-record-live-status.is-connected{color:#9ce8c6}
+    #recordsPanel .license-record-live-status.is-offline{color:#f0ca84}
     #recordsPanel .license-record-summary{
-      margin-top:14px!important;padding:14px!important;gap:16px!important;
-      background:#172e45!important;border:1px solid #2c4761!important;border-radius:12px!important;
+      display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.45fr);gap:16px;
+      align-items:center;margin:14px 16px 0;padding:14px 15px;
+      background:#102237;border:1px solid #2b435b;border-radius:11px;
     }
-    #recordsPanel .license-record-name{color:#f3f7fd!important;font-size:16px!important}
-    #recordsPanel .license-record-email{color:#aebfd1!important}
-    #recordsPanel .license-record-phone-label{color:#9db2c8!important}
-    #recordsPanel .license-record-phone-value{color:#edf4fc!important}
+    #recordsPanel .license-record-identity{min-width:0}
+    #recordsPanel .license-record-name{margin:0;color:#f4f8fd;font-size:15px;font-weight:900}
+    #recordsPanel .license-record-email{margin:3px 0 0;color:#aabed1;font-size:11px;overflow-wrap:anywhere}
+    #recordsPanel .license-record-overview{min-width:0}
+    #recordsPanel .license-record-phone{display:flex;flex-direction:column;gap:3px}
+    #recordsPanel .license-record-phone-label{color:#91a7bd;font-size:10px}
+    #recordsPanel .license-record-phone-value{color:#e8f0f8;font-size:12px;overflow-wrap:anywhere}
     #recordsPanel .license-record-details{
-      margin-top:13px!important;padding:0!important;display:grid!important;
-      grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;
-      background:transparent!important;border:0!important;
+      display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+      margin:13px 16px 0;
     }
-    #recordsPanel .license-record-section-title{
-      grid-column:1/-1!important;color:#a9c0d7!important;font-size:11px!important;
-      margin:0 0 2px!important;padding:0 2px!important;
-    }
+    #recordsPanel .license-record-section-title{grid-column:1/-1;color:#9fb5ca;font-size:10px;font-weight:850}
     #recordsPanel .record-detail-row{
-      display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;
-      min-width:0!important;margin:0!important;padding:10px 12px!important;
-      background:#172e45!important;border:1px solid #2a455f!important;border-radius:10px!important;
+      display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;
+      padding:9px 11px;background:#1b3045;border:1px solid #2b435b;border-radius:9px;
     }
-    #recordsPanel .record-detail-label{color:#a9bdd1!important;font-size:10px!important}
-    #recordsPanel .record-detail-value{color:#f0f5fb!important;font-size:11px!important;text-align:left!important;overflow-wrap:anywhere!important}
-    #recordsPanel .record-detail-status-row .record-detail-value{font-weight:850!important}
+    #recordsPanel .record-detail-label{color:#9fb3c7;font-size:10px}
+    #recordsPanel .record-detail-value{color:#eff4fa;font-size:11px;font-weight:750;text-align:left;overflow-wrap:anywhere}
+    #recordsPanel .record-verification-badge.is-confirmed{color:#90e1bc}
+    #recordsPanel .record-verification-badge.is-pending{color:#f0c77b}
     #recordsPanel .license-record-price{
-      display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;
-      margin-top:10px!important;margin-bottom:0!important;padding:12px 14px!important;
-      background:#1a3853!important;border:1px solid #355675!important;border-radius:11px!important;
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      margin:9px 16px 0;padding:11px 13px;background:#203b55;border:1px solid #385674;border-radius:9px;
     }
-    #recordsPanel .license-record-price-label{color:#b5c8da!important}
-    #recordsPanel .license-record-price-value{color:#fff!important;font-size:16px!important}
-    #recordsPanel .license-device-audit{
-      margin:15px 0 0!important;border:0!important;border-top:1px solid #304b66!important;
-      border-radius:0!important;background:#0e2032!important;overflow:visible!important;
-    }
+    #recordsPanel .license-record-price-label{color:#b4c6d8;font-size:10px}
+    #recordsPanel .license-record-price-value{color:#fff;font-size:15px;font-weight:900}
+    #recordsPanel .license-device-audit{margin:14px 0 0;border:0;border-top:1px solid var(--line);background:#0e1d2c}
     #recordsPanel .license-device-audit>summary{
-      display:flex!important;align-items:center!important;gap:9px!important;padding:13px 18px!important;
-      color:#e2effd!important;background:transparent!important;border-radius:0!important;list-style:none!important;
+      display:flex;align-items:center;gap:9px;padding:12px 16px;color:#d9e8f7;
+      cursor:pointer;list-style:none;font-size:11px;font-weight:850;
     }
-    #recordsPanel .license-device-audit>summary::-webkit-details-marker{display:none!important}
-    #recordsPanel .license-device-audit>summary::before{
-      content:"＋";display:grid;place-items:center;width:23px;height:23px;flex:0 0 23px;
-      border:1px solid #55799d;border-radius:7px;color:#c4def8;font-size:15px;
+    #recordsPanel .license-device-audit>summary::-webkit-details-marker{display:none}
+    #recordsPanel .license-device-audit>summary:before{
+      content:"＋";display:grid;place-items:center;width:22px;height:22px;border:1px solid #496b8c;
+      border-radius:7px;color:#b8d8f7;font-size:14px;
     }
-    #recordsPanel .license-device-audit[open]>summary::before{content:"−"}
-    #recordsPanel .license-device-audit>summary:hover{background:#18334d!important;color:#fff!important}
-    #recordsPanel .license-device-audit-body{padding:5px 18px 16px!important;gap:9px!important}
-    #recordsPanel .license-device-audit-title{color:#dcecff!important}
-    #recordsPanel .license-device-table-wrap{background:#10243a!important;border:1px solid #304b66!important;border-radius:11px!important}
-    #recordsPanel .license-device-table{background:transparent!important}
-    #recordsPanel .license-device-table th{background:#19334d!important;color:#c0d2e4!important;border-color:#35516b!important}
-    #recordsPanel .license-device-table td{background:#12283e!important;color:#dce7f2!important;border-color:#2a4259!important}
-    #recordsPanel .license-device-table tr:hover td{background:#1a3853!important;color:#fff!important}
-    #recordsPanel .license-device-audit-identity strong{color:#f1f6fc!important}
-    #recordsPanel .license-device-audit-identity small{color:#91a8bf!important}
-    #recordsPanel .device-connection-cell[data-state="connected"]{color:#83e3bc!important}
-    #recordsPanel .device-connection-cell[data-state="offline"]{color:#f2c879!important}
-    #recordsPanel .license-device-audit-event{
-      padding:9px 11px!important;margin:0!important;color:#d6e4f2!important;
-      background:#162e45!important;border:1px solid #2b4761!important;border-radius:9px!important;
-    }
-    #recordsPanel .license-device-audit-event:hover{background:#1c3a55!important;color:#fff!important}
+    #recordsPanel .license-device-audit[open]>summary:before{content:"−"}
+    #recordsPanel .license-device-audit>summary:hover{background:#172e44;color:#fff}
+    #recordsPanel .license-device-audit-body{display:grid;gap:9px;padding:4px 16px 15px;min-width:0}
+    #recordsPanel .license-device-audit-title{margin:5px 0;color:#dce8f5;font-size:11px}
+    #recordsPanel .license-device-table-wrap{width:100%;overflow:auto;border:1px solid #30485f;border-radius:10px}
+    #recordsPanel .license-device-table{width:100%;min-width:1050px;font-size:10px}
+    #recordsPanel .license-device-table th{background:#1a3046;color:#b8cadd}
+    #recordsPanel .license-device-table td{background:#12263a;color:#d8e3ee}
+    #recordsPanel .license-device-table tr:hover td{background:#1a354e;color:#fff}
+    #recordsPanel .license-device-audit-identity strong{color:#f0f5fb;font-size:11px}
+    #recordsPanel .license-device-audit-identity small{color:#91a7bd;font-size:9px;direction:ltr}
+    #recordsPanel .device-connection-cell[data-state="connected"]{color:#8ee2b9;font-weight:900}
+    #recordsPanel .device-connection-cell[data-state="offline"]{color:#efc879;font-weight:850}
+    #recordsPanel .license-device-audit-event{margin:0;padding:9px 11px;background:#182f45;border:1px solid #2b435a;border-radius:9px;color:#d5e1ed;font-size:10px}
     #recordsPanel .license-record-actions{
-      display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;
-      margin:0!important;padding:14px 18px 17px!important;border-top:1px solid #304b66!important;
-      background:#0c1d2e!important;
+      display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:14px 16px 16px;
+      border-top:1px solid var(--line);background:#0d1b2a;
     }
-    #recordsPanel .license-record-actions .record-action{min-height:39px!important;padding:8px 13px!important;font-size:11px!important}
-    #recordsPanel .record-action-edit{background:#1a3b5a!important;border:1px solid #3a6287!important;color:#c7e0fa!important}
-    #recordsPanel .record-action-key{background:#153b34!important;border:1px solid #286a55!important;color:#91e6c4!important}
-    #recordsPanel .record-action-danger{background:#482733!important;border:1px solid #754250!important;color:#ffb1b9!important}
-    #recordsPanel .license-record:hover{border-color:#456b91!important;box-shadow:0 12px 28px #0003!important}
-    #controlEventsPanel .control-event-card{
-      background:linear-gradient(145deg,#172e45,#13263b)!important;border-color:#304b66!important;
+    #recordsPanel .record-action{min-height:36px;padding:7px 12px;font-size:10px}
+    #recordsPanel .record-action-edit{color:#c8e1fb;background:#193c5b;border-color:#3a6286}
+    #recordsPanel .record-action-key{color:#a0e8c8;background:#153a31;border-color:#2b6c56}
+    #recordsPanel .record-action-danger{color:#ffb7be;background:#492934;border-color:#754250}
+    #recordsPanel .license-list-empty{padding:25px;text-align:center;color:var(--muted)}
+    .control-events-list{display:grid;gap:10px}
+    .control-event-card{padding:14px 16px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px}
+    .control-event-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .control-event-head strong{color:#f0f5fb;font-size:12px}
+    .control-event-status{padding:4px 9px;border-radius:20px;font-size:10px;font-weight:850}
+    .control-event-status.is-success{color:#9ce8c6;background:#123b31}
+    .control-event-status.is-warning{color:#f1ce8d;background:#3c321f}
+    .control-event-meta{margin:7px 0 4px;color:#9eb1c4;font-size:10px}
+    .control-event-detail{margin:0;color:#d3dfeb;font-size:11px;overflow-wrap:anywhere}
+    .revenue-breakdown-row{margin:8px 0}
+    @media(max-width:1050px){
+      .shell{width:calc(100% - 28px);margin:14px auto 28px}
+      #adminDashboardView{grid-template-columns:210px minmax(0,1fr);gap:13px}
+      .admin-page{padding:20px}
+      .overview-grid{gap:9px}
+      .metric-card{padding:14px}
     }
-    #controlEventsPanel .control-event-head strong{color:#f0f6ff!important}
-    #controlEventsPanel .control-event-meta{color:#a9bdd2!important}
-    #controlEventsPanel .control-event-detail{color:#d6e3f1!important}
-    #controlEventsPanel .control-event-card:hover{background:#1b3852!important;border-color:#52769a!important}
-    @media(max-width:900px){
-      .shell{width:calc(100% - 28px)!important;margin:14px auto 28px!important}
-      #adminDashboardView{grid-template-columns:minmax(0,1fr)!important;gap:13px!important}
-      .admin-header{height:auto!important;min-height:0!important;padding:13px 15px!important;gap:12px!important}
-      #adminDashboardView>.admin-page{padding:22px!important}
-      .admin-nav.mobile-open{background:#102238!important;border:1px solid #36516e!important}
-      .overview-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-    }
-    @media(max-width:620px){
-      .shell{width:calc(100% - 18px)!important;margin:9px auto 20px!important}
-      #adminDashboardView>.admin-page{padding:15px!important;border-radius:16px!important}
-      .page-heading{margin-bottom:16px!important;padding-bottom:13px!important}
-      .page-heading h2{font-size:19px!important}
-      .overview-grid{grid-template-columns:1fr!important}
-      .metric-card{min-height:105px!important}
-      .revenue-panel{padding:16px!important}
-      #recordsPanel .license-record-header{padding:12px!important}
-      #recordsPanel .license-record-summary,
-      #recordsPanel .license-record-details,
-      #recordsPanel .license-record-price{margin-left:11px!important;margin-right:11px!important}
-      #recordsPanel .license-record-summary{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
-      #recordsPanel .license-record-details{grid-template-columns:minmax(0,1fr)!important}
-      #recordsPanel .license-record-section-title{grid-column:1!important}
-      #recordsPanel .license-device-audit-body{padding:5px 11px 13px!important}
-      #recordsPanel .license-record-actions{padding:12px 11px!important}
-      #recordsPanel .license-record-actions .record-action{flex:1 1 calc(50% - 8px)!important}
-      #recordsPanel .license-device-table-wrap{overflow:visible!important;border:0!important;background:transparent!important}
-      #recordsPanel .license-device-table{min-width:0!important;display:block!important}
-      #recordsPanel .license-device-table thead{display:none!important}
-      #recordsPanel .license-device-table tbody{display:grid!important;gap:9px!important}
+    @media(max-width:760px){
+      .shell{width:calc(100% - 18px);margin:9px auto 22px}
+      #adminDashboardView{display:block}
+      .admin-header{
+        position:relative;top:auto;min-height:0;height:auto;margin:0 0 12px;padding:12px;
+        display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;
+      }
+      .admin-header .brand{padding:0;border:0}
+      .brand-mark{width:39px;height:39px;flex-basis:39px;border-radius:11px}
+      .admin-live-connection{grid-column:1/-1;width:max-content;max-width:100%}
+      .mobile-menu-toggle{
+        display:flex;flex-direction:column;justify-content:center;gap:4px;width:40px;height:40px;
+        padding:9px;background:#1b3045;border:1px solid #3a536c;border-radius:9px;
+      }
+      .mobile-menu-toggle span{height:2px;width:100%;background:#dce9f7;border-radius:2px}
+      .admin-nav{display:none;grid-column:1/-1;padding-top:9px;border-top:1px solid var(--line)}
+      .admin-nav.mobile-open{display:grid}
+      .admin-header:after{display:none}
+      #adminDashboardView>.admin-page{padding:17px}
+      .overview-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .metric-card{min-height:112px;padding:13px}
+      .metric-card strong{font-size:23px}
+      .metric-icon{top:12px;left:12px;width:27px;height:27px}
+      .page-heading{align-items:flex-start}
+      .page-heading h2{font-size:18px}
+      .table-wrap{overflow:auto}
+      #recordsPanel .license-device-table-wrap{overflow:visible;border:0}
+      #recordsPanel .license-device-table{display:block;min-width:0}
+      #recordsPanel .license-device-table thead{display:none}
+      #recordsPanel .license-device-table tbody{display:grid;gap:9px}
       #recordsPanel .license-device-table tr{
-        display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 9px!important;
-        padding:9px!important;background:#142b42!important;border:1px solid #304b66!important;border-radius:11px!important;
+        display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 9px;
+        padding:8px 10px;background:#14283b;border:1px solid #30485f;border-radius:10px;
       }
       #recordsPanel .license-device-table td{
-        display:flex!important;flex-direction:column!important;align-items:flex-start!important;
-        min-width:0!important;padding:8px 4px!important;background:transparent!important;
-        border-bottom:1px solid #2a4259!important;color:#dce7f2!important;font-size:10px!important;
+        display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:7px 3px;
+        background:transparent;border-bottom:1px solid #263e54;font-size:10px;overflow-wrap:anywhere;
       }
-      #recordsPanel .license-device-table td::before{content:attr(data-label);color:#91a9c0!important;font-size:9px!important}
-      #recordsPanel .license-device-table td:first-child,
-      #recordsPanel .license-device-table td:last-child{grid-column:1/-1!important}
-      #recordsPanel .license-device-table td:nth-child(2){direction:ltr!important;text-align:left!important}
-      #recordsPanel .license-device-table td:last-child{border:0!important}
-      #recordsPanel .license-device-table .license-device-audit-actions{width:100%!important}
-      #recordsPanel .license-device-table .license-device-audit-actions button{flex:1 1 auto!important}
-      .record-filters{grid-template-columns:1fr 1fr!important}
-      .record-filters select{min-width:0!important}
+      #recordsPanel .license-device-table td:before{content:attr(data-label);color:#8fa6bd;font-size:9px;font-weight:800}
+      #recordsPanel .license-device-table td:first-child,#recordsPanel .license-device-table td:last-child{grid-column:1/-1}
+      #recordsPanel .license-device-table td:nth-child(2){direction:ltr;text-align:left}
+      #recordsPanel .license-device-table td:last-child{border:0}
+      #recordsPanel .license-device-audit-actions{display:flex;flex-wrap:wrap;gap:6px}
+      #recordsPanel .license-device-audit-actions button{flex:1 1 auto}
+    }
+    @media(max-width:560px){
+      #adminLoginView{margin:24px auto!important;padding:21px!important}
+      .overview-grid{grid-template-columns:1fr}
+      .metric-card{min-height:95px}
+      .metric-card strong{font-size:25px}
+      .page-heading{flex-direction:column;gap:10px}
+      .page-heading>button{width:100%}
+      .revenue-panel{padding:15px}
+      .revenue-head{flex-direction:column}
+      .revenue-total-row{flex-wrap:wrap}
+      .revenue-total-row strong{font-size:25px}
+      .revenue-net-grid,.gift-grid,.record-filters{grid-template-columns:1fr}
+      .gift-grid .wide{grid-column:auto}
+      .table-toolbar{grid-template-columns:1fr}
+      #recordsPanel .license-record-summary{grid-template-columns:1fr;margin:10px 10px 0;padding:11px}
+      #recordsPanel .license-record-details{grid-template-columns:1fr;margin:10px 10px 0}
+      #recordsPanel .license-record-section-title{grid-column:1}
+      #recordsPanel .license-record-price{margin:9px 10px 0}
+      #recordsPanel .license-device-audit-body{padding:4px 10px 12px}
+      #recordsPanel .license-record-actions{padding:11px 10px}
+      #recordsPanel .license-record-actions .record-action{flex:1 1 calc(50% - 8px)}
+      .keyline{align-items:stretch;flex-direction:column}
+      .toast{left:9px;bottom:9px;max-width:calc(100vw - 18px)}
     }
     @media(prefers-reduced-motion:reduce){
       *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
     }
-
-  </style>
-
-  <style>
-    .account-table-wrap{margin-top:16px}
-    .account-table-wrap td{vertical-align:middle}
-    .account-table-wrap .account-email{direction:ltr;text-align:right;font-weight:700;color:#24527f}
-    .account-table-wrap .account-muted{color:#8a98aa;font-size:12px}
-    @media(max-width:760px){.account-table-wrap table{min-width:1050px}}
   </style>
 
 </head>
