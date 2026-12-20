@@ -294,6 +294,39 @@
   .start-button,.download-button{min-height:47px}
 }
 
+
+/* Final motion-scene sizing and Arabic typography correction. */
+.motion-slide{font-family:'Cairo',Tahoma,Arial,sans-serif}
+.motion-slide>.motion-scene{overflow:hidden}
+.motion-slide>.motion-scene text{font-family:'Cairo',Tahoma,Arial,sans-serif}
+.motion-slide .actions{max-width:440px;min-height:0}
+.motion-slide .actions>*{box-sizing:border-box;min-height:54px;border-radius:16px;font-family:'Cairo',Tahoma,Arial,sans-serif;font-size:clamp(13px,1.1vw,16px);font-weight:700;line-height:1.5}
+.motion-slide .actions svg{width:21px;height:21px;flex:0 0 auto}
+.motion-slide .developer-photo{
+  position:absolute;z-index:2;top:clamp(42px,10%,82px);left:50%;
+  width:clamp(116px,17vw,174px);height:clamp(116px,17vw,174px);
+  transform:translateX(-50%);object-fit:cover;object-position:center;
+  border:5px solid rgba(224,255,249,.92);border-radius:50%;
+  box-shadow:0 0 0 9px rgba(143,227,210,.13),0 18px 48px rgba(0,0,0,.32);
+  background:#173b59;
+}
+.motion-slide.creator-slide .actions{margin-top:0;margin-bottom:clamp(18px,4vh,36px)}
+@media(min-width:701px){
+  .motion-slide:not(.creator-slide) .motion-scene{width:100%;height:100%}
+  .motion-slide.creator-slide .developer-photo{top:clamp(34px,7%,58px);width:clamp(130px,13vw,174px);height:clamp(130px,13vw,174px)}
+  .motion-slide.creator-slide .actions{width:min(390px,42%);flex-direction:row;gap:14px}
+  .motion-slide.creator-slide .actions>*{flex:1;white-space:nowrap}
+}
+@media(max-width:700px){
+  .motion-slide .developer-photo{top:clamp(34px,7%,56px);width:clamp(112px,31vw,142px);height:clamp(112px,31vw,142px)}
+  .motion-slide.creator-slide .actions{width:min(340px,88%);gap:9px;margin-bottom:max(22px,env(safe-area-inset-bottom))}
+  .motion-slide.creator-slide .actions>*{min-height:49px;font-size:13px;padding:10px 12px}
+}
+@media(max-height:620px){
+  .motion-slide.creator-slide .developer-photo{top:22px;width:104px;height:104px}
+  .motion-slide.creator-slide .actions{margin-bottom:12px}
+}
+
 </style>
   <meta name="theme-color" content="#173c7a">
   <meta name="description" content="تعرّف على تطبيق حساب ساعات العمل">
@@ -1376,8 +1409,9 @@ body{
 
       <section class="slide motion-slide creator-slide" data-slide="4" aria-label="صانع التطبيق">
   <svg class="motion-scene" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="صُنع ليجعل وقتك أوضح">
-    <defs><linearGradient id="g4" x2="1" y2="1"><stop stop-color="#08182f"/><stop offset=".55" stop-color="#174d78"/><stop offset="1" stop-color="#10243e"/></linearGradient></defs><rect width="1000" height="700" fill="url(#g4)"/><g class="scene-object"><circle cx="500" cy="235" r="115" fill="#8fe3d2" fill-opacity=".1" stroke="#8fe3d2" stroke-width="3"/><path d="m445 238 38 38 78-88" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></g><g fill="#fff" text-anchor="middle" font-family="Arial,sans-serif"><text x="500" y="430" font-size="48" font-weight="800">تصميم وتطوير</text><text x="500" y="490" font-size="62" font-weight="800">أحمد عبدالباسط</text><text x="500" y="540" font-size="24" fill="#b9d9ef">شكرًا لثقتك</text></g>
+    <defs><linearGradient id="g4" x2="1" y2="1"><stop stop-color="#08182f"/><stop offset=".55" stop-color="#174d78"/><stop offset="1" stop-color="#10243e"/></linearGradient></defs><rect width="1000" height="700" fill="url(#g4)"/><g class="scene-object"><circle cx="500" cy="225" r="132" fill="#8fe3d2" fill-opacity=".10" stroke="#8fe3d2" stroke-width="4"/><circle cx="500" cy="225" r="145" fill="none" stroke="#ffffff" stroke-opacity=".28" stroke-width="2" stroke-dasharray="8 12"/></g><g fill="#fff" text-anchor="middle" font-family="Cairo,Tahoma,sans-serif"><text x="500" y="430" font-size="48" font-weight="800">تصميم وتطوير</text><text x="500" y="490" font-size="62" font-weight="800">أحمد عبدالباسط</text><text x="500" y="540" font-size="24" fill="#b9d9ef">شكرًا لثقتك</text></g>
   </svg>
+  <img class="developer-photo" src="my-photo.jpg" alt="صورة مطور التطبيق أحمد عبدالباسط" loading="eager" decoding="async">
   <div class="actions"><a class="start-button" id="startAppButton" href="settings.html"><span>ابدأ استخدام التطبيق</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><button type="button" class="download-button" id="installAppButton"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg><span>تحميل التطبيق</span></button></div><div class="spacer"></div>
 </section>
 
