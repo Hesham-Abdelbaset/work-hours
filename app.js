@@ -935,6 +935,11 @@ function renderWeeklyReview(start,end,selectedRecords){
 }
 function renderHistory(){
   const isRange=$("historyFilterMode").value==="range";
+  document.querySelectorAll("[data-history-mode]").forEach(button=>{
+    const active=button.dataset.historyMode===(isRange?"range":"month");
+    button.classList.toggle("is-active",active);
+    button.setAttribute("aria-pressed",String(active));
+  });
   const list=monthRecords();
   const restRange=isRange?[$("historyStartDate").value,$("historyEndDate").value]:[$("monthFilter").value+"-01",$("monthFilter").value+"-"+String(daysInMonth($("monthFilter").value)).padStart(2,"0")];
   const weeklyRest=getWeeklyRestSummary(restRange[0],restRange[1],list);
@@ -1062,6 +1067,14 @@ $("recordsList").addEventListener("click",async e=>{
 });
 $("monthFilter").addEventListener("change",renderHistory);
 $("historyFilterMode").addEventListener("change",renderHistory);
+document.querySelectorAll("[data-history-mode]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    const mode=button.dataset.historyMode;
+    if($("historyFilterMode").value===mode)return;
+    $("historyFilterMode").value=mode;
+    $("historyFilterMode").dispatchEvent(new Event("change",{bubbles:true}));
+  });
+});
 $("historyStartDate").addEventListener("change",renderHistory);
 $("historyEndDate").addEventListener("change",renderHistory);
 function renderMiniSummary(){
