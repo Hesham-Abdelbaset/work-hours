@@ -752,6 +752,23 @@
       $("#metricTotal").textContent = visibleItems.length.toLocaleString("ar");
       $("#metricActive").textContent = visibleItems.filter(item => item.status === "active").length.toLocaleString("ar");
       $("#metricRevoked").textContent = visibleItems.filter(item => item.status !== "active").length.toLocaleString("ar");
+      // Update connection badges in place; keep every existing customer card and its DOM intact.
+      const visibleById = new Map(visibleItems.map(item => [String(item.id), item]));
+      for (const card of tableBody.querySelectorAll(".license-record[data-license-id]")) {
+        const item = visibleById.get(card.dataset.licenseId);
+        const badge = card.querySelector(".license-record-live-status");
+        if (!item || !badge) continue;
+        const heartbeatAt = Number(item.lastHeartbeatAt || 0);
+        const connected = deviceMonitorSettings.enabled && heartbeatAt > 0 &&
+          Date.now() - heartbeatAt <= deviceMonitorSettings.intervalMinutes * 2.5 * 60000;
+        badge.className = "license-record-live-status " +
+          (!deviceMonitorSettings.enabled ? "is-disabled" : connected ? "is-connected" : "is-offline");
+        badge.textContent = !deviceMonitorSettings.enabled ? "مراقبة الاتصال متوقفة"
+          : !heartbeatAt ? "لم تصل إشارة من الجهاز"
+          : connected ? "الجهاز متصل — تحديث لحظي" : "الجهاز غير متصل حالياً";
+        badge.title = heartbeatAt ? "آخر إشارة من الجهاز: " + dateTime(heartbeatAt)
+          : "لم يستقبل الخادم إشارة اتصال من هذا الجهاز بعد";
+      }
       // Refresh only the data inside each existing device-audit box.
       await Promise.all(Array.from(tableBody.querySelectorAll(".license-device-audit"), audit =>
         typeof audit.refreshData === "function" ? audit.refreshData() : Promise.resolve()
@@ -913,7 +930,7 @@
       notify(deviceMonitorSettings.enabled
         ? "تم حفظ مراقبة الاتصال كل " + (deviceMonitorSettings.intervalMinutes === 0.5 ? "30 ثانية" : deviceMonitorSettings.intervalMinutes + " دقيقة") + "."
         : "تم إيقاف مراقبة اتصال الأجهزة. التحقق من صلاحية الترخيص مستمر.");
-      await loadLicenses();
+      await loadLicenses({render:false});
     } catch(error) { notify(error.message, "error"); }
     finally { button.disabled = false; }
   });
