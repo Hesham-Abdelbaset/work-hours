@@ -1911,6 +1911,263 @@
       #recordsPanel .license-device-audit-body{padding:5px 12px 13px!important}
     }
 
+
+    /* Work Hours Admin — unified premium SaaS design system */
+    :root{
+      --wh-bg:#081321;--wh-panel:#101f31;--wh-card:#14283e;--wh-card-raised:#19334d;
+      --wh-line:#2a425b;--wh-line-soft:#22384f;--wh-text:#edf4fc;--wh-muted:#a1b4c9;
+      --wh-blue:#5b9df0;--wh-green:#55d5a8;--wh-amber:#efc36d;--wh-red:#f1848e;
+    }
+    html,body{background-color:var(--wh-bg)!important;color:var(--wh-text)!important}
+    body{background:radial-gradient(ellipse at 78% -12%,#1b4167 0,transparent 35%),linear-gradient(180deg,#091625,#081321 62%)!important}
+    .shell{width:min(100% - 48px,1680px)!important;max-width:1680px!important;margin:24px auto 44px!important}
+    #adminDashboardView{grid-template-columns:238px minmax(0,1fr)!important;gap:20px!important;align-items:start!important}
+    .admin-header{
+      padding:20px 15px!important;gap:22px!important;
+      background:linear-gradient(165deg,#11263c,#0d1b2c 82%)!important;
+      border:1px solid #2a4057!important;border-radius:20px!important;
+      box-shadow:0 18px 48px #0004!important;
+    }
+    .admin-header .brand{padding:4px 5px 19px!important;border-color:#2a4057!important}
+    .brand-mark{background:linear-gradient(145deg,#438ff0,#245cae)!important;box-shadow:0 8px 22px #347ce638!important}
+    .admin-live-connection{background:#142d42!important;border-color:#31536b!important;color:#b9cde0!important}
+    .admin-live-connection[data-state="connected"]{background:#12372f!important;border-color:#286b55!important;color:#8ce5c1!important}
+    .admin-live-connection[data-state="disconnected"]{background:#3b2d1c!important;border-color:#72542e!important;color:#f0ca85!important}
+    .admin-nav{gap:6px!important}
+    .admin-nav button{
+      min-height:46px!important;padding:10px 12px!important;border-radius:11px!important;
+      color:#a9bbce!important;transition:background .16s,border-color .16s,color .16s!important
+    }
+    .admin-nav button:hover:not([aria-current="page"]){
+      color:#f0f6ff!important;background:#172e46!important;border-color:#2b4965!important;
+    }
+    .admin-nav button[aria-current="page"]{
+      background:linear-gradient(100deg,#1d4b78,#183650)!important;
+      border-color:#35658e!important;box-shadow:inset -3px 0 #69aaff!important;
+    }
+    #adminDashboardView>.admin-page{
+      padding:27px!important;background:linear-gradient(155deg,#12253a,#0e1c2c)!important;
+      border:1px solid #2a4057!important;border-radius:20px!important;
+      box-shadow:0 18px 48px #0003!important;
+    }
+    .page-heading{margin-bottom:22px!important;padding-bottom:17px!important;border-color:#2a4057!important}
+    .page-heading h2{font-size:24px!important;letter-spacing:-.35px!important}
+    .page-heading .muted,.muted{color:#a1b4c9!important}
+    .page-heading .muted{font-size:12px!important;line-height:1.75!important}
+    .overview-grid{gap:13px!important}
+    .metric-card{
+      min-height:137px!important;padding:19px 18px 17px 76px!important;
+      border:1px solid #2b435d!important;border-radius:16px!important;
+      background:linear-gradient(145deg,#193149,#13263b)!important;
+      box-shadow:inset 0 1px #ffffff09!important;transition:transform .18s,border-color .18s,box-shadow .18s!important;
+    }
+    .metric-card:hover{transform:translateY(-2px);border-color:#45688b!important;box-shadow:0 12px 26px #0003!important}
+    .metric-card span{color:#b4c5d7!important}
+    .metric-card strong{color:#f4f8ff!important}
+    .metric-card small{color:#91a8bf!important}
+    .revenue-panel{
+      padding:23px!important;border:1px solid #345371!important;border-radius:17px!important;
+      background:radial-gradient(circle at 95% 0,#1b4269 0,transparent 38%),linear-gradient(140deg,#142d48,#102238)!important;
+      box-shadow:inset 0 1px #ffffff0a,0 10px 28px #0002!important;
+    }
+    .revenue-breakdown>div,.revenue-breakdown article,.revenue-net-grid>div{
+      background:#172e45!important;border-color:#304a64!important;
+    }
+    .revenue-breakdown-row{background:#172e45!important;border-color:#304a64!important}
+    .revenue-breakdown-row span,.revenue-net-grid span{color:#b5c7d9!important}
+    .revenue-breakdown-row strong,.revenue-net-grid strong{color:#f1f6fc!important}
+    .revenue-disclaimer{background:#0d1d2e!important;color:#a9bdd1!important}
+    .section-intro{background:#142b43!important;border:1px solid #304b66!important;color:#c1d0df!important;border-radius:12px!important}
+    label{color:#b9c9d9!important}
+    input,select,textarea,.gift-grid input,.gift-grid select,.gift-grid textarea{
+      background:#0c1b2c!important;border:1px solid #334c66!important;color:#eff5fc!important;
+      border-radius:10px!important;box-shadow:inset 0 1px #ffffff05!important;
+    }
+    input::placeholder,textarea::placeholder{color:#8096ad!important}
+    input:hover,select:hover,textarea:hover{border-color:#496784!important}
+    input:focus,select:focus,textarea:focus{border-color:#68a6f2!important;box-shadow:0 0 0 3px #4b91f52b!important}
+    select option{background:#102238!important;color:#eff5fc!important}
+    button{transition:background-color .16s,border-color .16s,color .16s,transform .16s,box-shadow .16s!important}
+    button:focus-visible{outline:2px solid #80b9f2!important;outline-offset:2px!important}
+    button.primary,#activateCreatorDevice,#goToRecords{
+      background:linear-gradient(110deg,#3988e8,#2864bd)!important;border:1px solid #5798e8!important;color:#fff!important;
+      box-shadow:0 6px 17px #2768c82b!important;
+    }
+    button.primary:hover,#activateCreatorDevice:hover,#goToRecords:hover{background:linear-gradient(110deg,#4a98f5,#3473ce)!important}
+    button.secondary{background:#1a3550!important;border:1px solid #3a5a79!important;color:#d6e6f7!important}
+    button.secondary:hover{background:#234461!important;border-color:#52799e!important}
+    button.danger,.text-button.danger{background:#482733!important;border:1px solid #784452!important;color:#ffb4bb!important}
+    button.danger:hover,.text-button.danger:hover{background:#5b2d3b!important}
+    .edit-panel,.key-reveal,.issued{
+      background:#142b42!important;border:1px solid #355574!important;border-radius:15px!important;color:#e7f0fa!important;
+    }
+    .issued{background:#12372f!important;border-color:#286c59!important}
+    .table-toolbar{gap:10px!important}
+    .table-wrap{background:#0d1b2b!important;border:1px solid #2b435c!important;border-radius:14px!important;overflow:auto!important}
+    table{color:#e0eaf5!important}
+    thead th{background:#182e45!important;color:#b8cadd!important;border-bottom:1px solid #38516b!important}
+    tbody td{color:#d2deeb!important;border-bottom:1px solid #253b52!important}
+    tbody td:first-child{color:#f3f7fd!important}
+    tbody tr:nth-child(even){background:#ffffff04!important}
+    tbody tr:hover{background:#1a344d!important}
+    .status-badge.active{background:#153d35!important;border:1px solid #286e59!important;color:#82e4bd!important}
+    .status-badge.revoked{background:#462631!important;border:1px solid #784452!important;color:#ffabb4!important}
+    .status-badge.pending{background:#3c3420!important;border:1px solid #705b30!important;color:#f4d58f!important}
+    .footnote{color:#9aafc4!important}
+    .dashboard-footer{background:#10263d!important;border-color:#2b4560!important;color:#dce9f7!important}
+    .toast{background:#1b3c5c!important;color:#f5f9ff!important;border:1px solid #416789!important}
+    .toast[data-state=error]{background:#702f3b!important}.toast[data-state=success]{background:#17634b!important}
+
+    /* License register: one coherent customer card with legible data and a true footer. */
+    #recordsPanel .license-record{
+      display:flex!important;flex-direction:column!important;gap:0!important;overflow:hidden!important;
+      background:linear-gradient(150deg,#142a41,#102238)!important;border:1px solid #304b66!important;
+      border-radius:17px!important;box-shadow:0 8px 24px #0002!important;
+    }
+    #recordsPanel .license-record-header{
+      display:flex!important;align-items:center!important;gap:10px!important;flex-wrap:wrap!important;
+      margin:0!important;padding:14px 18px!important;background:#183b5a!important;
+      border-bottom:1px solid #365774!important;
+    }
+    #recordsPanel .license-record-heading{color:#f4f8ff!important;font-size:13px!important}
+    #recordsPanel .license-record-summary,
+    #recordsPanel .license-record-details,
+    #recordsPanel .license-record-price{
+      margin-left:18px!important;margin-right:18px!important;
+    }
+    #recordsPanel .license-record-summary{
+      margin-top:14px!important;padding:14px!important;gap:16px!important;
+      background:#172e45!important;border:1px solid #2c4761!important;border-radius:12px!important;
+    }
+    #recordsPanel .license-record-name{color:#f3f7fd!important;font-size:16px!important}
+    #recordsPanel .license-record-email{color:#aebfd1!important}
+    #recordsPanel .license-record-phone-label{color:#9db2c8!important}
+    #recordsPanel .license-record-phone-value{color:#edf4fc!important}
+    #recordsPanel .license-record-details{
+      margin-top:13px!important;padding:0!important;display:grid!important;
+      grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;
+      background:transparent!important;border:0!important;
+    }
+    #recordsPanel .license-record-section-title{
+      grid-column:1/-1!important;color:#a9c0d7!important;font-size:11px!important;
+      margin:0 0 2px!important;padding:0 2px!important;
+    }
+    #recordsPanel .record-detail-row{
+      display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;
+      min-width:0!important;margin:0!important;padding:10px 12px!important;
+      background:#172e45!important;border:1px solid #2a455f!important;border-radius:10px!important;
+    }
+    #recordsPanel .record-detail-label{color:#a9bdd1!important;font-size:10px!important}
+    #recordsPanel .record-detail-value{color:#f0f5fb!important;font-size:11px!important;text-align:left!important;overflow-wrap:anywhere!important}
+    #recordsPanel .record-detail-status-row .record-detail-value{font-weight:850!important}
+    #recordsPanel .license-record-price{
+      display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;
+      margin-top:10px!important;margin-bottom:0!important;padding:12px 14px!important;
+      background:#1a3853!important;border:1px solid #355675!important;border-radius:11px!important;
+    }
+    #recordsPanel .license-record-price-label{color:#b5c8da!important}
+    #recordsPanel .license-record-price-value{color:#fff!important;font-size:16px!important}
+    #recordsPanel .license-device-audit{
+      margin:15px 0 0!important;border:0!important;border-top:1px solid #304b66!important;
+      border-radius:0!important;background:#0e2032!important;overflow:visible!important;
+    }
+    #recordsPanel .license-device-audit>summary{
+      display:flex!important;align-items:center!important;gap:9px!important;padding:13px 18px!important;
+      color:#e2effd!important;background:transparent!important;border-radius:0!important;list-style:none!important;
+    }
+    #recordsPanel .license-device-audit>summary::-webkit-details-marker{display:none!important}
+    #recordsPanel .license-device-audit>summary::before{
+      content:"＋";display:grid;place-items:center;width:23px;height:23px;flex:0 0 23px;
+      border:1px solid #55799d;border-radius:7px;color:#c4def8;font-size:15px;
+    }
+    #recordsPanel .license-device-audit[open]>summary::before{content:"−"}
+    #recordsPanel .license-device-audit>summary:hover{background:#18334d!important;color:#fff!important}
+    #recordsPanel .license-device-audit-body{padding:5px 18px 16px!important;gap:9px!important}
+    #recordsPanel .license-device-audit-title{color:#dcecff!important}
+    #recordsPanel .license-device-table-wrap{background:#10243a!important;border:1px solid #304b66!important;border-radius:11px!important}
+    #recordsPanel .license-device-table{background:transparent!important}
+    #recordsPanel .license-device-table th{background:#19334d!important;color:#c0d2e4!important;border-color:#35516b!important}
+    #recordsPanel .license-device-table td{background:#12283e!important;color:#dce7f2!important;border-color:#2a4259!important}
+    #recordsPanel .license-device-table tr:hover td{background:#1a3853!important;color:#fff!important}
+    #recordsPanel .license-device-audit-identity strong{color:#f1f6fc!important}
+    #recordsPanel .license-device-audit-identity small{color:#91a8bf!important}
+    #recordsPanel .device-connection-cell[data-state="connected"]{color:#83e3bc!important}
+    #recordsPanel .device-connection-cell[data-state="offline"]{color:#f2c879!important}
+    #recordsPanel .license-device-audit-event{
+      padding:9px 11px!important;margin:0!important;color:#d6e4f2!important;
+      background:#162e45!important;border:1px solid #2b4761!important;border-radius:9px!important;
+    }
+    #recordsPanel .license-device-audit-event:hover{background:#1c3a55!important;color:#fff!important}
+    #recordsPanel .license-record-actions{
+      display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;
+      margin:0!important;padding:14px 18px 17px!important;border-top:1px solid #304b66!important;
+      background:#0c1d2e!important;
+    }
+    #recordsPanel .license-record-actions .record-action{min-height:39px!important;padding:8px 13px!important;font-size:11px!important}
+    #recordsPanel .record-action-edit{background:#1a3b5a!important;border:1px solid #3a6287!important;color:#c7e0fa!important}
+    #recordsPanel .record-action-key{background:#153b34!important;border:1px solid #286a55!important;color:#91e6c4!important}
+    #recordsPanel .record-action-danger{background:#482733!important;border:1px solid #754250!important;color:#ffb1b9!important}
+    #recordsPanel .license-record:hover{border-color:#456b91!important;box-shadow:0 12px 28px #0003!important}
+    #controlEventsPanel .control-event-card{
+      background:linear-gradient(145deg,#172e45,#13263b)!important;border-color:#304b66!important;
+    }
+    #controlEventsPanel .control-event-head strong{color:#f0f6ff!important}
+    #controlEventsPanel .control-event-meta{color:#a9bdd2!important}
+    #controlEventsPanel .control-event-detail{color:#d6e3f1!important}
+    #controlEventsPanel .control-event-card:hover{background:#1b3852!important;border-color:#52769a!important}
+    @media(max-width:900px){
+      .shell{width:calc(100% - 28px)!important;margin:14px auto 28px!important}
+      #adminDashboardView{grid-template-columns:minmax(0,1fr)!important;gap:13px!important}
+      .admin-header{height:auto!important;min-height:0!important;padding:13px 15px!important;gap:12px!important}
+      #adminDashboardView>.admin-page{padding:22px!important}
+      .admin-nav.mobile-open{background:#102238!important;border:1px solid #36516e!important}
+      .overview-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+    }
+    @media(max-width:620px){
+      .shell{width:calc(100% - 18px)!important;margin:9px auto 20px!important}
+      #adminDashboardView>.admin-page{padding:15px!important;border-radius:16px!important}
+      .page-heading{margin-bottom:16px!important;padding-bottom:13px!important}
+      .page-heading h2{font-size:19px!important}
+      .overview-grid{grid-template-columns:1fr!important}
+      .metric-card{min-height:105px!important}
+      .revenue-panel{padding:16px!important}
+      #recordsPanel .license-record-header{padding:12px!important}
+      #recordsPanel .license-record-summary,
+      #recordsPanel .license-record-details,
+      #recordsPanel .license-record-price{margin-left:11px!important;margin-right:11px!important}
+      #recordsPanel .license-record-summary{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+      #recordsPanel .license-record-details{grid-template-columns:minmax(0,1fr)!important}
+      #recordsPanel .license-record-section-title{grid-column:1!important}
+      #recordsPanel .license-device-audit-body{padding:5px 11px 13px!important}
+      #recordsPanel .license-record-actions{padding:12px 11px!important}
+      #recordsPanel .license-record-actions .record-action{flex:1 1 calc(50% - 8px)!important}
+      #recordsPanel .license-device-table-wrap{overflow:visible!important;border:0!important;background:transparent!important}
+      #recordsPanel .license-device-table{min-width:0!important;display:block!important}
+      #recordsPanel .license-device-table thead{display:none!important}
+      #recordsPanel .license-device-table tbody{display:grid!important;gap:9px!important}
+      #recordsPanel .license-device-table tr{
+        display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 9px!important;
+        padding:9px!important;background:#142b42!important;border:1px solid #304b66!important;border-radius:11px!important;
+      }
+      #recordsPanel .license-device-table td{
+        display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+        min-width:0!important;padding:8px 4px!important;background:transparent!important;
+        border-bottom:1px solid #2a4259!important;color:#dce7f2!important;font-size:10px!important;
+      }
+      #recordsPanel .license-device-table td::before{content:attr(data-label);color:#91a9c0!important;font-size:9px!important}
+      #recordsPanel .license-device-table td:first-child,
+      #recordsPanel .license-device-table td:last-child{grid-column:1/-1!important}
+      #recordsPanel .license-device-table td:nth-child(2){direction:ltr!important;text-align:left!important}
+      #recordsPanel .license-device-table td:last-child{border:0!important}
+      #recordsPanel .license-device-table .license-device-audit-actions{width:100%!important}
+      #recordsPanel .license-device-table .license-device-audit-actions button{flex:1 1 auto!important}
+      .record-filters{grid-template-columns:1fr 1fr!important}
+      .record-filters select{min-width:0!important}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+    }
+
   </style>
 
   <style>
