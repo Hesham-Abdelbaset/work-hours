@@ -606,7 +606,7 @@
         <h1>حساب ساعات العمل</h1>
         <p>سجّل ساعاتك واحسب أجرك بسهولة</p>
       </div>
-      <div class="hero-actions"><div id="accountProfileBar" class="account-profile-bar" hidden><span class="account-profile-email-label" title="البريد الإلكتروني للحساب"><span class="account-email-caption">حسابك</span><strong id="accountProfileEmail"></strong></span><button id="accountLogoutButton" type="button" class="account-logout-button" aria-label="تسجيل الخروج" title="تسجيل الخروج"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 4H5.8A1.8 1.8 0 0 0 4 5.8v12.4A1.8 1.8 0 0 0 5.8 20H10"/><path d="M14 8l4 4-4 4M8 12h10"/></svg></button></div><button type="button" class="download-app-btn" id="installAppButton" aria-label="تحميل التطبيق" title="تحميل التطبيق" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v3h14v-3"/></svg><span>تحميل التطبيق</span></button></div>
+      <div class="hero-actions"><div id="accountProfileBar" class="account-profile-bar" hidden><button id="accountLogoutButton" type="button" class="account-logout-button" aria-label="تسجيل الخروج" title="تسجيل الخروج"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 4H5.8A1.8 1.8 0 0 0 4 5.8v12.4A1.8 1.8 0 0 0 5.8 20H10"/><path d="M14 8l4 4-4 4M8 12h10"/></svg></button></div><button type="button" class="download-app-btn" id="installAppButton" aria-label="تحميل التطبيق" title="تحميل التطبيق" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v3h14v-3"/></svg><span>تحميل التطبيق</span></button></div>
     </div>
   </header>
 
@@ -963,6 +963,7 @@
             </span>
             <input id="workerName" type="text" maxlength="80" autocomplete="name" placeholder="اكتب اسم العامل">
             <small class="field-help">سيظهر هذا الاسم أعلى السجل عند الطباعة أو حفظ التقرير بصيغة PDF.</small>
+            <div id="accountProfileEmailLabel" class="account-profile-email-label settings-account-email" hidden title="البريد الإلكتروني للحساب"><span class="account-email-caption">البريد الإلكتروني للحساب</span><strong id="accountProfileEmail" dir="ltr"></strong></div>
           </label>
           <label class="setup-field-card">
             <span class="setup-field-title">العملة المستخدمة</span>
