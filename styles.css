@@ -4418,3 +4418,126 @@ main.container{
 .app-legal-footer{
   padding-bottom:calc(108px + env(safe-area-inset-bottom, 0px))!important;
 }
+
+
+/* Refined period selector for the history and reports screen. */
+#history .history-period-heading{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:4px 10px;
+  margin-bottom:10px;
+}
+#history .history-period-heading label{
+  margin:0;
+  color:var(--ink);
+  font-size:13px;
+  font-weight:850;
+}
+#history .history-period-hint{
+  color:var(--muted);
+  font-size:10px;
+  font-weight:600;
+}
+#history .history-period-switch{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  padding:5px;
+  border:1px solid #dce7f3;
+  border-radius:17px;
+  background:#f2f6fb;
+}
+#history .history-period-option{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:10px;
+  min-width:0;
+  min-height:66px;
+  margin:0;
+  padding:10px 11px;
+  border:1px solid transparent;
+  border-radius:13px;
+  background:transparent;
+  color:#64748b;
+  text-align:right;
+  font:inherit;
+  cursor:pointer;
+  transition:background .22s ease,border-color .22s ease,box-shadow .22s ease,color .22s ease,transform .22s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+#history .history-period-option>svg{
+  flex:0 0 25px;
+  width:25px;
+  height:25px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+#history .history-period-option>span{
+  display:grid;
+  gap:3px;
+  min-width:0;
+}
+#history .history-period-option strong{
+  color:inherit;
+  font-size:12px;
+  font-weight:850;
+  line-height:1.35;
+}
+#history .history-period-option small{
+  color:var(--muted);
+  font-size:9px;
+  font-weight:600;
+  line-height:1.4;
+}
+#history .history-period-option.is-active{
+  border-color:#b9d9f5;
+  background:linear-gradient(145deg,#fff,#edf6ff);
+  color:#1264b3;
+  box-shadow:0 3px 10px rgba(25,100,169,.1),inset 0 1px 0 rgba(255,255,255,.95);
+}
+#history .history-period-option.is-active small{color:#557b9e}
+#history .history-period-option:active{transform:scale(.98)}
+#history .history-period-native{
+  position:absolute!important;
+  width:1px!important;
+  height:1px!important;
+  padding:0!important;
+  margin:-1px!important;
+  overflow:hidden!important;
+  clip:rect(0,0,0,0)!important;
+  white-space:nowrap!important;
+  border:0!important;
+}
+:root[data-app-theme="premium"] #history .history-period-switch{
+  border-color:#34536b;
+  background:#0d2233;
+}
+:root[data-app-theme="premium"] #history .history-period-option{
+  color:#a9bdce;
+}
+:root[data-app-theme="premium"] #history .history-period-option small{
+  color:#8da5b9;
+}
+:root[data-app-theme="premium"] #history .history-period-option.is-active{
+  border-color:#3b7298;
+  background:linear-gradient(145deg,#1d4865,#17384f);
+  color:#b9e2ff;
+  box-shadow:0 4px 13px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.06);
+}
+:root[data-app-theme="premium"] #history .history-period-option.is-active small{color:#a8c8df}
+@media(max-width:390px){
+  #history .history-period-switch{gap:5px;padding:4px}
+  #history .history-period-option{gap:7px;min-height:62px;padding:9px 7px}
+  #history .history-period-option>svg{width:21px;height:21px;flex-basis:21px}
+  #history .history-period-option strong{font-size:11px}
+  #history .history-period-option small{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  #history .history-period-option{transition:none}
+}
