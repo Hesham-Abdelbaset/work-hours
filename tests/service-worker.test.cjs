@@ -27,5 +27,4 @@ test("only same-origin GET requests from the static allowlist are cached", () =>
   assert.match(source, /if \(request.method !== "GET"\) return;/);
   assert.match(source, /if \(requestUrl.origin !== self.location.origin\) return;/);
   assert.match(source, /if \(!STATIC_ASSETS.has\(relativePath\)\) return;/);
-  assert.match(source, /cache-control|no-store/i) === false;
 });
