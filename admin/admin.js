@@ -573,15 +573,17 @@
         deviceAuditRefresh.title = "تحديث بيانات الأجهزة الآن";
       }
       }
+      deviceAudit.refreshData = () => loadDeviceAudit(true);
       deviceAuditRefresh.addEventListener("click", async event => {
         event.preventDefault();
         event.stopPropagation();
         await loadDeviceAudit(true);
       });
-      // Device information is always visible inside the customer card.
+      // Load the inner device data without replacing the surrounding customer card.
       loadDeviceAudit().catch(() => {});
 
       // Keep all license and device information in one customer card; actions come last.
+      card.dataset.licenseId = String(item.id);
       card.append(header, summary, details, price, deviceAudit, actions);
       tableBody.append(card);
     }
@@ -731,7 +733,7 @@
     if (interval) interval.disabled = !deviceMonitorSettings.enabled;
     return deviceMonitorSettings;
   }
-  async function loadLicenses() {
+  async function loadLicenses({render = true} = {}) {
     const query=$("#licenseSearch").value.trim();
     const archived=$("#recordViewFilter")?.value==="archived";
     const params=new URLSearchParams();
@@ -743,7 +745,18 @@
     if(deviceNote) deviceNote.textContent=data.deviceVerificationAvailable===false
       ?"تظهر حالة تأكيد الجهاز اعتمادًا على آخر اتصال مسجل به، حتى عند عدم توفر عمود التحقق الإضافي في قاعدة البيانات."
       :"حالة الترخيص لا تعني أن الجهاز متصل الآن. راجع وقت آخر تحقق مسجل لمعرفة آخر مرة تواصل فيها جهاز العميل مع الخادم.";
-    applyLicenseFilters();
+    if (render) {
+      applyLicenseFilters();
+    } else {
+      const visibleItems = filteredLicenseRows();
+      $("#metricTotal").textContent = visibleItems.length.toLocaleString("ar");
+      $("#metricActive").textContent = visibleItems.filter(item => item.status === "active").length.toLocaleString("ar");
+      $("#metricRevoked").textContent = visibleItems.filter(item => item.status !== "active").length.toLocaleString("ar");
+      // Refresh only the data inside each existing device-audit box.
+      await Promise.all(Array.from(tableBody.querySelectorAll(".license-device-audit"), audit =>
+        typeof audit.refreshData === "function" ? audit.refreshData() : Promise.resolve()
+      ));
+    }
   }
   // Keep device verification details current while the developer is viewing the records.
   // Client devices report their status to the license API; this refresh reads the latest server state.
@@ -752,8 +765,8 @@
     if (dashboardView.hidden || document.visibilityState !== "visible" ||
         $("#recordsPanel").hidden || recordsAutoRefreshBusy) return;
     recordsAutoRefreshBusy = true;
-    try { await loadLicenses(); }
-    catch (_) { /* Preserve the visible records during temporary network failures. */ }
+    try { await loadLicenses({render:false}); }
+    catch (_) { /* Preserve the visible records and their inner data during temporary network failures. */ }
     finally { recordsAutoRefreshBusy = false; }
   }
   window.setInterval(refreshVisibleRecords, 15000);
