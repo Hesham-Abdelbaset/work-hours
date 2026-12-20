@@ -165,7 +165,7 @@ function populateCurrencyOptions(){
   try{Intl.supportedValuesOf("currency").forEach(code=>{if(![...select.options].some(option=>option.value===code)){const option=document.createElement("option");option.value=code;option.textContent=code;select.appendChild(option);}})}catch{}
   const saved=settings.currency||"AED";if(saved&&! [...select.options].some(option=>option.value===saved)){const option=document.createElement("option");option.value=saved;option.textContent=saved;select.appendChild(option);}
 }
-function timeToMinutes(v){if(!v || !/^\d{2}:\d{2}$/.test(v))return NaN;const [h,m]=v.split(":").map(Number);return h*60+m}
+function timeToMinutes(v){return window.WorkHoursCore.timeToMinutes(v)}
 function monthKey(date){return String(date).slice(0,7)}
 function normalizeRecordDate(value){
   const raw=String(value??"").trim();
