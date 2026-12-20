@@ -4767,3 +4767,59 @@ main.container{
   #recordsList .record-polished .record-actions .small-btn,
   #recordsList .weekly-rest-work-entry .record-actions .small-btn{transition:none}
 }
+
+
+/* History actions: two primary actions side by side, delete beneath; tactile depth. */
+#recordsList .record-polished .record-actions{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  row-gap:9px!important;
+}
+#recordsList .record-polished .record-actions .record-delete-action{
+  grid-column:1/-1!important;
+  width:100%!important;
+}
+#recordsList .record-polished .record-actions .record-edit-action{
+  background:linear-gradient(180deg,#e2f0fc 0%,#d5e8f8 100%)!important;
+  border-color:#b8d5ee!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -2px 3px rgba(33,91,143,.09),0 3px 6px rgba(33,91,143,.13)!important;
+}
+#recordsList .record-polished .record-actions .record-rate-action{
+  background:linear-gradient(180deg,#ddf3ee 0%,#cdebe4 100%)!important;
+  border-color:#b2ddd3!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -2px 3px rgba(18,111,101,.10),0 3px 6px rgba(18,111,101,.13)!important;
+}
+#recordsList .record-polished .record-actions .record-delete-action{
+  background:linear-gradient(180deg,#fbe6e9 0%,#f5d8dd 100%)!important;
+  border-color:#eac0c7!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.92),inset 0 -2px 3px rgba(150,39,56,.10),0 3px 6px rgba(150,39,56,.12)!important;
+}
+#recordsList .record-polished .record-actions .small-btn:hover{
+  filter:brightness(.97) saturate(1.04);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -2px 4px rgba(20,50,80,.12),0 5px 10px rgba(27,55,82,.15)!important;
+}
+#recordsList .record-polished .record-actions .small-btn:active{
+  transform:translateY(1px) scale(.99);
+  box-shadow:inset 0 2px 5px rgba(20,50,80,.16),0 1px 2px rgba(27,55,82,.08)!important;
+}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-actions .record-edit-action{
+  background:linear-gradient(180deg,#234b69 0%,#1c3d57 100%)!important;
+  border-color:#3d6b8e!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 4px rgba(0,0,0,.20),0 3px 7px rgba(0,0,0,.22)!important;
+}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-actions .record-rate-action{
+  background:linear-gradient(180deg,#20514e 0%,#193f3e 100%)!important;
+  border-color:#367a72!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 4px rgba(0,0,0,.20),0 3px 7px rgba(0,0,0,.22)!important;
+}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-actions .record-delete-action{
+  background:linear-gradient(180deg,#593442 0%,#472936 100%)!important;
+  border-color:#815061!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -2px 4px rgba(0,0,0,.22),0 3px 7px rgba(0,0,0,.22)!important;
+}
+#recordsList .weekly-rest-work-entry .record-actions{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+}
+#recordsList .weekly-rest-work-entry .record-actions .small-btn.delete{
+  grid-column:1/-1;
+  width:100%;
+}
