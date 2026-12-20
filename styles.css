@@ -4257,8 +4257,8 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
   border-radius:8px;
 }
 .hero .hero-actions .account-logout-button svg{
-  width:16px!important;
-  height:16px!important;
+  width:20px!important;
+  height:20px!important;
 }
 @media(max-width:420px){
   .hero .hero-actions .account-logout-button{
@@ -4271,7 +4271,7 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
     max-height:26px!important;
     padding:0!important;
   }
-  .hero .hero-actions .account-logout-button svg{width:15px!important;height:15px!important}
+  .hero .hero-actions .account-logout-button svg{width:19px!important;height:19px!important}
 }
 
 /* Logout icon: transparent button surface with a clear red icon. */
