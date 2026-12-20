@@ -31,27 +31,34 @@
   <style>
     html.license-checking body>*:not(#offlineAccessGate):not(#accountGate),
     html.page-restoring body>*:not(#offlineAccessGate):not(#accountGate){visibility:hidden}
-    html.license-checking body,html.page-restoring body{background:#eef4ff}
+    html.license-checking body,html.page-restoring body{
+      background:radial-gradient(ellipse at 50% 48%,#f8fbff 0%,#eef4ff 58%,#e7effb 100%);
+    }
+    /* A light particle-wave orbit around the Work Hours clock mark. */
     html.license-checking body::before,html.page-restoring body::before{
       content:"";
       position:fixed;
       z-index:2147483647;
-      top:calc(50% - 42px);
-      left:calc(50% - 21px);
-      width:42px;
-      height:42px;
+      top:calc(50% - 66px);
+      left:calc(50% - 44px);
+      width:88px;
+      height:88px;
       box-sizing:border-box;
-      border:4px solid #d7e5f8;
-      border-top-color:#1264e8;
       border-radius:50%;
-      animation:work-hours-startup-spin .8s linear infinite;
+      background:
+        radial-gradient(circle at 50% 50%,#f8fbff 0 20px,transparent 21px),
+        repeating-conic-gradient(from 0deg,#1264e8 0deg 7deg,transparent 7deg 29deg,#22b9a0 29deg 34deg,transparent 34deg 60deg);
+      -webkit-mask:radial-gradient(circle,transparent 0 27px,#000 28px 42px,transparent 43px);
+      mask:radial-gradient(circle,transparent 0 27px,#000 28px 42px,transparent 43px);
+      filter:drop-shadow(0 3px 8px rgba(18,100,232,.22));
+      animation:work-hours-startup-orbit 2.4s linear infinite;
       pointer-events:none;
     }
     html.license-checking.startup-message body::after{
       content:"جارٍ تجهيز التطبيق والتحقق من الحساب والترخيص…";
       position:fixed;
       z-index:2147483647;
-      top:calc(50% + 20px);
+      top:calc(50% + 56px);
       left:16px;
       right:16px;
       color:#315477;
@@ -68,8 +75,8 @@
       color:#315477;font-family:inherit;font-size:14px;font-weight:700;line-height:1.8;
       text-align:center;pointer-events:none;
     }
-    @keyframes work-hours-startup-spin{to{transform:rotate(360deg)}}
-    @media(prefers-reduced-motion:reduce){html.license-checking body::before,html.page-restoring body::before{animation-duration:2s}}
+    @keyframes work-hours-startup-orbit{to{transform:rotate(360deg)}}
+    @media(prefers-reduced-motion:reduce){html.license-checking body::before,html.page-restoring body::before{animation:none}}
   </style>
   <meta name="theme-color" content="#1264e8">
   <meta name="description" content="تطبيق شخصي لحساب ساعات العمل والأجر اليومي والشهري">
