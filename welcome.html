@@ -1242,6 +1242,13 @@ body{
   height:clamp(170px,28vh,250px);
   margin:0;
 }
+/* Circular glass frame centered behind the artwork. */
+.slide:not(.creator-slide)>.visual .visual-art:before{
+  width:clamp(158px,18vh,184px);
+  height:clamp(158px,18vh,184px);
+  border-radius:50%;
+  transform:rotateX(9deg) rotateY(-10deg);
+}
 .slide:not(.creator-slide)>.copy{
   position:relative;
   z-index:2;
@@ -1277,6 +1284,10 @@ body{
     width:min(190px,50vw);
     height:clamp(145px,23vh,205px);
   }
+  .slide:not(.creator-slide)>.visual .visual-art:before{
+    width:clamp(138px,42vw,160px);
+    height:clamp(138px,42vw,160px);
+  }
   .slide:not(.creator-slide)>.copy{padding:12px 8px 7px}
 }
 @media(max-height:650px){
@@ -1284,6 +1295,10 @@ body{
   .slide:not(.creator-slide)>.visual .visual-art{
     top:clamp(-58px,-7vh,-30px);
     height:clamp(125px,22vh,155px);
+  }
+  .slide:not(.creator-slide)>.visual .visual-art:before{
+    width:clamp(118px,20vh,138px);
+    height:clamp(118px,20vh,138px);
   }
 }
 
