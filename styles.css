@@ -41,6 +41,11 @@ input[type=time],input[type=date],input[type=month]{direction:ltr;text-align:rig
 .result strong{display:block;font-size:27px;color:var(--green);line-height:1.5}
 .result-extra{display:flex;flex-wrap:wrap;gap:8px 16px;border-top:1px solid #d7f0e1;padding-top:10px;margin-top:10px;font-size:12px}
 .save-btn{background:var(--green);box-shadow:none;margin-top:12px}
+.save-btn[aria-busy="true"]{opacity:.88;cursor:wait;pointer-events:none}
+.save-btn[aria-busy="true"]::before{content:"";display:inline-block;width:15px;height:15px;margin-left:9px;vertical-align:-3px;border:2px solid rgba(255,255,255,.38);border-top-color:#fff;border-radius:50%;animation:saveButtonSpin .75s linear infinite}
+.save-btn:disabled{opacity:.88;cursor:wait}
+@keyframes saveButtonSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.save-btn[aria-busy="true"]::before{animation-duration:2s}}
 .tip{font-size:12px;color:#64748b;padding:8px 5px 14px}
 .mini-summary,.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .mini-summary b,.summary-grid b{display:block;font-size:19px;margin-top:5px}
