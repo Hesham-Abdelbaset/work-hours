@@ -140,13 +140,36 @@
     cloudData = snapshot;
     return true;
   }
+  function isValidCloudSnapshot(result) {
+    return !!result?.exists &&
+      Array.isArray(result.backup?.records) &&
+      !!result.backup?.settings &&
+      typeof result.backup.settings === "object";
+  }
   async function reconcileCloud() {
     if (!navigator.onLine) throw new Error("الاتصال بالإنترنت مطلوب لفتح بيانات الحساب.");
-    const result = await api("sync");
+    let result = await api("sync");
     if (!result.exists) {
-      throw new Error("لا توجد نسخة سحابية لهذا الحساب. أوقفنا فتح التطبيق حفاظًا على البيانات؛ يلزم فحص النسخة الاحتياطية قبل أي ترحيل.");
+      // A newly created account (or an account whose first sync never completed)
+      // needs an initial cloud document before the app can become ready.
+      // Create it conditionally at version 0 so an existing snapshot is never overwritten.
+      const initialSnapshot = {records:[],settings:{}};
+      try {
+        const seeded = await api("sync",{
+          method:"POST",
+          body:{backup:initialSnapshot,baseUpdatedAt:0,force:false}
+        });
+        if (!seeded.saved) throw new Error("تعذر إنشاء ملف بيانات الحساب السحابي.");
+        applyBackup(initialSnapshot,seeded.updatedAt);
+        return;
+      } catch (seedError) {
+        // Another device may have initialized the account between our GET and POST.
+        // In that case, load its snapshot rather than replacing it with an empty one.
+        result = await api("sync");
+        if (!isValidCloudSnapshot(result)) throw seedError;
+      }
     }
-    if (!Array.isArray(result.backup?.records) || !result.backup?.settings || typeof result.backup.settings !== "object") {
+    if (!isValidCloudSnapshot(result)) {
       throw new Error("النسخة السحابية غير مكتملة أو غير صالحة. لم نفتح التطبيق حفاظًا على بياناتك.");
     }
     applyBackup(result.backup,result.updatedAt);
