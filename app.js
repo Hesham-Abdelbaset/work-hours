@@ -418,7 +418,18 @@ function showTab(tab){
     if(isActive)b.setAttribute("aria-current","page");
     else b.removeAttribute("aria-current");
   });
-  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===tab));
+  document.querySelectorAll(".page").forEach(p=>{
+    const isActive=p.id===tab;
+    p.classList.toggle("active",isActive);
+    p.classList.remove("page-entering");
+    if(isActive){
+      requestAnimationFrame(()=>{
+        if(p.classList.contains("active")){
+          p.classList.add("page-entering");
+        }
+      });
+    }
+  });
   try{localStorage.setItem(ACTIVE_TAB_KEY,tab);}catch{}
   if(tab==="history")renderHistory();
   if(tab==="settings")fillSettings();
