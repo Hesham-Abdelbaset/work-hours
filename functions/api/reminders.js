@@ -6,6 +6,37 @@ function json(data, status = 200) {
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
   });
 }
+async function readJsonLimited(request, maxBytes) {
+  const declared = Number(request.headers.get("content-length") || 0);
+  if (Number.isFinite(declared) && declared > maxBytes) {
+    const error = new Error("PAYLOAD_TOO_LARGE"); error.status = 413; throw error;
+  }
+  if (!request.body) { const error = new Error("INVALID_JSON"); error.status = 400; throw error; }
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        try { await reader.cancel(); } catch {}
+        const error = new Error("PAYLOAD_TOO_LARGE"); error.status = 413; throw error;
+      }
+      chunks.push(value);
+    }
+  } catch (error) {
+    if (error?.status) throw error;
+    const invalid = new Error("INVALID_JSON"); invalid.status = 400; throw invalid;
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  try { return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)); }
+  catch { const error = new Error("INVALID_JSON"); error.status = 400; throw error; }
+}
+
 function b64url(bytes) {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
@@ -98,7 +129,7 @@ async function handleReminderApi(request, env) {
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
 
   let data;
-  try { data = await request.json(); } catch { return json({ error: "Invalid JSON." }, 400); }
+  try { data = await readJsonLimited(request, 16 * 1024); } catch (error) { return json({ error: error?.status === 413 ? "Payload too large." : "Invalid JSON." }, error?.status || 400); }
 
   if (action === "subscribe") {
     const token = typeof data.token === "string" ? data.token : "";
