@@ -4,6 +4,13 @@ function json(data, status = 200) {
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
   });
 }
+function requestIsSameOrigin(request) {
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== new URL(request.url).origin) return false;
+  const site = request.headers.get("Sec-Fetch-Site");
+  if (site && site !== "same-origin" && site !== "none") return false;
+  return true;
+}
 async function readJsonLimited(request, maxBytes) {
   const declared = Number(request.headers.get("content-length") || 0);
   if (Number.isFinite(declared) && declared > maxBytes) {
@@ -51,6 +58,7 @@ async function encryptionKey(env) {
 }
 async function handle(request, env) {
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
+  if (!requestIsSameOrigin(request)) return json({error:"Cross-origin request denied."},403);
   if (!env.DB || !env.BACKUPS) return json({ error: "BACKUP_STORAGE_NOT_CONFIGURED" }, 503);
   let data;
   try { data = await readJsonLimited(request, 3 * 1024 * 1024); }
