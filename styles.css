@@ -4136,3 +4136,78 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
 @media(max-width:420px){
   .hero .hero-actions .account-logout-button{min-height:30px;height:30px;padding:0 8px;font-size:9px;border-radius:8px}
 }
+
+/* Compact account identity pill and colored logout icon in the header. */
+.hero .hero-actions .account-profile-bar{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  max-width:min(48vw,290px);
+  direction:rtl;
+}
+.hero .hero-actions .account-profile-email-label{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:0;
+  min-width:0;
+  max-width:220px;
+  padding:4px 9px 5px;
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:9px;
+  background:rgba(5,37,91,.2);
+  color:#dcecff;
+  line-height:1.25;
+}
+.hero .hero-actions .account-email-caption{
+  color:#a9d4ff;
+  font-size:9px;
+  font-weight:700;
+}
+.hero .hero-actions .account-profile-email-label strong{
+  display:block;
+  max-width:100%;
+  overflow:hidden;
+  color:#fff;
+  font-size:10px;
+  font-weight:700;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  direction:ltr;
+  text-align:right;
+}
+.hero .hero-actions .account-logout-button{
+  display:grid;
+  place-items:center;
+  flex:0 0 34px;
+  width:34px;
+  min-width:34px;
+  height:34px;
+  min-height:34px;
+  padding:0;
+  border:1px solid rgba(255,166,153,.5);
+  border-radius:10px;
+  background:rgba(255,255,255,.13);
+  color:#ff9b91;
+  box-shadow:none;
+}
+.hero .hero-actions .account-logout-button svg{
+  display:block;
+  width:19px;
+  height:19px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.9;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.hero .hero-actions .account-logout-button:active{
+  background:rgba(255,151,139,.2);
+  color:#ffd0c8;
+}
+@media(max-width:420px){
+  .hero .hero-actions .account-profile-bar{gap:5px;max-width:48vw}
+  .hero .hero-actions .account-profile-email-label{max-width:calc(48vw - 43px);padding:4px 7px}
+  .hero .hero-actions .account-profile-email-label strong{font-size:9px}
+  .hero .hero-actions .account-logout-button{flex-basis:32px;width:32px;min-width:32px;height:32px;min-height:32px;border-radius:9px}
+}
