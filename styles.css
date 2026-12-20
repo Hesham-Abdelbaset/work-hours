@@ -4656,3 +4656,114 @@ main.container{
 .contact-link-icon.whatsapp-icon{color:#16a878!important}
 :root[data-app-theme="premium"] .contact-link-icon{background:color-mix(in srgb,currentColor 16%,#203b52)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 5px 14px rgba(0,0,0,.2)!important}
 @media(prefers-reduced-motion:reduce){.contact-link-icon{transition:none!important}.contact-link:hover .contact-link-icon{transform:none}}
+
+
+/* Refined, comfortable actions on daily history cards. */
+#recordsList .record-polished .record-actions{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:8px!important;
+  padding:12px 13px 13px!important;
+  margin-top:8px!important;
+  border-top:1px solid #e5edf5!important;
+}
+#recordsList .record-polished .record-actions .small-btn{
+  min-width:0;
+  min-height:48px!important;
+  padding:8px 5px!important;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  border:1px solid transparent!important;
+  border-radius:13px!important;
+  font-size:10.5px!important;
+  line-height:1.35;
+  font-weight:800!important;
+  white-space:normal;
+  box-shadow:0 2px 7px rgba(27,55,82,.06)!important;
+  transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;
+}
+#recordsList .record-polished .record-actions .small-btn::before,
+#recordsList .weekly-rest-work-entry .record-actions .small-btn::before{
+  display:block;
+  font-size:17px;
+  line-height:1;
+  font-weight:700;
+}
+#recordsList .record-polished .record-actions .record-edit-action{
+  color:#1769b0!important;
+  background:#edf6ff!important;
+  border-color:#d5e8fa!important;
+}
+#recordsList .record-polished .record-actions .record-edit-action::before{content:"✎"}
+#recordsList .record-polished .record-actions .record-rate-action{
+  color:#087f75!important;
+  background:#eaf9f6!important;
+  border-color:#cceee7!important;
+}
+#recordsList .record-polished .record-actions .record-rate-action::before{content:"⚙"}
+#recordsList .record-polished .record-actions .record-delete-action{
+  color:#bd3445!important;
+  background:#fff1f2!important;
+  border-color:#f6d5d9!important;
+  box-shadow:none!important;
+}
+#recordsList .record-polished .record-actions .record-delete-action::before{content:"⌫"}
+#recordsList .record-polished .record-actions .record-delete-action{
+  grid-column:auto!important;
+  width:auto!important;
+}
+#recordsList .record-polished .record-actions .small-btn:hover,
+#recordsList .weekly-rest-work-entry .record-actions .small-btn:hover{
+  transform:translateY(-2px);
+  filter:saturate(1.08);
+  box-shadow:0 5px 12px rgba(27,55,82,.11)!important;
+}
+#recordsList .record-polished .record-actions .small-btn:active,
+#recordsList .weekly-rest-work-entry .record-actions .small-btn:active{
+  transform:translateY(0) scale(.98);
+}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-actions{
+  border-top-color:#34516a!important;
+}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-actions .record-edit-action{
+  color:#a9d8ff!important;background:#1d3e59!important;border-color:#315d7e!important;
+}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-actions .record-rate-action{
+  color:#9ce8d9!important;background:#193f40!important;border-color:#286966!important;
+}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-actions .record-delete-action{
+  color:#ffadb6!important;background:#492b39!important;border-color:#704052!important;
+}
+#recordsList .weekly-rest-work-entry .record-actions{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+}
+#recordsList .weekly-rest-work-entry .record-actions .small-btn{
+  min-width:0;min-height:47px;padding:7px 5px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  border-radius:12px;font-size:10px;line-height:1.35;white-space:normal;
+  box-shadow:0 2px 7px rgba(27,55,82,.07);
+}
+#recordsList .weekly-rest-work-entry .record-actions .small-btn:nth-child(1)::before{content:"✎";font-size:17px;line-height:1}
+#recordsList .weekly-rest-work-entry .record-actions .small-btn:nth-child(2)::before{content:"⚙";font-size:17px;line-height:1}
+#recordsList .weekly-rest-work-entry .record-actions .small-btn.delete::before{content:"⌫";font-size:17px;line-height:1}
+:root[data-app-theme="premium"] #recordsList .weekly-rest-work-entry .record-actions .small-btn:not(.delete){
+  background:#1d3e59;border-color:#315d7e;color:#a9d8ff;
+}
+:root[data-app-theme="premium"] #recordsList .weekly-rest-work-entry .record-actions .small-btn.delete{
+  background:#492b39;border-color:#704052;color:#ffadb6;
+}
+@media(max-width:380px){
+  #recordsList .record-polished .record-actions,
+  #recordsList .weekly-rest-work-entry .record-actions{gap:6px}
+  #recordsList .record-polished .record-actions .small-btn,
+  #recordsList .weekly-rest-work-entry .record-actions .small-btn{font-size:9.5px!important;padding-inline:3px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #recordsList .record-polished .record-actions .small-btn,
+  #recordsList .weekly-rest-work-entry .record-actions .small-btn{transition:none}
+}
