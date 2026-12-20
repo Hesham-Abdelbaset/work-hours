@@ -443,19 +443,16 @@
       });
       actions.append(archive);
 
-      const deviceAudit = make("details", "license-device-audit");
-      const deviceAuditKey = String(item.id);
-      // Keep the device table expanded across every automatic license refresh.
-      deviceAudit.open = true;
-      const deviceAuditSummary = make("summary", "license-device-audit-summary");
+      const deviceAudit = make("div", "license-device-audit");
+      const deviceAuditHeader = make("div", "license-device-audit-header");
       const deviceAuditLabel = make("span", "license-device-audit-label", "بيانات الأجهزة المتصلة");
       const deviceAuditRefresh = make("button", "device-audit-refresh", "↻");
       deviceAuditRefresh.type = "button";
       deviceAuditRefresh.title = "تحديث بيانات الأجهزة الآن";
       deviceAuditRefresh.setAttribute("aria-label", "تحديث بيانات الأجهزة الآن");
-      deviceAuditSummary.append(deviceAuditLabel, deviceAuditRefresh);
+      deviceAuditHeader.append(deviceAuditLabel, deviceAuditRefresh);
       const deviceAuditBody = make("div", "license-device-audit-body", "افتح القسم لتحميل بيانات الأجهزة والأحداث من الخادم.");
-      deviceAudit.append(deviceAuditSummary, deviceAuditBody);
+      deviceAudit.append(deviceAuditHeader, deviceAuditBody);
       let deviceAuditLoaded = false;
       let deviceAuditBusy = false;
       async function loadDeviceAudit(force = false) {
@@ -581,14 +578,8 @@
         event.stopPropagation();
         await loadDeviceAudit(true);
       });
-      deviceAudit.addEventListener("toggle", () => {
-        if (deviceAudit.open) openDeviceAudits.add(deviceAuditKey);
-        else openDeviceAudits.delete(deviceAuditKey);
-        persistOpenDeviceAudits();
-        if (deviceAudit.open) loadDeviceAudit().catch(() => {});
-      });
-      // Restore open state and data after every license-list refresh.
-      if (deviceAudit.open) loadDeviceAudit().catch(() => {});
+      // Device information is always visible inside the customer card.
+      loadDeviceAudit().catch(() => {});
 
       // Keep all license and device information in one customer card; actions come last.
       card.append(header, summary, details, price, deviceAudit, actions);
