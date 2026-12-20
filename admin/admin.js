@@ -566,11 +566,11 @@
             (event.actor === "admin" ? "المطور" : event.actor === "client" ? "الجهاز" : event.actor);
           deviceAuditBody.append(line);
         }
-        } catch (error) {
+        deviceAuditLoaded = true;
+      } catch (error) {
         deviceAuditLoaded = false;
         deviceAuditBody.textContent = "تعذر تحميل تفاصيل الأجهزة: " + error.message;
-        }
-        deviceAuditLoaded = true;
+      } finally {
         deviceAuditBusy = false;
         deviceAuditRefresh.disabled = false;
         deviceAuditRefresh.classList.remove("is-refreshing");
