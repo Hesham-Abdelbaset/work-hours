@@ -2,7 +2,7 @@
   "use strict";
 
   function timeToMinutes(value) {
-    if (typeof value !== "string" || !/^\\d{2}:\\d{2}$/.test(value)) return NaN;
+    if (typeof value !== "string" || !/^\d{2}:\d{2}$/.test(value)) return NaN;
     const [hour, minute] = value.split(":").map(Number);
     if (hour > 23 || minute > 59) return NaN;
     return hour * 60 + minute;
