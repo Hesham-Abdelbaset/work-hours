@@ -782,7 +782,20 @@ $("workForm").addEventListener("submit",async e=>{
   const item={...c,id};
   if(oldIndex>=0)records[oldIndex]=item;else records.push(item);
   records.sort((a,b)=>b.date.localeCompare(a.date));
-  try{await persist();}catch(error){records=previousRecords;showToast(error?.message||"تعذر حفظ السجل في السحابة. لم يتم اعتماد التعديل.","error");return;}
+  const saveButton=$("saveBtn");
+  saveButton.disabled=true;
+  saveButton.setAttribute("aria-busy","true");
+  saveButton.textContent="جارٍ الحفظ في السجل...";
+  // Allow the browser to paint the waiting state before starting the network request.
+  await new Promise(resolve=>requestAnimationFrame(resolve));
+  try{await persist();}catch(error){
+    records=previousRecords;
+    saveButton.disabled=false;
+    saveButton.removeAttribute("aria-busy");
+    saveButton.textContent=isEditingRecord?"حفظ التعديلات":"حفظ سجل اليوم";
+    showToast(error?.message||"تعذر حفظ السجل في السحابة. لم يتم اعتماد التعديل.","error");
+    return;
+  }
   resetForm();renderMiniSummary();
   $("validation").textContent="تم حفظ سجل اليوم بنجاح.";
 $("validation").style.color="#16834b";
@@ -795,7 +808,7 @@ if (historyBtn) {
 function resetForm(){
   isEditingRecord=false;editingOriginalRate=null;editingOriginalMultiplier=null;$("recordId").value="";$("notes").value="";$("settlementNotes").value="";$("workDate").value=todayISO();updateWorkDateDisplay();
   $("carryOvertimeHours").value="0";
-  $("result").classList.add("hidden");$("saveBtn").textContent="حفظ سجل اليوم";
+  $("result").classList.add("hidden");$("saveBtn").textContent="حفظ سجل اليوم";$("saveBtn").disabled=false;$("saveBtn").removeAttribute("aria-busy");
   $("monthlySalary").dataset.dirty="";syncSalaryMonthToWorkDate();currentCalc=null;
 }
 function fillSettings(){
