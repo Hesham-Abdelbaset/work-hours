@@ -1302,6 +1302,20 @@ body{
   }
 }
 
+
+/* Lightweight SVG motion-graphic scenes: typography and artwork are one composition. */
+.motion-slide{position:relative!important;isolation:isolate!important;overflow:hidden!important;padding:0!important;justify-content:flex-end!important;background:#08182f!important}
+.motion-slide>.motion-scene{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block}
+.motion-slide>.spacer{display:none!important}
+.motion-slide .scene-object{transform-box:fill-box;transform-origin:center;animation:sceneFloat 6s ease-in-out infinite}
+.motion-slide .scene-orbit{transform-origin:500px 300px;animation:sceneRotate 28s linear infinite}
+.motion-slide .orbit-two{animation-direction:reverse;animation-duration:38s}
+.motion-slide .actions{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(420px,88%);margin:0 auto clamp(24px,6vh,58px)}
+.motion-slide .actions>*{width:100%}
+@keyframes sceneFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-13px) scale(1.025)}}
+@keyframes sceneRotate{to{transform:rotate(360deg)}}
+@media(max-width:700px){.motion-slide .actions{width:min(360px,86%);margin-bottom:max(20px,env(safe-area-inset-bottom))}.motion-slide .motion-scene{min-height:100%}}
+@media(prefers-reduced-motion:reduce){.motion-slide .scene-object,.motion-slide .scene-orbit{animation:none!important}}
 </style>
 
   <script src="install.js" defer></script>
@@ -1327,98 +1341,45 @@ body{
     </header>
 
     <main class="slides" id="introSlides">
-      <section class="slide active" data-slide="0" aria-label="الترحيب">
-        <div class="visual"><div class="visual-art" aria-hidden="true">
-            <svg viewBox="0 0 220 190" fill="none">
-              <circle cx="110" cy="91" r="70" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-opacity=".8" stroke-width="3"/>
-              <circle cx="110" cy="91" r="54" fill="#fff"/>
-              <path d="M110 51v41l28 17" stroke="#2563eb" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M42 145h136" stroke="#fff" stroke-opacity=".6" stroke-width="5" stroke-linecap="round"/>
-              <circle cx="48" cy="42" r="8" fill="#55ddb0"/><circle cx="177" cy="48" r="6" fill="#ffd27a"/>
-              <path d="m171 133 7 7 15-17" stroke="#55ddb0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </div>
-          </div>
-        <div class="copy">
-          <h1>وقتك يستحق أن تعرف قيمته</h1>
-          </div>
-        <div class="spacer"></div>
-      </section>
+      <section class="slide motion-slide active" data-slide="0" aria-label="الترحيب">
+  <svg class="motion-scene" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="وقتك يستحق أن تعرف قيمته">
+    <defs><radialGradient id="g0"><stop stop-color="#2469b9"/><stop offset="1" stop-color="#07182f"/></radialGradient><linearGradient id="t0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#9debd8"/></linearGradient></defs>
+    <rect width="1000" height="700" fill="url(#g0)"/><circle class="scene-orbit" cx="500" cy="300" r="190" fill="none" stroke="#8bded2" stroke-opacity=".25" stroke-width="2"/><circle class="scene-orbit orbit-two" cx="500" cy="300" r="245" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>
+    <g class="scene-object"><circle cx="500" cy="285" r="118" fill="#fff" fill-opacity=".07" stroke="#b5f5e6" stroke-width="3"/><circle cx="500" cy="285" r="91" fill="#fff" fill-opacity=".08"/><path d="M500 213v75l53 31" fill="none" stroke="url(#t0)" stroke-width="13" stroke-linecap="round"/></g>
+    <g fill="#fff" font-family="Arial,sans-serif" text-anchor="middle"><text x="500" y="505" font-size="54" font-weight="800">وقتك يستحق أن تعرف قيمته</text><text x="500" y="555" font-size="24" fill="#b9d9ef">كل ساعة لها قيمة… وكل جهد يستحق التقدير</text></g>
+  </svg><div class="spacer"></div>
+</section>
 
-      <section class="slide" data-slide="1" aria-label="تسجيل ساعات العمل">
-        <div class="visual"><div class="visual-art" aria-hidden="true">
-            <svg viewBox="0 0 220 190" fill="none">
-              <rect x="42" y="25" width="136" height="142" rx="20" fill="#fff"/>
-              <rect x="42" y="25" width="136" height="39" rx="18" fill="#55ddb0"/>
-              <path d="M76 17v22M144 17v22" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
-              <g fill="#dce9ff"><rect x="61" y="82" width="22" height="19" rx="5"/><rect x="99" y="82" width="22" height="19" rx="5"/><rect x="137" y="82" width="22" height="19" rx="5"/><rect x="61" y="116" width="22" height="19" rx="5"/><rect x="99" y="116" width="22" height="19" rx="5"/></g>
-              <rect x="137" y="114" width="25" height="23" rx="6" fill="#2563eb"/>
-              <path d="m143 125 5 5 10-12" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </div>
-          </div>
-        <div class="copy">
-          <h1>سجّل ساعات عملك</h1>
-          </div>
-        <div class="spacer"></div>
-      </section>
+      <section class="slide motion-slide" data-slide="1" aria-label="تسجيل ساعات العمل">
+  <svg class="motion-scene" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="سجّل ساعات عملك">
+    <defs><linearGradient id="g1" x2="1" y2="1"><stop stop-color="#0a2445"/><stop offset=".55" stop-color="#125c80"/><stop offset="1" stop-color="#0b263b"/></linearGradient></defs><rect width="1000" height="700" fill="url(#g1)"/>
+    <g class="scene-object"><rect x="365" y="125" width="270" height="310" rx="30" fill="#eaf5ff" fill-opacity=".12" stroke="#a9e8e0" stroke-width="3"/><path d="M365 195h270" stroke="#a9e8e0" stroke-width="3"/><g fill="#8fe3d2"><rect x="405" y="235" width="45" height="42" rx="8"/><rect x="478" y="235" width="45" height="42" rx="8"/><rect x="551" y="235" width="45" height="42" rx="8"/><rect x="405" y="305" width="45" height="42" rx="8"/><rect x="478" y="305" width="45" height="42" rx="8"/></g><rect x="551" y="305" width="45" height="42" rx="8" fill="#fff"/><path d="m560 325 10 10 19-24" stroke="#0b6572" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+    <g fill="#fff" text-anchor="middle" font-family="Arial,sans-serif"><text x="500" y="530" font-size="60" font-weight="800">سجّل ساعات عملك</text><text x="500" y="580" font-size="25" fill="#bce7e9">نظّم أيامك وتابع وقتك بسهولة</text></g>
+  </svg><div class="spacer"></div>
+</section>
 
-      <section class="slide" data-slide="2" aria-label="حساب الأجر">
-        <div class="visual"><div class="visual-art" aria-hidden="true">
-            <svg viewBox="0 0 220 190" fill="none">
-              <rect x="43" y="23" width="134" height="145" rx="20" fill="#fff"/>
-              <rect x="60" y="40" width="100" height="34" rx="9" fill="#eaf2ff"/>
-              <path d="M75 57h70" stroke="#2563eb" stroke-width="5" stroke-linecap="round"/>
-              <g fill="#dce9ff"><rect x="60" y="88" width="27" height="24" rx="7"/><rect x="97" y="88" width="27" height="24" rx="7"/><rect x="134" y="88" width="27" height="24" rx="7"/><rect x="60" y="122" width="27" height="24" rx="7"/><rect x="97" y="122" width="27" height="24" rx="7"/></g>
-              <rect x="134" y="122" width="27" height="24" rx="7" fill="#55ddb0"/>
-              <path d="M147 127v14m-5-7h10" stroke="#12634c" stroke-width="3" stroke-linecap="round"/>
-              <circle cx="173" cy="42" r="23" fill="#ffd27a"/><path d="M173 31v22m-7-17h11a5 5 0 0 1 0 10h-9" stroke="#8a5711" stroke-width="3" stroke-linecap="round"/>
-            </svg>
-          </div>
-          </div>
-        <div class="copy">
-          <h1>احسب أجرك والإضافي</h1>
-          </div>
-        <div class="spacer"></div>
-      </section>
+      <section class="slide motion-slide" data-slide="2" aria-label="حساب الأجر">
+  <svg class="motion-scene" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="احسب أجرك والإضافي">
+    <defs><linearGradient id="g2" x2="1" y2="1"><stop stop-color="#102447"/><stop offset=".6" stop-color="#244e86"/><stop offset="1" stop-color="#0b1b36"/></linearGradient><linearGradient id="coin"><stop stop-color="#ffe6a0"/><stop offset="1" stop-color="#d69a36"/></linearGradient></defs><rect width="1000" height="700" fill="url(#g2)"/>
+    <g class="scene-object"><circle cx="500" cy="270" r="135" fill="url(#coin)" fill-opacity=".15" stroke="#ffdc8a" stroke-width="4"/><text x="500" y="315" text-anchor="middle" font-size="150" font-family="Arial" fill="#ffdc8a" font-weight="700">+</text><path d="M320 425h360" stroke="#9debd8" stroke-width="5" stroke-linecap="round"/><circle cx="370" cy="425" r="12" fill="#9debd8"/><circle cx="630" cy="425" r="12" fill="#9debd8"/></g>
+    <g fill="#fff" text-anchor="middle" font-family="Arial,sans-serif"><text x="500" y="530" font-size="60" font-weight="800">احسب أجرك والإضافي</text><text x="500" y="580" font-size="25" fill="#d5e6ff">اعرف مستحقاتك بوضوح ودقة</text></g>
+  </svg><div class="spacer"></div>
+</section>
 
-      <section class="slide" data-slide="3" aria-label="التقارير">
-        <div class="visual"><div class="visual-art" aria-hidden="true">
-            <svg viewBox="0 0 220 190" fill="none">
-              <rect x="34" y="22" width="152" height="145" rx="19" fill="#fff"/>
-              <path d="M56 53h108" stroke="#dce9ff" stroke-width="8" stroke-linecap="round"/>
-              <path d="M58 139V119h19v20M91 139V96h19v43M124 139V77h19v62M157 139V61h12v78" fill="#55ddb0"/>
-              <path d="M53 151h116" stroke="#9eb9e8" stroke-width="3" stroke-linecap="round"/>
-              <circle cx="159" cy="49" r="22" fill="#2563eb"/><path d="m149 49 7 7 14-16" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </div>
-          </div>
-        <div class="copy">
-          <h1>تابع تقاريرك ومستحقاتك</h1>
-          </div>
-        <div class="spacer"></div>
-      </section>
+      <section class="slide motion-slide" data-slide="3" aria-label="التقارير">
+  <svg class="motion-scene" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="تابع تقاريرك ومستحقاتك">
+    <defs><linearGradient id="g3" x2="1" y2="1"><stop stop-color="#071b32"/><stop offset=".55" stop-color="#174b67"/><stop offset="1" stop-color="#112b4c"/></linearGradient></defs><rect width="1000" height="700" fill="url(#g3)"/>
+    <g class="scene-object" fill="#8fe3d2"><path d="M340 420V330h55v90zM430 420V265h55v155zM520 420V205h55v215zM610 420V145h55v275z" opacity=".85"/><path d="m340 290 115-65 110-50 110-80" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="m650 95 25 0-4 25" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/></g>
+    <g fill="#fff" text-anchor="middle" font-family="Arial,sans-serif"><text x="500" y="530" font-size="60" font-weight="800">تابع تقاريرك ومستحقاتك</text><text x="500" y="580" font-size="25" fill="#bce7e9">صورة واضحة عن ساعاتك وأجرك</text></g>
+  </svg><div class="spacer"></div>
+</section>
 
-      <section class="slide creator-slide" data-slide="4" aria-label="صانع التطبيق">
-        <div class="visual creator-visual" aria-hidden="true">
-          <div class="visual-art creator-orb"><svg viewBox="0 0 220 190" fill="none"><circle cx="110" cy="95" r="64" fill="#fff" fill-opacity=".13" stroke="#fff" stroke-opacity=".8" stroke-width="2"/><circle cx="110" cy="95" r="48" stroke="#9fe7ff" stroke-opacity=".8" stroke-width="2" stroke-dasharray="5 7"/><path d="M75 102 99 126 148 72" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-        </div>
-        <div class="creator-hero">
-          <img src="my-photo.jpg" alt="صانع التطبيق" class="profile-image">
-          <h2 class="creator-name">أحمد عبدالباسط</h2>
-          </div>
-        <div class="actions">
-          <a class="start-button" id="startAppButton" href="settings.html">
-            <span>ابدأ استخدام التطبيق</span>
-            <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </a>
-          <button type="button" class="download-button" id="installAppButton">
-            <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg>
-            <span>تحميل التطبيق</span>
-          </button>
-        </div>
-        <div class="spacer"></div>
-      </section>
+      <section class="slide motion-slide creator-slide" data-slide="4" aria-label="صانع التطبيق">
+  <svg class="motion-scene" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="صُنع ليجعل وقتك أوضح">
+    <defs><linearGradient id="g4" x2="1" y2="1"><stop stop-color="#08182f"/><stop offset=".55" stop-color="#174d78"/><stop offset="1" stop-color="#10243e"/></linearGradient></defs><rect width="1000" height="700" fill="url(#g4)"/><g class="scene-object"><circle cx="500" cy="235" r="115" fill="#8fe3d2" fill-opacity=".1" stroke="#8fe3d2" stroke-width="3"/><path d="m445 238 38 38 78-88" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></g><g fill="#fff" text-anchor="middle" font-family="Arial,sans-serif"><text x="500" y="430" font-size="48" font-weight="800">تصميم وتطوير</text><text x="500" y="490" font-size="62" font-weight="800">أحمد عبدالباسط</text><text x="500" y="540" font-size="24" fill="#b9d9ef">شكرًا لثقتك</text></g>
+  </svg>
+  <div class="actions"><a class="start-button" id="startAppButton" href="settings.html"><span>ابدأ استخدام التطبيق</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><button type="button" class="download-button" id="installAppButton"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg><span>تحميل التطبيق</span></button></div><div class="spacer"></div>
+</section>
 
       <nav class="navigation" id="introNavigation" aria-label="التنقل بين صفحات التعريف">
         <button type="button" class="nav-button back" id="previousSlide" hidden>السابق</button>
