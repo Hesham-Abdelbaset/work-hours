@@ -168,7 +168,21 @@
         let payload = {};
         try { payload = JSON.parse(event.data); } catch { return; }
         if (payload.type !== "license-control-update") return;
-        loadLicenses().catch(() => {});
+        // Device presence and monitoring events must never rebuild customer articles.
+        // Refresh their existing inner content in place; reserve full rendering for
+        // actual license/customer record mutations.
+        const deviceOnlyEvents = new Set([
+          "device_monitor_settings_updated",
+          "device_license_state_confirmed",
+          "device_license_verification_succeeded",
+          "device_license_verification_failed",
+          "license_device_activated",
+          "paddle_device_activated"
+        ]);
+        const refresh = deviceOnlyEvents.has(payload.event)
+          ? loadLicenses({render:false})
+          : loadLicenses();
+        refresh.catch(() => {});
         if (!$("#controlEventsPanel").hidden) loadControlEvents().catch(() => {});
         if (["paddle_order_completed","paddle_refund_recorded","license_payment_adjusted","paddle_adjustment_updated"].includes(payload.event)) {
           loadFinance().catch(() => {});
