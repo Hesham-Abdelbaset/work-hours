@@ -248,6 +248,19 @@
     const purchaseMessage = document.getElementById("licensePurchaseMessage");
     const isActivated = state === "licensed" || state === "creator";
     const isLifetimeLicensed = state === "licensed";
+    // Keep the same live license panel and its event handlers; only relocate it in the DOM.
+    const licensePanel = document.getElementById("licensePanel");
+    const homeSlot = document.getElementById("licensePanelHomeSlot");
+    const settingsSlot = document.getElementById("licenseSettingsSlot");
+    if (licensePanel && homeSlot && settingsSlot) {
+      if (isActivated) {
+        settingsSlot.hidden = false;
+        if (licensePanel.parentElement !== settingsSlot) settingsSlot.appendChild(licensePanel);
+      } else {
+        if (licensePanel.parentElement !== homeSlot.parentElement) homeSlot.after(licensePanel);
+        settingsSlot.hidden = true;
+      }
+    }
     const licenseChoiceBlock = document.getElementById("licenseChoiceBlock");
     const trialDaysCard = document.getElementById("trialDaysCard");
     const licenseStatus = document.getElementById("licenseStatus");
