@@ -23,6 +23,12 @@ jobs:
         with:
           ref: feature/license-system-cloudflare
 
+      - name: Set up Node.js for tests
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run financial calculation tests
+        run: npm test
       - name: Deploy preview only
         uses: cloudflare/wrangler-action@v3
         with:
