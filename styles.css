@@ -4103,3 +4103,11 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
 /* License panel moves to the bottom of Settings after successful activation. */
 .license-settings-slot{margin-top:18px}
 #licensePanel{margin-top:0}
+
+/* Account logout control in the upper-left area of the app header. */
+.hero-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto;margin-inline-start:auto}
+.account-profile-bar{display:flex;align-items:center;gap:8px;direction:rtl;white-space:nowrap}
+.account-profile-email-label{display:none}
+.account-logout-button{border:1px solid #ffffff70;background:#ffffff20;color:#fff;border-radius:11px;padding:9px 13px;font-size:12px;font-weight:800;min-height:40px;box-shadow:0 2px 8px #063b8220}
+.account-logout-button:active{background:#ffffff35}
+@media(max-width:420px){.hero-actions{gap:5px}.account-logout-button{padding:8px 10px;font-size:11px;min-height:38px}}
