@@ -4640,3 +4640,19 @@ main.container{
 @media(prefers-reduced-motion:reduce){
   #history .history-period-option{transition:none}
 }
+
+
+/* Refined modern contact icons */
+.contact-link-icon{
+  width:48px!important;height:48px!important;min-width:48px!important;
+  display:grid!important;place-items:center!important;border-radius:16px!important;
+  border:1px solid currentColor!important;background:color-mix(in srgb,currentColor 10%,transparent)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 5px 14px rgba(20,45,70,.08)!important;
+  transition:transform .22s ease,box-shadow .22s ease!important;
+}
+.contact-link-icon svg{width:24px!important;height:24px!important;display:block!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.contact-link:hover .contact-link-icon{transform:translateY(-2px) scale(1.04);box-shadow:0 8px 18px rgba(20,45,70,.14)!important}
+.contact-link-icon:not(.whatsapp-icon){color:#3686d9!important}
+.contact-link-icon.whatsapp-icon{color:#16a878!important}
+:root[data-app-theme="premium"] .contact-link-icon{background:color-mix(in srgb,currentColor 16%,#203b52)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 5px 14px rgba(0,0,0,.2)!important}
+@media(prefers-reduced-motion:reduce){.contact-link-icon{transition:none!important}.contact-link:hover .contact-link-icon{transform:none}}
