@@ -156,9 +156,21 @@ async function requestCode(request, env) {
     const challengeId = crypto.randomUUID();
     const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
     const codeHash = await digest(secret(env) + ":account-otp:" + challengeId + ":" + email + ":" + code);
-    await env.DB.prepare(
-      "INSERT INTO account_email_challenges (challenge_id,email,code_hash,attempts,max_attempts,created_at,expires_at,request_ip_hash,last_sent_at) VALUES (?,?,?,0,5,?,?,?,?)"
-    ).bind(challengeId, email, codeHash, now, now + CODE_TTL_MS, ipHash, now).run();
+    const created = await env.DB.prepare(
+      "INSERT INTO account_email_challenges (challenge_id,email,code_hash,attempts,max_attempts,created_at,expires_at,request_ip_hash,last_sent_at) " +
+      "SELECT ?,?,?,0,5,?,?,?,? WHERE " +
+      "(SELECT COUNT(*) FROM account_email_challenges WHERE email = ? AND created_at > ?) < ? AND " +
+      "(SELECT COUNT(*) FROM account_email_challenges WHERE request_ip_hash = ? AND created_at > ?) < ? AND " +
+      "NOT EXISTS (SELECT 1 FROM account_email_challenges WHERE email = ? AND created_at > ?)"
+    ).bind(
+      challengeId, email, codeHash, now, now + CODE_TTL_MS, ipHash, now,
+      email, now - 60 * 60 * 1000, EMAIL_HOURLY_LIMIT,
+      ipHash, now - 60 * 60 * 1000, IP_HOURLY_LIMIT,
+      email, now - RESEND_COOLDOWN_MS
+    ).run();
+    if (Number(created.meta?.changes || 0) !== 1) {
+      return json({ error: "تم تجاوز حد طلب الرموز. انتظر قليلًا ثم حاول مجددًا." }, 429);
+    }
 
     stage = "email_delivery";
     try {
@@ -207,8 +219,8 @@ async function verifyCode(request, env) {
   const candidate = await digest(secret(env) + ":account-otp:" + challengeId + ":" + email + ":" + code);
   if (candidate !== challenge.code_hash) {
     await env.DB.prepare(
-      "UPDATE account_email_challenges SET attempts = attempts + 1 WHERE challenge_id = ? AND consumed_at IS NULL"
-    ).bind(challengeId).run();
+      "UPDATE account_email_challenges SET attempts = attempts + 1 WHERE challenge_id = ? AND consumed_at IS NULL AND expires_at > ? AND attempts < max_attempts"
+    ).bind(challengeId, now).run();
     return json({ error: "رمز التحقق غير صحيح." }, 400);
   }
 
