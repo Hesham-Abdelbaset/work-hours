@@ -445,7 +445,8 @@
 
       const deviceAudit = make("details", "license-device-audit");
       const deviceAuditKey = String(item.id);
-      deviceAudit.open = openDeviceAudits.has(deviceAuditKey);
+      // Keep the device table expanded across every automatic license refresh.
+      deviceAudit.open = true;
       const deviceAuditSummary = make("summary", "license-device-audit-summary");
       const deviceAuditLabel = make("span", "license-device-audit-label", "بيانات الأجهزة المتصلة");
       const deviceAuditRefresh = make("button", "device-audit-refresh", "↻");
@@ -528,7 +529,6 @@
                 const result = await api("remove-device", {method:"POST", body:{id:item.id, deviceHash:device.deviceHash}});
                 notify("تم فك ارتباط الجهاز وإرسال أمر الإيقاف اللحظي.");
                 deviceAuditLoaded = false;
-                deviceAudit.open = false;
                 await loadLicenses();
               } catch (error) { notify(error.message, "error"); }
               finally { remove.disabled = false; }
@@ -544,7 +544,6 @@
                 await api("restore-device", {method:"POST", body:{id:item.id, deviceHash:device.deviceHash}});
                 notify("تمت إعادة السماح بالجهاز. ننتظر تأكيده من التطبيق.");
                 deviceAuditLoaded = false;
-                deviceAudit.open = false;
                 await loadLicenses();
               } catch (error) { notify(error.message, "error"); }
               finally { restore.disabled = false; }
