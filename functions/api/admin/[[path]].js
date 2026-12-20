@@ -88,6 +88,37 @@ function json(data, status = 200, extraHeaders = {}) {
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...extraHeaders }
   });
 }
+async function readJsonLimited(request, maxBytes) {
+  const declared = Number(request.headers.get("content-length") || 0);
+  if (Number.isFinite(declared) && declared > maxBytes) {
+    const error = new Error("PAYLOAD_TOO_LARGE"); error.status = 413; throw error;
+  }
+  if (!request.body) { const error = new Error("INVALID_JSON"); error.status = 400; throw error; }
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        try { await reader.cancel(); } catch {}
+        const error = new Error("PAYLOAD_TOO_LARGE"); error.status = 413; throw error;
+      }
+      chunks.push(value);
+    }
+  } catch (error) {
+    if (error?.status) throw error;
+    const invalid = new Error("INVALID_JSON"); invalid.status = 400; throw invalid;
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  try { return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)); }
+  catch { const error = new Error("INVALID_JSON"); error.status = 400; throw error; }
+}
+
 function b64(bytes) {
   let value = "";
   for (const byte of new Uint8Array(bytes)) value += String.fromCharCode(byte);
@@ -197,7 +228,7 @@ async function sendLoginCode(request, env) {
 async function verifyLoginCode(request, env) {
   if(request.method!=="POST"||!sameOrigin(request)) return json({error:"طلب غير مسموح."},403);
   if(!env.DB||!env.ADMIN_EMAIL||!env.ADMIN_SESSION_SECRET||env.ADMIN_SESSION_SECRET.length<32) return json({error:"تسجيل الدخول بالبريد غير مهيأ على الخادم."},503);
-  let data;try{data=await request.json();}catch{return json({error:"بيانات الطلب غير صحيحة."},400);}
+  let data;try{data=await readJsonLimited(request, 128 * 1024);}catch (error) { return json({error:"بيانات الطلب غير صحيحة."}, error?.status || 400); }
   const code=typeof data.code==="string"?data.code.trim():"";
   if(!/^\d{6}$/.test(code)) return json({error:"أدخل رمز الدخول المكون من 6 أرقام."},400);
   const ip=request.headers.get("CF-Connecting-IP")||"unknown",s=await checkLoginLimit(env,ip);
@@ -256,7 +287,7 @@ async function handle(request, env) {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
     if (!env.LICENSE_PRIVATE_KEY_PKCS8) return json({error:"خدمة توقيع التراخيص غير مهيأة."}, 503);
     let data;
-    try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
+    try { data = await readJsonLimited(request, 128 * 1024); } catch (error) { return json({error:"بيانات الطلب غير صحيحة."}, error?.status || 400); }
     if (typeof data.deviceId !== "string" || data.deviceId.length < 16 || data.deviceId.length > 100) {
       return json({error:"تعذر التعرف على هذا الجهاز."}, 400);
     }
@@ -282,7 +313,7 @@ async function handle(request, env) {
     await ensureDeviceMonitoringSchema(env);
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
     let data;
-    try { data = await request.json(); } catch { return json({error:"بيانات الإعدادات غير صحيحة."}, 400); }
+    try { data = await readJsonLimited(request, 128 * 1024); } catch (error) { return json({error:"بيانات الإعدادات غير صحيحة."}, error?.status || 400); }
     const enabled = data.enabled === true;
     const intervalMinutes = Number(data.intervalMinutes);
     if (![0.5,1,2,5,10,15,30].includes(intervalMinutes)) return json({error:"اختر فترة تحقق صحيحة."}, 400);
@@ -364,7 +395,7 @@ async function handle(request, env) {
   }
   if (action === "remove-device" && request.method === "POST") {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
-    let data; try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
+    let data; try { data = await readJsonLimited(request, 128 * 1024); } catch (error) { return json({error:"بيانات الطلب غير صحيحة."}, error?.status || 400); }
     const id = typeof data.id === "string" ? data.id : "";
     const deviceHash = typeof data.deviceHash === "string" ? data.deviceHash : "";
     if (!/^[a-f0-9]{64}$/.test(id) || !/^[a-f0-9]{64}$/.test(deviceHash)) return json({error:"بيانات الترخيص أو الجهاز غير صالحة."}, 400);
@@ -386,7 +417,7 @@ async function handle(request, env) {
   }
   if (action === "restore-device" && request.method === "POST") {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
-    let data; try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
+    let data; try { data = await readJsonLimited(request, 128 * 1024); } catch (error) { return json({error:"بيانات الطلب غير صحيحة."}, error?.status || 400); }
     const id = typeof data.id === "string" ? data.id : "";
     const deviceHash = typeof data.deviceHash === "string" ? data.deviceHash : "";
     if (!/^[a-f0-9]{64}$/.test(id) || !/^[a-f0-9]{64}$/.test(deviceHash)) return json({error:"بيانات الترخيص أو الجهاز غير صالحة."}, 400);
@@ -499,7 +530,7 @@ async function handle(request, env) {
   if (action === "issue" && request.method === "POST") {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
     let data;
-    try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
+    try { data = await readJsonLimited(request, 128 * 1024); } catch (error) { return json({error:"بيانات الطلب غير صحيحة."}, error?.status || 400); }
     const requestId = typeof data.requestId === "string" ? data.requestId : "";
     if (!/^[0-9a-f-]{36}$/i.test(requestId)) return json({error:"معرّف عملية الإصدار غير صالح. أعد تحميل الصفحة وحاول مرة أخرى."}, 400);
     const recipient = typeof data.recipient === "string" ? data.recipient.trim().slice(0, 80) : "";
@@ -543,7 +574,7 @@ async function handle(request, env) {
   if (action === "key" && request.method === "POST") {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
     let data;
-    try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
+    try { data = await readJsonLimited(request, 128 * 1024); } catch (error) { return json({error:"بيانات الطلب غير صحيحة."}, error?.status || 400); }
     const id = typeof data.id === "string" ? data.id : "";
     if (!/^[a-f0-9]{64}$/.test(id)) return json({error:"الترخيص المحدد غير صالح."}, 400);
     const row = await env.DB.prepare("SELECT r.encrypted_key, r.key_iv FROM admin_gift_issue_requests r JOIN licenses l ON l.license_hash = r.license_hash WHERE r.license_hash = ? AND l.source = 'gift' LIMIT 1").bind(id).first();
@@ -555,7 +586,7 @@ async function handle(request, env) {
   if (action === "update-customer" && request.method === "POST") {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
     let data;
-    try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
+    try { data = await readJsonLimited(request, 128 * 1024); } catch (error) { return json({error:"بيانات الطلب غير صحيحة."}, error?.status || 400); }
     const id = typeof data.id === "string" ? data.id : "";
     const recipient = typeof data.recipient === "string" ? data.recipient.trim().slice(0, 80) : "";
     const phone = typeof data.phone === "string" ? data.phone.trim().slice(0, 30) : "";
@@ -593,7 +624,7 @@ async function handle(request, env) {
   }
   if (action === "revoke" && request.method === "POST") {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
-    let data; try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
+    let data; try { data = await readJsonLimited(request, 128 * 1024); } catch (error) { return json({error:"بيانات الطلب غير صحيحة."}, error?.status || 400); }
     const id = typeof data.id === "string" ? data.id : "";
     if (!/^[a-f0-9]{64}$/.test(id)) return json({error:"الترخيص المحدد غير صالح."}, 400);
     await ensureLicenseControlSchema(env);
@@ -630,7 +661,7 @@ async function handle(request, env) {
   }
   if (action === "reactivate" && request.method === "POST") {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
-    let data; try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
+    let data; try { data = await readJsonLimited(request, 128 * 1024); } catch (error) { return json({error:"بيانات الطلب غير صحيحة."}, error?.status || 400); }
     const id = typeof data.id === "string" ? data.id : "";
     if (!/^[a-f0-9]{64}$/.test(id)) return json({error:"الترخيص المحدد غير صالح."}, 400);
     await ensureLicenseControlSchema(env);
@@ -668,7 +699,7 @@ async function handle(request, env) {
   if (action === "transfer-device" && request.method === "POST") {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
     let data;
-    try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
+    try { data = await readJsonLimited(request, 128 * 1024); } catch (error) { return json({error:"بيانات الطلب غير صحيحة."}, error?.status || 400); }
     const id = typeof data.id === "string" ? data.id : "";
     if (!/^[a-f0-9]{64}$/.test(id)) return json({error:"الترخيص المحدد غير صالح."}, 400);
     const existing = await env.DB.prepare(
@@ -721,7 +752,7 @@ async function handle(request, env) {
   }
   if (action === "archive" && request.method === "POST") {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
-    let data; try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
+    let data; try { data = await readJsonLimited(request, 128 * 1024); } catch (error) { return json({error:"بيانات الطلب غير صحيحة."}, error?.status || 400); }
     const id = typeof data.id === "string" ? data.id : "";
     if (!/^[a-f0-9]{64}$/.test(id)) return json({error:"الترخيص المحدد غير صالح."}, 400);
     const exists = await env.DB.prepare("SELECT license_hash FROM licenses WHERE license_hash = ?").bind(id).first();
@@ -732,7 +763,7 @@ async function handle(request, env) {
   }
   if (action === "restore" && request.method === "POST") {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
-    let data; try { data = await request.json(); } catch { return json({error:"بيانات الطلب غير صحيحة."}, 400); }
+    let data; try { data = await readJsonLimited(request, 128 * 1024); } catch (error) { return json({error:"بيانات الطلب غير صحيحة."}, error?.status || 400); }
     const id = typeof data.id === "string" ? data.id : "";
     if (!/^[a-f0-9]{64}$/.test(id)) return json({error:"الترخيص المحدد غير صالح."}, 400);
     const result = await env.DB.prepare("DELETE FROM admin_audit_log WHERE action = 'license_archived' AND subject = ?").bind(id).run();
