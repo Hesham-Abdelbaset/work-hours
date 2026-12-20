@@ -4273,3 +4273,15 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
   }
   .hero .hero-actions .account-logout-button svg{width:15px!important;height:15px!important}
 }
+
+/* Logout icon: transparent button surface with a clear red icon. */
+.hero .hero-actions .account-logout-button{
+  background:transparent!important;
+  border-color:transparent!important;
+  color:#ef4444!important;
+  box-shadow:none!important;
+}
+.hero .hero-actions .account-logout-button:active{
+  background:rgba(239,68,68,.10)!important;
+  color:#dc2626!important;
+}
