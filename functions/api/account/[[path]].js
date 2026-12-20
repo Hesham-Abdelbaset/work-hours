@@ -16,6 +16,37 @@ function json(data, status = 200, headers = {}) {
     }
   });
 }
+async function readJsonLimited(request, maxBytes) {
+  const declared = Number(request.headers.get("content-length") || 0);
+  if (Number.isFinite(declared) && declared > maxBytes) {
+    const error = new Error("PAYLOAD_TOO_LARGE"); error.status = 413; throw error;
+  }
+  if (!request.body) { const error = new Error("INVALID_JSON"); error.status = 400; throw error; }
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        try { await reader.cancel(); } catch {}
+        const error = new Error("PAYLOAD_TOO_LARGE"); error.status = 413; throw error;
+      }
+      chunks.push(value);
+    }
+  } catch (error) {
+    if (error?.status) throw error;
+    const invalid = new Error("INVALID_JSON"); invalid.status = 400; throw invalid;
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  try { return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)); }
+  catch { const error = new Error("INVALID_JSON"); error.status = 400; throw error; }
+}
+
 
 async function publishAccountTransferSignal(env, licenseHash, oldDeviceHash, newDeviceHash) {
   if (!env.LICENSE_EVENTS) return false;
@@ -97,7 +128,7 @@ async function requestCode(request, env) {
   let stage = "read_request";
   try {
     let data;
-    try { data = await request.json(); } catch { return json({ error: "أدخل بريدًا إلكترونيًا صحيحًا." }, 400); }
+    try { data = await readJsonLimited(request, 8192); } catch (error) { return json({ error: error?.status === 413 ? "حجم الطلب أكبر من الحد المسموح." : "أدخل بريدًا إلكترونيًا صحيحًا." }, error?.status || 400); }
     const email = normalizeEmail(data.email);
     if (!validEmail(email)) return json({ error: "تحقق من صحة البريد الإلكتروني." }, 400);
 
@@ -157,7 +188,7 @@ async function requestCode(request, env) {
 
 async function verifyCode(request, env) {
   let data;
-  try { data = await request.json(); } catch { return json({ error: "بيانات التحقق غير مكتملة." }, 400); }
+  try { data = await readJsonLimited(request, 8192); } catch (error) { return json({ error: error?.status === 413 ? "حجم الطلب أكبر من الحد المسموح." : "بيانات التحقق غير مكتملة." }, error?.status || 400); }
   const email = normalizeEmail(data.email);
   const challengeId = typeof data.challengeId === "string" ? data.challengeId : "";
   const code = typeof data.code === "string" ? data.code.trim() : "";
@@ -311,7 +342,7 @@ async function accountSync(request, env, session, migrationOnly = false) {
   }
   if (request.method !== "POST") return json({error:"طريقة الطلب غير مسموحة."},405);
   let data;
-  try { data = await request.json(); } catch { return json({error:"بيانات المزامنة غير صالحة."},400); }
+  try { data = await readJsonLimited(request, 2 * 1024 * 1024); } catch (error) { return json({error:error?.status===413?"حجم بيانات المزامنة أكبر من الحد المسموح.":"بيانات المزامنة غير صالحة."},error?.status||400); }
   const backup=data.backup;
   if (!backup || !Array.isArray(backup.records) || !backup.settings || typeof backup.settings !== "object") {
     return json({error:"بيانات النسخة السحابية غير مكتملة."},400);
@@ -461,7 +492,7 @@ async function handle(request, env) {
   if (path === "transfer-device" && request.method === "POST") {
     const session = await currentSession(request, env, true);
     if (!session) return json({authenticated:false},401);
-    let data; try { data=await request.json(); } catch { return json({error:"بيانات الجهاز غير صالحة."},400); }
+    let data; try { data=await readJsonLimited(request, 8192); } catch (error) { return json({error:error?.status===413?"حجم الطلب أكبر من الحد المسموح.":"بيانات الجهاز غير صالحة."},error?.status||400); }
     return transferAccountDevice(env,session,request,data);
   }
   if (path === "sync" && (request.method === "GET" || request.method === "POST")) {
