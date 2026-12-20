@@ -362,6 +362,42 @@
  .motion-slide:not(.creator-slide) .actions{bottom:12px}
 }
 
+ 
+/* Developer welcome slide: a single centered composition with real HTML typography. */
+.creator-slide{position:relative;isolation:isolate;overflow:hidden!important;padding:0!important}
+.creator-slide>.creator-background{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;transform:none!important;z-index:0;pointer-events:none}
+.creator-slide>.creator-content{position:absolute;z-index:2;inset:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.2vh,22px);width:100%;min-width:0;padding:clamp(22px,4vh,42px) 22px clamp(24px,4vh,42px);text-align:center}
+.creator-slide .developer-photo{position:relative!important;inset:auto!important;left:auto!important;top:auto!important;transform:none!important;display:block;width:clamp(126px,17vh,178px)!important;height:clamp(126px,17vh,178px)!important;flex:0 0 auto;object-fit:cover;object-position:50% 35%;border:5px solid rgba(224,255,249,.94);border-radius:50%;box-shadow:0 0 0 10px rgba(143,227,210,.12),0 18px 48px rgba(0,0,0,.32);background:#173b59}
+.creator-slide .creator-copy{display:flex;flex-direction:column;align-items:center;gap:clamp(5px,1vh,10px);width:min(100%,620px);margin:0;padding:0;background:none;border:0;box-shadow:none}
+.creator-slide .creator-eyebrow{display:inline-flex;align-items:center;justify-content:center;padding:6px 15px;border:1px solid rgba(143,227,210,.32);border-radius:999px;background:rgba(143,227,210,.09);color:#a9eadc;font-size:clamp(11px,1.5vh,14px);font-weight:700;letter-spacing:.2px}
+.creator-slide .creator-copy h1{margin:0;color:#d5eaff;font-size:clamp(19px,3vh,29px);font-weight:700;line-height:1.5}
+.creator-slide .creator-name{margin:0;color:#fff;font-size:clamp(29px,5vh,46px);font-weight:800;line-height:1.35;text-shadow:0 5px 24px rgba(0,0,0,.2)}
+.creator-slide .creator-thanks{max-width:500px;margin:2px 0 0;color:#c4dced;font-size:clamp(13px,1.8vh,16px);font-weight:500;line-height:1.9}
+.creator-slide .actions{position:relative!important;inset:auto!important;left:auto!important;bottom:auto!important;transform:none!important;display:flex;flex-direction:row;align-items:stretch;justify-content:center;gap:12px;width:min(100%,430px)!important;max-width:430px!important;margin:auto 0 0!important;padding-top:clamp(8px,2vh,18px)}
+.creator-slide .actions>*{flex:1 1 0;min-width:0;min-height:54px!important;justify-content:center;white-space:nowrap}
+.creator-slide .actions .start-button{box-shadow:0 12px 28px rgba(21,105,190,.28)}
+.creator-slide .actions .download-button{border:1px solid rgba(203,232,255,.28);background:rgba(255,255,255,.09);color:#f3f9ff;backdrop-filter:blur(12px)}
+@media(max-width:700px){
+ .creator-slide>.creator-content{gap:clamp(10px,2vh,17px);padding:clamp(18px,3vh,28px) 18px max(22px,env(safe-area-inset-bottom))}
+ .creator-slide .developer-photo{width:clamp(118px,20vh,154px)!important;height:clamp(118px,20vh,154px)!important}
+ .creator-slide .creator-copy{gap:5px}
+ .creator-slide .creator-name{font-size:clamp(27px,5vh,38px)}
+ .creator-slide .creator-thanks{max-width:330px;font-size:13px;line-height:1.8}
+ .creator-slide .actions{width:min(100%,360px)!important;gap:9px;padding-top:8px}
+ .creator-slide .actions>*{min-height:50px!important;padding:10px 9px!important;font-size:12px!important}
+}
+@media(max-height:620px){
+ .creator-slide>.creator-content{gap:8px;padding-top:12px;padding-bottom:12px}
+ .creator-slide .developer-photo{width:100px!important;height:100px!important}
+ .creator-slide .creator-eyebrow{padding:4px 12px}
+ .creator-slide .creator-copy h1{font-size:18px}
+ .creator-slide .creator-name{font-size:27px}
+ .creator-slide .creator-thanks{font-size:11px;line-height:1.5}
+ .creator-slide .actions{padding-top:4px}
+ .creator-slide .actions>*{min-height:44px!important}
+}
+@media(prefers-reduced-motion:reduce){.creator-slide .scene-orbit{animation:none!important}}
+
 </style>
   <meta name="theme-color" content="#173c7a">
   <meta name="description" content="تعرّف على تطبيق حساب ساعات العمل">
@@ -1558,11 +1594,30 @@ body{
 </section>
 
       <section class="slide motion-slide creator-slide" data-slide="4" aria-label="صانع التطبيق">
-  <svg class="motion-scene" viewBox="0 0 1000 1400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="صُنع ليجعل وقتك أوضح">
-    <defs><linearGradient id="g4" x2="1" y2="1"><stop stop-color="#08182f"/><stop offset=".55" stop-color="#174d78"/><stop offset="1" stop-color="#10243e"/></linearGradient><radialGradient id="halo"><stop stop-color="#8fe3d2" stop-opacity=".16"/><stop offset="1" stop-color="#8fe3d2" stop-opacity="0"/></radialGradient></defs><rect width="1000" height="1400" fill="url(#g4)"/><circle cx="500" cy="270" r="205" fill="url(#halo)"/><circle class="scene-orbit" cx="500" cy="270" r="190" fill="none" stroke="#8fe3d2" stroke-opacity=".45" stroke-width="3"/><circle class="scene-orbit orbit-two" cx="500" cy="270" r="220" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="2" stroke-dasharray="9 18"/><g fill="#fff" text-anchor="middle" font-family="Cairo,Tahoma,sans-serif"><text x="500" y="690" font-size="52" font-weight="700">تصميم وتطوير</text><text x="500" y="785" font-size="66" font-weight="800">أحمد عبدالباسط</text><text x="500" y="855" font-size="30" fill="#b9d9ef">شكرًا لثقتك</text></g>
+  <svg class="motion-scene creator-background" viewBox="0 0 1000 1400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="g4" x2="1" y2="1"><stop stop-color="#08182f"/><stop offset=".55" stop-color="#174d78"/><stop offset="1" stop-color="#10243e"/></linearGradient>
+      <radialGradient id="halo"><stop stop-color="#8fe3d2" stop-opacity=".2"/><stop offset="1" stop-color="#8fe3d2" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="1000" height="1400" fill="url(#g4)"/>
+    <circle cx="500" cy="390" r="330" fill="url(#halo)"/>
+    <circle class="scene-orbit" cx="500" cy="390" r="245" fill="none" stroke="#8fe3d2" stroke-opacity=".38" stroke-width="3"/>
+    <circle class="scene-orbit orbit-two" cx="500" cy="390" r="285" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="2" stroke-dasharray="9 18"/>
+    <circle cx="500" cy="390" r="8" fill="#8fe3d2" opacity=".7"/>
   </svg>
-  <img class="developer-photo" src="my-photo.jpg" alt="صورة مطور التطبيق أحمد عبدالباسط" loading="eager" decoding="async">
-  <div class="actions"><a class="start-button" id="startAppButton" href="settings.html"><span>ابدأ استخدام التطبيق</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><button type="button" class="download-button" id="installAppButton"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg><span>تحميل التطبيق</span></button></div><div class="spacer"></div>
+  <div class="creator-content">
+    <img class="developer-photo" src="my-photo.jpg" alt="صورة مطور التطبيق أحمد عبدالباسط" loading="eager" decoding="async">
+    <div class="creator-copy">
+      <span class="creator-eyebrow">وراء هذا التطبيق</span>
+      <h1>تصميم وتطوير</h1>
+      <p class="creator-name">أحمد عبدالباسط</p>
+      <p class="creator-thanks">شكرًا لثقتك… أتمنى أن يجعل التطبيق وقتك وعملك أوضح وأسهل.</p>
+    </div>
+    <div class="actions">
+      <a class="start-button" id="startAppButton" href="settings.html"><span>ابدأ استخدام التطبيق</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <button type="button" class="download-button" id="installAppButton"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg><span>تحميل التطبيق</span></button>
+    </div>
+  </div>
 </section>
 
       <nav class="navigation" id="introNavigation" aria-label="التنقل بين صفحات التعريف">
