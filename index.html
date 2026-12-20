@@ -860,8 +860,21 @@
       <div class="section-heading"><h2>السجل والتقارير</h2></div>
       <div id="printWorkerHeader" class="print-worker-header" aria-hidden="true"></div>
       <div class="panel">
-        <label for="historyFilterMode">طريقة تحديد الفترة</label>
-        <select id="historyFilterMode">
+        <div class="history-period-heading">
+          <label id="historyPeriodLabel" for="historyFilterMode">طريقة تحديد الفترة</label>
+          <span class="history-period-hint">اختر نطاق عرض السجلات</span>
+        </div>
+        <div class="history-period-switch" role="group" aria-labelledby="historyPeriodLabel">
+          <button type="button" class="history-period-option is-active" data-history-mode="month" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h3m-3 4h3m3-4h2m-2 4h2"/></svg>
+            <span><strong>شهر كامل</strong><small>من أول يوم لآخر يوم</small></span>
+          </button>
+          <button type="button" class="history-period-option" data-history-mode="range" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M7 4v6m10 4v6M9 7h6m-6 10h6"/></svg>
+            <span><strong>فترة مخصصة</strong><small>حدد تاريخ البداية والنهاية</small></span>
+          </button>
+        </div>
+        <select id="historyFilterMode" class="history-period-native" aria-label="طريقة تحديد الفترة">
           <option value="month">عرض شهر كامل</option>
           <option value="range">تحديد فترة زمنية</option>
         </select>
