@@ -446,127 +446,149 @@
       const deviceAudit = make("details", "license-device-audit");
       const deviceAuditKey = String(item.id);
       deviceAudit.open = openDeviceAudits.has(deviceAuditKey);
-      const deviceAuditSummary = make("summary", "", "بيانات الأجهزة المتصلة");
+      const deviceAuditSummary = make("summary", "license-device-audit-summary");
+      const deviceAuditLabel = make("span", "license-device-audit-label", "بيانات الأجهزة المتصلة");
+      const deviceAuditRefresh = make("button", "device-audit-refresh", "↻");
+      deviceAuditRefresh.type = "button";
+      deviceAuditRefresh.title = "تحديث بيانات الأجهزة الآن";
+      deviceAuditRefresh.setAttribute("aria-label", "تحديث بيانات الأجهزة الآن");
+      deviceAuditSummary.append(deviceAuditLabel, deviceAuditRefresh);
       const deviceAuditBody = make("div", "license-device-audit-body", "افتح القسم لتحميل بيانات الأجهزة والأحداث من الخادم.");
       deviceAudit.append(deviceAuditSummary, deviceAuditBody);
       let deviceAuditLoaded = false;
-      deviceAudit.addEventListener("toggle", async () => {
+      let deviceAuditBusy = false;
+      async function loadDeviceAudit(force = false) {
+        if (deviceAuditBusy || (!force && deviceAuditLoaded)) return;
+        deviceAuditBusy = true;
+        deviceAuditRefresh.disabled = true;
+        deviceAuditRefresh.classList.add("is-refreshing");
+        deviceAuditRefresh.title = "جارٍ تحديث بيانات الأجهزة...";
+        if (!deviceAuditLoaded) deviceAuditBody.textContent = "جارٍ تحميل الأجهزة والأحداث...";
+      try {
+        const [deviceData, eventData] = await Promise.all([
+          api("devices?id=" + encodeURIComponent(item.id)),
+          api("events?id=" + encodeURIComponent(item.id) + "&limit=20")
+        ]);
+        deviceAuditBody.replaceChildren();
+        const deviceTitle = make("strong", "license-device-audit-title", "جدول الأجهزة وبيانات الاتصال");
+        deviceAuditBody.append(deviceTitle);
+        if (!deviceData.devices?.length) {
+          deviceAuditBody.append(make("p", "footnote", "لا توجد أجهزة مسجلة لهذا الترخيص حتى الآن."));
+        } else {
+          const tableWrap = make("div", "license-device-table-wrap");
+          const deviceTable = make("table", "license-device-table");
+          const columns = ["الجهاز / المعرّف","النظام والمتصفح","حالة الربط","تأكيد الترخيص","الاتصال","تاريخ التفعيل","آخر تحقق","آخر اتصال","أوامر معلقة","التحكم"];
+          const thead = make("thead");
+          const headerRow = make("tr");
+          for (const label of columns) headerRow.append(make("th", "", label));
+          thead.append(headerRow);
+          const tbody = make("tbody");
+          deviceTable.append(thead, tbody);
+          tableWrap.append(deviceTable);
+          deviceAuditBody.append(tableWrap);
+        }
+        for (const device of deviceData.devices || []) {
+          const row = make("tr", "license-device-table-row");
+          const identityCell = make("td");
+          identityCell.dataset.label = "الجهاز / المعرّف";
+          const identity = make("div", "license-device-audit-identity");
+          identity.append(make("strong", "", device.deviceLabel || ("جهاز ينتهي بـ " + device.deviceIdSuffix)));
+          identity.append(make("small", "", "••••" + device.deviceIdSuffix));
+          identityCell.append(identity);
+          const platformCell = make("td");
+          platformCell.dataset.label = "النظام والمتصفح";
+          platformCell.textContent = device.userAgent || "معلومات الجهاز غير متاحة";
+          const state = device.bindingStatus === "bound" ? "مرتبط" : device.bindingStatus === "transferred" ? "تم نقله" : "تم فك ارتباطه";
+          const stateCell = make("td"); stateCell.dataset.label = "حالة الربط"; stateCell.textContent = state;
+          const verification = device.lastVerifiedStatus === "licensed" ? "أكد أن الترخيص نشط"
+            : device.lastVerifiedStatus === "revoked" ? "أكد استلام الإلغاء"
+            : device.lastVerifiedStatus === "not_bound" ? "لم يعد مرتبطًا" : "بانتظار التحقق";
+          const verifyCell = make("td"); verifyCell.dataset.label = "تأكيد الترخيص"; verifyCell.textContent = verification;
+          const deviceHeartbeatAt = Number(device.lastHeartbeatAt || 0);
+          const deviceHeartbeatAge = deviceHeartbeatAt ? Date.now() - deviceHeartbeatAt : Infinity;
+          const deviceConnected = deviceMonitorSettings.enabled && deviceHeartbeatAt > 0 &&
+            deviceHeartbeatAge <= deviceMonitorSettings.intervalMinutes * 2.5 * 60000;
+          const deviceConnection = !deviceMonitorSettings.enabled ? "المراقبة متوقفة"
+            : !deviceHeartbeatAt ? "لم يتصل بعد" : deviceConnected ? "متصل الآن" : "غير متصل";
+          const connectionCell = make("td", "device-connection-cell"); connectionCell.dataset.label = "الاتصال"; connectionCell.textContent = deviceConnection;
+          connectionCell.dataset.state = !deviceMonitorSettings.enabled ? "disabled" : deviceConnected ? "connected" : "offline";
+          const activatedCell = make("td"); activatedCell.dataset.label = "تاريخ التفعيل"; activatedCell.textContent = dateTime(device.activatedAt);
+          const verifiedCell = make("td"); verifiedCell.dataset.label = "آخر تحقق"; verifiedCell.textContent = dateTime(device.lastVerifiedAt);
+          const heartbeatCell = make("td"); heartbeatCell.dataset.label = "آخر اتصال"; heartbeatCell.textContent = dateTime(device.lastHeartbeatAt);
+          const pendingCell = make("td"); pendingCell.dataset.label = "أوامر معلقة"; pendingCell.textContent = Number(device.pendingCommands || 0).toLocaleString("ar");
+          const controlsCell = make("td"); controlsCell.dataset.label = "التحكم";
+          const controls = make("div", "license-device-audit-actions");
+          if (device.bindingStatus === "bound") {
+            const remove = make("button", "record-action record-action-danger", "إيقاف هذا الجهاز");
+            remove.type = "button";
+            remove.addEventListener("click", async () => {
+              if (!confirm("سيتم فك ارتباط هذا الجهاز ومنعه من إعادة التفعيل ذاتيًا. هل تريد المتابعة؟")) return;
+              remove.disabled = true;
+              try {
+                const result = await api("remove-device", {method:"POST", body:{id:item.id, deviceHash:device.deviceHash}});
+                notify("تم فك ارتباط الجهاز وإرسال أمر الإيقاف اللحظي.");
+                deviceAuditLoaded = false;
+                deviceAudit.open = false;
+                await loadLicenses();
+              } catch (error) { notify(error.message, "error"); }
+              finally { remove.disabled = false; }
+            });
+            controls.append(remove);
+          } else if (item.status === "active") {
+            const restore = make("button", "record-action record-action-edit", "إعادة السماح بهذا الجهاز");
+            restore.type = "button";
+            restore.addEventListener("click", async () => {
+              if (!confirm("سيُعاد ربط هذا الجهاز بالترخيص النشط وإرسال أمر السماح له. هل تريد المتابعة؟")) return;
+              restore.disabled = true;
+              try {
+                await api("restore-device", {method:"POST", body:{id:item.id, deviceHash:device.deviceHash}});
+                notify("تمت إعادة السماح بالجهاز. ننتظر تأكيده من التطبيق.");
+                deviceAuditLoaded = false;
+                deviceAudit.open = false;
+                await loadLicenses();
+              } catch (error) { notify(error.message, "error"); }
+              finally { restore.disabled = false; }
+            });
+            controls.append(restore);
+          } else {
+            controls.append(make("span", "footnote", "أعد تفعيل الترخيص أولاً لإعادة السماح بهذا الجهاز."));
+          }
+          controlsCell.append(controls);
+          row.append(identityCell, platformCell, stateCell, verifyCell, connectionCell, activatedCell, verifiedCell, heartbeatCell, pendingCell, controlsCell);
+          deviceAuditBody.querySelector(".license-device-table tbody")?.append(row);
+        }
+        deviceAuditBody.append(make("strong", "license-device-audit-title", "آخر الأحداث"));
+        if (!eventData.events?.length) deviceAuditBody.append(make("p", "footnote", "لا توجد أحداث لهذا الترخيص بعد."));
+        for (const event of eventData.events || []) {
+          const line = make("div", "license-device-audit-event");
+          const label = controlEventLabels[event.type] || event.type;
+          line.textContent = dateTime(event.createdAt) + " · " + label + " · " +
+            (event.actor === "admin" ? "المطور" : event.actor === "client" ? "الجهاز" : event.actor);
+          deviceAuditBody.append(line);
+        }
+        } catch (error) {
+        deviceAuditLoaded = false;
+        deviceAuditBody.textContent = "تعذر تحميل تفاصيل الأجهزة: " + error.message;
+        }
+        deviceAuditLoaded = true;
+        deviceAuditBusy = false;
+        deviceAuditRefresh.disabled = false;
+        deviceAuditRefresh.classList.remove("is-refreshing");
+        deviceAuditRefresh.title = "تحديث بيانات الأجهزة الآن";
+      }
+      deviceAuditRefresh.addEventListener("click", async event => {
+        event.preventDefault();
+        event.stopPropagation();
+        await loadDeviceAudit(true);
+      });
+      deviceAudit.addEventListener("toggle", () => {
         if (deviceAudit.open) openDeviceAudits.add(deviceAuditKey);
         else openDeviceAudits.delete(deviceAuditKey);
         persistOpenDeviceAudits();
-        if (!deviceAudit.open || deviceAuditLoaded) return;
-        deviceAuditLoaded = true;
-        deviceAuditBody.textContent = "جارٍ تحميل الأجهزة والأحداث...";
-        try {
-          const [deviceData, eventData] = await Promise.all([
-            api("devices?id=" + encodeURIComponent(item.id)),
-            api("events?id=" + encodeURIComponent(item.id) + "&limit=20")
-          ]);
-          deviceAuditBody.replaceChildren();
-          const deviceTitle = make("strong", "license-device-audit-title", "جدول الأجهزة وبيانات الاتصال");
-          deviceAuditBody.append(deviceTitle);
-          if (!deviceData.devices?.length) {
-            deviceAuditBody.append(make("p", "footnote", "لا توجد أجهزة مسجلة لهذا الترخيص حتى الآن."));
-          } else {
-            const tableWrap = make("div", "license-device-table-wrap");
-            const deviceTable = make("table", "license-device-table");
-            const columns = ["الجهاز / المعرّف","النظام والمتصفح","حالة الربط","تأكيد الترخيص","الاتصال","تاريخ التفعيل","آخر تحقق","آخر اتصال","أوامر معلقة","التحكم"];
-            const thead = make("thead");
-            const headerRow = make("tr");
-            for (const label of columns) headerRow.append(make("th", "", label));
-            thead.append(headerRow);
-            const tbody = make("tbody");
-            deviceTable.append(thead, tbody);
-            tableWrap.append(deviceTable);
-            deviceAuditBody.append(tableWrap);
-          }
-          for (const device of deviceData.devices || []) {
-            const row = make("tr", "license-device-table-row");
-            const identityCell = make("td");
-            identityCell.dataset.label = "الجهاز / المعرّف";
-            const identity = make("div", "license-device-audit-identity");
-            identity.append(make("strong", "", device.deviceLabel || ("جهاز ينتهي بـ " + device.deviceIdSuffix)));
-            identity.append(make("small", "", "••••" + device.deviceIdSuffix));
-            identityCell.append(identity);
-            const platformCell = make("td");
-            platformCell.dataset.label = "النظام والمتصفح";
-            platformCell.textContent = device.userAgent || "معلومات الجهاز غير متاحة";
-            const state = device.bindingStatus === "bound" ? "مرتبط" : device.bindingStatus === "transferred" ? "تم نقله" : "تم فك ارتباطه";
-            const stateCell = make("td"); stateCell.dataset.label = "حالة الربط"; stateCell.textContent = state;
-            const verification = device.lastVerifiedStatus === "licensed" ? "أكد أن الترخيص نشط"
-              : device.lastVerifiedStatus === "revoked" ? "أكد استلام الإلغاء"
-              : device.lastVerifiedStatus === "not_bound" ? "لم يعد مرتبطًا" : "بانتظار التحقق";
-            const verifyCell = make("td"); verifyCell.dataset.label = "تأكيد الترخيص"; verifyCell.textContent = verification;
-            const deviceHeartbeatAt = Number(device.lastHeartbeatAt || 0);
-            const deviceHeartbeatAge = deviceHeartbeatAt ? Date.now() - deviceHeartbeatAt : Infinity;
-            const deviceConnected = deviceMonitorSettings.enabled && deviceHeartbeatAt > 0 &&
-              deviceHeartbeatAge <= deviceMonitorSettings.intervalMinutes * 2.5 * 60000;
-            const deviceConnection = !deviceMonitorSettings.enabled ? "المراقبة متوقفة"
-              : !deviceHeartbeatAt ? "لم يتصل بعد" : deviceConnected ? "متصل الآن" : "غير متصل";
-            const connectionCell = make("td", "device-connection-cell"); connectionCell.dataset.label = "الاتصال"; connectionCell.textContent = deviceConnection;
-            connectionCell.dataset.state = !deviceMonitorSettings.enabled ? "disabled" : deviceConnected ? "connected" : "offline";
-            const activatedCell = make("td"); activatedCell.dataset.label = "تاريخ التفعيل"; activatedCell.textContent = dateTime(device.activatedAt);
-            const verifiedCell = make("td"); verifiedCell.dataset.label = "آخر تحقق"; verifiedCell.textContent = dateTime(device.lastVerifiedAt);
-            const heartbeatCell = make("td"); heartbeatCell.dataset.label = "آخر اتصال"; heartbeatCell.textContent = dateTime(device.lastHeartbeatAt);
-            const pendingCell = make("td"); pendingCell.dataset.label = "أوامر معلقة"; pendingCell.textContent = Number(device.pendingCommands || 0).toLocaleString("ar");
-            const controlsCell = make("td"); controlsCell.dataset.label = "التحكم";
-            const controls = make("div", "license-device-audit-actions");
-            if (device.bindingStatus === "bound") {
-              const remove = make("button", "record-action record-action-danger", "إيقاف هذا الجهاز");
-              remove.type = "button";
-              remove.addEventListener("click", async () => {
-                if (!confirm("سيتم فك ارتباط هذا الجهاز ومنعه من إعادة التفعيل ذاتيًا. هل تريد المتابعة؟")) return;
-                remove.disabled = true;
-                try {
-                  const result = await api("remove-device", {method:"POST", body:{id:item.id, deviceHash:device.deviceHash}});
-                  notify("تم فك ارتباط الجهاز وإرسال أمر الإيقاف اللحظي.");
-                  deviceAuditLoaded = false;
-                  deviceAudit.open = false;
-                  await loadLicenses();
-                } catch (error) { notify(error.message, "error"); }
-                finally { remove.disabled = false; }
-              });
-              controls.append(remove);
-            } else if (item.status === "active") {
-              const restore = make("button", "record-action record-action-edit", "إعادة السماح بهذا الجهاز");
-              restore.type = "button";
-              restore.addEventListener("click", async () => {
-                if (!confirm("سيُعاد ربط هذا الجهاز بالترخيص النشط وإرسال أمر السماح له. هل تريد المتابعة؟")) return;
-                restore.disabled = true;
-                try {
-                  await api("restore-device", {method:"POST", body:{id:item.id, deviceHash:device.deviceHash}});
-                  notify("تمت إعادة السماح بالجهاز. ننتظر تأكيده من التطبيق.");
-                  deviceAuditLoaded = false;
-                  deviceAudit.open = false;
-                  await loadLicenses();
-                } catch (error) { notify(error.message, "error"); }
-                finally { restore.disabled = false; }
-              });
-              controls.append(restore);
-            } else {
-              controls.append(make("span", "footnote", "أعد تفعيل الترخيص أولاً لإعادة السماح بهذا الجهاز."));
-            }
-            controlsCell.append(controls);
-            row.append(identityCell, platformCell, stateCell, verifyCell, connectionCell, activatedCell, verifiedCell, heartbeatCell, pendingCell, controlsCell);
-            deviceAuditBody.querySelector(".license-device-table tbody")?.append(row);
-          }
-          deviceAuditBody.append(make("strong", "license-device-audit-title", "آخر الأحداث"));
-          if (!eventData.events?.length) deviceAuditBody.append(make("p", "footnote", "لا توجد أحداث لهذا الترخيص بعد."));
-          for (const event of eventData.events || []) {
-            const line = make("div", "license-device-audit-event");
-            const label = controlEventLabels[event.type] || event.type;
-            line.textContent = dateTime(event.createdAt) + " · " + label + " · " +
-              (event.actor === "admin" ? "المطور" : event.actor === "client" ? "الجهاز" : event.actor);
-            deviceAuditBody.append(line);
-          }
-        } catch (error) {
-          deviceAuditLoaded = false;
-          deviceAuditBody.textContent = "تعذر تحميل تفاصيل الأجهزة: " + error.message;
-        }
+        if (deviceAudit.open) loadDeviceAudit().catch(() => {});
       });
-      // A newly rendered <details> element does not emit toggle when its open
-      // property is restored, so load its contents explicitly.
-      if (deviceAudit.open) deviceAudit.dispatchEvent(new Event("toggle"));
+      // Restore open state and data after every license-list refresh.
+      if (deviceAudit.open) loadDeviceAudit().catch(() => {});
 
       // Keep all license and device information in one customer card; actions come last.
       card.append(header, summary, details, price, deviceAudit, actions);
