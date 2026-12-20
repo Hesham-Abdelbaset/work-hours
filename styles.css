@@ -4211,3 +4211,31 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
   .hero .hero-actions .account-profile-email-label strong{font-size:9px}
   .hero .hero-actions .account-logout-button{flex-basis:32px;width:32px;min-width:32px;height:32px;min-height:32px;border-radius:9px}
 }
+
+
+/* Keep the account email out of the header; show it below the worker name in Settings. */
+#settings .settings-account-email{
+  display:grid;
+  gap:3px;
+  margin-top:9px;
+  padding:10px 12px;
+  border:1px solid #dce7f7;
+  border-radius:12px;
+  background:linear-gradient(145deg,#edf4ff,#f8fbff);
+  line-height:1.5;
+}
+#settings .settings-account-email[hidden]{display:none!important}
+#settings .settings-account-email .account-email-caption{
+  color:#66809f;
+  font-size:10px;
+  font-weight:700;
+}
+#settings .settings-account-email strong{
+  display:block;
+  overflow-wrap:anywhere;
+  color:#24466f;
+  font-size:12px;
+  font-weight:800;
+  direction:ltr;
+  text-align:right;
+}
