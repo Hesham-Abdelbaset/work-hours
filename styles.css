@@ -4412,3 +4412,9 @@ main.container{
   main.container{padding-bottom:0!important}
   .tabs.app-tabs{display:none!important}
 }
+
+
+/* Keep the legal footer fully scrollable above the fixed bottom app navigation. */
+.app-legal-footer{
+  padding-bottom:calc(108px + env(safe-area-inset-bottom, 0px))!important;
+}
