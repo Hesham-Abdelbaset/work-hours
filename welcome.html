@@ -327,6 +327,25 @@
   .motion-slide.creator-slide .actions{margin-bottom:12px}
 }
 
+
+/* Portrait creator slide uses its own portrait canvas to avoid SVG slice-cropping on phones. */
+.motion-slide.creator-slide{background:#0b2948!important;justify-content:flex-end!important}
+.motion-slide.creator-slide>.motion-scene{object-fit:fill}
+.motion-slide.creator-slide .developer-photo{top:clamp(72px,13vh,150px);width:clamp(138px,30vw,190px);height:clamp(138px,30vw,190px)}
+.motion-slide.creator-slide .actions{margin-bottom:clamp(28px,6vh,64px)}
+@media(min-width:701px){
+ .motion-slide.creator-slide .developer-photo{top:clamp(62px,9vh,100px);width:clamp(150px,12vw,190px);height:clamp(150px,12vw,190px)}
+ .motion-slide.creator-slide .actions{margin-bottom:clamp(28px,5vh,54px)}
+}
+@media(max-width:700px){
+ .motion-slide.creator-slide .developer-photo{top:clamp(64px,10vh,104px);width:clamp(132px,34vw,164px);height:clamp(132px,34vw,164px)}
+ .motion-slide.creator-slide .actions{width:min(340px,88%);margin-bottom:max(28px,env(safe-area-inset-bottom))}
+}
+@media(max-height:680px){
+ .motion-slide.creator-slide .developer-photo{top:42px;width:112px;height:112px}
+ .motion-slide.creator-slide .actions{margin-bottom:16px}
+}
+
 </style>
   <meta name="theme-color" content="#173c7a">
   <meta name="description" content="تعرّف على تطبيق حساب ساعات العمل">
@@ -1408,8 +1427,8 @@ body{
 </section>
 
       <section class="slide motion-slide creator-slide" data-slide="4" aria-label="صانع التطبيق">
-  <svg class="motion-scene" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="صُنع ليجعل وقتك أوضح">
-    <defs><linearGradient id="g4" x2="1" y2="1"><stop stop-color="#08182f"/><stop offset=".55" stop-color="#174d78"/><stop offset="1" stop-color="#10243e"/></linearGradient></defs><rect width="1000" height="700" fill="url(#g4)"/><g class="scene-object"><circle cx="500" cy="225" r="132" fill="#8fe3d2" fill-opacity=".10" stroke="#8fe3d2" stroke-width="4"/><circle cx="500" cy="225" r="145" fill="none" stroke="#ffffff" stroke-opacity=".28" stroke-width="2" stroke-dasharray="8 12"/></g><g fill="#fff" text-anchor="middle" font-family="Cairo,Tahoma,sans-serif"><text x="500" y="430" font-size="48" font-weight="800">تصميم وتطوير</text><text x="500" y="490" font-size="62" font-weight="800">أحمد عبدالباسط</text><text x="500" y="540" font-size="24" fill="#b9d9ef">شكرًا لثقتك</text></g>
+  <svg class="motion-scene" viewBox="0 0 1000 1400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="صُنع ليجعل وقتك أوضح">
+    <defs><linearGradient id="g4" x2="1" y2="1"><stop stop-color="#08182f"/><stop offset=".55" stop-color="#174d78"/><stop offset="1" stop-color="#10243e"/></linearGradient><radialGradient id="halo"><stop stop-color="#8fe3d2" stop-opacity=".16"/><stop offset="1" stop-color="#8fe3d2" stop-opacity="0"/></radialGradient></defs><rect width="1000" height="1400" fill="url(#g4)"/><circle cx="500" cy="270" r="205" fill="url(#halo)"/><circle class="scene-orbit" cx="500" cy="270" r="190" fill="none" stroke="#8fe3d2" stroke-opacity=".45" stroke-width="3"/><circle class="scene-orbit orbit-two" cx="500" cy="270" r="220" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="2" stroke-dasharray="9 18"/><g fill="#fff" text-anchor="middle" font-family="Cairo,Tahoma,sans-serif"><text x="500" y="690" font-size="52" font-weight="700">تصميم وتطوير</text><text x="500" y="785" font-size="66" font-weight="800">أحمد عبدالباسط</text><text x="500" y="855" font-size="30" fill="#b9d9ef">شكرًا لثقتك</text></g>
   </svg>
   <img class="developer-photo" src="my-photo.jpg" alt="صورة مطور التطبيق أحمد عبدالباسط" loading="eager" decoding="async">
   <div class="actions"><a class="start-button" id="startAppButton" href="settings.html"><span>ابدأ استخدام التطبيق</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><button type="button" class="download-button" id="installAppButton"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg><span>تحميل التطبيق</span></button></div><div class="spacer"></div>
