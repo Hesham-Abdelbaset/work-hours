@@ -278,9 +278,14 @@ async function currentSession(request, env, allowTransferPending = false) {
     "SELECT s.session_hash,s.user_id,s.device_hash,s.expires_at,u.email,u.account_status,d.binding_status AS device_binding_status FROM account_sessions s JOIN account_users u ON u.user_id = s.user_id LEFT JOIN account_devices d ON d.user_id = s.user_id AND d.device_hash = s.device_hash WHERE s.session_hash = ? AND s.revoked_at IS NULL AND s.expires_at > ? LIMIT 1"
   ).bind(sessionHash, now).first();
   if (!row || row.account_status !== "active") return null;
-  // Only a freshly OTP-verified device with no account_devices row may use the
-  // transfer endpoint. Previously transferred/revoked devices stay blocked.
-  if (row.device_binding_status !== "bound" && !(allowTransferPending && row.device_binding_status == null)) return null;
+  // The transfer endpoint may accept a freshly OTP-verified session from a
+  // device that has never been bound OR was previously transferred away.
+  // This allows a user to move the account back to an earlier device without
+  // weakening normal session checks: this exception is used only by
+  // transfer-device, and the previous transfer revoked that device's old sessions.
+  const transferEligibleStatus =
+    row.device_binding_status == null || row.device_binding_status === "transferred";
+  if (row.device_binding_status !== "bound" && !(allowTransferPending && transferEligibleStatus)) return null;
   await env.DB.prepare("UPDATE account_sessions SET last_seen_at = ? WHERE session_hash = ?").bind(now, sessionHash).run();
   return { userId: row.user_id, email: row.email, deviceHash: row.device_hash, expiresAt: row.expires_at, sessionHash };
 }
