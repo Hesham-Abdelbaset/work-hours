@@ -99,6 +99,8 @@
     if(profileBar) profileBar.hidden=false;
     const profileEmail=el("accountProfileEmail");
     if(profileEmail) profileEmail.textContent=el("accountSignedEmail")?.textContent||email;
+    const profileEmailLabel=el("accountProfileEmailLabel");
+    if(profileEmailLabel) profileEmailLabel.hidden=false;
     gate(false);
     resolveReady(true);
     window.dispatchEvent(new CustomEvent("workhours:account-ready"));
