@@ -94,3 +94,12 @@ test("session expiry, device binding, and cross-origin checks remain enforced", 
   assert.match(license, /binding_status='bound'/);
   assert.match(admin, /origin === new URL\(request\.url\)\.origin/);
 });
+
+test("duplicate device transfers and license activations are guarded atomically", () => {
+  assert.match(account, /await env\.DB\.batch\(batch\)/);
+  assert.match(account, /binding_status='transferred'.*binding_status='bound'/s);
+  assert.match(license, /WHERE NOT EXISTS \(SELECT 1 FROM activations WHERE license_hash = \? AND device_hash != \?\)/);
+  assert.match(claim, /WHERE NOT EXISTS \(SELECT 1 FROM activations WHERE license_hash = \? AND device_hash != \?\)/);
+  assert.match(webhook, /deriveLicenseKey\(env\.LICENSE_ISSUANCE_SECRET, transaction\.id\)/);
+  assert.match(webhook, /ON CONFLICT\(transaction_id\) DO UPDATE/);
+});
