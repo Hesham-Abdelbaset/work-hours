@@ -93,6 +93,9 @@ test("session expiry, device binding, and cross-origin checks remain enforced", 
   assert.match(license, /s\.expires_at>\?/);
   assert.match(license, /binding_status='bound'/);
   assert.match(admin, /origin === new URL\(request\.url\)\.origin/);
+  assert.match(license, /requestIsSameOrigin\(request\)/);
+  assert.match(backup, /requestIsSameOrigin\(request\)/);
+  assert.match(claim, /requestIsSameOrigin\(request\)/);
 });
 
 test("duplicate device transfers and license activations are guarded atomically", () => {
