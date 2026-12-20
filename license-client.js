@@ -438,7 +438,8 @@
         state = "verification_required";
         render();
       } finally {
-        document.documentElement.classList.remove("license-checking");
+        // Reveal the license panel only after its authoritative state has been rendered.
+        document.documentElement.classList.remove("license-checking", "license-status-pending");
         connectLicenseEvents();
       }
     })();
