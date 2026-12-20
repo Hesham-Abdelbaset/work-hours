@@ -75,6 +75,9 @@ jobs:
           await check("/api/license/status?deviceId=preview-smoke-device-identifier-123", 401);
           await check("/api/account/logout", 403, { method: "POST", headers: { origin: "https://attacker.invalid", "content-type": "application/json" }, body: "{}" });
           await check("/api/admin/verify-code", 403, { method: "POST", headers: { origin: "https://attacker.invalid", "content-type": "application/json" }, body: "{}" });
+          await check("/api/license/activate", 403, { method: "POST", headers: { origin: "https://attacker.invalid", "content-type": "application/json" }, body: "{}" });
+          await check("/api/backup", 403, { method: "POST", headers: { origin: "https://attacker.invalid", "content-type": "application/json" }, body: "{}" });
+          await check("/api/paddle/claim", 403, { method: "POST", headers: { origin: "https://attacker.invalid", "content-type": "application/json" }, body: "{}" });
           await check("/api/account/request-code", 413, oversized(8193));
           await check("/api/reminders/subscribe", 413, oversized(16 * 1024 + 1));
           await check("/api/license/activate", 413, oversized(64 * 1024 + 1));
