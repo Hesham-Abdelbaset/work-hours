@@ -1,0 +1,9 @@
+{
+  "name": "work-hours",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Work Hours PWA and cloud account service",
+  "scripts": {
+    "test": "node --test"
+  }
+}
