@@ -396,6 +396,26 @@
  .creator-slide .actions{padding-top:4px}
  .creator-slide .actions>*{min-height:44px!important}
 }
+/* Creator portrait polish: larger photo, lower text block, and true orbiting accents. */
+.creator-slide .developer-photo{
+  width:clamp(140px,23vh,190px)!important;
+  height:clamp(140px,23vh,190px)!important;
+}
+.creator-slide .creator-copy{transform:translateY(clamp(10px,1.8vh,20px))}
+.creator-slide .scene-orbit{
+  transform-box:view-box!important;
+  transform-origin:500px 390px!important;
+  animation:sceneRotate 22s linear infinite!important;
+}
+.creator-slide .scene-orbit.orbit-two{animation-duration:30s!important;animation-direction:reverse!important}
+@media(max-width:700px){
+  .creator-slide .developer-photo{width:clamp(140px,23vh,184px)!important;height:clamp(140px,23vh,184px)!important}
+  .creator-slide .creator-copy{transform:translateY(clamp(10px,1.7vh,18px))}
+}
+@media(max-height:620px){
+  .creator-slide .developer-photo{width:112px!important;height:112px!important}
+  .creator-slide .creator-copy{transform:translateY(7px)}
+}
 @media(prefers-reduced-motion:reduce){.creator-slide .scene-orbit{animation:none!important}}
 
 </style>
@@ -1601,8 +1621,16 @@ body{
     </defs>
     <rect width="1000" height="1400" fill="url(#g4)"/>
     <circle cx="500" cy="390" r="330" fill="url(#halo)"/>
-    <circle class="scene-orbit" cx="500" cy="390" r="245" fill="none" stroke="#8fe3d2" stroke-opacity=".38" stroke-width="3"/>
-    <circle class="scene-orbit orbit-two" cx="500" cy="390" r="285" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="2" stroke-dasharray="9 18"/>
+    <circle cx="500" cy="390" r="245" fill="none" stroke="#8fe3d2" stroke-opacity=".38" stroke-width="3"/>
+    <circle cx="500" cy="390" r="285" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="2" stroke-dasharray="9 18"/>
+    <g class="scene-orbit" style="transform-box:view-box;transform-origin:500px 390px">
+      <circle cx="500" cy="145" r="10" fill="#8fe3d2"/>
+      <circle cx="500" cy="145" r="19" fill="none" stroke="#8fe3d2" stroke-opacity=".32" stroke-width="2"/>
+    </g>
+    <g class="scene-orbit orbit-two" style="transform-box:view-box;transform-origin:500px 390px">
+      <circle cx="500" cy="105" r="7" fill="#fff" opacity=".9"/>
+      <circle cx="500" cy="105" r="14" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2"/>
+    </g>
     <circle cx="500" cy="390" r="8" fill="#8fe3d2" opacity=".7"/>
   </svg>
   <div class="creator-content">
