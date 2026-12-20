@@ -4414,6 +4414,105 @@ main.container{
 }
 
 
+
+
+/* Distinctive, colorful app navigation icons and clear tab-change motion. */
+.tabs.app-tabs .tab{
+  isolation:isolate;
+  overflow:visible;
+  transition:color .22s ease,background .22s ease,border-color .22s ease,transform .22s ease;
+}
+.tabs.app-tabs .tab svg{
+  box-sizing:content-box;
+  width:22px!important;
+  height:22px!important;
+  flex-basis:22px!important;
+  padding:5px;
+  border-radius:11px;
+  stroke-width:2;
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),background .22s ease,color .22s ease,filter .22s ease;
+}
+/* Give every destination its own recognizable accent. */
+.tabs.app-tabs .tab[data-tab="home"] svg{
+  color:#087fbd;
+  background:linear-gradient(145deg,#e0f5ff,#c8eaff);
+}
+.tabs.app-tabs .tab[data-tab="history"] svg{
+  color:#7555c7;
+  background:linear-gradient(145deg,#f0eaff,#e2d8ff);
+}
+.tabs.app-tabs .tab[data-tab="settings"] svg{
+  color:#bd790b;
+  background:linear-gradient(145deg,#fff3d7,#ffe4ad);
+}
+.tabs.app-tabs .tab[data-tab="contact"] svg{
+  color:#15956e;
+  background:linear-gradient(145deg,#dcf8ed,#c2f0dd);
+}
+.tabs.app-tabs .tab.active{
+  border-color:transparent!important;
+  background:linear-gradient(180deg,rgba(231,243,255,.92),rgba(218,236,253,.78))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 3px 10px rgba(28,103,176,.12)!important;
+  animation:navTabReveal .34s cubic-bezier(.2,.8,.2,1) both;
+}
+.tabs.app-tabs .tab.active svg{
+  color:#fff!important;
+  stroke:#fff!important;
+  transform:translateY(-3px) scale(1.08);
+  filter:drop-shadow(0 3px 5px rgba(20,65,110,.2));
+  animation:navIconPop .48s cubic-bezier(.2,.8,.2,1) both;
+}
+.tabs.app-tabs .tab[data-tab="home"].active svg{background:linear-gradient(145deg,#24a9e8,#0873b7)}
+.tabs.app-tabs .tab[data-tab="history"].active svg{background:linear-gradient(145deg,#a58aef,#7051c5)}
+.tabs.app-tabs .tab[data-tab="settings"].active svg{background:linear-gradient(145deg,#f3b94f,#c27b0a)}
+.tabs.app-tabs .tab[data-tab="contact"].active svg{background:linear-gradient(145deg,#42c99b,#11835f)}
+.tabs.app-tabs .tab.active span{
+  color:inherit;
+  text-shadow:0 1px 0 rgba(255,255,255,.45);
+}
+:root[data-app-theme="premium"] .tabs.app-tabs .tab.active{
+  background:linear-gradient(180deg,#23445e,#1a354b)!important;
+  border-color:#355d79!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 12px rgba(0,0,0,.22)!important;
+}
+:root[data-app-theme="premium"] .tabs.app-tabs .tab.active span{
+  color:#e4f3ff;
+  text-shadow:none;
+}
+:root[data-app-theme="premium"] .tabs.app-tabs .tab[data-tab="home"] svg{color:#59c5f4;background:linear-gradient(145deg,#173f59,#205c7c)}
+:root[data-app-theme="premium"] .tabs.app-tabs .tab[data-tab="history"] svg{color:#c1a9ff;background:linear-gradient(145deg,#392e5e,#4b3a78)}
+:root[data-app-theme="premium"] .tabs.app-tabs .tab[data-tab="settings"] svg{color:#ffd27a;background:linear-gradient(145deg,#59421f,#75501b)}
+:root[data-app-theme="premium"] .tabs.app-tabs .tab[data-tab="contact"] svg{color:#6be0b4;background:linear-gradient(145deg,#164b3d,#1d6650)}
+:root[data-app-theme="premium"] .tabs.app-tabs .tab.active svg{
+  color:#fff!important;
+  stroke:#fff!important;
+}
+.tabs.app-tabs .tab:focus-visible{
+  outline:3px solid rgba(44,145,224,.5);
+  outline-offset:2px;
+}
+@keyframes navTabReveal{
+  0%{transform:scale(.94);opacity:.78}
+  65%{transform:scale(1.035)}
+  100%{transform:scale(1);opacity:1}
+}
+@keyframes navIconPop{
+  0%{transform:translateY(2px) scale(.78) rotate(-8deg)}
+  65%{transform:translateY(-4px) scale(1.15) rotate(3deg)}
+  100%{transform:translateY(-3px) scale(1.08) rotate(0)}
+}
+.page.page-entering{
+  animation:appPageEnter .32s cubic-bezier(.2,.7,.25,1) both;
+}
+@keyframes appPageEnter{
+  from{opacity:.72;transform:translateY(9px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .tabs.app-tabs .tab,.tabs.app-tabs .tab svg{transition:none!important;animation:none!important}
+  .page.page-entering{animation:none!important}
+}
+
 /* Keep the legal footer fully scrollable above the fixed bottom app navigation. */
 .app-legal-footer{
   padding-bottom:calc(108px + env(safe-area-inset-bottom, 0px))!important;
