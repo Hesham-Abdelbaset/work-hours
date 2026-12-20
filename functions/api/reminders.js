@@ -29,6 +29,16 @@ function validTimezone(value) {
   if (typeof value !== "string" || value.length > 80) return false;
   try { new Intl.DateTimeFormat("en", { timeZone: value }); return true; } catch { return false; }
 }
+function isAllowedPushEndpoint(value) {
+  try {
+    const endpoint = new URL(value);
+    const host = endpoint.hostname.toLowerCase().replace(/\\.$/, "");
+    const knownProvider = host === "fcm.googleapis.com" || host === "android.googleapis.com" ||
+      host === "push.services.mozilla.com" || host.endsWith(".push.services.mozilla.com") ||
+      host === "web.push.apple.com" || host.endsWith(".notify.windows.com");
+    return endpoint.protocol === "https:" && !endpoint.username && !endpoint.password && !endpoint.port && knownProvider;
+  } catch { return false; }
+}
 function localParts(date, timezone) {
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit",
@@ -98,9 +108,15 @@ async function handleReminderApi(request, env) {
     }
     let endpoint;
     try { endpoint = new URL(subscription.endpoint); } catch { return json({ error: "عنوان الإشعارات غير صالح." }, 400); }
-    if (endpoint.protocol !== "https:" || endpoint.href.length > 2048 ||
-        typeof subscription.keys?.p256dh !== "string" || typeof subscription.keys?.auth !== "string") {
-      return json({ error: "بيانات اشتراك الإشعارات غير صالحة." }, 400);
+    let publicKeyBytes, authKeyBytes;
+    try {
+      publicKeyBytes = fromB64url(subscription.keys?.p256dh || "");
+      authKeyBytes = fromB64url(subscription.keys?.auth || "");
+    } catch { return json({ error: "مفاتيح اشتراك الإشعارات غير صالحة." }, 400); }
+    if (!isAllowedPushEndpoint(endpoint.href) || endpoint.href.length > 2048 ||
+        typeof subscription.keys?.p256dh !== "string" || publicKeyBytes.length !== 65 ||
+        typeof subscription.keys?.auth !== "string" || authKeyBytes.length < 16 || authKeyBytes.length > 64) {
+      return json({ error: "عنوان أو مفاتيح اشتراك الإشعارات غير صالحة." }, 400);
     }
     if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) return json({ error: "خدمة الإشعارات لم تُضبط على الخادم بعد." }, 503);
     const tokenHash = await sha256(token);
@@ -231,6 +247,7 @@ async function createVapidToken(endpoint, env) {
   return unsigned + "." + b64url(signature);
 }
 async function sendWebPush(row, payload, env) {
+  if (!isAllowedPushEndpoint(row.endpoint)) throw new Error("Untrusted push endpoint");
   const body = await encryptPush({ p256dh: row.p256dh, auth: row.auth }, payload);
   const token = await createVapidToken(row.endpoint, env);
   return fetch(row.endpoint, {
