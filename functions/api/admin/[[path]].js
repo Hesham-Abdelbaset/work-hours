@@ -205,7 +205,10 @@ async function verifyLoginCode(request, env) {
   const email=env.ADMIN_EMAIL.toLowerCase(),row=await env.DB.prepare("SELECT code_hash,expires_at FROM admin_email_codes WHERE email = ?").bind(email).first();
   const candidate=await digest(env.ADMIN_SESSION_SECRET+":admin-otp:"+email+":"+code);
   if(!row||row.expires_at<=s.now||candidate!==row.code_hash){const locked=await recordLoginFailure(env,s);return json({error:locked?"تم إيقاف محاولات الدخول مؤقتاً. حاول بعد 15 دقيقة.":"رمز الدخول غير صحيح أو انتهت صلاحيته."},locked?429:401);}
-  await env.DB.prepare("DELETE FROM admin_email_codes WHERE email = ? AND code_hash = ?").bind(email,row.code_hash).run();
+  const consumed = await env.DB.prepare("DELETE FROM admin_email_codes WHERE email = ? AND code_hash = ? AND expires_at > ?").bind(email,row.code_hash,s.now).run();
+  if (Number(consumed.meta?.changes || 0) !== 1) {
+    return json({error:"تم استخدام رمز الدخول بالفعل أو انتهت صلاحيته. اطلب رمزًا جديدًا."},409);
+  }
   await env.DB.prepare("DELETE FROM admin_login_attempts WHERE ip_hash = ?").bind(s.ipHash).run();
   const token=await signSession(env,{role:"admin",exp:s.now+SESSION_TTL_MS,nonce:bytesToBase64Url(crypto.getRandomValues(new Uint8Array(16)))});
   await audit(env,"admin_login");
