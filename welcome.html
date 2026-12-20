@@ -1213,26 +1213,25 @@ body{
   padding:18px 16px 20px;
 }
 
-/* Keep the animated artwork in its own upper zone and place the heading in the open lower zone.
-   The artwork, its motion, slide backgrounds and navigation remain unchanged. */
+/* Full-bleed animated scene: expand the complete visual frame across the app screen.
+   Keep the artwork centered and preserve its animation and all slide content. */
 .slide:not(.creator-slide){
   justify-content:flex-end;
   padding-bottom:clamp(112px,17vh,148px);
 }
-/* Move the complete visual frame as one unit: border, animated ornaments,
-   background, tag and centered artwork all travel together. */
 .slide:not(.creator-slide)>.visual{
   position:absolute;
-  top:clamp(18px,4vh,38px);
-  left:clamp(16px,4vw,42px);
-  right:clamp(16px,4vw,42px);
+  top:-82px;
+  right:0;
+  bottom:-100px;
+  left:0;
   width:auto;
-  height:clamp(205px,34vh,285px);
+  height:auto;
   min-height:0;
   flex:none;
   margin:0;
-  border:1px solid #ffffff55;
-  border-radius:27px;
+  border:0;
+  border-radius:0;
   overflow:hidden;
 }
 .slide:not(.creator-slide)>.visual .visual-art{
@@ -1269,11 +1268,10 @@ body{
 @media(max-width:700px){
   .slide:not(.creator-slide){padding-bottom:clamp(104px,16vh,132px)}
   .slide:not(.creator-slide)>.visual{
-    top:clamp(14px,3vh,24px);
-    left:12px;
-    right:12px;
-    height:clamp(190px,31vh,235px);
-    border-radius:24px;
+    top:-66px;
+    right:0;
+    bottom:-88px;
+    left:0;
   }
   .slide:not(.creator-slide)>.visual .visual-art{
     width:min(190px,50vw);
@@ -1282,8 +1280,7 @@ body{
   .slide:not(.creator-slide)>.copy{padding:12px 8px 7px}
 }
 @media(max-height:650px){
-  .slide:not(.creator-slide){padding-bottom:100px}
-  .slide:not(.creator-slide)>.visual{top:10px;height:clamp(160px,30vh,190px)}
+  .slide:not(.creator-slide)>.visual{top:-66px;bottom:-78px}
   .slide:not(.creator-slide)>.visual .visual-art{height:clamp(125px,22vh,155px)}
 }
 
