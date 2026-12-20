@@ -1782,6 +1782,82 @@
       #recordsPanel .license-device-table .license-device-audit-actions button{flex:1 1 auto}
     }
 
+  
+    /* Readable, restrained hover states for records and audit history. */
+    #recordsPanel .license-record{
+      transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease;
+    }
+    #recordsPanel .license-record:hover{
+      background:linear-gradient(145deg,#192f48,#152940)!important;
+      border-color:#456b91!important;
+      box-shadow:0 10px 26px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.035)!important;
+      transform:translateY(-1px);
+    }
+    #recordsPanel .license-record:hover .license-record-heading,
+    #recordsPanel .license-record:hover .license-record-name,
+    #recordsPanel .license-record:hover .license-record-price-value,
+    #recordsPanel .license-record:hover .record-detail-value{
+      color:#f4f8ff!important;
+    }
+    #recordsPanel .license-record:hover .license-record-email,
+    #recordsPanel .license-record:hover .record-detail-label,
+    #recordsPanel .license-record:hover .license-record-price-label{
+      color:#b3c5d8!important;
+    }
+    #recordsPanel .license-device-audit{
+      margin-top:14px!important;
+      border:1px solid #38536f!important;
+      border-radius:13px!important;
+      background:#102238!important;
+    }
+    #recordsPanel .license-device-audit>summary{
+      display:flex;align-items:center;gap:9px;
+      padding:12px 15px!important;
+      color:#dcecff!important;
+      background:#18324d!important;
+      border-radius:12px;
+      list-style:none;
+      transition:background-color .18s ease,color .18s ease;
+    }
+    #recordsPanel .license-device-audit>summary::-webkit-details-marker{display:none}
+    #recordsPanel .license-device-audit>summary::before{
+      content:"＋";display:grid;place-items:center;flex:0 0 23px;width:23px;height:23px;
+      border:1px solid #55789b;border-radius:7px;color:#b9d8fa;font-size:15px;line-height:1;
+    }
+    #recordsPanel .license-device-audit[open]>summary::before{content:"−"}
+    #recordsPanel .license-device-audit>summary:hover,
+    #recordsPanel .license-device-audit>summary:focus-visible{
+      background:#203d5b!important;color:#fff!important;outline:2px solid #6ca8e8;outline-offset:2px;
+    }
+    #recordsPanel .license-device-audit-body{padding:13px!important}
+    #recordsPanel .license-device-audit-title{color:#dcecff!important}
+    #recordsPanel .license-device-audit-event{
+      color:#d5e2f0!important;background:#152b42!important;
+      border:1px solid #29435e!important;border-radius:9px;margin:0!important;
+    }
+    #recordsPanel .license-device-audit-event:hover{
+      background:#1b3550!important;border-color:#47698b!important;color:#fff!important;
+    }
+    #controlEventsPanel .control-event-card{
+      background:linear-gradient(145deg,#172d45,#14263b)!important;
+      border-color:#304a65!important;
+      transition:background-color .18s ease,border-color .18s ease,transform .18s ease;
+    }
+    #controlEventsPanel .control-event-card:hover{
+      background:linear-gradient(145deg,#1b3550,#172b43)!important;
+      border-color:#52769a!important;transform:translateY(-1px);
+    }
+    #controlEventsPanel .control-event-head strong{color:#f0f6ff!important}
+    #controlEventsPanel .control-event-meta{color:#a9bdd2!important}
+    #controlEventsPanel .control-event-detail{color:#d6e3f1!important}
+    #controlEventsPanel .control-event-card:hover .control-event-detail{color:#fff!important}
+    #recordsPanel .license-record :focus-visible,
+    #controlEventsPanel :focus-visible{outline-color:#80b9f2!important}
+    @media(prefers-reduced-motion:reduce){
+      #recordsPanel .license-record,#recordsPanel .license-device-audit>summary,
+      #controlEventsPanel .control-event-card{transition:none!important}
+    }
+
   </style>
 
   <style>
