@@ -215,10 +215,10 @@
         message(error.message,"error");
       }
     } finally {
-      // A revoked session on a previously transferred device must reveal the
-      // login gate instead of leaving the global startup spinner running.
-      // The application remains gated until enterAccount() completes.
-      document.documentElement.classList.remove("license-checking");
+      // Always release the reload cover once session restoration has resolved.
+      // A signed-out or transfer-required account must show its account gate,
+      // while a successfully restored account is revealed by app.js showTab().
+      document.documentElement.classList.remove("license-checking", "page-restoring");
     }
   }
 
