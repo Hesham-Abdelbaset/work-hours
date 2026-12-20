@@ -140,7 +140,7 @@ export async function onRequest({ request, env }) {
   }
 
   let data;
-  try { data = await request.json(); } catch { return json({ error: "Invalid JSON." }, 400); }
+  try { data = await readJsonLimited(request, 16 * 1024); } catch (error) { return json({ error: error?.status === 413 ? "Payload too large." : "Invalid JSON." }, error?.status || 400); }
   const transactionId = typeof data.transactionId === "string" ? data.transactionId.trim() : "";
   const deviceId = typeof data.deviceId === "string" ? data.deviceId : "";
   const claimToken = typeof data.claimToken === "string" ? data.claimToken : "";
