@@ -70,6 +70,8 @@ test("all state-changing API families enforce streaming request limits", () => {
 test("account and developer OTP consumption is atomic and single-use", () => {
   assert.match(account, /UPDATE account_email_challenges SET consumed_at = \? WHERE challenge_id = \? AND email = \? AND consumed_at IS NULL AND expires_at > \?/);
   assert.match(account, /Number\(consumed\.meta\?\.changes \|\| 0\) !== 1/);
+  assert.match(account, /SELECT \?,\?,\?,0,5,\?,\?,\?,\? WHERE/);
+  assert.match(account, /attempts < max_attempts/);
   assert.match(admin, /DELETE FROM admin_email_codes WHERE email = \? AND code_hash = \? AND expires_at > \?/);
   assert.match(admin, /Number\(consumed\.meta\?\.changes \|\| 0\) !== 1/);
 });
