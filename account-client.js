@@ -46,12 +46,46 @@
   }
 
   function el(id) { return document.getElementById(id); }
+  let noticeTimer = null;
   function message(value, kind = "info") {
-    const node = el("accountMessage");
-    if (!node) return;
-    node.textContent = value || "";
-    node.dataset.kind = kind;
-    node.hidden = !value;
+    const liveRegion = el("accountMessage");
+    if (liveRegion) {
+      liveRegion.textContent = value || "";
+      liveRegion.dataset.kind = kind;
+      liveRegion.hidden = true;
+    }
+    const previous = el("accountNotice");
+    if (previous) previous.remove();
+    if (noticeTimer) window.clearTimeout(noticeTimer);
+    if (!value) return;
+    const notice = document.createElement("div");
+    notice.id = "accountNotice";
+    notice.className = "account-notice account-notice-" + (["success","error","warning"].includes(kind) ? kind : "info");
+    notice.setAttribute("role", kind === "error" ? "alert" : "status");
+    notice.setAttribute("aria-live", kind === "error" ? "assertive" : "polite");
+    const icon = document.createElement("span");
+    icon.className = "account-notice-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = kind === "success" ? "✓" : kind === "error" ? "!" : kind === "warning" ? "⚠" : "i";
+    const copy = document.createElement("span");
+    copy.className = "account-notice-copy";
+    const heading = document.createElement("strong");
+    heading.textContent = kind === "success" ? "تم بنجاح" : kind === "error" ? "تعذر إكمال العملية" : kind === "warning" ? "تنبيه" : "إشعار";
+    const body = document.createElement("span");
+    body.textContent = value;
+    copy.append(heading, body);
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "account-notice-close";
+    close.setAttribute("aria-label", "إغلاق الإشعار");
+    close.textContent = "×";
+    close.addEventListener("click", () => notice.remove());
+    notice.append(icon, copy, close);
+    document.body.appendChild(notice);
+    noticeTimer = window.setTimeout(() => {
+      notice.classList.add("is-leaving");
+      window.setTimeout(() => notice.remove(), 280);
+    }, 5200);
   }
   function gate(show = true) {
     const panel = el("accountGate");
@@ -182,6 +216,40 @@
     const codeForm = el("accountCodeForm");
     const transferButton = el("accountTransferButton");
     const resendButton = el("accountResendCode");
+    const resendCountdown = el("accountResendCountdown");
+    let resendSeconds = 0;
+    let resendInterval = null;
+    function startResendCountdown(seconds = 60) {
+      resendSeconds = Math.max(0, Math.ceil(seconds));
+      if (resendInterval) window.clearInterval(resendInterval);
+      const renderCountdown = () => {
+        const minutes = String(Math.floor(resendSeconds / 60)).padStart(2, "0");
+        const secondsLeft = String(resendSeconds % 60).padStart(2, "0");
+        if (resendButton) {
+          resendButton.disabled = resendSeconds > 0;
+          resendButton.textContent = resendSeconds > 0
+            ? "إعادة إرسال الرمز بعد " + minutes + ":" + secondsLeft
+            : "إعادة إرسال الرمز الآن";
+        }
+        if (resendCountdown) {
+          resendCountdown.hidden = resendSeconds <= 0;
+          resendCountdown.textContent = resendSeconds > 0
+            ? "يمكنك طلب رمز جديد بعد " + minutes + ":" + secondsLeft
+            : "";
+        }
+        if (resendSeconds <= 0 && resendInterval) {
+          window.clearInterval(resendInterval);
+          resendInterval = null;
+        }
+      };
+      renderCountdown();
+      if (resendSeconds > 0) {
+        resendInterval = window.setInterval(() => {
+          resendSeconds = Math.max(0, resendSeconds - 1);
+          renderCountdown();
+        }, 1000);
+      }
+    }
     if (emailForm) emailForm.addEventListener("submit",async event => {
       event.preventDefault();
       if (busy) return;
@@ -197,7 +265,8 @@
         codeForm.hidden = false;
         el("accountCodeEmail").textContent = email;
         el("accountOtp")?.focus();
-        message("أرسلنا رمز التحقق. أدخله لإكمال تسجيل الدخول.","success");
+        startResendCountdown(60);
+        message("أرسلنا رمز التحقق إلى بريدك الإلكتروني. يمكنك طلب رمز جديد بعد انتهاء العدّاد.","success");
       } catch (error) { message(error.message,"error"); }
       finally { busy = false; if (button) button.disabled = false; }
     });
@@ -215,14 +284,36 @@
       finally { busy = false; if (button) button.disabled = false; }
     });
     if (resendButton) resendButton.addEventListener("click",async () => {
-      el("accountBackToEmail").click();
-      message("يمكنك طلب رمز جديد بإدخال بريدك مرة أخرى.");
+      if (busy || resendSeconds > 0 || !email) return;
+      busy = true;
+      resendButton.disabled = true;
+      resendButton.textContent = "جارٍ إرسال الرمز…";
+      try {
+        const result = await api("request-code",{method:"POST",body:{email}});
+        challengeId = result.challengeId;
+        if (el("accountOtp")) el("accountOtp").value = "";
+        startResendCountdown(60);
+        el("accountOtp")?.focus();
+        message("تم إرسال رمز تحقق جديد إلى بريدك الإلكتروني.","success");
+      } catch (error) {
+        message(error.message,"error");
+        if (/انتظر دقيقة|حد طلب الرموز/.test(error.message || "")) startResendCountdown(60);
+        else {
+          resendButton.disabled = false;
+          resendButton.textContent = "إعادة إرسال الرمز الآن";
+        }
+      } finally { busy = false; }
     });
     const back = el("accountBackToEmail");
     if (back) back.addEventListener("click",() => {
       codeForm.hidden = true;
       emailForm.hidden = false;
       challengeId = "";
+      if (resendInterval) window.clearInterval(resendInterval);
+      resendInterval = null;
+      resendSeconds = 0;
+      if (resendButton) { resendButton.disabled = false; resendButton.textContent = "إعادة إرسال الرمز الآن"; }
+      if (resendCountdown) { resendCountdown.hidden = true; resendCountdown.textContent = ""; }
       if (el("accountOtp")) el("accountOtp").value = "";
       message("");
     });
