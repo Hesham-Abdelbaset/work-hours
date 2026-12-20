@@ -412,7 +412,12 @@ const ACTIVE_TAB_KEY="work-hours-active-tab-v1";
 const VALID_TABS=new Set(["home","history","settings","contact"]);
 function showTab(tab){
   if(!VALID_TABS.has(tab))tab="home";
-  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+  document.querySelectorAll(".tab").forEach(b=>{
+    const isActive=b.dataset.tab===tab;
+    b.classList.toggle("active",isActive);
+    if(isActive)b.setAttribute("aria-current","page");
+    else b.removeAttribute("aria-current");
+  });
   document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===tab));
   try{localStorage.setItem(ACTIVE_TAB_KEY,tab);}catch{}
   if(tab==="history")renderHistory();
