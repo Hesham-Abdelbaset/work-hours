@@ -1236,12 +1236,11 @@ body{
 }
 .slide:not(.creator-slide)>.visual .visual-art{
   position:relative;
-  top:auto;
+  top:clamp(-96px,-9vh,-48px);
   left:auto;
   width:min(230px,48vw);
   height:clamp(170px,28vh,250px);
   margin:0;
-  transform:none;
 }
 .slide:not(.creator-slide)>.copy{
   position:relative;
@@ -1274,6 +1273,7 @@ body{
     left:0;
   }
   .slide:not(.creator-slide)>.visual .visual-art{
+    top:clamp(-72px,-8vh,-38px);
     width:min(190px,50vw);
     height:clamp(145px,23vh,205px);
   }
@@ -1281,7 +1281,10 @@ body{
 }
 @media(max-height:650px){
   .slide:not(.creator-slide)>.visual{top:-66px;bottom:-78px}
-  .slide:not(.creator-slide)>.visual .visual-art{height:clamp(125px,22vh,155px)}
+  .slide:not(.creator-slide)>.visual .visual-art{
+    top:clamp(-58px,-7vh,-30px);
+    height:clamp(125px,22vh,155px);
+  }
 }
 
 </style>
