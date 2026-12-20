@@ -14,8 +14,17 @@
   let allLicenses = [];
   let financeData = null;
   let deviceMonitorSettings = {enabled:true, intervalMinutes:0.5};
-  // Keep expanded per-license device panels open when the list is re-rendered.
-  const openDeviceAudits = new Set();
+  // Keep the per-customer device panel open across list refreshes and page reloads.
+  const deviceAuditStorageKey = "wh-admin-open-device-audits-v1";
+  let savedDeviceAudits = [];
+  try {
+    const parsed = JSON.parse(sessionStorage.getItem(deviceAuditStorageKey) || "[]");
+    if (Array.isArray(parsed)) savedDeviceAudits = parsed.map(String);
+  } catch {}
+  const openDeviceAudits = new Set(savedDeviceAudits);
+  function persistOpenDeviceAudits() {
+    try { sessionStorage.setItem(deviceAuditStorageKey, JSON.stringify([...openDeviceAudits])); } catch {}
+  }
 
   async function api(action, options = {}) {
     const response = await fetch("/api/admin/" + action, {
@@ -437,13 +446,14 @@
       const deviceAudit = make("details", "license-device-audit");
       const deviceAuditKey = String(item.id);
       deviceAudit.open = openDeviceAudits.has(deviceAuditKey);
-      const deviceAuditSummary = make("summary", "", "عرض الأجهزة وسجل هذا الترخيص");
+      const deviceAuditSummary = make("summary", "", "بيانات الأجهزة المتصلة");
       const deviceAuditBody = make("div", "license-device-audit-body", "افتح القسم لتحميل بيانات الأجهزة والأحداث من الخادم.");
       deviceAudit.append(deviceAuditSummary, deviceAuditBody);
       let deviceAuditLoaded = false;
       deviceAudit.addEventListener("toggle", async () => {
         if (deviceAudit.open) openDeviceAudits.add(deviceAuditKey);
         else openDeviceAudits.delete(deviceAuditKey);
+        persistOpenDeviceAudits();
         if (!deviceAudit.open || deviceAuditLoaded) return;
         deviceAuditLoaded = true;
         deviceAuditBody.textContent = "جارٍ تحميل الأجهزة والأحداث...";
