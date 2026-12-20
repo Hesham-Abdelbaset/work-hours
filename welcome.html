@@ -169,12 +169,6 @@
     font-size:clamp(14px,1.1vw,16px);
     line-height:2;
   }
-  .slide[data-slide="0"] .copy:after{
-    max-width:620px;
-    margin:16px auto 0;
-    padding:11px 16px;
-    font-size:12px;
-  }
   .benefit-list{
     width:min(100%,850px);
     grid-template-columns:repeat(2,minmax(0,1fr));
@@ -1201,6 +1195,23 @@ body{
   .slide.creator-slide>.creator-credit,
   .slide.creator-slide>.actions>*{backdrop-filter:none;-webkit-backdrop-filter:none}
 }
+
+/* Minimal onboarding copy: one clear message per slide, with the artwork left unobstructed. */
+.copy{
+  padding:14px 10px;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.copy h1{
+  margin:8px 0;
+  font-size:clamp(23px,5.6vw,30px);
+  line-height:1.55;
+}
+.creator-hero{
+  padding:18px 16px 20px;
+}
 </style>
 
   <script src="install.js" defer></script>
@@ -1227,8 +1238,7 @@ body{
 
     <main class="slides" id="introSlides">
       <section class="slide active" data-slide="0" aria-label="الترحيب">
-        <div class="visual"><div class="motion-decor" aria-hidden="true"><span class="motion-orbit orbit-one"></span><span class="motion-orbit orbit-two"></span><span class="motion-chip chip-one">08:00 <small>ساعات العمل</small></span><span class="motion-chip chip-two">24/7 <small>وقتك محسوب</small></span><span class="motion-spark spark-one">✦</span><span class="motion-spark spark-two">＋</span></div>
-          <div class="visual-art" aria-hidden="true">
+        <div class="visual"><div class="visual-art" aria-hidden="true">
             <svg viewBox="0 0 220 190" fill="none">
               <circle cx="110" cy="91" r="70" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-opacity=".8" stroke-width="3"/>
               <circle cx="110" cy="91" r="54" fill="#fff"/>
@@ -1238,19 +1248,15 @@ body{
               <path d="m171 133 7 7 15-17" stroke="#55ddb0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </div>
-          <span class="visual-tag">وقتك يستحق الاهتمام</span>
-        </div>
+          </div>
         <div class="copy">
-          <span class="eyebrow"><i></i> أهلاً بك</span>
           <h1>وقتك يستحق أن تعرف قيمته</h1>
-          <p>تابع ساعات عملك، واحسب أجرك، واعرف مستحقاتك بسهولة وفي مكان واحد.</p>
-        </div>
+          </div>
         <div class="spacer"></div>
       </section>
 
       <section class="slide" data-slide="1" aria-label="تسجيل ساعات العمل">
-        <div class="visual"><div class="motion-decor" aria-hidden="true"><span class="motion-orbit orbit-one"></span><span class="motion-orbit orbit-two"></span><span class="motion-chip chip-one">09:00 <small>حضور</small></span><span class="motion-chip chip-two">17:00 <small>انصراف</small></span><span class="motion-spark spark-one">✓</span><span class="motion-spark spark-two">✦</span></div>
-          <div class="visual-art" aria-hidden="true">
+        <div class="visual"><div class="visual-art" aria-hidden="true">
             <svg viewBox="0 0 220 190" fill="none">
               <rect x="42" y="25" width="136" height="142" rx="20" fill="#fff"/>
               <rect x="42" y="25" width="136" height="39" rx="18" fill="#55ddb0"/>
@@ -1260,23 +1266,15 @@ body{
               <path d="m143 125 5 5 10-12" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </div>
-          <span class="visual-tag">سجلاتك منظمة دائماً</span>
-        </div>
+          </div>
         <div class="copy">
-          <span class="eyebrow"><i></i> الخطوة 1</span>
           <h1>سجّل ساعات عملك</h1>
-          <p>دوّن وقت الحضور والانصراف والاستراحة لكل يوم، واحتفظ بسجل واضح لأيام عملك.</p>
-        </div>
-        <div class="benefit-list">
-          <div class="benefit"><span class="benefit-icon"><svg viewBox="0 0 24 24"><path d="M8 3v3m8-3v3M4 9h16"/><rect x="4" y="5" width="16" height="16" rx="2"/><path d="m8 14 2 2 5-5"/></svg></span><div><strong>تسجيل يومي بسيط</strong><small>كل تفاصيل يوم العمل في خطوات قليلة.</small></div></div>
-          <div class="benefit"><span class="benefit-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg></span><div><strong>سجلات مرتبة</strong><small>ارجع إلى بياناتك وقتما تحتاج إليها.</small></div></div>
-        </div>
+          </div>
         <div class="spacer"></div>
       </section>
 
       <section class="slide" data-slide="2" aria-label="حساب الأجر">
-        <div class="visual"><div class="motion-decor" aria-hidden="true"><span class="motion-orbit orbit-one"></span><span class="motion-orbit orbit-two"></span><span class="motion-chip chip-one">AED <small>الأجر</small></span><span class="motion-chip chip-two">+ 1.5× <small>إضافي</small></span><span class="motion-spark spark-one">＋</span><span class="motion-spark spark-two">✦</span></div>
-          <div class="visual-art" aria-hidden="true">
+        <div class="visual"><div class="visual-art" aria-hidden="true">
             <svg viewBox="0 0 220 190" fill="none">
               <rect x="43" y="23" width="134" height="145" rx="20" fill="#fff"/>
               <rect x="60" y="40" width="100" height="34" rx="9" fill="#eaf2ff"/>
@@ -1287,23 +1285,15 @@ body{
               <circle cx="173" cy="42" r="23" fill="#ffd27a"/><path d="M173 31v22m-7-17h11a5 5 0 0 1 0 10h-9" stroke="#8a5711" stroke-width="3" stroke-linecap="round"/>
             </svg>
           </div>
-          <span class="visual-tag">أرقام واضحة بلا تعقيد</span>
-        </div>
+          </div>
         <div class="copy">
-          <span class="eyebrow"><i></i> الخطوة 2</span>
           <h1>احسب أجرك والإضافي</h1>
-          <p>اعرف ساعاتك العادية والإضافية، وشاهد قيمة الأجر المستحق بناءً على بياناتك.</p>
-        </div>
-        <div class="benefit-list">
-          <div class="benefit"><span class="benefit-icon"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 6H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/></svg></span><div><strong>حساب الأجر تلقائياً</strong><small>احسب أجر ساعات العمل بسهولة.</small></div></div>
-          <div class="benefit"><span class="benefit-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><strong>متابعة الوقت الإضافي</strong><small>تعرف على الساعات الإضافية وقيمتها.</small></div></div>
-        </div>
+          </div>
         <div class="spacer"></div>
       </section>
 
       <section class="slide" data-slide="3" aria-label="التقارير">
-        <div class="visual"><div class="motion-decor" aria-hidden="true"><span class="motion-orbit orbit-one"></span><span class="motion-orbit orbit-two"></span><span class="motion-chip chip-one">168h <small>إجمالي الساعات</small></span><span class="motion-chip chip-two">+18% <small>ملخص الشهر</small></span><span class="motion-spark spark-one">↗</span><span class="motion-spark spark-two">✦</span></div>
-          <div class="visual-art" aria-hidden="true">
+        <div class="visual"><div class="visual-art" aria-hidden="true">
             <svg viewBox="0 0 220 190" fill="none">
               <rect x="34" y="22" width="152" height="145" rx="19" fill="#fff"/>
               <path d="M56 53h108" stroke="#dce9ff" stroke-width="8" stroke-linecap="round"/>
@@ -1312,39 +1302,21 @@ body{
               <circle cx="159" cy="49" r="22" fill="#2563eb"/><path d="m149 49 7 7 14-16" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </div>
-          <span class="visual-tag">صورتك الكاملة في تقرير واحد</span>
-        </div>
+          </div>
         <div class="copy">
-          <span class="eyebrow"><i></i> الخطوة 3</span>
           <h1>تابع تقاريرك ومستحقاتك</h1>
-          <p>راجع ملخص ساعاتك وأجرك، واختر الشهر أو الفترة الزمنية التي تريدها.</p>
-        </div>
-        <div class="benefit-list">
-          <div class="benefit"><span class="benefit-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h17M8 15v-4m5 4V7m5 8V3"/></svg></span><div><strong>ملخص واضح</strong><small>ساعات العمل والأيام وإجمالي الأجر.</small></div></div>
-          <div class="benefit"><span class="benefit-icon"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h4"/></svg></span><div><strong>تقارير حسب الفترة</strong><small>اختر المدة التي تريد مراجعتها.</small></div></div>
-        </div>
+          </div>
         <div class="spacer"></div>
       </section>
 
       <section class="slide creator-slide" data-slide="4" aria-label="صانع التطبيق">
         <div class="visual creator-visual" aria-hidden="true">
-          <div class="motion-decor"><span class="motion-orbit orbit-one"></span><span class="motion-orbit orbit-two"></span><span class="motion-spark spark-one">✦</span><span class="motion-spark spark-two">＋</span></div>
           <div class="visual-art creator-orb"><svg viewBox="0 0 220 190" fill="none"><circle cx="110" cy="95" r="64" fill="#fff" fill-opacity=".13" stroke="#fff" stroke-opacity=".8" stroke-width="2"/><circle cx="110" cy="95" r="48" stroke="#9fe7ff" stroke-opacity=".8" stroke-width="2" stroke-dasharray="5 7"/><path d="M75 102 99 126 148 72" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
         </div>
         <div class="creator-hero">
           <img src="my-photo.jpg" alt="صانع التطبيق" class="profile-image">
           <h2 class="creator-name">أحمد عبدالباسط</h2>
-          <p class="creator-title">صانع ومطور التطبيق</p>
-        </div>
-        <div class="creator-copy">
-          <span class="eyebrow"><i></i> شكراً لثقتك</span>
-          <h1>يسعدني أن يكون التطبيق جزءاً من يومك</h1>
-          <p>تم تطوير هذا التطبيق لمساعدتك على متابعة ساعات عملك وحساب أجرك بطريقة بسيطة ومنظمة.</p>
-        </div>
-        <div class="creator-credit">
-          <svg viewBox="0 0 24 24"><path d="M12 3 14.8 8.7 21 9.6l-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg>
-          <span>تصميم وتطوير: أحمد عبدالباسط © 2027</span>
-        </div>
+          </div>
         <div class="actions">
           <a class="start-button" id="startAppButton" href="settings.html">
             <span>ابدأ استخدام التطبيق</span>
@@ -1355,7 +1327,6 @@ body{
             <span>تحميل التطبيق</span>
           </button>
         </div>
-        <p class="footer">جميع حقوق التطبيق محفوظة لصانعه.</p>
         <div class="spacer"></div>
       </section>
 
