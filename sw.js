@@ -1,21 +1,18 @@
-const CACHE = "work-hours-cache-v121";
+const CACHE = "work-hours-cache-v122";
 const ASSETS = [
-  "./welcome.html", "./index.html", "./settings.html", "./styles.css",
-  "./app.js", "./install.js", "./account-client.js", "./license-client.js", "./manifest.webmanifest", "./icon.svg"
+  "./styles.css", "./app.js", "./install.js", "./account-client.js",
+  "./license-client.js", "./manifest.webmanifest", "./icon.svg"
 ];
 
-// The creator photo is decorative; its absence must never block offline app setup.
+// The creator photo is decorative; its absence must never block app installation.
 const OPTIONAL_ASSETS = ["./my-photo.jpg"];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
 
-    // Do not activate a partial offline cache. If any required local asset
-    // cannot be downloaded, installation fails and the previous worker/cache
-    // remains available.
-    // Cache the essential app shell first. A missing optional image must not
-    // prevent the service worker from installing and protecting offline access.
+    // Cache only versioned interface assets. HTML navigation and account data
+    // always require the network and are deliberately excluded from Cache Storage.
     await Promise.all(ASSETS.map(async asset => {
       const request = new Request(new URL(asset, self.registration.scope), { cache: "reload" });
       const response = await fetch(request);
@@ -80,12 +77,11 @@ self.addEventListener("notificationclick", event => {
   })());
 });
 
-// Only immutable application assets are eligible for Cache Storage.
-// Account data and all other dynamic responses are never cached here.
+// Only interface resources are eligible for Cache Storage.
+// HTML navigation, account data, API responses, and user records are never cached.
 const STATIC_ASSETS = new Set([
-  "welcome.html", "index.html", "settings.html", "styles.css",
-  "app.js", "install.js", "account-client.js", "license-client.js",
-  "manifest.webmanifest", "icon.svg", "my-photo.jpg"
+  "styles.css", "app.js", "install.js", "account-client.js",
+  "license-client.js", "manifest.webmanifest", "icon.svg", "my-photo.jpg"
 ]);
 
 self.addEventListener("fetch", event => {
