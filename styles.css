@@ -4070,3 +4070,27 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
 @keyframes purchaseCardIn{to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes purchaseCheckIn{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.purchase-activation-overlay,.purchase-activation-card,.purchase-activation-spinner .spinner-progress,.purchase-activation-dots i,.purchase-activation-check{animation:none!important;transition:none!important}}
+
+
+/* Login OTP feedback: prominent, accessible popup notices and resend countdown. */
+.account-notice{
+  position:fixed;z-index:2147483000;top:max(18px,env(safe-area-inset-top));left:16px;right:16px;
+  width:min(calc(100% - 32px),480px);margin-inline:auto;display:flex;align-items:center;gap:13px;
+  padding:16px 17px;border:1px solid #cbdcf0;border-right:6px solid #5796d4;border-radius:18px;
+  color:#f5f9ff;background:linear-gradient(125deg,#183b59,#244d70);
+  box-shadow:0 18px 48px rgba(12,35,61,.32);direction:rtl;
+  animation:account-notice-in .32s cubic-bezier(.2,.8,.2,1) both;
+}
+.account-notice-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.14);font-size:22px;font-weight:900}
+.account-notice-copy{display:grid;gap:3px;flex:1;min-width:0;font-size:13px;line-height:1.75}
+.account-notice-copy strong{font-size:14px;color:#fff}
+.account-notice-close{width:30px;height:30px;flex:0 0 30px;border:0;border-radius:9px;background:rgba(255,255,255,.12);color:#fff;font-size:23px;line-height:1;cursor:pointer}
+.account-notice-success{border-color:rgba(49,220,151,.55);border-right-color:#29d493;background:linear-gradient(125deg,#12483f,#1c5260)}
+.account-notice-error{border-color:rgba(255,125,125,.6);border-right-color:#ff6666;background:linear-gradient(125deg,#632f3b,#45384b)}
+.account-notice-warning{border-color:rgba(255,196,86,.6);border-right-color:#f4b942;background:linear-gradient(125deg,#624925,#494238)}
+.account-notice.is-leaving{opacity:0;transform:translateY(-12px) scale(.98);transition:opacity .25s ease,transform .25s ease}
+.account-resend-countdown{margin:8px 0 0;color:#54718e;font-size:12px;font-weight:800;line-height:1.7;text-align:center;font-variant-numeric:tabular-nums}
+.account-gate-secondary:disabled{opacity:.65;cursor:wait}
+@keyframes account-notice-in{from{opacity:0;transform:translateY(-16px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:520px){.account-notice{top:max(12px,env(safe-area-inset-top));left:10px;right:10px;width:calc(100% - 20px);padding:13px;border-radius:15px;gap:10px}.account-notice-icon{width:38px;height:38px;flex-basis:38px}.account-notice-copy{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.account-notice{animation:none;transition:none}}
