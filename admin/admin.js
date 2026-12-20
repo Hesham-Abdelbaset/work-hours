@@ -576,6 +576,7 @@
         deviceAuditRefresh.classList.remove("is-refreshing");
         deviceAuditRefresh.title = "تحديث بيانات الأجهزة الآن";
       }
+      }
       deviceAuditRefresh.addEventListener("click", async event => {
         event.preventDefault();
         event.stopPropagation();
