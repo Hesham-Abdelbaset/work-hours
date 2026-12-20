@@ -568,7 +568,8 @@
       // property is restored, so load its contents explicitly.
       if (deviceAudit.open) deviceAudit.dispatchEvent(new Event("toggle"));
 
-      card.append(header, summary, details, price, actions, deviceAudit);
+      // Keep all license and device information in one customer card; actions come last.
+      card.append(header, summary, details, price, deviceAudit, actions);
       tableBody.append(card);
     }
   }
