@@ -560,7 +560,7 @@
         <input id="accountOtp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
         <button class="account-gate-primary" type="submit">تأكيد البريد وتسجيل الدخول</button>
         <button class="account-gate-secondary" type="button" id="accountBackToEmail">العودة لتغيير البريد</button>
-        <button class="account-gate-secondary" type="button" id="accountResendCode">طلب رمز جديد</button>
+        <button class="account-gate-secondary" type="button" id="accountResendCode">طلب رمز جديد</button><p id="accountResendCountdown" class="account-resend-countdown" aria-live="polite" hidden></p>
       </form>
       <div id="accountTransferPanel" class="account-transfer-panel" hidden>
         <p class="account-gate-intro">هذا البريد مرتبط بحسابك، لكن هناك جهازًا آخر مرتبطًا به حاليًا.</p>
