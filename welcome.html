@@ -396,6 +396,15 @@
  .creator-slide .actions{padding-top:4px}
  .creator-slide .actions>*{min-height:44px!important}
 }
+/* Final balance: confine the animated orbit to the portrait zone, away from all copy. */
+.creator-slide .creator-background{overflow:hidden}
+.creator-slide .scene-orbit{transform-box:view-box!important;transform-origin:500px 390px!important}
+.creator-slide .creator-copy{position:relative;z-index:3;margin-top:clamp(6px,1vh,12px)}
+.creator-slide .creator-eyebrow,.creator-slide .creator-copy h1,.creator-slide .creator-name,.creator-slide .creator-thanks{position:relative;z-index:3}
+@media(max-width:700px){
+ .creator-slide .creator-copy{margin-top:clamp(7px,1.2vh,13px)}
+ .creator-slide .creator-thanks{max-width:340px}
+}
 /* Creator portrait polish: larger photo, lower text block, and true orbiting accents. */
 .creator-slide .developer-photo{
   width:clamp(140px,23vh,190px)!important;
@@ -1621,15 +1630,15 @@ body{
     </defs>
     <rect width="1000" height="1400" fill="url(#g4)"/>
     <circle cx="500" cy="390" r="330" fill="url(#halo)"/>
-    <circle cx="500" cy="390" r="245" fill="none" stroke="#8fe3d2" stroke-opacity=".38" stroke-width="3"/>
-    <circle cx="500" cy="390" r="285" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="2" stroke-dasharray="9 18"/>
+    <circle cx="500" cy="390" r="205" fill="none" stroke="#8fe3d2" stroke-opacity=".34" stroke-width="3"/>
+    <circle cx="500" cy="390" r="232" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="2" stroke-dasharray="9 18"/>
     <g class="scene-orbit" style="transform-box:view-box;transform-origin:500px 390px">
-      <circle cx="500" cy="145" r="10" fill="#8fe3d2"/>
-      <circle cx="500" cy="145" r="19" fill="none" stroke="#8fe3d2" stroke-opacity=".32" stroke-width="2"/>
+      <circle cx="500" cy="185" r="10" fill="#8fe3d2"/>
+      <circle cx="500" cy="185" r="19" fill="none" stroke="#8fe3d2" stroke-opacity=".32" stroke-width="2"/>
     </g>
     <g class="scene-orbit orbit-two" style="transform-box:view-box;transform-origin:500px 390px">
-      <circle cx="500" cy="105" r="7" fill="#fff" opacity=".9"/>
-      <circle cx="500" cy="105" r="14" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2"/>
+      <circle cx="500" cy="158" r="7" fill="#fff" opacity=".9"/>
+      <circle cx="500" cy="158" r="14" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2"/>
     </g>
     <circle cx="500" cy="390" r="8" fill="#8fe3d2" opacity=".7"/>
   </svg>
