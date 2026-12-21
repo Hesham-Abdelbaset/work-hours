@@ -170,8 +170,9 @@
       gate = document.createElement("section");
       gate.id = "offlineAccessGate";
       gate.hidden = true;
-      gate.innerHTML = '<div class="offline-gate-card"><div class="offline-gate-icon" aria-hidden="true">↻</div><h1>يلزم الاتصال بالإنترنت</h1><p>يتطلب استخدام Work Hours اتصالًا بالإنترنت. أعد الاتصال ثم اضغط على زر التحقق للمتابعة. بياناتك وسجلاتك محفوظة ولن يتم تسجيل خروجك بسبب انقطاع الاتصال.</p><button type="button" id="offlineAccessRetry">إعادة الاتصال والتحقق</button><small class="offline-gate-help" id="offlineAccessHelp">تأكد من اتصال جهازك بالإنترنت ثم اضغط على الزر.</small></div>';
+      gate.innerHTML = '<div class="offline-gate-card"><div class="offline-gate-icon" aria-hidden="true">↻</div><h1 data-i18n="license.offline.title">يلزم الاتصال بالإنترنت</h1><p data-i18n="license.offline.body">يتطلب استخدام Work Hours اتصالًا بالإنترنت. أعد الاتصال ثم اضغط على زر التحقق للمتابعة. بياناتك وسجلاتك محفوظة ولن يتم تسجيل خروجك بسبب انقطاع الاتصال.</p><button type="button" id="offlineAccessRetry" data-i18n="license.offline.retry">إعادة الاتصال والتحقق</button><small class="offline-gate-help" id="offlineAccessHelp" data-i18n="license.offline.help">تأكد من اتصال جهازك بالإنترنت ثم اضغط على الزر.</small></div>';
       document.body.appendChild(gate);
+      window.WorkHoursI18n?.applyTranslations?.(gate);
       gate.querySelector("#offlineAccessRetry").addEventListener("click", async () => {
         if (state === "verification_required" && detail?.kind === "creator") {
           window.location.assign("/admin/");
@@ -196,7 +197,7 @@
     const help = gate.querySelector("#offlineAccessHelp");
     if (show && detail?.kind === "creator") {
       title.textContent = "انتهت صلاحية المطور على هذا الجهاز";
-      description.textContent = "لتجديد صلاحية المطور، افتح لوحة المطور وسجّل الدخول ثم اختر «تفعيل هذا الجهاز». سجلاتك وإعداداتك محفوظة في حسابك السحابي، ويلزم الاتصال بالإنترنت للوصول إليها.";
+      description.textContent = tr("license.offline.creator", "لتجديد صلاحية المطور، افتح لوحة المطور وسجّل الدخول ثم اختر «تفعيل هذا الجهاز». سجلاتك وإعداداتك محفوظة في حسابك السحابي، ويلزم الاتصال بالإنترنت للوصول إليها.");
       button.textContent = "فتح لوحة المطور";
       help.textContent = "يلزم تسجيل الدخول إلى لوحة المطور لتجديد الصلاحية.";
     } else {
