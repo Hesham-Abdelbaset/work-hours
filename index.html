@@ -732,6 +732,7 @@
       <div class="section-heading">
         <h2>تسجيل يوم العمل</h2>
         <span class="date-chip" id="todayLabel"></span>
+        <script>document.getElementById("todayLabel").textContent=new Intl.DateTimeFormat("ar",{dateStyle:"full"}).format(new Date());</script>
       </div>
       <form id="workForm" class="panel">
         <input type="hidden" id="recordId">
