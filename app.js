@@ -1,4 +1,6 @@
 const $ = id => document.getElementById(id);
+const tr = (key, fallback) => window.WorkHoursI18n?.translate?.(key, fallback) ?? fallback;
+const trFormat = (key, fallback, values) => Object.entries(values).reduce((value,[name,item]) => value.replaceAll('{'+name+'}',String(item)),tr(key,fallback));
 const DEFAULT_SETTINGS = {normalHours:8, overtimeMultiplier:1, rateMode:"monthly", currency:"AED", weeklyRestDays:[], monthlyRates:{}, monthlyOvertimeSettlements:{}};
 const cloudBootstrap = window.WorkHoursAccount?.getData?.();
 if (!cloudBootstrap) throw new Error("لم تصل بيانات الحساب السحابية قبل تشغيل الحاسبة.");
@@ -91,7 +93,7 @@ function recordClockLabel(value){
   if(!match)return escapeHtml(value);
   const hour=Number(match[1]),minute=Number(match[2]);
   if(hour>23||minute>59)return escapeHtml(value);
-  const period=hour<12?"صباحًا":"مساءً";
+  const period=tr(hour<12?"runtime.time.am":"runtime.time.pm",hour<12?"صباحًا":"مساءً");
   const twelve=hour%12||12;
   return String(twelve).padStart(2,"0")+":"+String(minute).padStart(2,"0")+" "+period;
 }
@@ -113,9 +115,9 @@ function recordOvertimeMultiplier(record){
 }
 function overtimeMultiplierLabel(value){
   const n=Number(value)||0;
-  if(n<=0)return "0× (لا توجد ساعات إضافية)";
+  if(n<=0)return tr("runtime.overtime.none","0× (لا توجد ساعات إضافية)");
   const formatted=Number.isInteger(n)?String(n):String(Number(n.toFixed(2)));
-  const meaning=Math.abs(n-1)<0.000001?"سعر ساعة":Math.abs(n-1.5)<0.000001?"بسعر ساعة ونصف":Math.abs(n-2)<0.000001?"بسعر ساعتين":`مضاعف ${formatted} من سعر الساعة`;
+  const meaning=Math.abs(n-1)<0.000001?tr("runtime.rate.hour","سعر ساعة"):Math.abs(n-1.5)<0.000001?tr("runtime.rate.half","بسعر ساعة ونصف"):Math.abs(n-2)<0.000001?tr("runtime.rate.double","بسعر ساعتين"):trFormat("runtime.overtime.multiplier","مضاعف {value} من سعر الساعة",{value:formatted});
   return `${formatted}× (${meaning})`;
 }
 function getWeeklyRestDays(){
@@ -184,7 +186,7 @@ function normalizeRecordDate(value){
   return `${year}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
 }
 function daysInMonth(key){const [year,month]=key.split("-").map(Number);return new Date(year,month,0).getDate()}
-function monthLabel(key){const [year,month]=key.split("-").map(Number);return new Intl.DateTimeFormat("ar",{month:"long",year:"numeric"}).format(new Date(year,month-1,1))}
+function monthLabel(key){const [year,month]=key.split("-").map(Number);return new Intl.DateTimeFormat(window.WorkHoursI18n?.getLanguage?.() || "ar",{month:"long",year:"numeric"}).format(new Date(year,month-1,1))}
 function addMonthKey(key,offset){
   const [year,month]=String(key).split("-").map(Number);
   const date=new Date(Date.UTC(year,month-1+offset,1));
@@ -201,7 +203,7 @@ function workCycleBounds(key){
   return {start:`${key}-21`,end:`${addMonthKey(key,1)}-20`};
 }
 function formatReportDate(value){
-  return new Intl.DateTimeFormat("ar",{day:"numeric",month:"long",year:"numeric"}).format(new Date(value+"T12:00:00"));
+  return new Intl.DateTimeFormat(window.WorkHoursI18n?.getLanguage?.() || "ar",{day:"numeric",month:"long",year:"numeric"}).format(new Date(value+"T12:00:00"));
 }
 function getCycleCarryIn(targetKey){
   const sourceKey=addMonthKey(targetKey,-1);
@@ -881,7 +883,7 @@ function renderWeeklyReview(start,end,selectedRecords){
     const logged=loggedDates.has(date);
     const dayIndex=new Date(date+"T00:00:00Z").getUTCDay();
     const isRest=weeklyRestDays.has(dayIndex);
-    const dayName=new Intl.DateTimeFormat("ar",{weekday:"long"}).format(new Date(date+"T12:00:00"));
+    const dayName=new Intl.DateTimeFormat(window.WorkHoursI18n?.getLanguage?.() || "ar",{weekday:"long"}).format(new Date(date+"T12:00:00"));
     return '<div class="weekly-review-day"><div class="weekly-review-day-date"><strong>'+dayName+'</strong><small>'+escapeHtml(date)+'</small></div><div class="weekly-review-status-wrap"><span class="weekly-review-status '+(logged?"is-logged":"is-missing")+'">'+(logged?"تم التسجيل":"لم يتم التسجيل")+'</span>'+(isRest?'<span class="weekly-review-holiday">عطلة</span>':'')+'</div></div>';
   });
   const pageSize=6,pageCount=Math.ceil(dayCards.length/pageSize);
@@ -890,15 +892,15 @@ function renderWeeklyReview(start,end,selectedRecords){
   const prevButton=review.querySelector(".weekly-review-nav.is-prev"),nextButton=review.querySelector(".weekly-review-nav.is-next");
   let currentPage=0;
   const formatDayNumber=value=>String(new Date(value+"T00:00:00Z").getUTCDate());
-  const formatMonthName=value=>new Intl.DateTimeFormat("ar",{month:"long",timeZone:"UTC"}).format(new Date(value+"T00:00:00Z"));
+  const formatMonthName=value=>new Intl.DateTimeFormat(window.WorkHoursI18n?.getLanguage?.() || "ar",{month:"long",timeZone:"UTC"}).format(new Date(value+"T00:00:00Z"));
   const showPage=(direction=null)=>{
     const first=currentPage*pageSize,last=Math.min(first+pageSize,dayCards.length);
     pageBox.innerHTML=dayCards.slice(first,last).join("");
     const firstDate=dates[first],lastDate=dates[last-1];
     const firstMonth=formatMonthName(firstDate),lastMonth=formatMonthName(lastDate);
     pageLabel.textContent=firstMonth===lastMonth
-      ?"الأيام من يوم "+formatDayNumber(firstDate)+" إلى يوم "+formatDayNumber(lastDate)+" (شهر "+firstMonth+")"
-      :"الأيام من يوم "+formatDayNumber(firstDate)+" "+firstMonth+" إلى يوم "+formatDayNumber(lastDate)+" "+lastMonth;
+      ?trFormat("runtime.history.pageRange.sameMonth","Days {start} to {end} ({month})",{start:formatDayNumber(firstDate),end:formatDayNumber(lastDate),month:firstMonth})
+      :trFormat("runtime.history.pageRange.differentMonth","Days {start} {startMonth} to {end} {endMonth}",{start:formatDayNumber(firstDate),startMonth:firstMonth,end:formatDayNumber(lastDate),endMonth:lastMonth});
     if(direction&&typeof pageBox.animate==="function"&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
       const cards=[...pageBox.children];
       cards.forEach((card,index)=>{
@@ -967,7 +969,7 @@ function renderHistory(){
     ?"تاريخ البداية يجب أن يكون قبل تاريخ النهاية أو مساويًا له.":"";
   $("historyFilterError").classList.toggle("hidden",!$("historyFilterError").textContent);
   $("emptyState").textContent=isRange?"لا توجد سجلات ضمن الفترة المحددة.":"لا توجد سجلات لهذا الشهر بعد.";
-  $("totalHours").textContent=minutesToTime(mins);$("recordsCount").textContent=list.length+" سجل · "+weeklyRest.days+" عطلة";
+  $("totalHours").textContent=minutesToTime(mins);$("recordsCount").textContent=trFormat("runtime.history.recordCount","{records} records · {holidays} holidays",{records:list.length,holidays:weeklyRest.days});
   const recordsPay=list.reduce((sum,r)=>sum+Number(r.pay||0),0)+weeklyRest.amount;
   const carryIn=isRange
     ? {sourceKey:"",entries:list.map(record=>({date:normalizeRecordDate(record.date),minutes:Math.max(0,Number(record.carryOvertimeMinutes)||0),amount:Math.max(0,Number(record.carryOvertimeMinutes)||0)/60*(Number(record.rate)||0)*recordOvertimeMultiplier(record)})).filter(entry=>entry.minutes>0),minutes:0,amount:0}
@@ -1005,7 +1007,7 @@ function renderHistory(){
   $("totalDays").textContent=allDates.length;
   $("recordsList").innerHTML=allDates.map(date=>{
     const dayRecords=recordsByDate.get(date)||[];
-    const weekday=new Intl.DateTimeFormat("ar",{weekday:"long"}).format(new Date(date+"T12:00:00"));
+    const weekday=new Intl.DateTimeFormat(window.WorkHoursI18n?.getLanguage?.() || "ar",{weekday:"long"}).format(new Date(date+"T12:00:00"));
     if(restDateSet.has(date)){
       const normalMinutes=Math.round(Math.max(0,Number(settings.normalHours)||0)*60);
       const overtimeMinutes=dayRecords.reduce((sum,r)=>sum+(Number(r.overtimeMinutes)||0),0);
