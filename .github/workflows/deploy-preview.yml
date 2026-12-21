@@ -29,6 +29,8 @@ jobs:
           node-version: "22"
       - name: Run financial calculation tests
         run: npm test
+      - name: Check locale completeness
+        run: npm run check:locales
       - name: Check application and API syntax
         run: npm run check:syntax
       - name: Verify deployment target is isolated Preview
