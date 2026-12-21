@@ -95,12 +95,13 @@
   function finishReady() {
     if (readyDone) return;
     readyDone = true;
-    const profileBar=el("accountProfileBar");
-    if(profileBar) profileBar.hidden=false;
+    const profileCard=el("accountProfileCard");
+    if(profileCard) profileCard.hidden=false;
     const profileEmail=el("accountProfileEmail");
     if(profileEmail) profileEmail.textContent=el("accountSignedEmail")?.textContent||email;
-    const profileEmailLabel=el("accountProfileEmailLabel");
-    if(profileEmailLabel) profileEmailLabel.hidden=false;
+    const profileName=el("accountProfileName");
+    const workerName=el("workerName");
+    if(profileName) profileName.textContent=workerName?.value?.trim()||"مستخدم Work Hours";
     gate(false);
     resolveReady(true);
     window.dispatchEvent(new CustomEvent("workhours:account-ready"));
@@ -359,8 +360,20 @@
     });
     const logout = el("accountLogoutButton");
     const transferLogout = el("accountTransferLogoutButton");
-    if (logout) logout.addEventListener("click",() => window.WorkHoursAccount.logout());
-    if (transferLogout) transferLogout.addEventListener("click",() => window.WorkHoursAccount.logout());
+    const updateProfileName = () => {
+      const name = el("workerName")?.value?.trim() || "مستخدم Work Hours";
+      const profileName = el("accountProfileName");
+      if (profileName) profileName.textContent = name;
+    };
+    el("workerName")?.addEventListener("input", updateProfileName);
+    el("workerName")?.addEventListener("change", updateProfileName);
+    window.addEventListener("workhours:account-ready", updateProfileName);
+    if (logout) logout.addEventListener("click",() => {
+      if (window.confirm("هل تريد تسجيل الخروج من حسابك؟")) window.WorkHoursAccount.logout();
+    });
+    if (transferLogout) transferLogout.addEventListener("click",() => {
+      if (window.confirm("هل تريد تسجيل الخروج من حسابك؟")) window.WorkHoursAccount.logout();
+    });
     restoreSession();
     window.addEventListener("online",() => window.WorkHoursAccount?.sync?.());
     document.addEventListener("visibilitychange",() => { if(document.visibilityState==="visible") window.WorkHoursAccount?.sync?.(); });
