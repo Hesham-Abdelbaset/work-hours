@@ -1045,48 +1045,19 @@
       line-height:1.5;
     }
 
-    #accountGate .google-sign-in-wrap iframe,
-    #accountGate iframe#L5Fo6c-PQbLGe{
-      display:block;
-      width:338px!important;
-      max-width:338px!important;
-      border-radius:9px;
-    }
-    @media(max-width:370px){
-      #accountGate .google-sign-in-wrap iframe,
-      #accountGate iframe#L5Fo6c-PQbLGe{
-        width:100%!important;
-        max-width:100%!important;
-      }
-    }
-    #accountGate .account-login-divider{
-      width:100%;
-      margin:16px 0 13px;
-    }
-    /* Keep the Google continuation label and provider button centered and compact. */
-    #accountGate .account-login-divider{
+    /* Google Identity Services may create more than one iframe.
+       Size and center the provider frame through its actual mount point. */
+    #accountGate #googleSignInButton{
       display:flex!important;
-      align-items:center;
-      justify-content:center;
-      gap:10px;
-      width:min(100%,320px)!important;
-      max-width:320px!important;
-      margin:0 auto 13px!important;
-      box-sizing:border-box;
-      text-align:center;
-      white-space:nowrap;
-    }
-    #accountGate .account-login-divider span{
-      display:block;
-      flex:0 0 auto;
-      text-align:center;
-    }
-    #accountGate #googleSignInButton.google-sign-in-wrap{
-      width:min(100%,320px)!important;
-      max-width:320px!important;
-      min-height:42px!important;
+      align-items:center!important;
+      justify-content:center!important;
+      width:300px!important;
+      max-width:100%!important;
+      min-width:0!important;
+      min-height:44px!important;
       margin:0 auto 14px!important;
       padding:0!important;
+      box-sizing:border-box!important;
       border:0!important;
       border-radius:0!important;
       background:transparent!important;
@@ -1094,11 +1065,44 @@
       overflow:visible!important;
       transform:none!important;
     }
-    #accountGate #googleSignInButton.google-sign-in-wrap:hover{
+    #accountGate #googleSignInButton iframe,
+    #accountGate iframe[id^="L5Fo6c-"]{
+      display:block!important;
+      width:300px!important;
+      max-width:100%!important;
+      min-width:0!important;
+      margin-left:auto!important;
+      margin-right:auto!important;
       border:0!important;
-      background:transparent!important;
+      border-radius:0!important;
       box-shadow:none!important;
-      transform:none!important;
+    }
+    #accountGate .account-login-divider{
+      display:flex!important;
+      align-items:center!important;
+      justify-content:center!important;
+      gap:9px!important;
+      width:300px!important;
+      max-width:100%!important;
+      margin:0 auto 12px!important;
+      box-sizing:border-box!important;
+      text-align:center!important;
+      white-space:nowrap!important;
+    }
+    #accountGate .account-login-divider span{
+      flex:0 0 auto!important;
+      text-align:center!important;
+    }
+    @media(max-width:340px){
+      #accountGate #googleSignInButton,
+      #accountGate .account-login-divider{
+        width:100%!important;
+      }
+      #accountGate #googleSignInButton iframe,
+      #accountGate iframe[id^="L5Fo6c-"]{
+        width:100%!important;
+        max-width:100%!important;
+      }
     }
     #accountGate #googleSignInButton[hidden],
     #accountGate .account-login-divider[hidden]{display:none!important}
