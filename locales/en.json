@@ -1087,5 +1087,6 @@
   "runtime.unit.hour": "hour",
   "runtime.unit.hour.one": "one hour",
   "runtime.unit.hour.two": "two hours",
-  "runtime.unit.hour.plural": "hours"
+  "runtime.unit.hour.plural": "hours",
+  "runtime.record.dailyPay": "Daily pay"
 }
