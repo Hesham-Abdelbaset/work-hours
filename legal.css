@@ -130,3 +130,8 @@ button{font:inherit}
  .cta{width:100%}
 }
 @media(hover:none){.info-card:hover,.contact-item:hover,.cta:hover{transform:none}}
+
+html[dir="ltr"] .content ul,html[dir="ltr"] .content ol{padding-right:0;padding-left:22px}
+html[dir="ltr"] .content h2{padding-right:12px;padding-left:15px;border-right:1px solid #e8eef8;border-left:4px solid #2b78e8}
+html[dir="ltr"] .notice p,html[dir="ltr"] .info-card p,html[dir="ltr"] .faq-answer p,html[dir="ltr"] .contact-item small{text-align:left}
+html[dir="ltr"] .site-header,html[dir="ltr"] .page-shell,html[dir="ltr"] .site-footer{direction:ltr}

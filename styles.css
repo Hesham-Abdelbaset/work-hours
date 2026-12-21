@@ -4843,3 +4843,15 @@ main.container{
     min-height:56px!important;
   }
 }
+
+/* English layout: keep RTL-specific visual details mirrored without changing the Arabic/Urdu layouts. */
+html[dir="ltr"] body,html[dir="ltr"] .app-shell,html[dir="ltr"] .page{direction:ltr}
+html[dir="ltr"] .field-help,html[dir="ltr"] .section-heading,html[dir="ltr"] .section-heading h2,html[dir="ltr"] .settings-page-intro,html[dir="ltr"] .settings-foldout-copy,html[dir="ltr"] .settings-foldout-copy strong,html[dir="ltr"] .settings-foldout-copy small,html[dir="ltr"] .account-profile-caption,html[dir="ltr"] .account-profile-license-copy,html[dir="ltr"] .rate-settings-panel,html[dir="ltr"] .rate-settings-toggle,html[dir="ltr"] .rate-settings-toggle small,html[dir="ltr"] .work-entry-frame label,html[dir="ltr"] .result-title,html[dir="ltr"] .daily-settlement-heading,html[dir="ltr"] .summary-item-copy,html[dir="ltr"] .weekly-review-title,html[dir="ltr"] .weekly-review-table,html[dir="ltr"] .weekly-totals-table,html[dir="ltr"] .record-meta,html[dir="ltr"] .record-date,html[dir="ltr"] .record-section-label,html[dir="ltr"] .weekly-rest-details-btn,html[dir="ltr"] .weekly-review-day-date,html[dir="ltr"] .weekly-review-status-wrap,html[dir="ltr"] .reminder-note,html[dir="ltr"] .appearance-option,html[dir="ltr"] .contact-intro,html[dir="ltr"] .contact-link-copy,html[dir="ltr"] .footer-links,html[dir="ltr"] #history .print-worker-header{text-align:left}
+html[dir="ltr"] input[type="time"],html[dir="ltr"] input[type="date"],html[dir="ltr"] input[type="month"],html[dir="ltr"] .month-days-value{direction:ltr;text-align:left}
+html[dir="ltr"] .result-grid>div+div{border-right:0;border-left:1px solid #ccebd8}
+html[dir="ltr"] .reminder-note{border-right:0;border-left:3px solid #d99a32}
+html[dir="ltr"] .app-toast,html[dir="ltr"] .account-notice,html[dir="ltr"] #offlineAccessGate{direction:ltr;text-align:left}
+html[dir="ltr"] .app-toast-success,html[dir="ltr"] .app-toast-error,html[dir="ltr"] .app-toast-warning{border-right-width:1px;border-left-width:6px}
+html[dir="ltr"] .account-notice-success,html[dir="ltr"] .account-notice-error,html[dir="ltr"] .account-notice-warning{border-right-width:1px;border-left-width:6px}
+html[dir="ltr"] .rate-settings-panel{border-right:1px solid var(--line);border-left:4px solid var(--blue)}
+html[dir="ltr"] .record-time-range{direction:ltr}
