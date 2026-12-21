@@ -1,6 +1,7 @@
 (() => {
   "use strict";
   const STORAGE_KEY = "work-hours-language-v1";
+  const SCRIPT_BASE = new URL(".", document.currentScript?.src || location.href);
   const SUPPORTED = ["ar","ur","en"];
   const labels = {ar:"العربية",ur:"اردو",en:"English"};
   let dictionary = {};
@@ -21,7 +22,7 @@
   }
 
   async function loadLanguage(language) {
-    const response = await fetch("./locales/" + language + ".json", {cache:"no-cache"});
+    const response = await fetch(new URL("locales/" + language + ".json", SCRIPT_BASE), {cache:"no-cache"});
     if (!response.ok) throw new Error("Unable to load language: " + language);
     return response.json();
   }
@@ -37,6 +38,9 @@
     });
     root.querySelectorAll("[data-i18n-placeholder]").forEach(node => {
       node.setAttribute("placeholder", translate(node.dataset.i18nPlaceholder));
+    });
+    root.querySelectorAll("[data-i18n-alt]").forEach(node => {
+      node.setAttribute("alt", translate(node.dataset.i18nAlt));
     });
     root.querySelectorAll("[data-i18n-title]").forEach(node => {
       node.setAttribute("title", translate(node.dataset.i18nTitle));
