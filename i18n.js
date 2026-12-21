@@ -32,7 +32,8 @@
   }
 
   function applyTranslations(root = document) {
-    root.querySelectorAll("[data-i18n]").forEach(node => {
+    const translatedNodes = root.matches?.("[data-i18n]") ? [root, ...root.querySelectorAll("[data-i18n]")] : [...root.querySelectorAll("[data-i18n]")];
+    translatedNodes.forEach(node => {
       const value = translate(node.dataset.i18n);
       if (value !== undefined) node.textContent = value;
     });
@@ -53,7 +54,7 @@
     document.documentElement.dataset.language = current;
     document.body?.classList.toggle("language-ltr", current === "en");
     document.body?.classList.toggle("language-rtl", current !== "en");
-    document.dispatchEvent(new CustomEvent("workhours:language-changed", {detail:{language:current}}));
+    if (root === document) document.dispatchEvent(new CustomEvent("workhours:language-changed", {detail:{language:current}}));
   }
 
   async function setLanguage(language, options = {}) {
@@ -208,6 +209,14 @@
     applyTranslations();
     createLanguageGate();
     createLanguageTrigger();
+    if (window.MutationObserver && document.body) {
+      const observer = new MutationObserver(records => {
+        records.forEach(record => record.addedNodes.forEach(node => {
+          if (node.nodeType === 1) applyTranslations(node);
+        }));
+      });
+      observer.observe(document.body,{childList:true,subtree:true});
+    }
     initialized = true;
     resolveReady(api);
   }
