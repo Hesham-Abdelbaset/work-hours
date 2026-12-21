@@ -4823,3 +4823,23 @@ main.container{
   grid-column:1/-1;
   width:100%;
 }
+
+/* Desktop navigation spans the full viewport width. */
+@media (min-width: 769px){
+  .tabs.app-tabs{
+    left:0!important;
+    right:0!important;
+    bottom:0!important;
+    transform:none!important;
+    width:100vw!important;
+    max-width:none!important;
+    min-height:76px!important;
+    box-sizing:border-box!important;
+    padding:9px clamp(24px,4vw,72px) calc(9px + env(safe-area-inset-bottom, 0px))!important;
+    gap:10px!important;
+    border-radius:20px 20px 0 0!important;
+  }
+  .tabs.app-tabs .tab{
+    min-height:56px!important;
+  }
+}
