@@ -1075,5 +1075,14 @@
   "runtime.reminder.api.pushFailed": "تعذر إرسال الإشعار التجريبي. تحقق من مفاتيح VAPID وسجلات Worker.",
   "runtime.reminder.api.dateInvalid": "تاريخ السجل غير صالح.",
   "runtime.reminder.api.generic": "تعذر إتمام طلب الإشعارات حاليًا.",
-  "runtime.reminder.api.connection": "تعذر الاتصال بخدمة الإشعارات."
+  "runtime.reminder.api.connection": "تعذر الاتصال بخدمة الإشعارات.",
+  "runtime.timepicker.legacyRecord": " (تسجيل سابق)",
+  "runtime.timepicker.close": "إغلاق",
+  "runtime.record.carried": "ساعات مرحّلة: ",
+  "runtime.record.net": "صافي",
+  "runtime.record.break": "استراحة",
+  "runtime.record.overtimePay": "أجرها:",
+  "runtime.record.edit": "تعديل السجل",
+  "runtime.record.delete": "حذف السجل",
+  "runtime.unit.hour": "ساعة"
 }
