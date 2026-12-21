@@ -183,7 +183,7 @@
     }
     applyBackup(result.backup,result.updatedAt);
   }
-  async function enterAccount(data) {
+  async function enterAccount(data, options = {}) {
     const profile = data || await api("me");
     if (profile.deviceStatus === "transfer_required" || profile.deviceStatus === "transferred" || profile.deviceStatus === "revoked") {
       // accountGate starts hidden to prevent a login flash; explicitly show it
@@ -210,6 +210,9 @@
       return false;
     }
     finishReady();
+    if (options.afterLogin === true) {
+      window.dispatchEvent(new CustomEvent("workhours:login-complete"));
+    }
     return true;
   }
   async function restoreSession() {
@@ -266,7 +269,7 @@
     setGoogleBusy(true);
     message("جارٍ التحقق من حساب Google…");
     api("google",{method:"POST",body:{accessToken:response.access_token,deviceId:deviceId()}})
-      .then(enterAccount)
+      .then(profile => enterAccount(profile,{afterLogin:true}))
       .catch(error => message(error.message,"error"))
       .finally(() => { busy = false; setGoogleBusy(false); });
   }
@@ -373,7 +376,7 @@
       message("جارٍ التحقق من الرمز…");
       try {
         const result = await api("verify-code",{method:"POST",body:{email,challengeId,code:el("accountOtp")?.value||"",deviceId:deviceId()}});
-        await enterAccount(result);
+        await enterAccount(result,{afterLogin:true});
       } catch (error) { message(error.message,"error"); }
       finally { busy = false; if (button) button.disabled = false; }
     });
