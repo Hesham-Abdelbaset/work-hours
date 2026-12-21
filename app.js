@@ -252,7 +252,7 @@ function getReminderToken(){
 }
 function reminderPayload(){
   const reminder=getReminderSettings(),weekly=getWeeklyReviewSettings();
-  return {enabled:reminder.enabled,time:reminder.time,days:reminder.days,weeklyReviewEnabled:weekly.enabled,weeklyReviewTime:weekly.time,weeklyRestDays:weekly.days,timezone:reminderTimezone()};
+  return {enabled:reminder.enabled,time:reminder.time,days:reminder.days,weeklyReviewEnabled:weekly.enabled,weeklyReviewTime:weekly.time,weeklyRestDays:weekly.days,timezone:reminderTimezone(),language:window.WorkHoursI18n?.getLanguage?.()||"ar"};
 }
 async function reminderApi(action,body,token){
   const response=await fetch("/api/reminders/"+action,{
@@ -283,6 +283,14 @@ async function syncPushSubscription(subscription){
   },token);
   return result;
 }
+document.addEventListener("workhours:language-changed",async()=>{
+  try {
+    if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)||Notification.permission!=="granted") return;
+    const registration=await getPushRegistration();
+    const subscription=await registration.pushManager.getSubscription();
+    if(subscription) await syncPushSubscription(subscription);
+  } catch(error) { console.warn("Unable to sync reminder language preference",error); }
+});
 async function updateReminderPermissionStatus(){
   const status=$("reminderPermissionStatus"),button=$("enableReminderNotifications");
   if(!status||!button)return;
