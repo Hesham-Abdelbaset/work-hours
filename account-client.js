@@ -306,7 +306,8 @@
       message(tr("account.google.unavailable", "تعذر تحميل خدمة تسجيل الدخول باستخدام Google. أعد تحميل الصفحة وحاول مجددًا."),"error");
     }
   },15000);
-  document.addEventListener("DOMContentLoaded", () => {
+  document.addEventListener("DOMContentLoaded", async () => {
+    await window.WorkHoursI18n?.ready;
     const emailForm = el("accountLoginForm");
     const codeForm = el("accountCodeForm");
     const transferButton = el("accountTransferButton");
