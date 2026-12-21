@@ -830,6 +830,7 @@ function resetForm(){
 }
 function fillSettings(){
   $("workerName").value=settings.workerName||"";
+  window.dispatchEvent(new CustomEvent("workhours:settings-filled"));
   $("normalHours").value=settings.normalHours;$("overtimeMultiplier").value=settings.overtimeMultiplier;
   const restDays=getWeeklyRestDays();document.querySelectorAll("[data-weekly-rest-day]").forEach(input=>input.checked=restDays.includes(Number(input.value)));
   populateCurrencyOptions();$("currency").value=settings.currency||"AED";updateCurrencyLabels();
