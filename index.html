@@ -1063,6 +1063,43 @@
       width:100%;
       margin:16px 0 13px;
     }
+    /* Keep the Google continuation label and provider button centered and compact. */
+    #accountGate .account-login-divider{
+      display:flex!important;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      width:min(100%,320px)!important;
+      max-width:320px!important;
+      margin:0 auto 13px!important;
+      box-sizing:border-box;
+      text-align:center;
+      white-space:nowrap;
+    }
+    #accountGate .account-login-divider span{
+      display:block;
+      flex:0 0 auto;
+      text-align:center;
+    }
+    #accountGate #googleSignInButton.google-sign-in-wrap{
+      width:min(100%,320px)!important;
+      max-width:320px!important;
+      min-height:42px!important;
+      margin:0 auto 14px!important;
+      padding:0!important;
+      border:0!important;
+      border-radius:0!important;
+      background:transparent!important;
+      box-shadow:none!important;
+      overflow:visible!important;
+      transform:none!important;
+    }
+    #accountGate #googleSignInButton.google-sign-in-wrap:hover{
+      border:0!important;
+      background:transparent!important;
+      box-shadow:none!important;
+      transform:none!important;
+    }
     #accountGate #googleSignInButton[hidden],
     #accountGate .account-login-divider[hidden]{display:none!important}
     @media(max-width:370px){
