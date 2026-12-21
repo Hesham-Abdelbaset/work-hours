@@ -85,7 +85,7 @@
     @media(prefers-reduced-motion:reduce){html.license-checking body::before,html.page-restoring body::before{animation:none}}
   </style>
   <meta name="theme-color" content="#1264e8">
-  <meta name="description" content="تطبيق شخصي لحساب ساعات العمل والأجر اليومي والشهري">
+  <meta name="description" content="تطبيق شخصي لحساب ساعات العمل والأجر اليومي والشهري" data-i18n-content="app.meta.description">
   <title>حساب ساعات العمل</title>
   <script>
   (() => {
@@ -1111,7 +1111,7 @@
          <div class="trial-progress-track" role="progressbar" aria-label="الوقت المتبقي من التجربة المجانية" data-i18n-aria-label="license.progress" aria-valuemin="0" aria-valuemax="7" aria-valuenow="7" id="trialProgressTrack"><span id="trialProgressFill"></span></div>
          <div class="trial-days-foot"><span id="trialDaysElapsed">التجربة مستمرة</span><span id="trialDaysPercent">100%</span></div>
        </section>
-      <section id="licenseChoiceBlock" class="license-choice-block" aria-label="خيارات الترخيص">
+      <section id="licenseChoiceBlock" class="license-choice-block" aria-label="خيارات الترخيص" data-i18n-aria-label="app.license.choices">
         <div class="license-section-heading">
           <span class="license-section-icon" aria-hidden="true">★</span>
           <div><strong data-i18n="license.upgrade.title">هل تريد تفعيل النسخة الكاملة؟</strong><small data-i18n="license.upgrade.help">اختر الطريقة المناسبة لك للمتابعة.</small></div>
@@ -1168,7 +1168,7 @@
       </div>
       <button type="button" id="licenseExpiredAction" data-i18n="license.expired.action">إدخال مفتاح التفعيل</button>
     </section>
-    <nav class="tabs app-tabs" aria-label="التنقل">
+    <nav class="tabs app-tabs" aria-label="التنقل" data-i18n-aria-label="app.nav.label">
       <button class="tab active" data-tab="home" type="button" aria-current="page">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg>
         <span data-i18n="nav.home">الرئيسية</span>
@@ -1305,7 +1305,7 @@
           <div class="daily-overtime-settlement">
             <div class="daily-settlement-heading"><strong data-i18n="calc.settlement.title">تسوية الأوفر تايم لهذا اليوم</strong><small data-i18n="calc.settlement.help">حدد الساعات التي تريد ترحيلها، وسيُحسب الباقي تلقائيًا للصرف.</small></div>
             <label for="carryOvertimeHours" data-i18n="calc.settlement.carry">الساعات التي تريد ترحيلها (ساعات)</label>
-            <select id="carryOvertimeHours" aria-label="اختر عدد الساعات التي تريد ترحيلها"><option value="0">0:00</option></select>
+            <select id="carryOvertimeHours" aria-label="اختر عدد الساعات التي تريد ترحيلها" data-i18n-aria-label="app.carryover.label"><option value="0">0:00</option></select>
             <div class="daily-settlement-preview">
               <div><span data-i18n="calc.settlement.carried">ساعات تُرحّل</span><b id="carryOvertimeDisplay">0:00</b></div>
               <div><span data-i18n="calc.settlement.paid">ساعات تُصرف</span><b id="payableOvertimeDisplay">0:00</b></div>
@@ -1716,13 +1716,13 @@
           </div>
         </div>
       </details>
-      <div id="licenseSettingsSlot" class="license-settings-slot" aria-label="إدارة الترخيص" hidden></div>
+      <div id="licenseSettingsSlot" class="license-settings-slot" aria-label="إدارة الترخيص" data-i18n-aria-label="app.license.settings" hidden></div>
     </section>
 
     <section id="contact" class="page">
       <div class="section-heading"><h2>تواصل معي</h2></div>
       <div class="contact-profile panel">
-        <img src="my-photo.jpg" alt="صورة أحمد عبدالباسط" class="contact-avatar">
+        <img src="my-photo.jpg" alt="صورة أحمد عبدالباسط" data-i18n-alt="app.creator.photo" class="contact-avatar">
         <h2>أحمد عبدالباسط</h2>
         <p>صانع ومطور التطبيق</p>
         <span class="contact-status"><i></i> يسعدني تواصلك</span>
@@ -1772,7 +1772,7 @@
   </main>
 
   <footer class="site-footer app-legal-footer">
-  <nav class="footer-links" aria-label="روابط المعلومات والمساعدة">
+  <nav class="footer-links" aria-label="روابط المعلومات والمساعدة" data-i18n-aria-label="app.footer.links">
     <a href="/guide/">دليل حساب ساعات العمل</a>
     <a href="/privacy/">سياسة الخصوصية</a>
     <a href="/terms/">شروط الاستخدام</a>
@@ -1799,7 +1799,7 @@
         if (message) {
           message.hidden = false;
           message.dataset.kind = "error";
-          message.textContent = "تعذر تحميل واجهة التطبيق. تحقق من الاتصال ثم أعد تحميل الصفحة.";
+          message.textContent = window.WorkHoursI18n?.translate("app.load.error", "تعذر تحميل واجهة التطبيق. تحقق من الاتصال ثم أعد تحميل الصفحة.") || "تعذر تحميل واجهة التطبيق. تحقق من الاتصال ثم أعد تحميل الصفحة.";
         }
       };
       document.body.appendChild(appScript);
