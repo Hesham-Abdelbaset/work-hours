@@ -276,14 +276,22 @@ async function verifyGoogleAccessToken(accessToken) {
   const response = await fetch("https://oauth2.googleapis.com/tokeninfo?access_token=" + encodeURIComponent(accessToken), {headers:{"accept":"application/json"},cf:{cacheTtl:0}});
   if (!response.ok) throw new Error("تعذر التحقق من جلسة Google. حاول مجددًا.");
   const info = await response.json();
-  const audience = info.aud || info.audience || info.azp || "";
+  const audience = info.aud || info.audience || info.azp || info.issued_to || "";
   if (audience !== GOOGLE_WEB_CLIENT_ID) throw new Error("هذا الحساب لا يطابق عميل Google المعتمد.");
   if (!Number.isFinite(Number(info.expires_in)) || Number(info.expires_in) <= 0) throw new Error("انتهت صلاحية جلسة Google. حاول مجددًا.");
   const scopes = String(info.scope || "").split(/\s+/);
   const hasEmailScope = scopes.includes("email") || scopes.includes("https://www.googleapis.com/auth/userinfo.email");
   if (!scopes.includes("openid") || !hasEmailScope) throw new Error("لم يمنح Google صلاحية التحقق من البريد الإلكتروني.");
-  const email = normalizeEmail(info.email);
-  const verified = info.email_verified === true || info.email_verified === "true";
+  const profileResponse = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
+    headers: {authorization:"Bearer " + accessToken,accept:"application/json"},
+    cf: {cacheTtl:0}
+  });
+  if (!profileResponse.ok) throw new Error("تعذر قراءة بيانات حساب Google الموثّق.");
+  const profile = await profileResponse.json();
+  const email = normalizeEmail(profile.email || info.email);
+  const verified = profile.email_verified === true || profile.email_verified === "true" ||
+    info.email_verified === true || info.email_verified === "true" ||
+    info.verified_email === true || info.verified_email === "true";
   if (!verified || !validEmail(email)) throw new Error("يجب استخدام حساب Google ببريد إلكتروني موثّق.");
   return email;
 }
