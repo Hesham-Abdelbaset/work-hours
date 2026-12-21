@@ -93,6 +93,9 @@
     const style = document.createElement("style");
     style.id = "whLanguageStyles";
     style.textContent = `
+      @import url("https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;500;600;700&display=swap");
+      html[lang="ur"] body,html[lang="ur"] button,html[lang="ur"] input,html[lang="ur"] select,html[lang="ur"] textarea{font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic",Tahoma,sans-serif}
+      html[lang="ur"] body{line-height:2}
       .wh-language-trigger{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:48px;height:44px;padding:0 11px;border:1px solid #d9e5f2;border-radius:14px;background:rgba(255,255,255,.94);color:#174b75;box-shadow:0 5px 16px rgba(20,55,90,.10),inset 0 1px rgba(255,255,255,.8);font:700 12px/1 system-ui,sans-serif;cursor:pointer;z-index:10020}
       .wh-language-trigger svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
       .wh-language-trigger:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(20,55,90,.15),inset 0 1px rgba(255,255,255,.8)}
