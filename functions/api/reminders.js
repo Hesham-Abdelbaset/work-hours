@@ -201,8 +201,7 @@ async function handleReminderApi(request, env) {
     }
     try {
       const response = await sendWebPush(owned, {
-        ...pushCopy(owned.language, "test").title,
-        ...pushCopy(owned.language, "test").body,
+        ...pushCopy(owned.language, "test"),
         url: "/index.html",
         tag: "work-hours-push-test"
       }, env);
@@ -332,8 +331,7 @@ export async function sendDueReminders(env) {
         daysJson: row.days_json,
         lastDate: row.last_sent_date,
         guardColumn: "last_sent_date",
-        ...pushCopy(row.language, "normal").title,
-        ...pushCopy(row.language, "normal").body,
+        ...pushCopy(row.language, "normal"),
         url: "/index.html",
         tag: "work-hours-normal-reminder"
       },
@@ -344,8 +342,7 @@ export async function sendDueReminders(env) {
         daysJson: row.weekly_rest_days_json,
         lastDate: row.last_weekly_review_sent_date,
         guardColumn: "last_weekly_review_sent_date",
-        ...pushCopy(row.language, "weekly").title,
-        ...pushCopy(row.language, "weekly").body,
+        ...pushCopy(row.language, "weekly"),
         url: "/index.html?weekly-review=1",
         tag: "work-hours-weekly-review"
       }
