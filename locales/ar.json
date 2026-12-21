@@ -1060,5 +1060,20 @@
   "runtime.export.settlement": "تسوية الترحيل الوارد",
   "runtime.export.previousCarry": "إجمالي المرحل من الشهر السابق",
   "runtime.export.currentMonth": "إجمالي الشهر الحالي",
-  "runtime.export.totalWithCarry": "الإجمالي بعد إضافة الترحيل"
+  "runtime.export.totalWithCarry": "الإجمالي بعد إضافة الترحيل",
+  "runtime.reminder.api.dbOffline": "قاعدة بيانات التذكيرات غير متصلة.",
+  "runtime.reminder.api.incomplete": "بيانات اشتراك الإشعارات غير مكتملة.",
+  "runtime.reminder.api.endpointInvalid": "عنوان الإشعارات غير صالح.",
+  "runtime.reminder.api.keysInvalid": "مفاتيح اشتراك الإشعارات غير صالحة.",
+  "runtime.reminder.api.endpointKeysInvalid": "عنوان أو مفاتيح اشتراك الإشعارات غير صالحة.",
+  "runtime.reminder.api.notConfigured": "خدمة الإشعارات لم تُضبط على الخادم بعد.",
+  "runtime.reminder.api.notFound": "اشتراك إشعارات الهاتف غير موجود على هذا الجهاز. أعد ربط الإشعارات.",
+  "runtime.reminder.api.invalidSettings": "تحقق من وقت التذكير والأيام والمنطقة الزمنية.",
+  "runtime.reminder.api.vapidMissing": "خدمة الإشعارات غير مهيأة على الخادم. تحقق من إعداد مفتاح VAPID الخاص.",
+  "runtime.reminder.api.expired": "انتهت صلاحية ربط الإشعارات. أعد تفعيل إشعارات الهاتف.",
+  "runtime.reminder.api.pushRejected": "رفض مزود الإشعارات إرسال الاختبار.",
+  "runtime.reminder.api.pushFailed": "تعذر إرسال الإشعار التجريبي. تحقق من مفاتيح VAPID وسجلات Worker.",
+  "runtime.reminder.api.dateInvalid": "تاريخ السجل غير صالح.",
+  "runtime.reminder.api.generic": "تعذر إتمام طلب الإشعارات حاليًا.",
+  "runtime.reminder.api.connection": "تعذر الاتصال بخدمة الإشعارات."
 }
