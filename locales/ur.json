@@ -1060,5 +1060,20 @@
   "runtime.export.settlement": "منتقل شدہ سابقہ اوقات کا تصفیہ",
   "runtime.export.previousCarry": "پچھلے مہینے سے منتقل کیے گئے کل اوقات",
   "runtime.export.currentMonth": "موجودہ مہینے کا کل",
-  "runtime.export.totalWithCarry": "منتقل شدہ اوقات شامل کرنے کے بعد کل"
+  "runtime.export.totalWithCarry": "منتقل شدہ اوقات شامل کرنے کے بعد کل",
+  "runtime.reminder.api.dbOffline": "یاد دہانیوں کا ڈیٹا بیس دستیاب نہیں ہے۔",
+  "runtime.reminder.api.incomplete": "اطلاعات کی سبسکرپشن کی تفصیلات نامکمل ہیں۔",
+  "runtime.reminder.api.endpointInvalid": "اطلاعات کا ایڈریس درست نہیں ہے۔",
+  "runtime.reminder.api.keysInvalid": "اطلاعات کی سبسکرپشن کی کلیدیں درست نہیں ہیں۔",
+  "runtime.reminder.api.endpointKeysInvalid": "اطلاعات کا ایڈریس یا سبسکرپشن کی کلیدیں درست نہیں ہیں۔",
+  "runtime.reminder.api.notConfigured": "سرور پر اطلاعات کی سروس ابھی ترتیب نہیں دی گئی۔",
+  "runtime.reminder.api.notFound": "اس آلے پر فون اطلاعات کی سبسکرپشن نہیں ملی۔ اطلاعات دوبارہ منسلک کریں۔",
+  "runtime.reminder.api.invalidSettings": "یاد دہانی کا وقت، دن اور ٹائم زون چیک کریں۔",
+  "runtime.reminder.api.vapidMissing": "سرور پر اطلاعات کی سروس ترتیب نہیں دی گئی۔ نجی VAPID کلید کی ترتیب چیک کریں۔",
+  "runtime.reminder.api.expired": "اطلاعات کا کنکشن ختم ہو گیا ہے۔ فون اطلاعات دوبارہ فعال کریں۔",
+  "runtime.reminder.api.pushRejected": "اطلاعات فراہم کنندہ نے آزمائشی اطلاع بھیجنے سے انکار کر دیا۔",
+  "runtime.reminder.api.pushFailed": "آزمائشی اطلاع نہیں بھیجی جا سکی۔ VAPID کلیدیں اور Worker لاگز چیک کریں۔",
+  "runtime.reminder.api.dateInvalid": "ریکارڈ کی تاریخ درست نہیں ہے۔",
+  "runtime.reminder.api.generic": "فی الحال اطلاعات کی درخواست مکمل نہیں ہو سکی۔",
+  "runtime.reminder.api.connection": "اطلاعات کی سروس سے رابطہ نہیں ہو سکا۔"
 }
