@@ -1087,5 +1087,6 @@
   "runtime.unit.hour": "ساعة",
   "runtime.unit.hour.one": "ساعة واحدة",
   "runtime.unit.hour.two": "ساعتان",
-  "runtime.unit.hour.plural": "ساعات"
+  "runtime.unit.hour.plural": "ساعات",
+  "runtime.record.dailyPay": "الأجر اليومي"
 }
