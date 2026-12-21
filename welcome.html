@@ -427,6 +427,132 @@
 }
 @media(prefers-reduced-motion:reduce){.creator-slide .scene-orbit{animation:none!important}}
 
+
+  /* Premium Android composition for the creator welcome slide */
+  .creator-slide{
+    background:
+      radial-gradient(ellipse at 50% 36%,rgba(53,145,206,.22),transparent 38%),
+      radial-gradient(ellipse at 12% 88%,rgba(41,178,160,.10),transparent 38%),
+      linear-gradient(155deg,#091a34 0%,#103b60 54%,#0d2b49 100%)!important;
+  }
+  .creator-slide>.creator-background{opacity:.78}
+  .creator-slide>.creator-content{
+    justify-content:center!important;
+    gap:clamp(12px,1.8vh,20px)!important;
+    padding:clamp(24px,5vh,52px) 22px max(28px,env(safe-area-inset-bottom))!important;
+    transform:translateY(-1.5vh);
+  }
+  .creator-slide .developer-photo{
+    width:clamp(148px,19vh,178px)!important;
+    height:clamp(148px,19vh,178px)!important;
+    border:4px solid rgba(225,255,250,.96);
+    box-shadow:
+      0 0 0 7px rgba(143,227,210,.13),
+      0 0 0 17px rgba(143,227,210,.045),
+      0 20px 46px rgba(0,0,0,.32);
+    object-position:50% 34%;
+  }
+  .creator-slide .creator-copy{
+    width:min(100%,560px)!important;
+    gap:clamp(7px,1.1vh,12px)!important;
+    margin-top:4px!important;
+    transform:none!important;
+  }
+  .creator-slide .creator-eyebrow{
+    padding:7px 17px;
+    border-color:rgba(143,227,210,.38);
+    background:linear-gradient(135deg,rgba(143,227,210,.14),rgba(255,255,255,.045));
+    color:#b8f0e5;
+    font-size:clamp(12px,1.55vh,14px);
+    letter-spacing:.1px;
+    box-shadow:inset 0 1px rgba(255,255,255,.08);
+  }
+  .creator-slide .creator-name{
+    font-size:clamp(30px,4.6vh,42px)!important;
+    letter-spacing:-.5px;
+    text-shadow:0 7px 24px rgba(0,0,0,.24);
+  }
+  .creator-slide .creator-thanks{
+    max-width:480px;
+    color:#d1e2f0;
+    font-size:clamp(14px,1.85vh,17px);
+    line-height:2;
+    text-wrap:balance;
+  }
+  .creator-slide .actions{
+    width:min(100%,390px)!important;
+    max-width:390px!important;
+    margin:clamp(12px,2vh,22px) 0 0!important;
+    padding:0!important;
+  }
+  .creator-slide .actions .start-button{
+    min-height:58px!important;
+    border:1px solid rgba(171,220,255,.48);
+    border-radius:17px;
+    background:linear-gradient(110deg,#2788ed 0%,#2369cf 100%);
+    box-shadow:0 13px 28px rgba(14,81,164,.30),inset 0 1px rgba(255,255,255,.22);
+    color:#fff;
+    font-size:clamp(14px,1.8vh,16px)!important;
+    font-weight:800;
+    transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;
+  }
+  .creator-slide .actions .start-button:active{
+    transform:scale(.985);
+    filter:brightness(.96);
+  }
+  .creator-slide .actions .start-button svg{
+    width:22px;height:22px;
+    transition:transform .2s ease;
+  }
+  .creator-slide .actions .start-button:hover svg{transform:translateX(-3px)}
+  .creator-slide .actions .download-button{
+    border-radius:16px;
+    min-height:54px!important;
+  }
+  @media(max-width:700px){
+    .creator-slide>.creator-content{
+      gap:clamp(12px,1.65vh,18px)!important;
+      padding:clamp(28px,6vh,58px) 22px max(32px,env(safe-area-inset-bottom))!important;
+      transform:translateY(-2vh);
+    }
+    .creator-slide .developer-photo{
+      width:clamp(148px,18vh,174px)!important;
+      height:clamp(148px,18vh,174px)!important;
+    }
+    .creator-slide .creator-copy{gap:8px!important}
+    .creator-slide .creator-name{font-size:clamp(29px,4.4vh,38px)!important}
+    .creator-slide .creator-thanks{
+      max-width:340px;
+      font-size:clamp(14px,1.8vh,16px);
+      line-height:1.9;
+    }
+    .creator-slide .actions{
+      width:min(100%,370px)!important;
+      margin-top:clamp(12px,2.2vh,22px)!important;
+    }
+    .creator-slide .actions .start-button{min-height:56px!important;border-radius:16px}
+  }
+  @media(max-height:720px){
+    .creator-slide>.creator-content{
+      gap:10px!important;
+      padding-top:18px!important;
+      padding-bottom:max(18px,env(safe-area-inset-bottom))!important;
+      transform:none;
+    }
+    .creator-slide .developer-photo{
+      width:clamp(118px,17vh,148px)!important;
+      height:clamp(118px,17vh,148px)!important;
+    }
+    .creator-slide .creator-copy{gap:5px!important}
+    .creator-slide .creator-name{font-size:clamp(25px,4vh,34px)!important}
+    .creator-slide .creator-thanks{font-size:13px;line-height:1.7}
+    .creator-slide .actions{margin-top:8px!important}
+    .creator-slide .actions .start-button{min-height:49px!important}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .creator-slide .actions .start-button,.creator-slide .actions .start-button svg{transition:none}
+  }
+
 </style>
   <meta name="theme-color" content="#173c7a">
   <meta name="description" content="تعرّف على تطبيق حساب ساعات العمل">
