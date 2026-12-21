@@ -4865,3 +4865,10 @@ html[dir="ltr"] .record-time-range{direction:ltr}
 #recordsList .record-polished .record-pay::before{content:none!important;}
 #recordsList .record-polished .record-pay .record-pay-label{display:block;color:#9db5ca;font-size:10px;font-weight:650;line-height:1.4;letter-spacing:0;white-space:normal;}
 :root[data-app-theme="premium"] #recordsList .record-polished .record-pay .record-pay-label{color:#b5cadd;}
+
+
+/* Mirror contact action arrows for left-to-right languages. */
+html[dir="ltr"] .contact-link .contact-arrow{
+  display:inline-block;
+  transform:scaleX(-1);
+}
