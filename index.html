@@ -399,22 +399,22 @@
       direction:rtl;
       text-align:right;
     }
-    /* Keep the English foldout headings aligned naturally from the left. */
-    html[lang="en"] #settings .reminder-push-card > .settings-foldout-summary,
-    html[lang="en"] #settings .settings-privacy-card > .settings-foldout-summary{
+    /* Keep every English settings foldout consistent: icon and copy on the left,
+       chevron on the right, with no mixed RTL/LTR card layouts. */
+    html[lang="en"] #settings .settings-foldout > .settings-foldout-summary{
       direction:ltr;
       text-align:left;
       grid-template-columns:minmax(0,1fr) 24px;
     }
-    html[lang="en"] #settings .reminder-push-card .settings-foldout-heading,
-    html[lang="en"] #settings .settings-privacy-card .settings-foldout-heading{
+    html[lang="en"] #settings .settings-foldout .settings-foldout-heading{
       direction:ltr;
       justify-self:start;
       text-align:left;
     }
-    html[lang="en"] #settings .reminder-push-card .settings-foldout-copy,
-    html[lang="en"] #settings .settings-privacy-card .settings-foldout-copy{
+    html[lang="en"] #settings .settings-foldout .settings-foldout-copy{
+      direction:ltr;
       text-align:left;
+      min-width:0;
     }
     #settings .settings-foldout-summary::-webkit-details-marker,
     #settings .settings-foldout-summary::marker{display:none;content:""}
