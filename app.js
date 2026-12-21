@@ -434,7 +434,7 @@ function showTab(tab){
   if(tab==="history")renderHistory();
   if(tab==="settings")fillSettings();
   // Reveal the app only after the saved destination has been activated and prepared.
-  document.documentElement.classList.remove("page-restoring");
+  document.documentElement.classList.remove("page-restoring","app-route-pending");
 }
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",event=>{if(event.data?.type==="OPEN_WORK_HOURS_HOME")showTab("home");});
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
