@@ -115,7 +115,8 @@ input[type=time],input[type=date],input[type=month]{direction:ltr;text-align:rig
 .monthly-rate-panel .calculated-rate{border-color:#b9dfcc;background:#f0faf4}
 .monthly-rate-panel .calculated-rate input{font-weight:900;color:#087b4b;background:transparent}
 .monthly-rate-panel .field-help{display:flex;align-items:flex-start;gap:7px;margin:0;padding:11px 12px;border:1px solid #e3ebf5;border-radius:10px;background:#f6f9fd;color:#718096;font-size:11px;line-height:1.8}
-.monthly-rate-panel .field-help span{flex:0 0 auto;color:#2674c8;font-size:14px;font-weight:900}
+.monthly-rate-panel .field-help span[aria-hidden="true"]{flex:0 0 auto;color:#2674c8;font-size:14px;font-weight:900}
+.monthly-rate-panel .field-help span:not([aria-hidden="true"]){flex:1 1 auto;min-width:0;overflow-wrap:anywhere;word-break:normal}
 @media(max-width:430px){
   .hero{padding-top:22px}.hero h1{font-size:20px}.form-grid{gap:10px}.panel{padding:14px}
   .tab{font-size:11px}.result strong{font-size:23px}
