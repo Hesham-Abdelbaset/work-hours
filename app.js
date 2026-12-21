@@ -437,6 +437,8 @@ function showTab(tab){
   document.documentElement.classList.remove("page-restoring","app-route-pending");
 }
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",event=>{if(event.data?.type==="OPEN_WORK_HOURS_HOME")showTab("home");});
+// A fresh successful sign-in always starts at the calculator; reload restoration keeps its saved tab.
+window.addEventListener("workhours:login-complete",()=>showTab("home"));
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
 $("todayLabel").textContent=new Intl.DateTimeFormat("ar",{dateStyle:"full"}).format(new Date());
 
