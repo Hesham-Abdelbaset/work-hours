@@ -79,24 +79,6 @@
     }
     @keyframes work-hours-startup-orbit{to{transform:rotate(360deg)}}
     @media(prefers-reduced-motion:reduce){html.license-checking body::before,html.page-restoring body::before{animation:none}}
-    /* App-owned Google OAuth button: consistent dimensions and premium visual language. */
-    #accountGate .google-sign-in-wrap{
-      appearance:none;-webkit-appearance:none;display:flex;align-items:center;justify-content:center;gap:12px;
-      width:100%;min-height:54px;margin:0 auto 14px;padding:0 18px;box-sizing:border-box;
-      border:1px solid #d7e0ea;border-radius:14px;background:linear-gradient(180deg,#fff 0%,#f8fafc 100%);
-      color:#26384b;box-shadow:0 2px 5px rgba(24,48,76,.045),0 1px 1px rgba(24,48,76,.035);
-      font-family:inherit;font-size:14px;font-weight:700;line-height:1.3;cursor:pointer;
-      transition:border-color .18s ease,background .18s ease,box-shadow .18s ease,transform .18s ease;
-    }
-    #accountGate .google-sign-in-wrap:hover{border-color:#aebfd1;background:#fff;box-shadow:0 5px 14px rgba(24,48,76,.09);transform:translateY(-1px)}
-    #accountGate .google-sign-in-wrap:focus-visible{outline:3px solid rgba(40,120,200,.28);outline-offset:3px}
-    #accountGate .google-sign-in-wrap:disabled{cursor:wait;opacity:.68;transform:none}
-    #accountGate .google-brand-mark{width:21px;height:21px;flex:0 0 21px}
-    :root[data-app-theme="premium"] #accountGate .google-sign-in-wrap{
-      border-color:#3a5368;background:linear-gradient(180deg,#1b3549 0%,#142c3e 100%);
-      color:#edf5fc;box-shadow:0 3px 9px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.035);
-    }
-    :root[data-app-theme="premium"] #accountGate .google-sign-in-wrap:hover{border-color:#5b7d98;background:#203d53;box-shadow:0 7px 17px rgba(0,0,0,.24)}
   </style>
   <meta name="theme-color" content="#1264e8">
   <meta name="description" content="تطبيق شخصي لحساب ساعات العمل والأجر اليومي والشهري">
@@ -846,6 +828,24 @@
     :root[data-app-theme="premium"] .account-transfer-panel strong{
       border-color:#34536b;background:#0c2233;color:#b7d7ef;
     }
+    /* App-owned Google OAuth button: consistent dimensions and premium visual language. */
+    #accountGate .google-sign-in-wrap{
+      appearance:none;-webkit-appearance:none;display:flex;align-items:center;justify-content:center;gap:12px;
+      width:100%;min-height:54px;margin:0 auto 14px;padding:0 18px;box-sizing:border-box;
+      border:1px solid #d7e0ea;border-radius:14px;background:linear-gradient(180deg,#fff 0%,#f8fafc 100%);
+      color:#26384b;box-shadow:0 2px 5px rgba(24,48,76,.045),0 1px 1px rgba(24,48,76,.035);
+      font-family:inherit;font-size:14px;font-weight:700;line-height:1.3;cursor:pointer;
+      transition:border-color .18s ease,background .18s ease,box-shadow .18s ease,transform .18s ease;
+    }
+    #accountGate .google-sign-in-wrap:hover{border-color:#aebfd1;background:#fff;box-shadow:0 5px 14px rgba(24,48,76,.09);transform:translateY(-1px)}
+    #accountGate .google-sign-in-wrap:focus-visible{outline:3px solid rgba(40,120,200,.28);outline-offset:3px}
+    #accountGate .google-sign-in-wrap:disabled{cursor:wait;opacity:.68;transform:none}
+    #accountGate .google-brand-mark{width:21px;height:21px;flex:0 0 21px}
+    :root[data-app-theme="premium"] #accountGate .google-sign-in-wrap{
+      border-color:#3a5368;background:linear-gradient(180deg,#1b3549 0%,#142c3e 100%);
+      color:#edf5fc;box-shadow:0 3px 9px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.035);
+    }
+    :root[data-app-theme="premium"] #accountGate .google-sign-in-wrap:hover{border-color:#5b7d98;background:#203d53;box-shadow:0 7px 17px rgba(0,0,0,.24)}
   </style>
 
 
