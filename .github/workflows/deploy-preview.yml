@@ -31,6 +31,32 @@ jobs:
         run: npm test
       - name: Check application and API syntax
         run: npm run check:syntax
+      - name: Verify deployment target is isolated Preview
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from "node:fs";
+          const config = readFileSync("wrangler.preview.toml", "utf8");
+          const required = [
+            /^name\\s*=\\s*"work-hours-preview"\\s*$/m,
+            /^database_name\\s*=\\s*"work-hours-licenses-preview"\\s*$/m,
+            /^database_id\\s*=\\s*"f8fbb851-7f12-4e56-a6f2-ae76af8594b8"\\s*$/m,
+            /^bucket_name\\s*=\\s*"work-hours-backups-preview"\\s*$/m
+          ];
+          if (required.some(pattern => !pattern.test(config))) {
+            throw new Error("Preview config is missing an expected isolated resource.");
+          }
+          const forbidden = [
+            /name\\s*=\\s*"work-hours"\\s*(?:#.*)?$/m,
+            /database_name\\s*=\\s*"work-hours-licenses"\\s*(?:#.*)?$/m,
+            /database_id\\s*=\\s*"5c6d2120-8e94-439c-ac0c-6d2d61763f03"/,
+            /bucket_name\\s*=\\s*"work-hours-backups"(?:["\\s]|$)/
+          ];
+          if (forbidden.some(pattern => pattern.test(config))) {
+            throw new Error("Production resource detected in Preview config; deployment blocked.");
+          }
+          console.log("PASS: Wrangler config targets Preview Worker, D1, and R2 only.");
+          NODE
       - name: Deploy preview only
         uses: cloudflare/wrangler-action@v3
         with:
