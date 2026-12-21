@@ -213,7 +213,8 @@ async function handleReminderApi(request, env) {
       if (!response.ok) {
         const providerMessage = (await response.text()).slice(0, 300);
         console.error("Test push rejected by provider", { subscriptionRef: String(owned.id).slice(0, 8), providerStatus: response.status, response: providerMessage });
-        return json({ error: "رفض مزود الإشعارات إرسال الاختبار (رمز " + response.status + "). راجع سجلات Worker لمعرفة السبب." }, 502);
+        console.error("Push provider rejected test notification", response.status);
+    return json({ error: "رفض مزود الإشعارات إرسال الاختبار." }, 502);
       }
       console.info("Test push accepted by provider", { subscriptionRef: String(owned.id).slice(0, 8), providerStatus: response.status });
       return json({ ok: true, providerStatus: response.status });
