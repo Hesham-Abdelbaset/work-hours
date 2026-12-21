@@ -1047,5 +1047,18 @@
   "runtime.export.notes": "Notes",
   "runtime.export.hours": "Hours",
   "runtime.export.value": "Value",
-  "runtime.export.worker": "Worker name: "
+  "runtime.export.worker": "Worker name: ",
+  "page.guide.meta": "A practical guide to work-hour and overtime calculations, deriving your hourly rate from monthly salary, reviewing reports and settling hours.",
+  "page.faq.meta": "Quick answers to help you use the app and make the most of its features.",
+  "page.about.meta": "Learn about the idea behind Work Hours and why it was created.",
+  "page.contact.meta": "We welcome your questions, feedback and suggestions for improving the app.",
+  "page.privacy.meta": "A simple explanation of what stays on your device and what is processed when you use the app's services.",
+  "page.terms.meta": "The basic terms for using Work Hours and its features.",
+  "page.cookies.meta": "An explanation of cloud data, browser storage, cookies and advertising.",
+  "page.cookies.eeaConsent": "If the site receives visitors from the European Economic Area, the United Kingdom or Switzerland, personalized ads are subject to Google's consent requirements, including a Google-certified consent management platform compatible with the IAB TCF framework. The privacy and consent message can be configured in AdSense Privacy & messaging or through an approved CMP provider. The selected tool and advertising technology provider details and links will be published before ads are activated.",
+  "runtime.cloud.saveEditError": "Could not save the edit to the cloud.",
+  "runtime.export.settlement": "Incoming carry-over settlement",
+  "runtime.export.previousCarry": "Total carried over from the previous month",
+  "runtime.export.currentMonth": "Current month total",
+  "runtime.export.totalWithCarry": "Total after adding carry-over"
 }
