@@ -411,9 +411,15 @@ async function transferAccountDevice(env, session, request, data) {
   const newHash = await digest("work-hours-device-v1:" + deviceId);
   if (session.deviceHash !== newHash) return json({error:"لا يمكن نقل الحساب إلى جهاز مختلف عن الجهاز الذي سجل الدخول الحالي."},403);
   const now=Date.now();
-  const recentTransfers=await env.DB.prepare("SELECT COUNT(*) AS count FROM account_device_transfers WHERE user_id=? AND transfer_status='completed' AND created_at>?")
-    .bind(session.userId,now-24*60*60*1000).first();
-  if(Number(recentTransfers?.count||0)>=3) return json({error:"تم بلوغ الحد الآمن لنقل الأجهزة خلال 24 ساعة. حاول غدًا أو تواصل مع الدعم."},429);
+  // The verified developer account is exempt from the self-service transfer
+  // rate limit so development and cross-device testing can continue.
+  // All other accounts retain the three-completed-transfers-per-24h limit.
+  const isDeveloperAccount = normalizeEmail(session.email) === "itsheco3@gmail.com";
+  if (!isDeveloperAccount) {
+    const recentTransfers=await env.DB.prepare("SELECT COUNT(*) AS count FROM account_device_transfers WHERE user_id=? AND transfer_status='completed' AND created_at>?")
+      .bind(session.userId,now-24*60*60*1000).first();
+    if(Number(recentTransfers?.count||0)>=3) return json({error:"تم بلوغ الحد الآمن لنقل الأجهزة خلال 24 ساعة. حاول غدًا أو تواصل مع الدعم."},429);
+  }
   const current=await env.DB.prepare("SELECT device_hash FROM account_devices WHERE user_id=? AND binding_status='bound' LIMIT 1").bind(session.userId).first();
   if (!current) {
     const status=await bindLoginDevice(env,session.userId,newHash,request,now);
