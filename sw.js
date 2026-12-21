@@ -1,6 +1,7 @@
-const CACHE = "work-hours-cache-v122";
+const CACHE = "work-hours-cache-v123";
 const ASSETS = [
-  "./styles.css", "./app.js", "./install.js", "./account-client.js",
+  "./styles.css", "./app.js", "./install.js", "./account-client.js", "./i18n.js",
+  "./locales/ar.json", "./locales/ur.json", "./locales/en.json",
   "./license-client.js", "./manifest.webmanifest", "./icon.svg"
 ];
 
@@ -80,7 +81,8 @@ self.addEventListener("notificationclick", event => {
 // Only interface resources are eligible for Cache Storage.
 // HTML navigation, account data, API responses, and user records are never cached.
 const STATIC_ASSETS = new Set([
-  "styles.css", "app.js", "install.js", "account-client.js",
+  "styles.css", "app.js", "install.js", "account-client.js", "i18n.js",
+  "locales/ar.json", "locales/ur.json", "locales/en.json",
   "license-client.js", "manifest.webmanifest", "icon.svg", "my-photo.jpg"
 ]);
 
