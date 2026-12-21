@@ -1084,5 +1084,8 @@
   "runtime.record.overtimePay": "أجرها:",
   "runtime.record.edit": "تعديل السجل",
   "runtime.record.delete": "حذف السجل",
-  "runtime.unit.hour": "ساعة"
+  "runtime.unit.hour": "ساعة",
+  "runtime.unit.hour.one": "ساعة واحدة",
+  "runtime.unit.hour.two": "ساعتان",
+  "runtime.unit.hour.plural": "ساعات"
 }
