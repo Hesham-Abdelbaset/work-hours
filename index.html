@@ -985,153 +985,27 @@
     }
   
     /* Google sign-in card: one clear container, one provider button, no nested frames. */
-    /* Google button sits directly below the divider, without decorative containers. */
-    #accountGate .google-auth-section{display:contents}
-    #accountGate .google-sign-in-wrap{
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      width:338px;
-      max-width:100%;
-      min-width:0;
-      min-height:42px;
-      box-sizing:border-box;
-      margin:0 auto 14px;
-      padding:0;
-      border:0;
-      border-radius:0;
-      background:transparent;
-      box-shadow:none;
-      overflow:visible;
-    }
-    #accountGate .google-auth-heading{
-      display:flex;
-      align-items:center;
-      justify-content:flex-start;
-      gap:11px;
-      width:100%;
-      min-width:0;
-      padding:0 2px 2px;
-      color:#294866;
-      text-align:right;
-    }
-    #accountGate .google-auth-icon{
-      display:grid;
-      place-items:center;
-      width:38px;
-      height:38px;
-      flex:0 0 38px;
-      border:1px solid #e1e9f2;
-      border-radius:12px;
-      background:#fff;
-      color:#4285f4;
-      font:800 21px Arial,sans-serif;
-      box-shadow:0 2px 7px rgba(30,60,90,.06);
-    }
-    #accountGate .google-auth-heading span:last-child{
-      display:grid;
-      gap:3px;
-      min-width:0;
-    }
-    #accountGate .google-auth-heading strong{
-      color:inherit;
-      font-size:13px;
-      font-weight:850;
-      line-height:1.45;
-    }
-    #accountGate .google-auth-heading small{
-      color:#8292a5;
-      font-size:11px;
-      line-height:1.5;
-    }
-
-    /* Google Identity Services may create more than one iframe.
-       Size and center the provider frame through its actual mount point. */
-    #accountGate #googleSignInButton{
-      display:flex!important;
-      align-items:center!important;
-      justify-content:center!important;
-      width:300px!important;
-      max-width:100%!important;
-      min-width:0!important;
-      min-height:44px!important;
-      margin:0 auto 14px!important;
-      padding:0!important;
-      box-sizing:border-box!important;
-      border:0!important;
-      border-radius:0!important;
-      background:transparent!important;
-      box-shadow:none!important;
-      overflow:visible!important;
-      transform:none!important;
-    }
-    #accountGate #googleSignInButton iframe,
-    #accountGate iframe[id^="L5Fo6c-"]{
-      display:block!important;
-      width:300px!important;
-      max-width:100%!important;
-      min-width:0!important;
-      margin-left:auto!important;
-      margin-right:auto!important;
-      border:0!important;
-      border-radius:0!important;
-      box-shadow:none!important;
-    }
-    #accountGate .account-login-divider{
-      display:flex!important;
-      align-items:center!important;
-      justify-content:center!important;
-      gap:9px!important;
-      width:300px!important;
-      max-width:100%!important;
-      margin:0 auto 12px!important;
-      box-sizing:border-box!important;
-      text-align:center!important;
-      white-space:nowrap!important;
-    }
-    #accountGate .account-login-divider span{
-      flex:0 0 auto!important;
-      text-align:center!important;
-    }
-    @media(max-width:340px){
-      #accountGate #googleSignInButton,
-      #accountGate .account-login-divider{
-        width:100%!important;
-      }
-      #accountGate #googleSignInButton iframe,
-      #accountGate iframe[id^="L5Fo6c-"]{
-        width:100%!important;
-        max-width:100%!important;
-      }
-    }
-    #accountGate #googleSignInButton[hidden],
-    #accountGate .account-login-divider[hidden]{display:none!important}
-    @media(max-width:370px){
-      #accountGate .google-sign-in-wrap{width:100%}
-      #accountGate .google-sign-in-wrap iframe,
-      #accountGate iframe#L5Fo6c-PQbLGe{
-        width:100%!important;
-        max-width:100%!important;
-      }
-    }
     /* App-owned Google OAuth button: no embedded provider iframe. */
     #accountGate .google-sign-in-wrap{
       appearance:none;-webkit-appearance:none;display:flex;align-items:center;justify-content:center;gap:12px;
       width:100%;min-height:54px;margin:0 auto 14px;padding:0 18px;box-sizing:border-box;
       border:1px solid #d7e0ea;border-radius:14px;background:linear-gradient(180deg,#fff 0%,#f8fafc 100%);
       color:#26384b;box-shadow:0 2px 5px rgba(24,48,76,.045),0 1px 1px rgba(24,48,76,.035);
-      font-family:inherit;font-size:14px;font-weight:700;line-height:1.3;cursor:pointer;
+      font-family:inherit;font-size:14px;font-weight:700;line-height:1.3;cursor:pointer;pointer-events:auto;user-select:none;-webkit-tap-highlight-color:transparent;
       transition:border-color .18s ease,background .18s ease,box-shadow .18s ease,transform .18s ease;
     }
-    #accountGate .google-sign-in-wrap:hover{border-color:#aebfd1;background:#fff;box-shadow:0 5px 14px rgba(24,48,76,.09);transform:translateY(-1px)}
+    #accountGate .google-sign-in-wrap:hover{border-color:#9aafc4;background:#fff;box-shadow:0 7px 18px rgba(24,48,76,.13);transform:translateY(-1px)}
+    #accountGate .google-sign-in-wrap:active{transform:translateY(1px);box-shadow:0 1px 3px rgba(24,48,76,.10)}
     #accountGate .google-sign-in-wrap:focus-visible{outline:3px solid rgba(40,120,200,.28);outline-offset:3px}
-    #accountGate .google-sign-in-wrap:disabled{cursor:wait;opacity:.68;transform:none}
+    #accountGate .google-sign-in-wrap:disabled{cursor:wait;opacity:.82;transform:none;box-shadow:none}
+    #accountGate .google-sign-in-wrap:not(:disabled){cursor:pointer}
     #accountGate .google-brand-mark{width:21px;height:21px;flex:0 0 21px}
     :root[data-app-theme="premium"] #accountGate .google-sign-in-wrap{
       border-color:#3a5368;background:linear-gradient(180deg,#1b3549 0%,#142c3e 100%);
       color:#edf5fc;box-shadow:0 3px 9px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.035);
     }
-    :root[data-app-theme="premium"] #accountGate .google-sign-in-wrap:hover{border-color:#5b7d98;background:#203d53;box-shadow:0 7px 17px rgba(0,0,0,.24)}
+    :root[data-app-theme="premium"] #accountGate .google-sign-in-wrap:hover{border-color:#6d91ad;background:#24445b;box-shadow:0 8px 20px rgba(0,0,0,.30);transform:translateY(-1px)}
+    :root[data-app-theme="premium"] #accountGate .google-sign-in-wrap:active{transform:translateY(1px);box-shadow:0 2px 5px rgba(0,0,0,.22)}
 </style>
 
 </head>
