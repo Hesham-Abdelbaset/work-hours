@@ -185,6 +185,9 @@
       gate(true);
       el("accountLoginForm").hidden = true;
       el("accountCodeForm").hidden = true;
+      el("googleSignInButton").hidden = true;
+      const loginDivider = document.querySelector(".account-login-divider");
+      if (loginDivider) loginDivider.hidden = true;
       el("accountTransferPanel").hidden = false;
       el("accountSignedEmail").textContent = profile.user?.email || email;
       message("هذا الحساب مرتبط بجهاز آخر. يمكنك نقل الحساب إلى هذا الجهاز بعد التحقق من بريدك الإلكتروني.", "warning");
@@ -316,6 +319,9 @@
         challengeId = result.challengeId;
         emailForm.hidden = true;
         codeForm.hidden = false;
+        el("googleSignInButton").hidden = true;
+        const loginDivider = document.querySelector(".account-login-divider");
+        if (loginDivider) loginDivider.hidden = true;
         el("accountCodeEmail").textContent = email;
         el("accountOtp")?.focus();
         startResendCountdown(60);
@@ -361,6 +367,9 @@
     if (back) back.addEventListener("click",() => {
       codeForm.hidden = true;
       emailForm.hidden = false;
+      el("googleSignInButton").hidden = false;
+      const loginDivider = document.querySelector(".account-login-divider");
+      if (loginDivider) loginDivider.hidden = false;
       challengeId = "";
       if (resendInterval) window.clearInterval(resendInterval);
       resendInterval = null;
