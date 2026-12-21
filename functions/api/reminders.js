@@ -55,6 +55,16 @@ function concat(...parts) {
   return result;
 }
 function validTime(value) { return typeof value === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(value); }
+function validLanguage(value) { return value === "en" || value === "ur" || value === "ar" ? value : "ar"; }
+function pushCopy(language, kind) {
+  const copy = {
+    ar: {test:["Work Hours — إشعار تجريبي","تم اختبار إشعارات الهاتف بنجاح. هذا إشعار تجريبي للتأكد من وصول الإشعارات إلى جهازك."],normal:["Work Hours — تذكير بتسجيل اليوم","حان وقت تسجيل يومك! افتح التطبيق وسجّل ساعات عملك لهذا اليوم."],weekly:["Work Hours — تذكير يوم الإجازة","اليوم يوم إجازتك الأسبوعية! افتح التطبيق لتسجيل أي ساعات عمل إضافية إن كنت قد عملت اليوم، وتحديث سجلّك."]},
+    en: {test:["Work Hours — Test notification","Phone notifications were tested successfully. This test confirms that notifications can reach your device."],normal:["Work Hours — Daily work reminder","It's time to log your day. Open the app and record your working hours for today."],weekly:["Work Hours — Weekly day-off reminder","Today is your weekly day off. Open the app to record any extra hours if you worked today and update your records."]},
+    ur: {test:["Work Hours — آزمائشی اطلاع","فون اطلاعات کامیابی سے آزمائی گئیں۔ یہ آزمائشی اطلاع تصدیق کرتی ہے کہ اطلاعات آپ کے آلے تک پہنچ سکتی ہیں۔"],normal:["Work Hours — روزانہ کام کی یاد دہانی","اپنے دن کا اندراج کرنے کا وقت ہو گیا ہے۔ ایپ کھولیں اور آج کے کام کے اوقات درج کریں۔"],weekly:["Work Hours — ہفتہ وار چھٹی کی یاد دہانی","آج آپ کی ہفتہ وار چھٹی ہے۔ اگر آپ نے آج اضافی کام کیا ہے تو ایپ کھول کر اس کا اندراج کریں اور اپنا ریکارڈ اپ ڈیٹ کریں۔"]}
+  };
+  const pair = copy[validLanguage(language)][kind] || copy.ar[kind];
+  return { title: pair[0], body: pair[1] };
+}
 function validDate(value) { return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value); }
 function validTimezone(value) {
   if (typeof value !== "string" || value.length > 80) return false;
@@ -104,17 +114,18 @@ async function savePreferences(env, id, data) {
   const weeklyTime = validTime(data.weeklyReviewTime) && data.weeklyReviewTime >= "09:00" ? data.weeklyReviewTime : "10:00";
   const weeklyDays = Array.isArray(data.weeklyRestDays) ? [...new Set(data.weeklyRestDays.map(Number))].filter(day => Number.isInteger(day) && day >= 0 && day <= 6) : [];
   const timezone = validTimezone(data.timezone) ? data.timezone : null;
+  const language = validLanguage(data.language);
   if (!normalTime || !timezone || (normalEnabled && !normalDays.length)) return false;
   const previous = await env.DB.prepare(
-    "SELECT enabled, reminder_time, days_json, weekly_review_enabled, weekly_review_time, weekly_rest_days_json, timezone FROM reminder_subscriptions WHERE id = ?"
+    "SELECT enabled, reminder_time, days_json, weekly_review_enabled, weekly_review_time, weekly_rest_days_json, timezone, language FROM reminder_subscriptions WHERE id = ?"
   ).bind(id).first();
   if (!previous) return false;
   const normalChanged = previous.reminder_time !== normalTime || previous.days_json !== JSON.stringify(normalDays) || Number(previous.enabled) !== normalEnabled;
   const weeklyChanged = previous.weekly_review_time !== weeklyTime || previous.weekly_rest_days_json !== JSON.stringify(weeklyDays) || Number(previous.weekly_review_enabled) !== 1;
   const timezoneChanged = previous.timezone !== timezone;
   await env.DB.prepare(
-    "UPDATE reminder_subscriptions SET enabled = ?, reminder_time = ?, days_json = ?, weekly_review_enabled = ?, weekly_review_time = ?, weekly_rest_days_json = ?, timezone = ?, last_sent_date = CASE WHEN ? OR ? THEN NULL ELSE last_sent_date END, last_weekly_review_sent_date = CASE WHEN ? OR ? THEN NULL ELSE last_weekly_review_sent_date END, updated_at = ? WHERE id = ?"
-  ).bind(normalEnabled, normalTime, JSON.stringify(normalDays), weeklyEnabled, weeklyTime, JSON.stringify(weeklyDays), timezone, normalChanged ? 1 : 0, timezoneChanged ? 1 : 0, weeklyChanged ? 1 : 0, timezoneChanged ? 1 : 0, Date.now(), id).run();
+    "UPDATE reminder_subscriptions SET enabled = ?, reminder_time = ?, days_json = ?, weekly_review_enabled = ?, weekly_review_time = ?, weekly_rest_days_json = ?, timezone = ?, language = ?, last_sent_date = CASE WHEN ? OR ? THEN NULL ELSE last_sent_date END, last_weekly_review_sent_date = CASE WHEN ? OR ? THEN NULL ELSE last_weekly_review_sent_date END, updated_at = ? WHERE id = ?"
+  ).bind(normalEnabled, normalTime, JSON.stringify(normalDays), weeklyEnabled, weeklyTime, JSON.stringify(weeklyDays), timezone, language, normalChanged ? 1 : 0, timezoneChanged ? 1 : 0, weeklyChanged ? 1 : 0, timezoneChanged ? 1 : 0, Date.now(), id).run();
   return true;
 }
 async function handleReminderApi(request, env) {
@@ -158,11 +169,12 @@ async function handleReminderApi(request, env) {
     const weeklyTime = validTime(data.weeklyReviewTime) && data.weeklyReviewTime >= "09:00" ? data.weeklyReviewTime : "10:00";
     const weeklyDays = Array.isArray(data.weeklyRestDays) ? [...new Set(data.weeklyRestDays.map(Number))].filter(day => Number.isInteger(day) && day >= 0 && day <= 6) : [];
     const timezone = validTimezone(data.timezone) ? data.timezone : "UTC";
+    const language = validLanguage(data.language);
     const enabled = data.enabled && days.length ? 1 : 0;
     const weeklyEnabled = 1;
     await env.DB.prepare(
-      "INSERT INTO reminder_subscriptions (id, token_hash, endpoint, p256dh, auth, enabled, reminder_time, days_json, weekly_review_enabled, weekly_review_time, weekly_rest_days_json, timezone, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(endpoint) DO UPDATE SET token_hash = excluded.token_hash, p256dh = excluded.p256dh, auth = excluded.auth, enabled = excluded.enabled, reminder_time = excluded.reminder_time, days_json = excluded.days_json, weekly_review_enabled = excluded.weekly_review_enabled, weekly_review_time = excluded.weekly_review_time, weekly_rest_days_json = excluded.weekly_rest_days_json, timezone = excluded.timezone, updated_at = excluded.updated_at"
-    ).bind(id, tokenHash, endpoint.href, subscription.keys.p256dh, subscription.keys.auth, enabled, time, JSON.stringify(days), weeklyEnabled, weeklyTime, JSON.stringify(weeklyDays), timezone, now, now).run();
+      "INSERT INTO reminder_subscriptions (id, token_hash, endpoint, p256dh, auth, enabled, reminder_time, days_json, weekly_review_enabled, weekly_review_time, weekly_rest_days_json, timezone, language, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(endpoint) DO UPDATE SET token_hash = excluded.token_hash, p256dh = excluded.p256dh, auth = excluded.auth, enabled = excluded.enabled, reminder_time = excluded.reminder_time, days_json = excluded.days_json, weekly_review_enabled = excluded.weekly_review_enabled, weekly_review_time = excluded.weekly_review_time, weekly_rest_days_json = excluded.weekly_rest_days_json, timezone = excluded.timezone, language = excluded.language, updated_at = excluded.updated_at"
+    ).bind(id, tokenHash, endpoint.href, subscription.keys.p256dh, subscription.keys.auth, enabled, time, JSON.stringify(days), weeklyEnabled, weeklyTime, JSON.stringify(weeklyDays), timezone, language, now, now).run();
     const row = await env.DB.prepare("SELECT id FROM reminder_subscriptions WHERE token_hash = ?").bind(tokenHash).first();
     if (row) {
       const today = localParts(new Date(), timezone).date;
@@ -189,8 +201,8 @@ async function handleReminderApi(request, env) {
     }
     try {
       const response = await sendWebPush(owned, {
-        title: "Work Hours — إشعار تجريبي",
-        body: "تم اختبار إشعارات الهاتف بنجاح. هذا إشعار تجريبي للتأكد من وصول الإشعارات إلى جهازك.",
+        ...pushCopy(owned.language, "test").title,
+        ...pushCopy(owned.language, "test").body,
         url: "/index.html",
         tag: "work-hours-push-test"
       }, env);
@@ -320,8 +332,8 @@ export async function sendDueReminders(env) {
         daysJson: row.days_json,
         lastDate: row.last_sent_date,
         guardColumn: "last_sent_date",
-        title: "Work Hours — تذكير بتسجيل اليوم",
-        body: "حان وقت تسجيل يومك! افتح التطبيق وسجّل ساعات عملك لهذا اليوم.",
+        ...pushCopy(row.language, "normal").title,
+        ...pushCopy(row.language, "normal").body,
         url: "/index.html",
         tag: "work-hours-normal-reminder"
       },
@@ -332,8 +344,8 @@ export async function sendDueReminders(env) {
         daysJson: row.weekly_rest_days_json,
         lastDate: row.last_weekly_review_sent_date,
         guardColumn: "last_weekly_review_sent_date",
-        title: "Work Hours — تذكير يوم الإجازة",
-        body: "اليوم يوم إجازتك الأسبوعية! افتح التطبيق لتسجيل أي ساعات عمل إضافية إن كنت قد عملت اليوم، وتحديث سجلّك.",
+        ...pushCopy(row.language, "weekly").title,
+        ...pushCopy(row.language, "weekly").body,
         url: "/index.html?weekly-review=1",
         tag: "work-hours-weekly-review"
       }
