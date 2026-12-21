@@ -586,7 +586,7 @@ function populateCarryOvertimeOptions(maxMinutes){
 function breakDurationLabel(minutes){
   const value=Math.max(0,Number(minutes)||0);
   const hours=Math.floor(value/60),mins=value%60;
-  const hourLabel=hours===1?"ساعة واحدة":hours===2?"ساعتان":hours>2?hours+" ساعات":"";
+  const hourLabel=hours===1?tr("runtime.unit.hour.one","ساعة واحدة"):hours===2?tr("runtime.unit.hour.two","ساعتان"):hours>2?hours+" "+tr("runtime.unit.hour.plural","ساعات"):"";
   if(!hours)return mins+" "+tr("runtime.unit.minute","دقيقة");
   return mins?hourLabel+" "+tr("runtime.unit.and","و")+" "+mins+" دقيقة":hourLabel;
 }
@@ -1024,8 +1024,8 @@ function renderHistory(){
       const detailRows=dayRecords.length?dayRecords.map(r=>{
         const note=r.notes?'<div class="record-meta">'+escapeHtml(r.notes)+'</div>':'';
         const carried=Number(r.carryOvertimeMinutes)||0;
-        const carryNote=carried>0?'<div class="record-meta">ساعات مرحّلة: <strong>'+minutesToTime(carried)+'</strong></div>':'';
-        return '<div class="weekly-rest-work-entry"><div class="record-meta"><strong>تسجيل العمل:</strong> '+escapeHtml(r.start)+' – '+escapeHtml(r.end)+' · صافي '+minutesToTime(r.netMinutes)+' · استراحة '+escapeHtml(breakDurationLabel(r.breakMinutes))+'</div><div class="record-meta">الساعات الإضافية: <strong>'+minutesToTime(r.overtimeMinutes||0)+'</strong> · أجرها: <strong>'+money(r.overtimePay||0)+'</strong></div>'+carryNote+note+'<div class="record-actions"><button class="small-btn" data-edit="'+escapeHtml(r.id)+'">تعديل التسجيل</button><button class="small-btn" data-edit-multiplier="'+escapeHtml(r.id)+'">تعديل سعر الساعة الإضافية</button><button class="small-btn delete" data-delete="'+escapeHtml(r.id)+'">حذف التسجيل</button></div></div>';
+        const carryNote=carried>0?'<div class="record-meta">'+tr("runtime.record.carried","ساعات مرحّلة: ") + '<strong>'+minutesToTime(carried)+'</strong></div>':'';
+        return '<div class="weekly-rest-work-entry"><div class="record-meta"><strong>تسجيل العمل:</strong> '+escapeHtml(r.start)+' – '+escapeHtml(r.end)+' · '+tr("runtime.record.net","صافي")+' '+minutesToTime(r.netMinutes)+' · '+tr("runtime.record.break","استراحة")+' '+escapeHtml(breakDurationLabel(r.breakMinutes))+'</div><div class="record-meta">الساعات الإضافية: <strong>'+minutesToTime(r.overtimeMinutes||0)+'</strong> · أجرها: <strong>'+money(r.overtimePay||0)+'</strong></div>'+carryNote+note+'<div class="record-actions"><button class="small-btn" data-edit="'+escapeHtml(r.id)+'">تعديل التسجيل</button><button class="small-btn" data-edit-multiplier="'+escapeHtml(r.id)+'">تعديل سعر الساعة الإضافية</button><button class="small-btn delete" data-delete="'+escapeHtml(r.id)+'">حذف التسجيل</button></div></div>';
       }).join(""):'<div class="weekly-rest-no-work">لا يوجد تسجيل دوام في هذا اليوم. تمت إضافة الساعات الأساسية تلقائيًا.</div>';
       return '<article class="record weekly-rest-record"><div class="weekly-rest-heading"><div><div class="record-date">'+weekday+' · '+escapeHtml(date)+'</div><div class="weekly-rest-paid-label">✓ عطلة محسوبة الأجر ضمن الشهر</div></div><div class="record-pay">'+money(baseAmount+dayRecords.reduce((sum,r)=>sum+Number(r.pay||0),0))+'</div></div><div class="weekly-rest-summary"><span>الساعات الأساسية <strong>'+minutesToTime(normalMinutes)+'</strong></span><span>الساعات الإضافية <strong>'+minutesToTime(overtimeMinutes)+'</strong></span></div><button class="weekly-rest-details-btn" type="button" data-rest-details="'+escapeHtml(date)+'" aria-expanded="false">عرض تفاصيل هذا اليوم <span aria-hidden="true">⌄</span></button><div class="weekly-rest-details hidden" data-rest-details-panel="'+escapeHtml(date)+'"><div class="weekly-rest-detail-line"><span>أجر ساعات العطلة الأساسية</span><strong>'+money(baseAmount)+'</strong></div><div class="weekly-rest-detail-line"><span>أجر ساعات العمل الإضافية</span><strong>'+money(overtimePay)+'</strong></div>'+detailRows+'</div></article>';
     }
