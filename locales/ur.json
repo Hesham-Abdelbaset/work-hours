@@ -1075,5 +1075,14 @@
   "runtime.reminder.api.pushFailed": "آزمائشی اطلاع نہیں بھیجی جا سکی۔ VAPID کلیدیں اور Worker لاگز چیک کریں۔",
   "runtime.reminder.api.dateInvalid": "ریکارڈ کی تاریخ درست نہیں ہے۔",
   "runtime.reminder.api.generic": "فی الحال اطلاعات کی درخواست مکمل نہیں ہو سکی۔",
-  "runtime.reminder.api.connection": "اطلاعات کی سروس سے رابطہ نہیں ہو سکا۔"
+  "runtime.reminder.api.connection": "اطلاعات کی سروس سے رابطہ نہیں ہو سکا۔",
+  "runtime.timepicker.legacyRecord": " (پچھلا اندراج)",
+  "runtime.timepicker.close": "بند کریں",
+  "runtime.record.carried": "منتقل شدہ اوقات: ",
+  "runtime.record.net": "خالص",
+  "runtime.record.break": "وقفہ",
+  "runtime.record.overtimePay": "اجرت:",
+  "runtime.record.edit": "ریکارڈ میں ترمیم کریں",
+  "runtime.record.delete": "ریکارڈ حذف کریں",
+  "runtime.unit.hour": "گھنٹہ"
 }
