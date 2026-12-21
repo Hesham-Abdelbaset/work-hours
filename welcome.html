@@ -1769,6 +1769,10 @@ body{
 </style>
 
   <script src="install.js" defer></script>
+  <script>
+    try { if (!localStorage.getItem("work-hours-language-v1")) document.documentElement.classList.add("language-choice-pending"); } catch (_) {}
+  </script>
+  <style>html.language-choice-pending .app-shell{visibility:hidden!important}</style>
 
 
 
@@ -1780,34 +1784,34 @@ body{
 
 
 </head>
-<body>
+<body data-language-first-run>
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
-        <span>حساب ساعات العمل</span>
+        <span data-i18n="intro.brand">حساب ساعات العمل</span>
       </div>
-      <button type="button" class="skip-button" id="skipIntro">تخطي</button>
+      <button type="button" class="skip-button" id="skipIntro" data-i18n="intro.skip">تخطي</button>
     </header>
 
     <main class="slides" id="introSlides">
-      <section class="slide motion-slide active" data-slide="0" aria-label="الترحيب">
-  <svg class="motion-scene" viewBox="0 170 800 650" preserveAspectRatio="xMidYMid slice" role="img" aria-label="وقتك يستحق">
+      <section class="slide motion-slide active" data-slide="0" aria-label="الترحيب" data-i18n-aria-label="intro.welcome.title">
+  <svg class="motion-scene" viewBox="0 170 800 650" preserveAspectRatio="xMidYMid slice" role="img" aria-label="وقتك يستحق" data-i18n-aria-label="intro.welcome.title">
 <defs><radialGradient id="g0"><stop stop-color="#2469b9"/><stop offset="1" stop-color="#07182f"/></radialGradient><linearGradient id="t0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#9debd8"/></linearGradient></defs>
 <rect width="800" height="1400" fill="url(#g0)"/><circle class="scene-orbit" cx="400" cy="470" r="210" fill="none" stroke="#8bded2" stroke-opacity=".25" stroke-width="2"/><circle class="scene-orbit orbit-two" cx="400" cy="470" r="260" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>
 <g class="scene-object"><circle cx="400" cy="455" r="132" fill="#fff" fill-opacity=".07" stroke="#b5f5e6" stroke-width="4"/><circle cx="400" cy="455" r="100" fill="#fff" fill-opacity=".08"/><path class="clock-hands" d="M400 370v85l65 38" fill="none" stroke="url(#t0)" stroke-width="15" stroke-linecap="round"/></g>
-<g fill="#fff" text-anchor="middle" font-family="Cairo,Tahoma,sans-serif"><text x="400" y="900" font-size="54" font-weight="800">وقتك يستحق</text><text x="400" y="975" font-size="27" fill="#b9d9ef">كل ساعة لها قيمة… وكل جهد يستحق التقدير</text></g></svg><div class="responsive-slide-copy"><span class="responsive-slide-kicker">WORK HOURS</span><h1>وقتك يستحق</h1><p>كل ساعة لها قيمة… وكل جهد يستحق التقدير</p></div><div class="spacer"></div>
+<g fill="#fff" text-anchor="middle" font-family="Cairo,Tahoma,sans-serif"><text x="400" y="900" font-size="54" font-weight="800" data-i18n="intro.welcome.title">وقتك يستحق</text><text x="400" y="975" font-size="27" fill="#b9d9ef" data-i18n="intro.welcome.body">كل ساعة لها قيمة… وكل جهد يستحق التقدير</text></g></svg><div class="responsive-slide-copy"><span class="responsive-slide-kicker">WORK HOURS</span><h1 data-i18n="intro.welcome.title">وقتك يستحق</h1><p data-i18n="intro.welcome.body">كل ساعة لها قيمة… وكل جهد يستحق التقدير</p></div><div class="spacer"></div>
 </section>
 
-      <section class="slide motion-slide" data-slide="1" aria-label="تسجيل ساعات العمل">
-  <svg class="motion-scene" viewBox="0 170 800 650" preserveAspectRatio="xMidYMid slice" role="img" aria-label="سجّل ساعات عملك">
+      <section class="slide motion-slide" data-slide="1" aria-label="تسجيل ساعات العمل" data-i18n-aria-label="intro.work.title">
+  <svg class="motion-scene" viewBox="0 170 800 650" preserveAspectRatio="xMidYMid slice" role="img" aria-label="سجّل ساعات عملك" data-i18n-aria-label="intro.work.title">
 <defs><linearGradient id="g1" x2="1" y2="1"><stop stop-color="#123b70"/><stop offset=".52" stop-color="#087d91"/><stop offset="1" stop-color="#10264d"/></linearGradient></defs><rect width="800" height="1400" fill="url(#g1)"/>
 <g class="scene-object"><rect x="270" y="300" width="260" height="330" rx="30" fill="#eaf5ff" fill-opacity=".12" stroke="#a9e8e0" stroke-width="4"/><path d="M270 375h260" stroke="#a9e8e0" stroke-width="4"/><g fill="#8fe3d2"><rect x="310" y="420" width="48" height="48" rx="8"/><rect x="376" y="420" width="48" height="48" rx="8"/><rect x="442" y="420" width="48" height="48" rx="8"/><rect x="310" y="495" width="48" height="48" rx="8"/><rect x="376" y="495" width="48" height="48" rx="8"/></g><rect x="442" y="495" width="48" height="48" rx="8" fill="#fff"/><path class="calendar-check" d="m452 517 10 10 20-25" stroke="#0b6572" stroke-width="6" fill="none" stroke-linecap="round"/></g>
-<g fill="#fff" text-anchor="middle" font-family="Cairo,Tahoma,sans-serif"><text x="400" y="900" font-size="62" font-weight="800">سجّل ساعات عملك</text><text x="400" y="975" font-size="28" fill="#bce7e9">نظّم أيامك وتابع وقتك بسهولة</text></g></svg><div class="responsive-slide-copy"><span class="responsive-slide-kicker">تسجيل وتنظيم</span><h1>سجّل ساعات عملك</h1><p>نظّم أيامك وتابع وقتك بسهولة</p></div><div class="spacer"></div>
+<g fill="#fff" text-anchor="middle" font-family="Cairo,Tahoma,sans-serif"><text x="400" y="900" font-size="62" font-weight="800" data-i18n="intro.work.title">سجّل ساعات عملك</text><text x="400" y="975" font-size="28" fill="#bce7e9" data-i18n="intro.work.body">نظّم أيامك وتابع وقتك بسهولة</text></g></svg><div class="responsive-slide-copy"><span class="responsive-slide-kicker" data-i18n="intro.work.kicker">تسجيل وتنظيم</span><h1 data-i18n="intro.work.title">سجّل ساعات عملك</h1><p data-i18n="intro.work.body">نظّم أيامك وتابع وقتك بسهولة</p></div><div class="spacer"></div>
 </section>
 
-      <section class="slide motion-slide" data-slide="2" aria-label="حساب الأجر">
-  <svg class="motion-scene" viewBox="0 170 800 650" preserveAspectRatio="xMidYMid slice" role="img" aria-label="احسب أجرك والإضافي">
+      <section class="slide motion-slide" data-slide="2" aria-label="حساب الأجر" data-i18n-aria-label="intro.pay.title">
+  <svg class="motion-scene" viewBox="0 170 800 650" preserveAspectRatio="xMidYMid slice" role="img" aria-label="احسب أجرك والإضافي" data-i18n-aria-label="intro.pay.title">
 <defs><linearGradient id="g2" x2="1" y2="1"><stop stop-color="#142e68"/><stop offset=".6" stop-color="#315da8"/><stop offset="1" stop-color="#101c48"/></linearGradient><linearGradient id="coin"><stop stop-color="#ffe6a0"/><stop offset="1" stop-color="#d69a36"/></linearGradient></defs><rect width="800" height="1400" fill="url(#g2)"/>
 <g class="scene-object">
   <g class="wallet-art">
@@ -1827,17 +1831,17 @@ body{
     <circle cx="490" cy="625" r="10" fill="#9debd8"/>
   </g>
 </g>
-<g fill="#fff" text-anchor="middle" font-family="Cairo,Tahoma,sans-serif"><text x="400" y="900" font-size="60" font-weight="800">احسب أجرك والإضافي</text><text x="400" y="975" font-size="28" fill="#d5e6ff">اعرف مستحقاتك بوضوح ودقة</text></g></svg><div class="responsive-slide-copy"><span class="responsive-slide-kicker">حساب دقيق</span><h1>احسب أجرك والإضافي</h1><p>اعرف مستحقاتك بوضوح ودقة</p></div><div class="spacer"></div>
+<g fill="#fff" text-anchor="middle" font-family="Cairo,Tahoma,sans-serif"><text x="400" y="900" font-size="60" font-weight="800" data-i18n="intro.pay.title">احسب أجرك والإضافي</text><text x="400" y="975" font-size="28" fill="#d5e6ff" data-i18n="intro.pay.body">اعرف مستحقاتك بوضوح ودقة</text></g></svg><div class="responsive-slide-copy"><span class="responsive-slide-kicker" data-i18n="intro.pay.kicker">حساب دقيق</span><h1 data-i18n="intro.pay.title">احسب أجرك والإضافي</h1><p data-i18n="intro.pay.body">اعرف مستحقاتك بوضوح ودقة</p></div><div class="spacer"></div>
 </section>
 
-      <section class="slide motion-slide" data-slide="3" aria-label="التقارير">
-  <svg class="motion-scene" viewBox="0 170 800 650" preserveAspectRatio="xMidYMid slice" role="img" aria-label="تابع تقاريرك ومستحقاتك">
+      <section class="slide motion-slide" data-slide="3" aria-label="التقارير" data-i18n-aria-label="intro.reports.title">
+  <svg class="motion-scene" viewBox="0 170 800 650" preserveAspectRatio="xMidYMid slice" role="img" aria-label="تابع تقاريرك ومستحقاتك" data-i18n-aria-label="intro.reports.title">
 <defs><linearGradient id="g3" x2="1" y2="1"><stop stop-color="#092c52"/><stop offset=".55" stop-color="#087b82"/><stop offset="1" stop-color="#182d62"/></linearGradient></defs><rect width="800" height="1400" fill="url(#g3)"/>
 <g class="scene-object"><g transform="translate(-22 0)" fill="#8fe3d2"><g opacity=".85"><path class="chart-bar bar-one" d="M230 650V510h65v140z"/><path class="chart-bar bar-two" d="M330 650V410h65v240z"/><path class="chart-bar bar-three" d="M430 650V330h65v320z"/><path class="chart-bar bar-four" d="M530 650V250h65v400z"/></g><path d="m230 470 135-95 115-70 130-100" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="m585 205 28 0-5 28" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/></g></g>
-<g fill="#fff" text-anchor="middle" font-family="Cairo,Tahoma,sans-serif"><text x="400" y="900" font-size="55" font-weight="800">تابع تقاريرك ومستحقاتك</text><text x="400" y="975" font-size="28" fill="#bce7e9">صورة واضحة عن ساعاتك وأجرك</text></g></svg><div class="responsive-slide-copy"><span class="responsive-slide-kicker">تقارير واضحة</span><h1>تابع تقاريرك ومستحقاتك</h1><p>صورة واضحة عن ساعاتك وأجرك</p></div><div class="spacer"></div>
+<g fill="#fff" text-anchor="middle" font-family="Cairo,Tahoma,sans-serif"><text x="400" y="900" font-size="55" font-weight="800" data-i18n="intro.reports.title">تابع تقاريرك ومستحقاتك</text><text x="400" y="975" font-size="28" fill="#bce7e9" data-i18n="intro.reports.body">صورة واضحة عن ساعاتك وأجرك</text></g></svg><div class="responsive-slide-copy"><span class="responsive-slide-kicker" data-i18n="intro.reports.kicker">تقارير واضحة</span><h1 data-i18n="intro.reports.title">تابع تقاريرك ومستحقاتك</h1><p data-i18n="intro.reports.body">صورة واضحة عن ساعاتك وأجرك</p></div><div class="spacer"></div>
 </section>
 
-      <section class="slide motion-slide creator-slide" data-slide="4" aria-label="صانع التطبيق">
+      <section class="slide motion-slide creator-slide" data-slide="4" aria-label="صانع التطبيق" data-i18n-aria-label="intro.creator.aria">
   <svg class="motion-scene creator-background" viewBox="0 0 1000 1400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs>
       <linearGradient id="g4" x2="1" y2="1"><stop stop-color="#08182f"/><stop offset=".55" stop-color="#174d78"/><stop offset="1" stop-color="#10243e"/></linearGradient>
@@ -1858,36 +1862,38 @@ body{
     <circle cx="500" cy="390" r="8" fill="#8fe3d2" opacity=".7"/>
   </svg>
   <div class="creator-content">
-    <img class="developer-photo" src="my-photo.jpg" alt="صورة مطور التطبيق أحمد عبدالباسط" loading="eager" decoding="async">
+    <img class="developer-photo" src="my-photo.jpg" alt="صورة مطور التطبيق أحمد عبدالباسط" data-i18n-alt="intro.creator.alt" loading="eager" decoding="async">
     <div class="creator-copy">
-      <span class="creator-eyebrow">وراء هذا التطبيق</span>
+      <span class="creator-eyebrow" data-i18n="intro.creator.kicker">وراء هذا التطبيق</span>
       <!-- <h1>تصميم وتطوير</h1> -->
-      <p class="creator-name">أحمد عبدالباسط</p>
-      <p class="creator-thanks">شكرًا لثقتك… أتمنى أن يجعل التطبيق وقتك وعملك أوضح وأسهل.</p>
+      <p class="creator-name" data-i18n="intro.creator.name">أحمد عبدالباسط</p>
+      <p class="creator-thanks" data-i18n="intro.creator.thanks">شكرًا لثقتك… أتمنى أن يجعل التطبيق وقتك وعملك أوضح وأسهل.</p>
     </div>
     <div class="actions">
-      <a class="start-button" id="startAppButton" href="settings.html"><span>ابدأ استخدام التطبيق</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      <button type="button" class="download-button" id="installAppButton"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg><span>تحميل التطبيق</span></button>
+      <a class="start-button" id="startAppButton" href="settings.html"><span data-i18n="intro.start">ابدأ استخدام التطبيق</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <button type="button" class="download-button" id="installAppButton"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg><span data-i18n="intro.install">تحميل التطبيق</span></button>
     </div>
   </div>
 </section>
 
-      <nav class="navigation" id="introNavigation" aria-label="التنقل بين صفحات التعريف">
-        <button type="button" class="nav-button back" id="previousSlide" hidden>السابق</button>
-        <div class="progress" id="slideProgress" aria-label="تقدم صفحات التعريف">
-          <button type="button" class="progress-dot active" data-go="0" aria-label="الصفحة 1"></button>
-          <button type="button" class="progress-dot" data-go="1" aria-label="الصفحة 2"></button>
-          <button type="button" class="progress-dot" data-go="2" aria-label="الصفحة 3"></button>
-          <button type="button" class="progress-dot" data-go="3" aria-label="الصفحة 4"></button>
-          <button type="button" class="progress-dot" data-go="4" aria-label="صفحة صانع التطبيق"></button>
+      <nav class="navigation" id="introNavigation" aria-label="التنقل بين صفحات التعريف" data-i18n-aria-label="intro.navigation">
+        <button type="button" class="nav-button back" id="previousSlide" data-i18n="intro.previous" hidden>السابق</button>
+        <div class="progress" id="slideProgress" aria-label="تقدم صفحات التعريف" data-i18n-aria-label="intro.progress">
+          <button type="button" class="progress-dot active" data-go="0" aria-label="الصفحة 1" data-i18n-aria-label="intro.slide1"></button>
+          <button type="button" class="progress-dot" data-go="1" aria-label="الصفحة 2" data-i18n-aria-label="intro.slide2"></button>
+          <button type="button" class="progress-dot" data-go="2" aria-label="الصفحة 3" data-i18n-aria-label="intro.slide3"></button>
+          <button type="button" class="progress-dot" data-go="3" aria-label="الصفحة 4" data-i18n-aria-label="intro.slide4"></button>
+          <button type="button" class="progress-dot" data-go="4" aria-label="صفحة صانع التطبيق" data-i18n-aria-label="intro.slide5"></button>
         </div>
-        <button type="button" class="nav-button" id="nextSlide">التالي</button>
+        <button type="button" class="nav-button" id="nextSlide" data-i18n="intro.next">التالي</button>
       </nav>
     </main>
   </div>
 
+  <script src="i18n.js"></script>
   <script>
     (() => {
+      const start = () => {
       const SETUP_KEY = "work-hours-setup-complete-v1";
       const slides = [...document.querySelectorAll(".slide")];
       const dots = [...document.querySelectorAll(".progress-dot")];
@@ -1975,6 +1981,9 @@ body{
         if (event.key === "ArrowLeft") showSlide(current - 1);
       });
       showSlide(0);
+      };
+      if (window.WorkHoursI18n?.ready) window.WorkHoursI18n.ready.then(start);
+      else start();
     })();
   </script>
 </body>
