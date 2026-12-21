@@ -950,5 +950,11 @@
   "install.browser": "اگر انسٹال کا آپشن ظاہر نہ ہو تو براؤزر مینو کھولیں اور “Install app” یا “Add to Home Screen” منتخب کریں۔",
   "language.urdu": "اردو",
   "welcome.documentTitle": "خوش آمدید | کام کے اوقات کی ایپ",
-  "welcome.creator.label": "ڈیزائن اور ڈیولپمنٹ"
+  "welcome.creator.label": "ڈیزائن اور ڈیولپمنٹ",
+  "runtime.push.test.title": "Work Hours — آزمائشی اطلاع",
+  "runtime.push.test.body": "فون اطلاعات کامیابی سے آزمائی گئیں۔ یہ آزمائشی اطلاع تصدیق کرتی ہے کہ اطلاعات آپ کے آلے تک پہنچ سکتی ہیں۔",
+  "runtime.push.daily.title": "Work Hours — روزانہ کام کی یاد دہانی",
+  "runtime.push.daily.body": "اپنے دن کا اندراج کرنے کا وقت ہو گیا ہے۔ ایپ کھولیں اور آج کے کام کے اوقات درج کریں۔",
+  "runtime.push.weekly.title": "Work Hours — ہفتہ وار چھٹی کی یاد دہانی",
+  "runtime.push.weekly.body": "آج آپ کی ہفتہ وار چھٹی ہے۔ اگر آپ نے آج اضافی کام کیا ہے تو ایپ کھول کر اس کا اندراج کریں اور اپنا ریکارڈ اپ ڈیٹ کریں۔"
 }
