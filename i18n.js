@@ -62,6 +62,9 @@
       const value = translate(node.dataset.i18n);
       if (value !== undefined) node.textContent = value;
     });
+    root.querySelectorAll("[data-i18n-content]").forEach(node => {
+      node.setAttribute("content", translate(node.dataset.i18nContent));
+    });
     root.querySelectorAll("[data-i18n-placeholder]").forEach(node => {
       node.setAttribute("placeholder", translate(node.dataset.i18nPlaceholder));
     });
