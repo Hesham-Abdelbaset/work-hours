@@ -525,8 +525,31 @@ async function handle(request, env) {
 
   if (path === "logout" && request.method === "POST") {
     const session = await currentSession(request, env, true);
-    if (session) await env.DB.prepare("UPDATE account_sessions SET revoked_at = ? WHERE session_hash = ? AND revoked_at IS NULL").bind(Date.now(), session.sessionHash).run();
-    return json({ authenticated: false }, 200, {
+    if (session) {
+      const now = Date.now();
+      // Logging out releases this browser/device for another verified email
+      // account. Keep the historical device row for audit; do not touch the
+      // user's cloud backup, trial, account identity, or linked licenses.
+      await env.DB.batch([
+        env.DB.prepare(
+          "UPDATE account_sessions SET revoked_at = ? WHERE user_id = ? AND device_hash = ? AND revoked_at IS NULL"
+        ).bind(now, session.userId, session.deviceHash),
+        env.DB.prepare(
+          "UPDATE account_devices SET binding_status = 'revoked', updated_at = ? WHERE user_id = ? AND device_hash = ? AND binding_status = 'bound'"
+        ).bind(now, session.userId, session.deviceHash),
+        env.DB.prepare(
+          "INSERT INTO account_audit_events (event_id,user_id,event_type,actor_type,actor_id,outcome,details_json,created_at) VALUES (?,?,?,'user',?,'success',?,?)"
+        ).bind(
+          crypto.randomUUID(),
+          session.userId,
+          "device_unbound_on_logout",
+          session.email,
+          JSON.stringify({ deviceHash: session.deviceHash }),
+          now
+        )
+      ]);
+    }
+    return json({ authenticated: false, deviceReleased: !!session }, 200, {
       "set-cookie": cookie("", 0, new URL(request.url).protocol === "https:")
     });
   }
