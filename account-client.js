@@ -282,6 +282,8 @@
         if (error?.type !== "popup_closed") message("تعذر إكمال تسجيل الدخول باستخدام Google. حاول مجددًا.","error");
       }
     });
+    button.disabled = false;
+    button.setAttribute("aria-busy","false");
     button.addEventListener("click", () => {
       if (!googleTokenClient || busy) return;
       try { googleTokenClient.requestAccessToken({prompt:"select_account"}); }
@@ -292,7 +294,14 @@
   const googleLoadTimer = window.setInterval(() => {
     if (initializeGoogleSignIn()) window.clearInterval(googleLoadTimer);
   },250);
-  window.setTimeout(()=>window.clearInterval(googleLoadTimer),15000);
+  window.setTimeout(()=>{
+    window.clearInterval(googleLoadTimer);
+    const button = el("googleSignInButton");
+    if (button && button.dataset.initialized !== "true") {
+      button.disabled = true;
+      message("تعذر تحميل خدمة تسجيل الدخول باستخدام Google. أعد تحميل الصفحة وحاول مجددًا.","error");
+    }
+  },15000);
   document.addEventListener("DOMContentLoaded", () => {
     const emailForm = el("accountLoginForm");
     const codeForm = el("accountCodeForm");
