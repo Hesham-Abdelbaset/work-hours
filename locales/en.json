@@ -169,5 +169,7 @@
   "account.transfer.failed": "The new device could not be linked.",
   "account.transfer.notice": "The account and licenses were moved to this device. A notice was emailed to you.",
   "account.transfer.success": "The account and licenses were moved to this device.",
-  "account.logout.confirm": "Do you want to sign out of your account?"
+  "account.logout.confirm": "Do you want to sign out of your account?",
+  "setup.documentTitle": "Work Hours account setup",
+  "setup.firstRun": "Initial app setup"
 }
