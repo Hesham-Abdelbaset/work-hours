@@ -102,6 +102,7 @@
       .wh-language-wrap{position:fixed;top:max(12px,env(safe-area-inset-top));inset-inline-end:12px;z-index:10020}
       .wh-language-menu{position:absolute;top:52px;inset-inline-end:0;width:205px;padding:7px;border:1px solid #dce7f3;border-radius:17px;background:#fff;box-shadow:0 18px 48px rgba(14,39,66,.20);display:none;direction:inherit}
       .wh-language-menu.is-open{display:block}
+      .hero-actions{display:flex;align-items:center;gap:8px}
       .wh-language-wrap.wh-language-inline{position:relative;top:auto;inset:auto;display:inline-flex;flex:0 0 auto}
       .wh-language-inline .wh-language-trigger{height:40px;background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.42);color:#fff;box-shadow:inset 0 1px rgba(255,255,255,.16)}
       .wh-language-inline .wh-language-menu{top:48px}
