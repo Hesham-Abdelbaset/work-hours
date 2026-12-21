@@ -57,7 +57,7 @@
       pointer-events:none;
     }
     html.license-checking.startup-message body::after{
-      content:"جارٍ تجهيز التطبيق والتحقق من الحساب والترخيص…";
+      content:attr(data-loader-message);
       position:fixed;
       z-index:2147483647;
       top:calc(50% + 56px);
@@ -72,7 +72,7 @@
       pointer-events:none;
     }
     html.page-restoring body::after{
-      content:"جارٍ استعادة الصفحة…";
+      content:attr(data-loader-message);
       position:fixed;z-index:2147483647;top:calc(50% + 25px);left:16px;right:16px;
       color:#315477;font-family:inherit;font-size:14px;font-weight:700;line-height:1.8;
       text-align:center;pointer-events:none;
@@ -1010,7 +1010,7 @@
 
   <script src="i18n.js"></script>
 </head>
-<body>
+<body data-loader-message="جارٍ تجهيز التطبيق والتحقق من الحساب والترخيص…">
   <section id="accountGate" class="account-gate" aria-label="تسجيل الدخول" data-i18n-aria-label="account.aria" role="dialog" aria-modal="true" hidden>
     <div class="account-gate-card">
       <div class="account-gate-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/><path d="M8 3h8"/></svg></div>
@@ -1101,50 +1101,50 @@
         <svg class="license-manage-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </button>
       <div id="licenseDetails" hidden>
-      <p id="licenseStatus" role="status" aria-live="polite">جارٍ التحقق من الترخيص…</p>
-       <section id="trialDaysCard" class="trial-days-card" hidden aria-label="الأيام المتبقية من التجربة المجانية">
-         <div class="trial-days-head"><span class="trial-days-icon" aria-hidden="true">⌛</span><span class="trial-days-copy"><strong>رصيد التجربة المجانية</strong><small id="trialDaysCaption">متبقي من الفترة المجانية</small></span><span class="trial-days-count"><strong id="trialDaysRemaining">7</strong><small>أيام</small></span></div>
-         <div class="trial-progress-track" role="progressbar" aria-label="الوقت المتبقي من التجربة المجانية" aria-valuemin="0" aria-valuemax="7" aria-valuenow="7" id="trialProgressTrack"><span id="trialProgressFill"></span></div>
+      <p id="licenseStatus" role="status" aria-live="polite" data-i18n="license.pending">جارٍ التحقق من الترخيص…</p>
+       <section id="trialDaysCard" class="trial-days-card" hidden aria-label="الأيام المتبقية من التجربة المجانية" data-i18n-aria-label="license.trial.balance">
+         <div class="trial-days-head"><span class="trial-days-icon" aria-hidden="true">⌛</span><span class="trial-days-copy"><strong data-i18n="license.trial.balance">رصيد التجربة المجانية</strong><small id="trialDaysCaption">متبقي من الفترة المجانية</small></span><span class="trial-days-count"><strong id="trialDaysRemaining">7</strong><small data-i18n="license.days">أيام</small></span></div>
+         <div class="trial-progress-track" role="progressbar" aria-label="الوقت المتبقي من التجربة المجانية" data-i18n-aria-label="license.progress" aria-valuemin="0" aria-valuemax="7" aria-valuenow="7" id="trialProgressTrack"><span id="trialProgressFill"></span></div>
          <div class="trial-days-foot"><span id="trialDaysElapsed">التجربة مستمرة</span><span id="trialDaysPercent">100%</span></div>
        </section>
       <section id="licenseChoiceBlock" class="license-choice-block" aria-label="خيارات الترخيص">
         <div class="license-section-heading">
           <span class="license-section-icon" aria-hidden="true">★</span>
-          <div><strong>هل تريد تفعيل النسخة الكاملة؟</strong><small>اختر الطريقة المناسبة لك للمتابعة.</small></div>
+          <div><strong data-i18n="license.upgrade.title">هل تريد تفعيل النسخة الكاملة؟</strong><small data-i18n="license.upgrade.help">اختر الطريقة المناسبة لك للمتابعة.</small></div>
         </div>
-        <button type="button" id="licensePurchaseButton" class="primary-btn license-purchase-btn">شراء الترخيص مدى الحياة</button>
+        <button type="button" id="licensePurchaseButton" class="primary-btn license-purchase-btn" data-i18n="license.purchase">شراء الترخيص مدى الحياة</button>
         <p id="licensePurchaseMessage" role="status" aria-live="polite"></p>
       </section>
       <details id="licenseExistingDetails" class="license-existing-details">
         <summary class="license-existing-summary">
           <span class="license-existing-summary-copy">
-            <strong id="licenseExistingSummaryLabel">لديك مفتاح تفعيل بالفعل؟</strong>
+            <strong id="licenseExistingSummaryLabel" data-i18n="license.existing">لديك مفتاح تفعيل بالفعل؟</strong>
           </span>
           <span class="license-existing-chevron" aria-hidden="true">⌄</span>
         </summary>
         <form id="licenseForm" class="license-activation-form">
         <div id="licenseActivationHeading" class="license-section-heading license-activation-heading">
           <span class="license-section-icon" aria-hidden="true">✓</span>
-          <div><strong>تفعيل الترخيص</strong><small>الصق مفتاح التفعيل الذي وصلك بعد الشراء.</small></div>
+          <div><strong data-i18n="license.activate.title">تفعيل الترخيص</strong><small data-i18n="license.activate.help">الصق مفتاح التفعيل الذي وصلك بعد الشراء.</small></div>
         </div>
         <div id="licenseKeyField" class="license-key-field">
-          <label for="licenseKey" class="license-field-label license-key-label"><span class="license-field-icon license-key-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8.2" cy="15.8" r="3.7"/><path d="m10.9 13.1 8-8M15.2 8.8l2 2M17.4 6.6l2 2"/></svg></span><span>مفتاح التفعيل</span></label>
-          <div class="license-code-row"><input id="licenseKey" type="text" autocomplete="off" placeholder="الصق مفتاح التفعيل هنا"></div>
+          <label for="licenseKey" class="license-field-label license-key-label"><span class="license-field-icon license-key-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8.2" cy="15.8" r="3.7"/><path d="m10.9 13.1 8-8M15.2 8.8l2 2M17.4 6.6l2 2"/></svg></span><span data-i18n="license.key">مفتاح التفعيل</span></label>
+          <div class="license-code-row"><input id="licenseKey" type="text" autocomplete="off" placeholder="الصق مفتاح التفعيل هنا" data-i18n-placeholder="license.key.placeholder"></div>
         </div>
-        <button id="licenseActivateButton" class="secondary-btn license-activate-btn" type="submit">تفعيل الترخيص</button>
-        <p id="licenseFormHelp" class="license-help-text">أدخل مفتاح التفعيل ثم اضغط على زر «تفعيل الترخيص».</p>
+        <button id="licenseActivateButton" class="secondary-btn license-activate-btn" type="submit" data-i18n="license.activate.button">تفعيل الترخيص</button>
+        <p id="licenseFormHelp" class="license-help-text" data-i18n="license.activate.instruction">أدخل مفتاح التفعيل ثم اضغط على زر «تفعيل الترخيص».</p>
         <div class="license-transfer-option">
           <div class="license-transfer-copy">
-            <strong>اشتريت التطبيق على جهاز آخر؟</strong>
-            <small>يمكنك نقل التفعيل إلى هذا الجهاز باستخدام رمز نقل التفعيل إلى جهاز آخر.</small>
+            <strong data-i18n="license.otherDevice">اشتريت التطبيق على جهاز آخر؟</strong>
+            <small data-i18n="license.transfer.help">يمكنك نقل التفعيل إلى هذا الجهاز باستخدام رمز نقل التفعيل إلى جهاز آخر.</small>
           </div>
           <button type="button" id="recoveryCodeToggle" class="recovery-code-toggle" aria-expanded="false" aria-controls="recoveryCodeField">
-            <span>نقل الترخيص إلى هذا الجهاز</span><span class="license-transfer-arrow" aria-hidden="true">←</span>
+            <span data-i18n="license.transfer">نقل الترخيص إلى هذا الجهاز</span><span class="license-transfer-arrow" aria-hidden="true">←</span>
           </button>
           <div id="recoveryCodeField" hidden>
-            <label for="recoveryCode" class="license-field-label recovery-key-label"><span class="license-field-icon recovery-key-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5"/><path d="M19 12a7.5 7.5 0 1 1-2.1-5.2L20 9"/></svg></span><span>رمز نقل التفعيل إلى جهاز آخر</span></label>
+            <label for="recoveryCode" class="license-field-label recovery-key-label"><span class="license-field-icon recovery-key-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5"/><path d="M19 12a7.5 7.5 0 1 1-2.1-5.2L20 9"/></svg></span><span data-i18n="license.recovery">رمز نقل التفعيل إلى جهاز آخر</span></label>
             <div class="license-code-row">
-              <input id="recoveryCode" type="text" autocomplete="off" placeholder="أدخل رمز نقل التفعيل من الجهاز السابق">
+              <input id="recoveryCode" type="text" autocomplete="off" placeholder="أدخل رمز نقل التفعيل من الجهاز السابق" data-i18n-placeholder="license.recovery.placeholder">
             </div>
           </div>
         </div>
@@ -1153,16 +1153,16 @@
       <p id="licenseMessage" role="status" aria-live="polite"></p>
       <p id="recoveryCodeResult" class="recovery-code-result" hidden>
         <span id="recoveryCodeResultText"></span>
-        <button class="secondary-btn license-download-btn" id="downloadGeneratedRecoveryCode" type="button" hidden>تحميل رمز نقل التفعيل</button>
+        <button class="secondary-btn license-download-btn" id="downloadGeneratedRecoveryCode" type="button" hidden data-i18n="license.recovery.download">تحميل رمز نقل التفعيل</button>
       </p>
       </div>
     </section>
     <section id="licenseExpiredNotice" class="license-expired-notice" hidden role="alert" aria-live="assertive">
       <div class="license-expired-copy">
-        <strong>انتهت الفترة المجانية</strong>
-        <p>يمكنك عرض سجلاتك وتصديرها، لكن إضافة السجلات أو تعديلها أو حذفها تتطلب التفعيل. أدخل مفتاح التفعيل الذي وصلك في الخانة المخصصة.</p>
+        <strong data-i18n="license.expired.title">انتهت الفترة المجانية</strong>
+        <p data-i18n="license.expired.help">يمكنك عرض سجلاتك وتصديرها، لكن إضافة السجلات أو تعديلها أو حذفها تتطلب التفعيل. أدخل مفتاح التفعيل الذي وصلك في الخانة المخصصة.</p>
       </div>
-      <button type="button" id="licenseExpiredAction">إدخال مفتاح التفعيل</button>
+      <button type="button" id="licenseExpiredAction" data-i18n="license.expired.action">إدخال مفتاح التفعيل</button>
     </section>
     <nav class="tabs app-tabs" aria-label="التنقل">
       <button class="tab active" data-tab="home" type="button" aria-current="page">
@@ -1185,18 +1185,18 @@
 
     <section id="home" class="page active">
       <div class="section-heading">
-        <h2>تسجيل يوم العمل</h2>
+        <h2 data-i18n="calc.title">تسجيل يوم العمل</h2>
         <span class="date-chip" id="todayLabel"></span>
         <script>document.getElementById("todayLabel").textContent=new Intl.DateTimeFormat("ar",{dateStyle:"full"}).format(new Date());</script>
       </div>
       <form id="workForm" class="panel">
         <input type="hidden" id="recordId">
-        <section class="rate-settings-panel" aria-label="احسب سعر الساعة">
+        <section class="rate-settings-panel" aria-label="احسب سعر الساعة" data-i18n-aria-label="calc.rate.title">
           <div class="rate-section">
             <button id="rateSettingsToggle" class="rate-settings-toggle" type="button" aria-expanded="false" aria-controls="monthlyRateGroup">
               <span class="rate-settings-toggle-copy">
-                <span class="label-with-icon startTime"><img src="icons/select.png" alt="">احسب سعر الساعة</span>
-                <small id="rateSettingsSummary">لم يتم تحديد سعر الساعة بعد</small>
+                <span class="label-with-icon startTime"><img src="icons/select.png" alt=""><span data-i18n="calc.rate.title">احسب سعر الساعة</span></span>
+                <small id="rateSettingsSummary" data-i18n="calc.rate.missing">لم يتم تحديد سعر الساعة بعد</small>
               </span>
               <svg class="rate-settings-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
@@ -1204,208 +1204,208 @@
 
           <div id="monthlyRateGroup" class="monthly-rate-panel" hidden>
             <div class="salary-month-row">
-              <label for="salaryMonth">شهر الراتب
+              <label for="salaryMonth"><span data-i18n="calc.salary.month">شهر الراتب</span>
                 <select id="salaryMonth"></select>
               </label>
               <div class="month-days-field">
-                <span class="month-days-label">عدد أيام الشهر</span>
+                <span class="month-days-label" data-i18n="calc.salary.days">عدد أيام الشهر</span>
                 <div class="input-with-unit month-days-value">
                   <strong id="salaryMonthDays">—</strong>
-                  <small>يوم</small>
+                  <small data-i18n="calc.day">يوم</small>
                 </div>
               </div>
             </div>
             <div class="salary-values-grid">
-              <label for="monthlySalary">الراتب الشهري
-                <div class="input-with-unit"><input id="monthlySalary" type="number" min="0" step="0.01" inputmode="decimal" placeholder="مثال:1000"><span data-currency-code>AED</span></div>
+              <label for="monthlySalary"><span data-i18n="calc.salary.monthly">الراتب الشهري</span>
+                <div class="input-with-unit"><input id="monthlySalary" type="number" min="0" step="0.01" inputmode="decimal" placeholder="مثال:1000" data-i18n-placeholder="calc.salary.example"><span data-currency-code>AED</span></div>
               </label>
-              <label for="calculatedRate">سعر الساعة المحسوب
+              <label for="calculatedRate"><span data-i18n="calc.salary.calculated">سعر الساعة المحسوب</span>
                 <div class="input-with-unit calculated-rate"><input id="calculatedRate" type="text" readonly value="—"></div>
               </label>
             </div>
-            <small class="field-help"><span aria-hidden="true">ⓘ</span> يُحسب سعر الساعة بقسمة الراتب الشهري على عدد أيام الشهر مضروبًا في ساعات العمل اليومية.</small>
+            <small class="field-help"><span aria-hidden="true">ⓘ</span> <span data-i18n="calc.salary.help">يُحسب سعر الساعة بقسمة الراتب الشهري على عدد أيام الشهر مضروبًا في ساعات العمل اليومية.</span></small>
           </div>
         </section>
 
         <div class="form-grid">
-          <section class="work-entry-frame" aria-label="بيانات يوم العمل">
+          <section class="work-entry-frame" aria-label="بيانات يوم العمل" data-i18n-aria-label="calc.work.aria">
             <div class="work-entry-grid">
               <label>
-                <span class="label-with-icon startTime"><img src="icons/enter.png" alt="">وقت الحضور</span>
+                <span class="label-with-icon startTime"><img src="icons/enter.png" alt=""><span data-i18n="calc.start">وقت الحضور</span></span>
                 <div class="start-time-picker time-picker-field">
                   <input id="startTime" type="time" value="08:00" required>
                   <span class="time-picker-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
                 </div>
               </label>
               <label>
-                <span class="label-with-icon endTime"><img src="icons/exit.png" alt="">وقت الانصراف</span>
+                <span class="label-with-icon endTime"><img src="icons/exit.png" alt=""><span data-i18n="calc.end">وقت الانصراف</span></span>
                 <div class="end-time-picker time-picker-field">
                   <input id="endTime" type="time" value="17:00" required>
                   <span class="time-picker-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
                 </div>
               </label>
               <label class="work-date-label">
-                <span class="label-with-icon"><img src="icons/calendar.png" alt="">تاريخ العمل</span>
+                <span class="label-with-icon"><img src="icons/calendar.png" alt=""><span data-i18n="calc.date">تاريخ العمل</span></span>
                 <div class="fixed-date-field">
                   <span id="workDateDisplay" class="fixed-date-display" aria-hidden="true"></span>
                   <span class="fixed-date-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
-                  <input id="workDate" type="date" required aria-label="تاريخ العمل">
+                  <input id="workDate" type="date" required aria-label="تاريخ العمل" data-i18n-aria-label="calc.date">
                 </div>
               </label>
               <label>
-                <span class="label-with-icon"><img src="icons/clock.png" alt="">مدة الاستراحة</span>
+                <span class="label-with-icon"><img src="icons/clock.png" alt=""><span data-i18n="calc.break">مدة الاستراحة</span></span>
                 <div class="input-with-unit break-duration-control">
-                  <select id="breakMinutes" aria-label="مدة الاستراحة">
-                    <option value="60" selected>ساعة واحدة</option>
-                    <option value="120">ساعتان</option>
-                    <option value="180">3 ساعات</option>
-                    <option value="240">4 ساعات</option>
-                    <option value="300">5 ساعات</option>
+                  <select id="breakMinutes" aria-label="مدة الاستراحة" data-i18n-aria-label="calc.break">
+                    <option value="60" selected data-i18n="calc.break.one">ساعة واحدة</option>
+                    <option value="120" data-i18n="calc.break.two">ساعتان</option>
+                    <option value="180" data-i18n="calc.break.three">3 ساعات</option>
+                    <option value="240" data-i18n="calc.break.four">4 ساعات</option>
+                    <option value="300" data-i18n="calc.break.five">5 ساعات</option>
                   </select>
                 </div>
               </label>
               <label class="notes-field">
-                <span class="label-with-icon"><img src="icons/report.png" alt="">ملاحظات اليوم (اختياري)</span>
-                <textarea id="notes" rows="2" maxlength="300" placeholder="اكتب أي ملاحظة تخص يوم العمل..."></textarea>
+                <span class="label-with-icon"><img src="icons/report.png" alt=""><span data-i18n="calc.notes">ملاحظات اليوم (اختياري)</span></span>
+                <textarea id="notes" rows="2" maxlength="300" placeholder="اكتب أي ملاحظة تخص يوم العمل..." data-i18n-placeholder="calc.notes.placeholder"></textarea>
               </label>
             </div>
           </section>
         </div>
 
-        <button type="button" id="calculateBtn" class="primary-btn">احسب ساعات العمل</button>
+        <button type="button" id="calculateBtn" class="primary-btn" data-i18n="calc.calculate">احسب ساعات العمل</button>
         <button type="button" id="showHistoryBtn"
   class="secondary-btn"
   style="display:none; width:100%; margin-top:10px;">
-  عرض السجل والتقرير الشهرى
+  <span data-i18n="calc.showHistory">عرض السجل والتقرير الشهرى</span>
 </button>
         <div id="validation" class="validation" role="alert" aria-live="assertive"></div>
         <div id="result" class="result hidden" aria-live="polite">
-          <div class="result-title"><span>✓</span> نتيجة اليوم</div>
+          <div class="result-title"><span>✓</span> <span data-i18n="calc.result">نتيجة اليوم</span></div>
           <div class="result-grid">
            <div>
-              <small>ساعات العمل الصافية</small>
+              <small data-i18n="calc.net">ساعات العمل الصافية</small>
               <span class="label-with-icon center"><img src="icons/clock.png" alt=""> </span>
               <strong id="netHours">—</strong>
             </div>
             <div>
-              <small>الأجر المستحق</small>
+              <small data-i18n="calc.pay">الأجر المستحق</small>
                 <span class="label-with-icon center"><img src="icons/coins.png" alt=""> </span>
               <span class="money-inline"><strong id="dailyPay">—</strong><small class="money-currency" data-currency-code>AED</small></span>
             </div>
           </div>
           <div class="result-extra">
-            <span>الساعات العادية: <b id="regularHours">—</b></span>
-            <span>إجمالي الساعات الإضافية: <b id="overtimeHours">—</b></span>
-            <span>أجر الإضافي المصروف: <span class="money-inline"><b id="overtimePay">—</b><small class="money-currency" data-currency-code>AED</small></span></span>
+            <span><span data-i18n="calc.regular">الساعات العادية:</span> <b id="regularHours">—</b></span>
+            <span><span data-i18n="calc.overtime.total">إجمالي الساعات الإضافية:</span> <b id="overtimeHours">—</b></span>
+            <span><span data-i18n="calc.overtime.pay">أجر الإضافي المصروف:</span> <span class="money-inline"><b id="overtimePay">—</b><small class="money-currency" data-currency-code>AED</small></span></span>
           </div>
           <div class="daily-overtime-settlement">
-            <div class="daily-settlement-heading"><strong>تسوية الأوفر تايم لهذا اليوم</strong><small>حدد الساعات التي تريد ترحيلها، وسيُحسب الباقي تلقائيًا للصرف.</small></div>
-            <label for="carryOvertimeHours">الساعات التي تريد ترحيلها (ساعات)</label>
+            <div class="daily-settlement-heading"><strong data-i18n="calc.settlement.title">تسوية الأوفر تايم لهذا اليوم</strong><small data-i18n="calc.settlement.help">حدد الساعات التي تريد ترحيلها، وسيُحسب الباقي تلقائيًا للصرف.</small></div>
+            <label for="carryOvertimeHours" data-i18n="calc.settlement.carry">الساعات التي تريد ترحيلها (ساعات)</label>
             <select id="carryOvertimeHours" aria-label="اختر عدد الساعات التي تريد ترحيلها"><option value="0">0:00</option></select>
             <div class="daily-settlement-preview">
-              <div><span>ساعات تُرحّل</span><b id="carryOvertimeDisplay">0:00</b></div>
-              <div><span>ساعات تُصرف</span><b id="payableOvertimeDisplay">0:00</b></div>
+              <div><span data-i18n="calc.settlement.carried">ساعات تُرحّل</span><b id="carryOvertimeDisplay">0:00</b></div>
+              <div><span data-i18n="calc.settlement.paid">ساعات تُصرف</span><b id="payableOvertimeDisplay">0:00</b></div>
             </div>
             <div class="settlement-notes-field">
-              <label for="settlementNotes">ملاحظات التسوية (اختياري)</label>
-              <textarea id="settlementNotes" rows="2" maxlength="300" placeholder="مثال: ترحيل الساعات لتعويض يوم آخر..."></textarea>
+              <label for="settlementNotes" data-i18n="calc.settlement.notes">ملاحظات التسوية (اختياري)</label>
+              <textarea id="settlementNotes" rows="2" maxlength="300" placeholder="مثال: ترحيل الساعات لتعويض يوم آخر..." data-i18n-placeholder="calc.settlement.placeholder"></textarea>
             </div>
           </div>
-          <button type="submit" class="save-btn" id="saveBtn">حفظ سجل اليوم</button>
+          <button type="submit" class="save-btn" id="saveBtn" data-i18n="calc.save">حفظ سجل اليوم</button>
          
         </div>
       </form>
 
-      <div class="tip">💡 تُحفظ سجلاتك وإعداداتك في حسابك السحابي، ويلزم الاتصال بالإنترنت لعرضها وحفظها.</div>
+      <div class="tip" data-i18n="calc.cloud.tip">💡 تُحفظ سجلاتك وإعداداتك في حسابك السحابي، ويلزم الاتصال بالإنترنت لعرضها وحفظها.</div>
       <div class="mini-summary panel">
         <div class="mini-summary-item">
-          <div class="mini-summary-copy"><small>أيام مسجلة</small><small>هذا الشهر</small><b id="monthDays">0</b></div>
+          <div class="mini-summary-copy"><small data-i18n="summary.days">أيام مسجلة</small><small data-i18n="summary.thisMonth">هذا الشهر</small><b id="monthDays">0</b></div>
           <img class="mini-summary-icon" src="icons/calendar.png" alt="" aria-hidden="true">
         </div>
         <div class="mini-summary-item">
-          <div class="mini-summary-copy"><small>إجمالي ساعات</small><small>هذا الشهر</small><b id="monthHours">0:00</b></div>
+          <div class="mini-summary-copy"><small data-i18n="summary.hours">إجمالي ساعات</small><small data-i18n="summary.thisMonth">هذا الشهر</small><b id="monthHours">0:00</b></div>
           <img class="mini-summary-icon" src="icons/clock.png" alt="" aria-hidden="true">
         </div>
         <div class="mini-summary-item">
-          <div class="mini-summary-copy"><small>إجمالي الأجر</small><small>هذا الشهر</small><b id="monthPay">0.00</b><small class="money-currency" data-currency-code>AED</small></div>
+          <div class="mini-summary-copy"><small data-i18n="summary.pay">إجمالي الأجر</small><small data-i18n="summary.thisMonth">هذا الشهر</small><b id="monthPay">0.00</b><small class="money-currency" data-currency-code>AED</small></div>
           <img class="mini-summary-icon" src="icons/coins.png" alt="" aria-hidden="true">
         </div>
       </div>
     </section>
 
     <section id="history" class="page">
-      <div class="section-heading"><h2>السجل والتقارير</h2></div>
+      <div class="section-heading"><h2 data-i18n="history.title">السجل والتقارير</h2></div>
       <div id="printWorkerHeader" class="print-worker-header" aria-hidden="true"></div>
       <div class="panel">
         <div class="history-period-heading">
-          <label id="historyPeriodLabel" for="historyFilterMode">طريقة تحديد الفترة</label>
-          <span class="history-period-hint">اختر نطاق عرض السجلات</span>
+          <label id="historyPeriodLabel" for="historyFilterMode" data-i18n="history.period.mode">طريقة تحديد الفترة</label>
+          <span class="history-period-hint" data-i18n="history.period.hint">اختر نطاق عرض السجلات</span>
         </div>
         <div class="history-period-switch" role="group" aria-labelledby="historyPeriodLabel">
           <button type="button" class="history-period-option is-active" data-history-mode="month" aria-pressed="true">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h3m-3 4h3m3-4h2m-2 4h2"/></svg>
-            <span><strong>شهر كامل</strong><small>من أول يوم لآخر يوم</small></span>
+            <span><strong data-i18n="history.month.full">شهر كامل</strong><small data-i18n="history.month.full.help">من أول يوم لآخر يوم</small></span>
           </button>
           <button type="button" class="history-period-option" data-history-mode="range" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M7 4v6m10 4v6M9 7h6m-6 10h6"/></svg>
-            <span><strong>فترة مخصصة</strong><small>حدد تاريخ البداية والنهاية</small></span>
+            <span><strong data-i18n="history.range">فترة مخصصة</strong><small data-i18n="history.range.help">حدد تاريخ البداية والنهاية</small></span>
           </button>
         </div>
-        <select id="historyFilterMode" class="history-period-native" aria-label="طريقة تحديد الفترة">
-          <option value="month">عرض شهر كامل</option>
-          <option value="range">تحديد فترة زمنية</option>
+        <select id="historyFilterMode" class="history-period-native" aria-label="طريقة تحديد الفترة" data-i18n-aria-label="history.period.mode">
+          <option value="month" data-i18n="history.month.show">عرض شهر كامل</option>
+          <option value="range" data-i18n="history.range.select">تحديد فترة زمنية</option>
         </select>
         <div id="monthFilterGroup">
-          <label for="monthFilter">الشهر</label>
+          <label for="monthFilter" data-i18n="history.month">الشهر</label>
           <div class="month-picker-field">
-            <input id="monthFilter" type="month" aria-label="الشهر">
+            <input id="monthFilter" type="month" aria-label="الشهر" data-i18n-aria-label="history.month">
             <span class="month-picker-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
-            <small class="field-help">الشهر المحدد يعرض جميع سجلات الشهر من اليوم الأول حتى آخر يوم فيه.</small>
+            <small class="field-help" data-i18n="history.month.help">الشهر المحدد يعرض جميع سجلات الشهر من اليوم الأول حتى آخر يوم فيه.</small>
           </div>
         </div>
         <div id="dateRangeFilter" class="date-range-filter hidden">
           <label class="date-range-field">
-            <span>من تاريخ</span>
+            <span data-i18n="history.from">من تاريخ</span>
             <span class="date-range-picker-field">
-              <input id="historyStartDate" type="date" aria-label="من تاريخ">
+              <input id="historyStartDate" type="date" aria-label="من تاريخ" data-i18n-aria-label="history.from">
               <span class="date-range-picker-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
             </span>
           </label>
           <label class="date-range-field">
-            <span>إلى تاريخ</span>
+            <span data-i18n="history.to">إلى تاريخ</span>
             <span class="date-range-picker-field">
-              <input id="historyEndDate" type="date" aria-label="إلى تاريخ">
+              <input id="historyEndDate" type="date" aria-label="إلى تاريخ" data-i18n-aria-label="history.to">
               <span class="date-range-picker-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
             </span>
           </label>
-          <small class="field-help">سيتم عرض سجلات يوم البداية ويوم النهاية أيضًا.</small>
+          <small class="field-help" data-i18n="history.range.note">سيتم عرض سجلات يوم البداية ويوم النهاية أيضًا.</small>
         </div>
         <p id="historyFilterError" class="settlement-error hidden" role="alert"></p>
         <div class="summary-grid">
           <div class="summary-item">
             <img class="summary-item-icon" src="icons/calendar.png" alt="" aria-hidden="true">
-            <div class="summary-item-copy"><small>أيام العمل</small><b id="totalDays">0</b></div>
+            <div class="summary-item-copy"><small data-i18n="history.days">أيام العمل</small><b id="totalDays">0</b></div>
           </div>
           <div class="summary-item">
             <img class="summary-item-icon" src="icons/clock.png" alt="" aria-hidden="true">
-            <div class="summary-item-copy"><small>إجمالي الساعات</small><b id="totalHours">0:00</b></div>
+            <div class="summary-item-copy"><small data-i18n="history.hours">إجمالي الساعات</small><b id="totalHours">0:00</b></div>
           </div>
           <div class="summary-item">
             <img class="summary-item-icon" src="icons/coins.png" alt="" aria-hidden="true">
-            <div class="summary-item-copy"><small>إجمالي الأجر المستحق</small><b id="totalPay">0.00</b><small class="money-currency" data-currency-code>AED</small></div>
+            <div class="summary-item-copy"><small data-i18n="history.pay">إجمالي الأجر المستحق</small><b id="totalPay">0.00</b><small class="money-currency" data-currency-code>AED</small></div>
           </div>
         </div>
       </div>
       <details class="carry-settlement-panel weekly-foldout" id="carrySettlementPanel">
         <summary class="carry-settlement-toggle weekly-foldout-summary">
-          <span class="weekly-foldout-heading"><span class="weekly-review-icon carry-foldout-icon" aria-hidden="true">↗</span><span class="weekly-foldout-copy"><strong>الساعات المرحلة من الشهر السابق</strong><small>الساعات المرحلة وقيمتها المضافة إلى راتب الشهر الحالي.</small></span></span>
+          <span class="weekly-foldout-heading"><span class="weekly-review-icon carry-foldout-icon" aria-hidden="true">↗</span><span class="weekly-foldout-copy"><strong data-i18n="history.carry.title">الساعات المرحلة من الشهر السابق</strong><small data-i18n="history.carry.help">الساعات المرحلة وقيمتها المضافة إلى راتب الشهر الحالي.</small></span></span>
           <svg class="weekly-foldout-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
         <div class="weekly-foldout-content"><div class="carry-settlement-content" id="carrySettlementContent"></div></div>
       </details>
       <details class="weekly-foldout weekly-review-section" aria-labelledby="weeklyReviewHeading">
         <summary class="weekly-foldout-summary">
-          <span class="weekly-foldout-heading"><span class="weekly-review-icon" aria-hidden="true">✓</span><span class="weekly-foldout-copy"><strong id="weeklyReviewHeading">مراجعة الأيام</strong><small>ملخص سريع للأيام المسجلة والمتبقية.</small></span></span>
+          <span class="weekly-foldout-heading"><span class="weekly-review-icon" aria-hidden="true">✓</span><span class="weekly-foldout-copy"><strong id="weeklyReviewHeading" data-i18n="history.review.title">مراجعة الأيام</strong><small data-i18n="history.review.help">ملخص سريع للأيام المسجلة والمتبقية.</small></span></span>
           <svg class="weekly-foldout-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
         <div class="weekly-foldout-content"><div id="weeklyReviewTable"></div></div>
