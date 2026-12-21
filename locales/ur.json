@@ -1087,5 +1087,6 @@
   "runtime.unit.hour": "گھنٹہ",
   "runtime.unit.hour.one": "ایک گھنٹہ",
   "runtime.unit.hour.two": "دو گھنٹے",
-  "runtime.unit.hour.plural": "گھنٹے"
+  "runtime.unit.hour.plural": "گھنٹے",
+  "runtime.record.dailyPay": "روزانہ اجرت"
 }
