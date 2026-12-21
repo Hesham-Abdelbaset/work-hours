@@ -992,7 +992,60 @@
     @media(prefers-reduced-motion:reduce){
       #accountGate *{scroll-behavior:auto!important;transition:none!important}
     }
-  </style>
+  
+    /* Google sign-in is intentionally placed after the manual email form. */
+    #accountGate .google-auth-section{
+      display:grid;gap:10px;width:100%;box-sizing:border-box;
+      margin:0;padding:14px 13px 13px;
+      border:1px solid #dce7f2;border-radius:18px;
+      background:linear-gradient(145deg,#f8fbff 0%,#f1f6fc 100%);
+      box-shadow:0 5px 16px rgba(35,73,125,.055);
+      overflow:hidden;
+    }
+    #accountGate .google-auth-heading{
+      display:flex;align-items:center;justify-content:center;gap:10px;
+      min-width:0;color:#294866;text-align:right;
+    }
+    #accountGate .google-auth-icon{
+      display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;
+      border:1px solid #e0e8f1;border-radius:11px;background:#fff;
+      color:#4285f4;font-family:Arial,sans-serif;font-size:20px;font-weight:800;
+      box-shadow:0 2px 7px rgba(30,60,90,.06);
+    }
+    #accountGate .google-auth-heading span:last-child{display:grid;gap:2px;min-width:0}
+    #accountGate .google-auth-heading strong{font-size:12px;font-weight:850;line-height:1.5}
+    #accountGate .google-auth-heading small{color:#8292a5;font-size:10px;line-height:1.5}
+    #accountGate .google-sign-in-wrap{
+      display:flex;align-items:center;justify-content:center;
+      width:100%;min-width:0;min-height:44px;box-sizing:border-box;
+      margin:0;padding:5px;border:1px solid #e2eaf3;border-radius:13px;
+      background:#fff;box-shadow:0 2px 8px rgba(31,67,108,.035);
+      overflow:hidden;
+    }
+    #accountGate .google-sign-in-wrap iframe{
+      display:block;max-width:100%!important;border-radius:9px;
+    }
+    #accountGate .account-login-divider{margin:17px 0 13px}
+    :root[data-app-theme="premium"] #accountGate .google-auth-section{
+      border-color:#34536b;
+      background:linear-gradient(145deg,#142f43,#102638);
+      box-shadow:0 7px 20px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.025);
+    }
+    :root[data-app-theme="premium"] #accountGate .google-auth-heading{color:#e1edf7}
+    :root[data-app-theme="premium"] #accountGate .google-auth-heading small{color:#91a9bd}
+    :root[data-app-theme="premium"] #accountGate .google-auth-icon{
+      border-color:#dce5ee;background:#fff;color:#4285f4;
+    }
+    :root[data-app-theme="premium"] #accountGate .google-sign-in-wrap{
+      border-color:#dce5ee;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.16);
+    }
+    #accountGate #googleSignInButton[hidden],
+    #accountGate .account-login-divider[hidden]{display:none!important}
+    @media(max-width:480px){
+      #accountGate .google-auth-section{padding:12px 10px;border-radius:16px}
+      #accountGate .google-auth-heading strong{font-size:11px}
+    }
+</style>
 
 </head>
 <body>
@@ -1001,13 +1054,19 @@
       <div class="account-gate-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/><path d="M8 3h8"/></svg></div>
       <h2>مرحبًا بك في Work Hours</h2>
       <p class="account-gate-intro">سجّل الدخول ببريدك الإلكتروني للوصول إلى سجلاتك من أجهزتك بأمان.</p>
-      <div id="googleSignInButton" class="google-sign-in-wrap" aria-label="تسجيل الدخول باستخدام Google"></div>
-      <div class="account-login-divider"><span>أو بالبريد الإلكتروني</span></div>
       <form id="accountLoginForm">
         <label for="accountEmail">البريد الإلكتروني</label>
         <input id="accountEmail" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" required maxlength="320">
         <button class="account-gate-primary" type="submit">إرسال رمز التحقق</button>
       </form>
+      <div class="account-login-divider"><span>أو سجّل الدخول باستخدام</span></div>
+      <section class="google-auth-section" aria-label="تسجيل الدخول بحساب Google">
+        <div class="google-auth-heading">
+          <span class="google-auth-icon" aria-hidden="true">G</span>
+          <span><strong>المتابعة باستخدام Google</strong><small>دخول سريع وآمن بحسابك</small></span>
+        </div>
+        <div id="googleSignInButton" class="google-sign-in-wrap" aria-label="تسجيل الدخول باستخدام Google"></div>
+      </section>
       <form id="accountCodeForm" hidden>
         <label for="accountOtp">رمز التحقق المرسل إلى <span id="accountCodeEmail"></span></label>
         <input id="accountOtp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
