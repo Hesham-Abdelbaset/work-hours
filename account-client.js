@@ -38,7 +38,7 @@
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      const error = new Error(data.error || "تعذر الاتصال بخدمة الحساب.");
+      const error = new Error(data.error || tr("account.error.connection", "تعذر الاتصال بخدمة الحساب."));
       error.status = response.status;
       throw error;
     }
@@ -46,6 +46,7 @@
   }
 
   function el(id) { return document.getElementById(id); }
+  function tr(key, fallback) { return window.WorkHoursI18n?.translate(key, fallback) || fallback; }
   function setGoogleSignInVisible(visible) {
     const target = el("googleSignInButton");
     if (target) target.hidden = !visible;
@@ -76,14 +77,14 @@
     const copy = document.createElement("span");
     copy.className = "account-notice-copy";
     const heading = document.createElement("strong");
-    heading.textContent = kind === "success" ? "تم بنجاح" : kind === "error" ? "تعذر إكمال العملية" : kind === "warning" ? "تنبيه" : "إشعار";
+    heading.textContent = kind === "success" ? tr("account.success", "تم بنجاح") : kind === "error" ? tr("account.error.complete", "تعذر إكمال العملية") : kind === "warning" ? tr("account.notice", "تنبيه") : tr("account.notification", "إشعار");
     const body = document.createElement("span");
     body.textContent = value;
     copy.append(heading, body);
     const close = document.createElement("button");
     close.type = "button";
     close.className = "account-notice-close";
-    close.setAttribute("aria-label", "إغلاق الإشعار");
+    close.setAttribute("aria-label", tr("account.close", "إغلاق الإشعار"));
     close.textContent = "×";
     close.addEventListener("click", () => notice.remove());
     notice.append(icon, copy, close);
@@ -107,7 +108,7 @@
     if(profileEmail) profileEmail.textContent=el("accountSignedEmail")?.textContent||email;
     const profileName=el("accountProfileName");
     const workerName=el("workerName");
-    if(profileName) profileName.textContent=workerName?.value?.trim()||"مستخدم Work Hours";
+    if(profileName) profileName.textContent=workerName?.value?.trim()||tr("account.user", "مستخدم Work Hours");
     gate(false);
     resolveReady(true);
     window.dispatchEvent(new CustomEvent("workhours:account-ready"));
@@ -128,7 +129,7 @@
   function syncNow(force = false, suppliedData = null) {
     const snapshot = cloneData(suppliedData || cloudData || {records:[],settings:{}});
     const run = async () => {
-      if (!navigator.onLine) throw new Error("يلزم الاتصال بالإنترنت لحفظ بياناتك.");
+      if (!navigator.onLine) throw new Error(tr("account.cloud.saveRequired", "يلزم الاتصال بالإنترنت لحفظ بياناتك."));
       const result = await api("sync",{method:"POST",body:{backup:snapshot,baseUpdatedAt:cloudUpdatedAt,force}});
       if (result.saved) {
         cloudUpdatedAt = Number(result.updatedAt)||Date.now();
@@ -140,11 +141,11 @@
     return pending;
   }
   async function saveData(data) {
-    if (!readyDone) throw new Error("لم يكتمل تحميل بيانات الحساب السحابية بعد.");
-    if (!navigator.onLine) throw new Error("الاتصال بالإنترنت مطلوب لحفظ بياناتك.");
+    if (!readyDone) throw new Error(tr("account.cloud.notReady", "لم يكتمل تحميل بيانات الحساب السحابية بعد."));
+    if (!navigator.onLine) throw new Error(tr("account.cloud.onlineRequired", "الاتصال بالإنترنت مطلوب لحفظ بياناتك."));
     const snapshot = cloneData(data);
     const saved = await syncNow(false,snapshot);
-    if (!saved) throw new Error("لم يؤكد الخادم حفظ بيانات الحساب.");
+    if (!saved) throw new Error(tr("account.cloud.notConfirmed", "لم يؤكد الخادم حفظ بيانات الحساب."));
     // Promote the snapshot to the in-memory source of truth only after the server confirms it.
     cloudData = snapshot;
     return true;
@@ -156,7 +157,7 @@
       typeof result.backup.settings === "object";
   }
   async function reconcileCloud() {
-    if (!navigator.onLine) throw new Error("الاتصال بالإنترنت مطلوب لفتح بيانات الحساب.");
+    if (!navigator.onLine) throw new Error(tr("account.cloud.openRequired", "الاتصال بالإنترنت مطلوب لفتح بيانات الحساب."));
     let result = await api("sync");
     if (!result.exists) {
       // A newly created account (or an account whose first sync never completed)
@@ -168,7 +169,7 @@
           method:"POST",
           body:{backup:initialSnapshot,baseUpdatedAt:0,force:false}
         });
-        if (!seeded.saved) throw new Error("تعذر إنشاء ملف بيانات الحساب السحابي.");
+        if (!seeded.saved) throw new Error(tr("account.cloud.createFailed", "تعذر إنشاء ملف بيانات الحساب السحابي."));
         applyBackup(initialSnapshot,seeded.updatedAt);
         return;
       } catch (seedError) {
@@ -179,7 +180,7 @@
       }
     }
     if (!isValidCloudSnapshot(result)) {
-      throw new Error("النسخة السحابية غير مكتملة أو غير صالحة. لم نفتح التطبيق حفاظًا على بياناتك.");
+      throw new Error(tr("account.cloud.invalid", "النسخة السحابية غير مكتملة أو غير صالحة. لم نفتح التطبيق حفاظًا على بياناتك."));
     }
     applyBackup(result.backup,result.updatedAt);
   }
@@ -196,16 +197,16 @@
       if (loginDivider) loginDivider.hidden = true;
       el("accountTransferPanel").hidden = false;
       el("accountSignedEmail").textContent = profile.user?.email || email;
-      message("هذا الحساب مرتبط بجهاز آخر. يمكنك نقل الحساب إلى هذا الجهاز بعد التحقق من بريدك الإلكتروني.", "warning");
+      message(tr("account.device.other", "هذا الحساب مرتبط بجهاز آخر. يمكنك نقل الحساب إلى هذا الجهاز بعد التحقق من بريدك الإلكتروني."), "warning");
       return false;
     }
-    if (profile.deviceStatus !== "bound") throw new Error("تعذر تأكيد ارتباط هذا الجهاز بالحساب.");
+    if (profile.deviceStatus !== "bound") throw new Error(tr("account.device.verify", "تعذر تأكيد ارتباط هذا الجهاز بالحساب."));
     el("accountSignedEmail").textContent = profile.user?.email || email;
     try {
       await reconcileCloud();
     } catch (error) {
       gate(true);
-      message((error?.message||"تعذر تحميل بيانات الحساب من السحابة.")+" أعد تحميل الصفحة للمحاولة مجددًا.","error");
+      message((error?.message||tr("account.cloud.loadFailed", "تعذر تحميل بيانات الحساب من السحابة."))+tr("account.reload", " أعد تحميل الصفحة للمحاولة مجددًا."),"error");
       console.warn("Initial cloud bootstrap failed:",error);
       return false;
     }
@@ -222,7 +223,7 @@
     } catch (error) {
       if (error.status === 401) {
         gate(true);
-        message("سجّل الدخول ببريدك الإلكتروني للمتابعة.");
+        message(tr("account.login.required", "سجّل الدخول ببريدك الإلكتروني للمتابعة."));
       } else {
         gate(true);
         message(error.message,"error");
@@ -258,16 +259,16 @@
   }
   function handleGoogleToken(response) {
     if (response?.error) {
-      if (response.error !== "popup_closed" && response.error !== "access_denied") message("تعذر إكمال تسجيل الدخول باستخدام Google. حاول مجددًا.","error");
+      if (response.error !== "popup_closed" && response.error !== "access_denied") message(tr("account.google.failed", "تعذر إكمال تسجيل الدخول باستخدام Google. حاول مجددًا."),"error");
       return;
     }
     if (!response?.access_token || busy) {
-      if (!response?.access_token) message("لم يكتمل التحقق من Google. حاول مجددًا.","error");
+      if (!response?.access_token) message(tr("account.google.verify", "لم يكتمل التحقق من Google. حاول مجددًا."),"error");
       return;
     }
     busy = true;
     setGoogleBusy(true);
-    message("جارٍ التحقق من حساب Google…");
+    message(tr("account.google.checking", "جارٍ التحقق من حساب Google…"));
     api("google",{method:"POST",body:{accessToken:response.access_token,deviceId:deviceId()}})
       .then(profile => enterAccount(profile,{afterLogin:true}))
       .catch(error => message(error.message,"error"))
@@ -282,7 +283,7 @@
       scope:"openid email",
       callback:handleGoogleToken,
       error_callback:error => {
-        if (error?.type !== "popup_closed") message("تعذر إكمال تسجيل الدخول باستخدام Google. حاول مجددًا.","error");
+        if (error?.type !== "popup_closed") message(tr("account.google.failed", "تعذر إكمال تسجيل الدخول باستخدام Google. حاول مجددًا."),"error");
       }
     });
     button.disabled = false;
@@ -290,7 +291,7 @@
     button.addEventListener("click", () => {
       if (!googleTokenClient || busy) return;
       try { googleTokenClient.requestAccessToken({prompt:"select_account"}); }
-      catch (_) { message("تعذر فتح نافذة Google. تحقق من إعدادات المتصفح ثم حاول مجددًا.","error"); }
+      catch (_) { message(tr("account.google.popup", "تعذر فتح نافذة Google. تحقق من إعدادات المتصفح ثم حاول مجددًا."),"error"); }
     });
     return true;
   }
@@ -302,7 +303,7 @@
     const button = el("googleSignInButton");
     if (button && button.dataset.initialized !== "true") {
       button.disabled = true;
-      message("تعذر تحميل خدمة تسجيل الدخول باستخدام Google. أعد تحميل الصفحة وحاول مجددًا.","error");
+      message(tr("account.google.unavailable", "تعذر تحميل خدمة تسجيل الدخول باستخدام Google. أعد تحميل الصفحة وحاول مجددًا."),"error");
     }
   },15000);
   document.addEventListener("DOMContentLoaded", () => {
@@ -322,13 +323,13 @@
         if (resendButton) {
           resendButton.disabled = resendSeconds > 0;
           resendButton.textContent = resendSeconds > 0
-            ? "إعادة إرسال الرمز بعد " + minutes + ":" + secondsLeft
-            : "إعادة إرسال الرمز الآن";
+            ? tr("account.otp.resendAfter", "إعادة إرسال الرمز بعد ") + minutes + ":" + secondsLeft
+            : tr("account.otp.resendNow", "إعادة إرسال الرمز الآن");
         }
         if (resendCountdown) {
           resendCountdown.hidden = resendSeconds <= 0;
           resendCountdown.textContent = resendSeconds > 0
-            ? "يمكنك طلب رمز جديد بعد " + minutes + ":" + secondsLeft
+            ? tr("account.otp.requestAfter", "يمكنك طلب رمز جديد بعد ") + minutes + ":" + secondsLeft
             : "";
         }
         if (resendSeconds <= 0 && resendInterval) {
@@ -351,7 +352,7 @@
       busy = true;
       const button = emailForm.querySelector("button[type=submit]");
       if (button) button.disabled = true;
-      message("جارٍ إرسال رمز التحقق إلى بريدك…");
+      message(tr("account.otp.sending", "جارٍ إرسال رمز التحقق إلى بريدك…"));
       try {
         const result = await api("request-code",{method:"POST",body:{email}});
         challengeId = result.challengeId;
@@ -363,7 +364,7 @@
         el("accountCodeEmail").textContent = email;
         el("accountOtp")?.focus();
         startResendCountdown(60);
-        message("أرسلنا رمز التحقق إلى بريدك الإلكتروني. يمكنك طلب رمز جديد بعد انتهاء العدّاد.","success");
+        message(tr("account.otp.sent", "أرسلنا رمز التحقق إلى بريدك الإلكتروني. يمكنك طلب رمز جديد بعد انتهاء العدّاد."),"success");
       } catch (error) { message(error.message,"error"); }
       finally { busy = false; if (button) button.disabled = false; }
     });
@@ -373,7 +374,7 @@
       busy = true;
       const button = codeForm.querySelector("button[type=submit]");
       if (button) button.disabled = true;
-      message("جارٍ التحقق من الرمز…");
+      message(tr("account.otp.checking", "جارٍ التحقق من الرمز…"));
       try {
         const result = await api("verify-code",{method:"POST",body:{email,challengeId,code:el("accountOtp")?.value||"",deviceId:deviceId()}});
         await enterAccount(result,{afterLogin:true});
@@ -384,20 +385,20 @@
       if (busy || resendSeconds > 0 || !email) return;
       busy = true;
       resendButton.disabled = true;
-      resendButton.textContent = "جارٍ إرسال الرمز…";
+      resendButton.textContent = tr("account.otp.sendingAgain", "جارٍ إرسال الرمز…");
       try {
         const result = await api("request-code",{method:"POST",body:{email}});
         challengeId = result.challengeId;
         if (el("accountOtp")) el("accountOtp").value = "";
         startResendCountdown(60);
         el("accountOtp")?.focus();
-        message("تم إرسال رمز تحقق جديد إلى بريدك الإلكتروني.","success");
+        message(tr("account.otp.resent", "تم إرسال رمز تحقق جديد إلى بريدك الإلكتروني."),"success");
       } catch (error) {
         message(error.message,"error");
         if (/انتظر دقيقة|حد طلب الرموز/.test(error.message || "")) startResendCountdown(60);
         else {
           resendButton.disabled = false;
-          resendButton.textContent = "إعادة إرسال الرمز الآن";
+          resendButton.textContent = tr("account.otp.resendNow", "إعادة إرسال الرمز الآن");
         }
       } finally { busy = false; }
     });
@@ -412,7 +413,7 @@
       if (resendInterval) window.clearInterval(resendInterval);
       resendInterval = null;
       resendSeconds = 0;
-      if (resendButton) { resendButton.disabled = false; resendButton.textContent = "إعادة إرسال الرمز الآن"; }
+      if (resendButton) { resendButton.disabled = false; resendButton.textContent = tr("account.otp.resendNow", "إعادة إرسال الرمز الآن"); }
       if (resendCountdown) { resendCountdown.hidden = true; resendCountdown.textContent = ""; }
       if (el("accountOtp")) el("accountOtp").value = "";
       message("");
@@ -421,21 +422,21 @@
       if (busy) return;
       busy = true;
       transferButton.disabled = true;
-      message("جارٍ نقل ارتباط الحساب والترخيص إلى هذا الجهاز…");
+      message(tr("account.transfer.sending", "جارٍ نقل ارتباط الحساب والترخيص إلى هذا الجهاز…"));
       try {
         const transferResult=await api("transfer-device",{method:"POST",body:{deviceId:deviceId()}});
         const profile = await api("me");
-        if (profile.deviceStatus !== "bound") throw new Error("لم يكتمل ربط الجهاز الجديد.");
+        if (profile.deviceStatus !== "bound") throw new Error(tr("account.transfer.failed", "لم يكتمل ربط الجهاز الجديد."));
         await reconcileCloud();
         finishReady();
-        window.setTimeout(()=>window.showToast?.(transferResult.emailSent?"تم نقل الحساب والتراخيص إلى هذا الجهاز وإرسال إشعار إلى بريدك.":"تم نقل الحساب والتراخيص إلى هذا الجهاز.", "success"),250);
+        window.setTimeout(()=>window.showToast?.(transferResult.emailSent?tr("account.transfer.notice", "تم نقل الحساب والتراخيص إلى هذا الجهاز وإرسال إشعار إلى بريدك."):tr("account.transfer.success", "تم نقل الحساب والتراخيص إلى هذا الجهاز."), "success"),250);
       } catch (error) { message(error.message,"error"); }
       finally { busy = false; transferButton.disabled = false; }
     });
     const logout = el("accountLogoutButton");
     const transferLogout = el("accountTransferLogoutButton");
     const updateProfileName = () => {
-      const name = el("workerName")?.value?.trim() || "مستخدم Work Hours";
+      const name = el("workerName")?.value?.trim() || tr("account.user", "مستخدم Work Hours");
       const profileName = el("accountProfileName");
       if (profileName) profileName.textContent = name;
     };
@@ -444,10 +445,10 @@
     window.addEventListener("workhours:account-ready", updateProfileName);
     window.addEventListener("workhours:settings-filled", updateProfileName);
     if (logout) logout.addEventListener("click",() => {
-      if (window.confirm("هل تريد تسجيل الخروج من حسابك؟")) window.WorkHoursAccount.logout();
+      if (window.confirm(tr("account.logout.confirm", "هل تريد تسجيل الخروج من حسابك؟"))) window.WorkHoursAccount.logout();
     });
     if (transferLogout) transferLogout.addEventListener("click",() => {
-      if (window.confirm("هل تريد تسجيل الخروج من حسابك؟")) window.WorkHoursAccount.logout();
+      if (window.confirm(tr("account.logout.confirm", "هل تريد تسجيل الخروج من حسابك؟"))) window.WorkHoursAccount.logout();
     });
     restoreSession();
     window.addEventListener("online",() => window.WorkHoursAccount?.sync?.());
