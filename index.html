@@ -830,6 +830,117 @@
     }
   </style>
 
+
+  <style>
+    /* Android-first account screen refinement */
+    #accountGate .account-gate-card [hidden],
+    #accountGate form[hidden],
+    #accountGate p[hidden],
+    #accountGate div[hidden] { display:none !important; }
+    #accountGate{
+      box-sizing:border-box;
+      padding:clamp(12px,3.5vw,24px);
+      align-items:center;
+      background:
+        radial-gradient(ellipse at 8% 4%,rgba(43,126,211,.15),transparent 38%),
+        radial-gradient(ellipse at 92% 94%,rgba(33,176,147,.10),transparent 36%),
+        linear-gradient(160deg,#edf4fc,#f8fbff 54%,#eaf2fa);
+    }
+    #accountGate .account-gate-card{
+      width:min(100%,420px);
+      padding:clamp(22px,5vw,30px);
+      border:1px solid #dce7f2;
+      border-radius:26px;
+      background:linear-gradient(160deg,#fff 0%,#fbfdff 100%);
+      box-shadow:0 18px 50px rgba(24,61,104,.13),0 2px 8px rgba(24,61,104,.04);
+    }
+    #accountGate .account-gate-mark{
+      width:58px;height:58px;flex:0 0 58px;
+      margin:0 auto 14px;border-radius:18px;
+      background:linear-gradient(145deg,#e7f2ff,#f5f9ff);
+      box-shadow:0 5px 16px rgba(35,105,180,.10);
+    }
+    #accountGate .account-gate-mark svg{width:28px;height:28px}
+    #accountGate .account-gate-card h2{
+      margin:0 0 7px;font-size:clamp(20px,5vw,23px);
+      line-height:1.45;letter-spacing:-.25px;
+    }
+    #accountGate .account-gate-intro{
+      max-width:315px;margin:0 auto 19px;
+      font-size:12px;line-height:1.85;
+    }
+    #accountGate .google-sign-in-wrap{
+      min-height:48px;margin:0 auto 13px;padding:3px;
+      border-radius:13px;background:#fff;
+    }
+    #accountGate .account-login-divider{margin:2px 0 15px;font-size:11px}
+    #accountGate .account-gate-card form{display:grid;gap:8px;text-align:right}
+    #accountGate .account-gate-card label{font-size:12px;margin:0 1px 2px}
+    #accountGate .account-gate-card input{
+      height:50px;padding:0 14px;border-radius:13px;
+      font-size:15px;box-shadow:none;
+    }
+    #accountGate .account-gate-primary{
+      min-height:50px;margin:5px 0 0;border-radius:13px;
+      font-size:14px;letter-spacing:0;
+    }
+    #accountGate .account-gate-secondary{
+      min-height:40px;margin:1px auto 0;padding:8px 12px;
+      font-size:12px;
+    }
+    #accountGate .account-gate-message{margin-top:13px;padding:10px 12px}
+    #accountGate .account-gate-security{
+      margin:17px auto 0;padding:7px 11px;font-size:10px;
+    }
+    #accountGate #accountCodeEmail{
+      display:inline-block;max-width:100%;direction:ltr;unicode-bidi:plaintext;
+      overflow-wrap:anywhere;color:#2878c8;font-weight:800;
+    }
+    #accountGate #accountOtp{
+      text-align:center;direction:ltr;letter-spacing:.32em;
+      font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;
+    }
+    #accountGate .account-transfer-panel{padding-top:3px}
+    #accountGate .account-transfer-panel .account-gate-intro{margin-bottom:12px}
+    #accountGate .account-transfer-panel strong{
+      margin:10px 0;padding:10px 12px;border-radius:12px;
+      font-size:13px;text-align:center;
+    }
+    :root[data-app-theme="premium"] #accountGate{
+      background:
+        radial-gradient(ellipse at 8% 4%,rgba(40,120,200,.22),transparent 38%),
+        radial-gradient(ellipse at 92% 94%,rgba(35,185,154,.09),transparent 36%),
+        linear-gradient(160deg,#081725,#0d2233 58%,#10283a);
+    }
+    :root[data-app-theme="premium"] #accountGate .account-gate-card{
+      border-color:#34536b;
+      background:linear-gradient(160deg,#142f43,#102638);
+      box-shadow:0 22px 60px rgba(0,0,0,.34);
+    }
+    :root[data-app-theme="premium"] #accountGate .account-gate-card input{
+      background:#0c2233;border-color:#3a566d;color:#edf6fd;
+    }
+    :root[data-app-theme="premium"] #accountGate .account-gate-card input:focus{
+      background:#102a3e;border-color:#4b91c8;
+    }
+    :root[data-app-theme="premium"] #accountGate .account-transfer-panel strong{
+      background:#0c2233;border-color:#34536b;color:#b7d7ef;
+    }
+    @media(max-width:480px){
+      #accountGate{padding:12px;place-items:center}
+      #accountGate .account-gate-card{
+        width:100%;padding:22px 18px;border-radius:23px;
+      }
+    }
+    @media(max-height:700px){
+      #accountGate{place-items:start center}
+      #accountGate .account-gate-card{margin:auto 0}
+    }
+    @media(prefers-reduced-motion:reduce){
+      #accountGate *{scroll-behavior:auto!important;transition:none!important}
+    }
+  </style>
+
 </head>
 <body>
   <section id="accountGate" class="account-gate" aria-label="تسجيل الدخول" role="dialog" aria-modal="true" hidden>
