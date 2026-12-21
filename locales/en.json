@@ -1060,5 +1060,20 @@
   "runtime.export.settlement": "Incoming carry-over settlement",
   "runtime.export.previousCarry": "Total carried over from the previous month",
   "runtime.export.currentMonth": "Current month total",
-  "runtime.export.totalWithCarry": "Total after adding carry-over"
+  "runtime.export.totalWithCarry": "Total after adding carry-over",
+  "runtime.reminder.api.dbOffline": "The reminders database is unavailable.",
+  "runtime.reminder.api.incomplete": "Notification subscription details are incomplete.",
+  "runtime.reminder.api.endpointInvalid": "The notification endpoint is invalid.",
+  "runtime.reminder.api.keysInvalid": "The notification subscription keys are invalid.",
+  "runtime.reminder.api.endpointKeysInvalid": "The notification endpoint or subscription keys are invalid.",
+  "runtime.reminder.api.notConfigured": "The notification service has not been configured on the server yet.",
+  "runtime.reminder.api.notFound": "The phone notification subscription was not found on this device. Reconnect notifications.",
+  "runtime.reminder.api.invalidSettings": "Check the reminder time, days and time zone.",
+  "runtime.reminder.api.vapidMissing": "The notification service is not configured on the server. Check the private VAPID key.",
+  "runtime.reminder.api.expired": "The notification connection has expired. Enable phone notifications again.",
+  "runtime.reminder.api.pushRejected": "The notification provider rejected the test notification.",
+  "runtime.reminder.api.pushFailed": "Could not send the test notification. Check the VAPID keys and Worker logs.",
+  "runtime.reminder.api.dateInvalid": "The record date is invalid.",
+  "runtime.reminder.api.generic": "Could not complete the notification request right now.",
+  "runtime.reminder.api.connection": "Could not connect to the notification service."
 }
