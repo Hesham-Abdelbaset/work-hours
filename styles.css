@@ -4872,3 +4872,54 @@ html[dir="ltr"] .contact-link .contact-arrow{
   display:inline-block;
   transform:scaleX(-1);
 }
+
+
+/* Keep contact actions on one balanced horizontal axis in LTR languages. */
+html[dir="ltr"] .contact-links .contact-link{
+  display:grid!important;
+  grid-template-columns:48px minmax(0,1fr) 24px;
+  align-items:center!important;
+  column-gap:12px;
+  min-height:76px;
+  box-sizing:border-box;
+}
+html[dir="ltr"] .contact-links .contact-link-icon{
+  align-self:center!important;
+  justify-self:start;
+  margin:0!important;
+}
+html[dir="ltr"] .contact-links .contact-link-copy{
+  align-self:center!important;
+  justify-self:stretch;
+  min-width:0;
+  margin:0!important;
+  text-align:left!important;
+}
+html[dir="ltr"] .contact-links .contact-link-copy strong,
+html[dir="ltr"] .contact-links .contact-link-copy small{
+  display:block;
+  line-height:1.55;
+  text-align:left!important;
+}
+html[dir="ltr"] .contact-links .contact-arrow{
+  align-self:center!important;
+  justify-self:end;
+  display:grid;
+  place-items:center;
+  width:24px;
+  height:24px;
+  margin:0!important;
+  line-height:1;
+}
+@media(max-width:520px){
+  html[dir="ltr"] .contact-links .contact-link{
+    grid-template-columns:44px minmax(0,1fr) 22px;
+    column-gap:10px;
+    min-height:72px;
+  }
+  html[dir="ltr"] .contact-links .contact-link-icon{
+    width:44px!important;
+    height:44px!important;
+    min-width:44px!important;
+  }
+}
