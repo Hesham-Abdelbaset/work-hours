@@ -4859,3 +4859,9 @@ html[dir="ltr"] .app-toast-success,html[dir="ltr"] .app-toast-error,html[dir="lt
 html[dir="ltr"] .account-notice-success,html[dir="ltr"] .account-notice-error,html[dir="ltr"] .account-notice-warning{border-right-width:1px;border-left-width:6px}
 html[dir="ltr"] .rate-settings-panel{border-right:1px solid var(--line);border-left:4px solid var(--blue)}
 html[dir="ltr"] .record-time-range{direction:ltr}
+
+
+/* Localized daily-pay label inside each day record card. */
+#recordsList .record-polished .record-pay::before{content:none!important;}
+#recordsList .record-polished .record-pay .record-pay-label{display:block;color:#9db5ca;font-size:10px;font-weight:650;line-height:1.4;letter-spacing:0;white-space:normal;}
+:root[data-app-theme="premium"] #recordsList .record-polished .record-pay .record-pay-label{color:#b5cadd;}
