@@ -5,6 +5,8 @@
   const SUPPORTED = ["ar","ur","en"];
   const labels = {ar:"العربية",ur:"اردو",en:"English"};
   let dictionary = {};
+  let sourceDictionary = {};
+  let sourceLookup = new Map();
   let current = "ar";
   let initialized = false;
   let resolveReady;
@@ -31,6 +33,29 @@
     return dictionary[key] ?? fallback ?? key;
   }
 
+  function translateText(value) {
+    const original = String(value ?? "");
+    const key = sourceLookup.get(original.trim());
+    return key ? translate(key, original) : original;
+  }
+
+  function translateTextNodes(root) {
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => {
+      const parent = node.parentElement;
+      if (!parent || parent.closest("[data-i18n],script,style,textarea,option[data-no-auto-i18n]")) return;
+      const translated = translateText(node.nodeValue);
+      if (translated !== node.nodeValue) {
+        const leading = node.nodeValue.match(/^\\s*/)?.[0] || "";
+        const trailing = node.nodeValue.match(/\\s*$/)?.[0] || "";
+        node.nodeValue = leading + translated.trim() + trailing;
+      }
+    });
+  }
+
   function applyTranslations(root = document) {
     const translatedNodes = root.matches?.("[data-i18n]") ? [root, ...root.querySelectorAll("[data-i18n]")] : [...root.querySelectorAll("[data-i18n]")];
     translatedNodes.forEach(node => {
@@ -49,6 +74,9 @@
     root.querySelectorAll("[data-i18n-aria-label]").forEach(node => {
       node.setAttribute("aria-label", translate(node.dataset.i18nAriaLabel));
     });
+    const loaderNodes = root.matches?.("[data-i18n-loader-message]") ? [root, ...root.querySelectorAll("[data-i18n-loader-message]")] : [...root.querySelectorAll("[data-i18n-loader-message]")];
+    loaderNodes.forEach(node => node.setAttribute("data-loader-message", translate(node.dataset.i18nLoaderMessage)));
+    translateTextNodes(root);
     document.documentElement.lang = current;
     document.documentElement.dir = current === "en" ? "ltr" : "rtl";
     document.documentElement.dataset.language = current;
@@ -210,6 +238,10 @@
     current = saved || "ar";
     try { dictionary = await loadLanguage(current); }
     catch (error) { console.error("Work Hours default language unavailable:",error); dictionary = {}; }
+    try {
+      sourceDictionary = current === "ar" ? dictionary : await loadLanguage("ar");
+      sourceLookup = new Map(Object.entries(sourceDictionary).map(([key,value]) => [String(value).trim(),key]));
+    } catch (error) { console.error("Work Hours source language unavailable:",error); }
     applyTranslations();
     createLanguageGate();
     createLanguageTrigger();
@@ -217,6 +249,7 @@
       const observer = new MutationObserver(records => {
         records.forEach(record => record.addedNodes.forEach(node => {
           if (node.nodeType === 1) applyTranslations(node);
+          else if (node.nodeType === 3 && node.parentElement) translateTextNodes(node.parentElement);
         }));
       });
       observer.observe(document.body,{childList:true,subtree:true});
@@ -225,7 +258,7 @@
     resolveReady(api);
   }
 
-  const api = {ready,setLanguage,translate,applyTranslations,getLanguage:()=>current,getSupportedLanguages:()=>SUPPORTED.slice()};
+  const api = {ready,setLanguage,translate,translateText,applyTranslations,getLanguage:()=>current,getSupportedLanguages:()=>SUPPORTED.slice()};
   window.WorkHoursI18n = api;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",init,{once:true});
   else init();

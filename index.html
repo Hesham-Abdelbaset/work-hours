@@ -77,6 +77,10 @@
       color:#315477;font-family:inherit;font-size:14px;font-weight:700;line-height:1.8;
       text-align:center;pointer-events:none;
     }
+    html[lang="en"].license-checking.startup-message body::after{content:"Preparing the app and checking your account and license…"}
+    html[lang="ur"].license-checking.startup-message body::after{content:"ایپ تیار کی جا رہی ہے اور اکاؤنٹ اور لائسنس کی جانچ ہو رہی ہے…"}
+    html[lang="en"].page-restoring body::after{content:"Restoring your page…"}
+    html[lang="ur"].page-restoring body::after{content:"صفحہ بحال کیا جا رہا ہے…"}
     @keyframes work-hours-startup-orbit{to{transform:rotate(360deg)}}
     @media(prefers-reduced-motion:reduce){html.license-checking body::before,html.page-restoring body::before{animation:none}}
   </style>
@@ -1010,7 +1014,7 @@
 
   <script src="i18n.js"></script>
 </head>
-<body data-loader-message="جارٍ تجهيز التطبيق والتحقق من الحساب والترخيص…">
+<body data-loader-message="جارٍ تجهيز التطبيق والتحقق من الحساب والترخيص…" data-i18n-loader-message="loader.start">
   <section id="accountGate" class="account-gate" aria-label="تسجيل الدخول" data-i18n-aria-label="account.aria" role="dialog" aria-modal="true" hidden>
     <div class="account-gate-card">
       <div class="account-gate-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/><path d="M8 3h8"/></svg></div>
