@@ -368,6 +368,7 @@
     el("workerName")?.addEventListener("input", updateProfileName);
     el("workerName")?.addEventListener("change", updateProfileName);
     window.addEventListener("workhours:account-ready", updateProfileName);
+    window.addEventListener("workhours:settings-filled", updateProfileName);
     if (logout) logout.addEventListener("click",() => {
       if (window.confirm("هل تريد تسجيل الخروج من حسابك؟")) window.WorkHoursAccount.logout();
     });
