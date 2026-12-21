@@ -1054,7 +1054,8 @@
       display:flex;
       align-items:center;
       justify-content:center;
-      width:100%;
+      width:338px;
+      max-width:100%;
       min-width:0;
       min-height:56px;
       box-sizing:border-box;
@@ -1066,10 +1067,19 @@
       box-shadow:0 2px 7px rgba(31,67,108,.035);
       overflow:visible;
     }
-    #accountGate .google-sign-in-wrap iframe{
+    #accountGate .google-sign-in-wrap iframe,
+    #accountGate iframe#L5Fo6c-PQbLGe{
       display:block;
-      max-width:100%!important;
+      width:338px!important;
+      max-width:338px!important;
       border-radius:9px;
+    }
+    @media(max-width:370px){
+      #accountGate .google-sign-in-wrap iframe,
+      #accountGate iframe#L5Fo6c-PQbLGe{
+        width:100%!important;
+        max-width:100%!important;
+      }
     }
     #accountGate .account-login-divider{
       width:100%;
