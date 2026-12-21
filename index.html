@@ -17,7 +17,7 @@
     }
   </script>
   <script>
-    document.documentElement.classList.add("license-checking","account-checking","license-status-pending");
+    document.documentElement.classList.add("license-checking","account-checking","license-status-pending","app-route-pending");
     try {
       const navigation = performance.getEntriesByType("navigation")[0];
       if (navigation && navigation.type === "reload") {
@@ -30,6 +30,7 @@
   </script>
   <style>
     html.license-status-pending #licensePanel{display:none!important;}
+    html.app-route-pending .page{visibility:hidden!important;}
     html.license-checking body>*:not(#offlineAccessGate):not(#accountGate),
     html.page-restoring body>*:not(#offlineAccessGate):not(#accountGate){visibility:hidden}
     html.license-checking body,html.page-restoring body{
