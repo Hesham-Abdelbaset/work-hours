@@ -169,5 +169,7 @@
   "account.transfer.failed": "لم يكتمل ربط الجهاز الجديد.",
   "account.transfer.notice": "تم نقل الحساب والتراخيص إلى هذا الجهاز وإرسال إشعار إلى بريدك.",
   "account.transfer.success": "تم نقل الحساب والتراخيص إلى هذا الجهاز.",
-  "account.logout.confirm": "هل تريد تسجيل الخروج من حسابك؟"
+  "account.logout.confirm": "هل تريد تسجيل الخروج من حسابك؟",
+  "setup.documentTitle": "إعدادات حساب ساعات العمل",
+  "setup.firstRun": "الإعداد الأول للتطبيق"
 }
