@@ -46,7 +46,7 @@
     while (walker.nextNode()) nodes.push(walker.currentNode);
     nodes.forEach(node => {
       const parent = node.parentElement;
-      if (!parent || parent.closest("[data-i18n],script,style,textarea,option[data-no-auto-i18n]")) return;
+      if (!parent || parent.closest("script,style,textarea,option[data-no-auto-i18n]")) return;
       const translated = translateText(node.nodeValue);
       if (translated !== node.nodeValue) {
         const leading = node.nodeValue.match(/^\\s*/)?.[0] || "";
