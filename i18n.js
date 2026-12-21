@@ -77,6 +77,13 @@
     const loaderNodes = root.matches?.("[data-i18n-loader-message]") ? [root, ...root.querySelectorAll("[data-i18n-loader-message]")] : [...root.querySelectorAll("[data-i18n-loader-message]")];
     loaderNodes.forEach(node => node.setAttribute("data-loader-message", translate(node.dataset.i18nLoaderMessage)));
     translateTextNodes(root);
+    const attributeNodes = root.matches?.("[placeholder],[title],[aria-label]") ? [root, ...root.querySelectorAll("[placeholder],[title],[aria-label]")] : [...root.querySelectorAll("[placeholder],[title],[aria-label]")];
+    attributeNodes.forEach(node => ["placeholder","title","aria-label"].forEach(name => {
+      if (!node.hasAttribute(name)) return;
+      const original = node.getAttribute(name);
+      const translated = translateText(original);
+      if (translated !== original) node.setAttribute(name, translated);
+    }));
     document.documentElement.lang = current;
     document.documentElement.dir = current === "en" ? "ltr" : "rtl";
     document.documentElement.dataset.language = current;
@@ -247,12 +254,24 @@
     createLanguageTrigger();
     if (window.MutationObserver && document.body) {
       const observer = new MutationObserver(records => {
-        records.forEach(record => record.addedNodes.forEach(node => {
-          if (node.nodeType === 1) applyTranslations(node);
-          else if (node.nodeType === 3 && node.parentElement) translateTextNodes(node.parentElement);
-        }));
+        records.forEach(record => {
+          if (record.type === "characterData" && record.target.parentElement) {
+            const translated = translateText(record.target.nodeValue);
+            if (translated !== record.target.nodeValue) record.target.nodeValue = translated;
+          } else if (record.type === "attributes" && record.target) {
+            const name = record.attributeName;
+            const original = record.target.getAttribute(name);
+            const translated = translateText(original);
+            if (translated !== original) record.target.setAttribute(name, translated);
+          } else {
+            record.addedNodes.forEach(node => {
+              if (node.nodeType === 1) applyTranslations(node);
+              else if (node.nodeType === 3 && node.parentElement) translateTextNodes(node.parentElement);
+            });
+          }
+        });
       });
-      observer.observe(document.body,{childList:true,subtree:true});
+      observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["placeholder","title","aria-label"]});
     }
     initialized = true;
     resolveReady(api);
