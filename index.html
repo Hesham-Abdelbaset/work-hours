@@ -607,6 +607,8 @@
       <div class="account-gate-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/><path d="M8 3h8"/></svg></div>
       <h2>مرحبًا بك في Work Hours</h2>
       <p class="account-gate-intro">سجّل الدخول ببريدك الإلكتروني للوصول إلى سجلاتك من أجهزتك بأمان.</p>
+      <div id="googleSignInButton" class="google-sign-in-wrap" aria-label="تسجيل الدخول باستخدام Google"></div>
+      <div class="account-login-divider"><span>أو بالبريد الإلكتروني</span></div>
       <form id="accountLoginForm">
         <label for="accountEmail">البريد الإلكتروني</label>
         <input id="accountEmail" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" required maxlength="320">
@@ -1361,6 +1363,7 @@
   <p>حساب ساعات العمل · سجلاتك محفوظة ضمن حسابك وتتم مزامنتها سحابيًا</p>
 </footer>
   <script src="work-hours-core.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="account-client.js"></script>
   <script src="license-client.js"></script>
   <script>
