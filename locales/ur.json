@@ -1084,5 +1084,8 @@
   "runtime.record.overtimePay": "اجرت:",
   "runtime.record.edit": "ریکارڈ میں ترمیم کریں",
   "runtime.record.delete": "ریکارڈ حذف کریں",
-  "runtime.unit.hour": "گھنٹہ"
+  "runtime.unit.hour": "گھنٹہ",
+  "runtime.unit.hour.one": "ایک گھنٹہ",
+  "runtime.unit.hour.two": "دو گھنٹے",
+  "runtime.unit.hour.plural": "گھنٹے"
 }
