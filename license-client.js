@@ -4,6 +4,8 @@
   const CACHE_KEY = "work-hours-license-entitlement-v1";
   const RECOVERY_CODE_KEY = "work-hours-license-recovery-code-v1";
   const API = "./api/license";
+  const tr = (key, fallback) => window.WorkHoursI18n?.translate?.(key, fallback) ?? fallback;
+  const trText = value => window.WorkHoursI18n?.translateText?.(value) ?? value;
   const OFFLINE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
   // Public Ed25519 SPKI key; the matching private key stays in Cloudflare Secrets.
   const PUBLIC_KEY_SPKI_BASE64 = "MCowBQYDK2VwAyEA2Ttl2IiRfd9sPQN6FQzbQG6Kx+sXMX+aawcOlGUQAFw=";
@@ -138,10 +140,10 @@
       if (typeof localizedTotal !== "string" || !localizedTotal.trim()) {
         throw new Error("Localized price is unavailable");
       }
-      button.textContent = "شراء الترخيص مدى الحياة — " + localizedTotal;
+      button.textContent = trText("شراء الترخيص مدى الحياة — ") + " " + localizedTotal;
       if (message && !purchaseClaimStarted) message.textContent = "السعر حسب بلدك، وقد يتغير إذا اختلف بلد الفوترة عند الدفع.";
     } catch (_) {
-      button.textContent = "شراء الترخيص مدى الحياة — عرض السعر عند الدفع";
+      button.textContent = tr("license.runtime.price.atCheckout","شراء الترخيص مدى الحياة — عرض السعر عند الدفع");
       if (message && !purchaseClaimStarted) message.textContent = "تعذر تحديد السعر المحلي الآن؛ سيظهر السعر النهائي داخل نافذة الدفع.";
     }
   }
@@ -224,8 +226,8 @@
     if (count) count.textContent = String(days);
     if (fill) fill.style.width = percent + "%";
     if (track) track.setAttribute("aria-valuenow", String(days));
-    if (caption) caption.textContent = days === 0 ? "انتهت الفترة المجانية" : days === 1 ? "متبقي يوم واحد فقط" : "متبقي " + days + " أيام من الفترة المجانية";
-    if (elapsed) elapsed.textContent = days === 0 ? "انتهت التجربة" : days <= 2 ? "اقترب موعد انتهاء التجربة" : "التجربة مستمرة";
+    if (caption) caption.textContent = days === 0 ? tr("license.runtime.trial.ended","انتهت الفترة المجانية") : days === 1 ? tr("license.runtime.trial.oneDay","متبقي يوم واحد فقط") : tr("license.runtime.trial.daysText","متبقي {days} أيام من الفترة المجانية").replace("{days}",String(days));
+    if (elapsed) elapsed.textContent = days === 0 ? tr("license.runtime.trial.expired","انتهت التجربة") : days <= 2 ? tr("license.runtime.trial.warning","اقترب موعد انتهاء التجربة") : tr("license.runtime.trial.active","التجربة مستمرة");
     if (percentLabel) percentLabel.textContent = percent + "%";
     card.dataset.level = days <= 1 ? "critical" : days <= 2 ? "warning" : "normal";
   }
@@ -692,7 +694,7 @@
       LICENSE_ALREADY_BOUND_TO_ANOTHER_DEVICE: "الترخيص مرتبط بجهاز آخر. لا تحاول شراءه مرة أخرى؛ نحتاج إلى مراجعة الربط.",
       LICENSE_NOT_ACTIVE: "تم تسجيل الشراء، لكن حالة الترخيص في الخادم ليست نشطة. نحتاج إلى مراجعة الترخيص."
     };
-    const message = friendlyErrors[failureCode] || "تعذر إكمال التفعيل التلقائي. رمز المشكلة: " + failureCode;
+    const message = friendlyErrors[failureCode] || tr("license.runtime.failurePrefix","تعذر إكمال التفعيل التلقائي. رمز المشكلة: ") + failureCode;
     finishPurchaseActivationOverlay(false);
     if (purchaseMessage) {
       purchaseMessage.hidden = false;
