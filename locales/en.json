@@ -1075,5 +1075,14 @@
   "runtime.reminder.api.pushFailed": "Could not send the test notification. Check the VAPID keys and Worker logs.",
   "runtime.reminder.api.dateInvalid": "The record date is invalid.",
   "runtime.reminder.api.generic": "Could not complete the notification request right now.",
-  "runtime.reminder.api.connection": "Could not connect to the notification service."
+  "runtime.reminder.api.connection": "Could not connect to the notification service.",
+  "runtime.timepicker.legacyRecord": " (previous entry)",
+  "runtime.timepicker.close": "Close",
+  "runtime.record.carried": "Carried over: ",
+  "runtime.record.net": "Net",
+  "runtime.record.break": "Break",
+  "runtime.record.overtimePay": "Pay:",
+  "runtime.record.edit": "Edit record",
+  "runtime.record.delete": "Delete record",
+  "runtime.unit.hour": "hour"
 }
