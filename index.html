@@ -994,20 +994,23 @@
     }
   
     /* Google sign-in card: one clear container, one provider button, no nested frames. */
-    #accountGate .google-auth-section{
-      display:grid;
-      grid-template-columns:1fr;
-      justify-items:stretch;
-      gap:10px;
-      width:100%;
+    /* Google button sits directly below the divider, without decorative containers. */
+    #accountGate .google-auth-section{display:contents}
+    #accountGate .google-sign-in-wrap{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      width:338px;
+      max-width:100%;
       min-width:0;
+      min-height:42px;
       box-sizing:border-box;
-      margin:2px 0 0;
-      padding:15px;
-      border:1px solid #dce6f0;
-      border-radius:18px;
-      background:linear-gradient(150deg,#f8fbff 0%,#eef4fa 100%);
-      box-shadow:0 5px 16px rgba(35,73,125,.055),inset 0 1px 0 rgba(255,255,255,.9);
+      margin:0 auto 14px;
+      padding:0;
+      border:0;
+      border-radius:0;
+      background:transparent;
+      box-shadow:none;
       overflow:visible;
     }
     #accountGate .google-auth-heading{
@@ -1050,23 +1053,7 @@
       font-size:11px;
       line-height:1.5;
     }
-    #accountGate .google-sign-in-wrap{
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      width:338px;
-      max-width:100%;
-      min-width:0;
-      min-height:56px;
-      box-sizing:border-box;
-      margin:0;
-      padding:5px 8px;
-      border:1px solid #e0e8f1;
-      border-radius:13px;
-      background:#fff;
-      box-shadow:0 2px 7px rgba(31,67,108,.035);
-      overflow:visible;
-    }
+
     #accountGate .google-sign-in-wrap iframe,
     #accountGate iframe#L5Fo6c-PQbLGe{
       display:block;
@@ -1087,27 +1074,13 @@
     }
     #accountGate #googleSignInButton[hidden],
     #accountGate .account-login-divider[hidden]{display:none!important}
-    :root[data-app-theme="premium"] #accountGate .google-auth-section{
-      border-color:#35536a;
-      background:linear-gradient(150deg,#17364b 0%,#10283a 100%);
-      box-shadow:0 7px 20px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.035);
-    }
-    :root[data-app-theme="premium"] #accountGate .google-auth-heading{color:#e1edf7}
-    :root[data-app-theme="premium"] #accountGate .google-auth-heading small{color:#91a9bd}
-    :root[data-app-theme="premium"] #accountGate .google-auth-icon{
-      border-color:#dce5ee;
-      background:#fff;
-      color:#4285f4;
-    }
-    :root[data-app-theme="premium"] #accountGate .google-sign-in-wrap{
-      border-color:#dce5ee;
-      background:#fff;
-      box-shadow:0 3px 10px rgba(0,0,0,.16);
-    }
-    @media(max-width:480px){
-      #accountGate .google-auth-section{gap:9px;padding:12px;border-radius:16px}
-      #accountGate .google-auth-heading strong{font-size:12px}
-      #accountGate .google-sign-in-wrap{min-height:54px;padding:4px}
+    @media(max-width:370px){
+      #accountGate .google-sign-in-wrap{width:100%}
+      #accountGate .google-sign-in-wrap iframe,
+      #accountGate iframe#L5Fo6c-PQbLGe{
+        width:100%!important;
+        max-width:100%!important;
+      }
     }
 </style>
 
@@ -1124,9 +1097,7 @@
         <button class="account-gate-primary" type="submit">إرسال رمز التحقق</button>
       </form>
       <div class="account-login-divider"><span>المتابعة باستخدام Google</span></div>
-      <section class="google-auth-section" aria-label="تسجيل الدخول بحساب Google">
-        <div id="googleSignInButton" class="google-sign-in-wrap" aria-label="تسجيل الدخول باستخدام Google"></div>
-      </section>
+      <div id="googleSignInButton" class="google-sign-in-wrap" aria-label="تسجيل الدخول باستخدام Google"></div>
       <form id="accountCodeForm" hidden>
         <label for="accountOtp">رمز التحقق المرسل إلى <span id="accountCodeEmail"></span></label>
         <input id="accountOtp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
