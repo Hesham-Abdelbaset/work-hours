@@ -317,6 +317,22 @@
       const label = topStatus.querySelector("span");
       if (label) label.textContent = topLabels[state] || topLabels.error;
     }
+    const accountLicenseStatus = document.getElementById("accountProfileLicenseStatus");
+    if (accountLicenseStatus) {
+      const accountLabels = {
+        pending: "جارٍ التحقق من الترخيص",
+        trial: "التجربة المجانية نشطة",
+        creator: "ترخيص المطور نشط",
+        licensed: "الترخيص مدى الحياة نشط",
+        expired: "انتهت الفترة المجانية",
+        revoked: "الترخيص موقوف",
+        device_mismatch: "يلزم استعادة التفعيل",
+        verification_required: "يلزم الاتصال للتحقق",
+        error: "تعذر التحقق من الترخيص"
+      };
+      accountLicenseStatus.textContent = accountLabels[state] || accountLabels.error;
+      accountLicenseStatus.dataset.state = state;
+    }
     const purchaseButton = document.getElementById("licensePurchaseButton");
     if (purchaseButton) purchaseButton.hidden = state === "licensed" || state === "creator";
     document.querySelectorAll("[data-license-action]").forEach(node => {
