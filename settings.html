@@ -113,112 +113,112 @@
     <form id="firstSettingsForm" class="setup-card">
       <div class="setup-heading">
         <span class="setup-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8v4l2.5 2.5"/><circle cx="12" cy="12" r="9"/></svg></span>
-        <h2>إعدادات الحساب</h2>
+        <h2 data-i18n="setup.title">إعدادات الحساب</h2>
       </div>
-      <p class="setup-intro">أدخل القيم الأساسية لحساب ساعات عملك وأجرك الإضافي. يمكنك تعديلها لاحقًا من داخل التطبيق.</p>
+      <p class="setup-intro" data-i18n="setup.intro">أدخل القيم الأساسية لحساب ساعات عملك وأجرك الإضافي. يمكنك تعديلها لاحقًا من داخل التطبيق.</p>
       <div class="setup-fields">
         <label class="setup-field-card">
           <span class="setup-field-title">
             <span class="setup-field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
-            اسم العامل
+            <span data-i18n="setup.worker.title">اسم العامل</span>
           </span>
-          <input id="setupWorkerName" type="text" maxlength="80" autocomplete="name" placeholder="اكتب اسم العامل" required>
-          <small class="field-help">أدخل اسمك ليظهر في بيانات وتقارير العمل، ويمكنك تغييره لاحقًا.</small>
+          <input id="setupWorkerName" type="text" maxlength="80" autocomplete="name" placeholder="اكتب اسم العامل" data-i18n-placeholder="setup.worker.placeholder" required>
+          <small class="field-help" data-i18n="setup.worker.help">أدخل اسمك ليظهر في بيانات وتقارير العمل، ويمكنك تغييره لاحقًا.</small>
         </label>
         <label class="setup-field-card">
-          <span class="setup-field-title">العملة المستخدمة</span>
+          <span class="setup-field-title" data-i18n="setup.currency.title">العملة المستخدمة</span>
           <select id="setupCurrency" required>
-            <option value="" disabled selected>اختر العملة</option>
-            <option value="AED">الإمارات — درهم إماراتي (AED)</option>
-<option value="SAR">السعودية — ريال سعودي (SAR)</option>
-<option value="EGP">مصر — جنيه مصري (EGP)</option>
-<option value="USD">الولايات المتحدة — دولار أمريكي (USD)</option>
-<option value="EUR">الاتحاد الأوروبي — يورو (EUR)</option>
-<option value="GBP">المملكة المتحدة — جنيه إسترليني (GBP)</option>
-<option value="KWD">الكويت — دينار كويتي (KWD)</option>
-<option value="QAR">قطر — ريال قطري (QAR)</option>
-<option value="BHD">البحرين — دينار بحريني (BHD)</option>
-<option value="OMR">عُمان — ريال عُماني (OMR)</option>
-<option value="JOD">الأردن — دينار أردني (JOD)</option>
-<option value="IQD">العراق — دينار عراقي (IQD)</option>
-<option value="LBP">لبنان — ليرة لبنانية (LBP)</option>
-<option value="MAD">المغرب — درهم مغربي (MAD)</option>
-<option value="DZD">الجزائر — دينار جزائري (DZD)</option>
-<option value="TND">تونس — دينار تونسي (TND)</option>
-<option value="TRY">تركيا — ليرة تركية (TRY)</option>
-<option value="INR">الهند — روبية هندية (INR)</option>
-<option value="PKR">باكستان — روبية باكستانية (PKR)</option>
-<option value="BDT">بنغلاديش — تاكا (BDT)</option>
-<option value="PHP">الفلبين — بيزو فلبيني (PHP)</option>
-<option value="IDR">إندونيسيا — روبية إندونيسية (IDR)</option>
-<option value="MYR">ماليزيا — رينغيت (MYR)</option>
-<option value="SGD">سنغافورة — دولار سنغافوري (SGD)</option>
-<option value="THB">تايلاند — بات (THB)</option>
-<option value="CNY">الصين — يوان صيني (CNY)</option>
-<option value="JPY">اليابان — ين ياباني (JPY)</option>
-<option value="KRW">كوريا الجنوبية — وون (KRW)</option>
-<option value="AUD">أستراليا — دولار أسترالي (AUD)</option>
-<option value="NZD">نيوزيلندا — دولار نيوزيلندي (NZD)</option>
-<option value="CAD">كندا — دولار كندي (CAD)</option>
-<option value="CHF">سويسرا — فرنك سويسري (CHF)</option>
-<option value="SEK">السويد — كرونة سويدية (SEK)</option>
-<option value="NOK">النرويج — كرونة نرويجية (NOK)</option>
-<option value="DKK">الدنمارك — كرونة دنماركية (DKK)</option>
-<option value="ZAR">جنوب أفريقيا — راند (ZAR)</option>
-<option value="NGN">نيجيريا — نايرا (NGN)</option>
-<option value="KES">كينيا — شلن كيني (KES)</option>
-<option value="GHS">غانا — سيدي (GHS)</option>
-<option value="BRL">البرازيل — ريال برازيلي (BRL)</option>
-<option value="MXN">المكسيك — بيزو مكسيكي (MXN)</option>
-<option value="RUB">روسيا — روبل روسي (RUB)</option>
+            <option value="" disabled selected data-i18n="setup.currency.placeholder">اختر العملة</option>
+            <option value="AED" data-i18n="currency.AED">الإمارات — درهم إماراتي (AED)</option>
+<option value="SAR" data-i18n="currency.SAR">السعودية — ريال سعودي (SAR)</option>
+<option value="EGP" data-i18n="currency.EGP">مصر — جنيه مصري (EGP)</option>
+<option value="USD" data-i18n="currency.USD">الولايات المتحدة — دولار أمريكي (USD)</option>
+<option value="EUR" data-i18n="currency.EUR">الاتحاد الأوروبي — يورو (EUR)</option>
+<option value="GBP" data-i18n="currency.GBP">المملكة المتحدة — جنيه إسترليني (GBP)</option>
+<option value="KWD" data-i18n="currency.KWD">الكويت — دينار كويتي (KWD)</option>
+<option value="QAR" data-i18n="currency.QAR">قطر — ريال قطري (QAR)</option>
+<option value="BHD" data-i18n="currency.BHD">البحرين — دينار بحريني (BHD)</option>
+<option value="OMR" data-i18n="currency.OMR">عُمان — ريال عُماني (OMR)</option>
+<option value="JOD" data-i18n="currency.JOD">الأردن — دينار أردني (JOD)</option>
+<option value="IQD" data-i18n="currency.IQD">العراق — دينار عراقي (IQD)</option>
+<option value="LBP" data-i18n="currency.LBP">لبنان — ليرة لبنانية (LBP)</option>
+<option value="MAD" data-i18n="currency.MAD">المغرب — درهم مغربي (MAD)</option>
+<option value="DZD" data-i18n="currency.DZD">الجزائر — دينار جزائري (DZD)</option>
+<option value="TND" data-i18n="currency.TND">تونس — دينار تونسي (TND)</option>
+<option value="TRY" data-i18n="currency.TRY">تركيا — ليرة تركية (TRY)</option>
+<option value="INR" data-i18n="currency.INR">الهند — روبية هندية (INR)</option>
+<option value="PKR" data-i18n="currency.PKR">باكستان — روبية باكستانية (PKR)</option>
+<option value="BDT" data-i18n="currency.BDT">بنغلاديش — تاكا (BDT)</option>
+<option value="PHP" data-i18n="currency.PHP">الفلبين — بيزو فلبيني (PHP)</option>
+<option value="IDR" data-i18n="currency.IDR">إندونيسيا — روبية إندونيسية (IDR)</option>
+<option value="MYR" data-i18n="currency.MYR">ماليزيا — رينغيت (MYR)</option>
+<option value="SGD" data-i18n="currency.SGD">سنغافورة — دولار سنغافوري (SGD)</option>
+<option value="THB" data-i18n="currency.THB">تايلاند — بات (THB)</option>
+<option value="CNY" data-i18n="currency.CNY">الصين — يوان صيني (CNY)</option>
+<option value="JPY" data-i18n="currency.JPY">اليابان — ين ياباني (JPY)</option>
+<option value="KRW" data-i18n="currency.KRW">كوريا الجنوبية — وون (KRW)</option>
+<option value="AUD" data-i18n="currency.AUD">أستراليا — دولار أسترالي (AUD)</option>
+<option value="NZD" data-i18n="currency.NZD">نيوزيلندا — دولار نيوزيلندي (NZD)</option>
+<option value="CAD" data-i18n="currency.CAD">كندا — دولار كندي (CAD)</option>
+<option value="CHF" data-i18n="currency.CHF">سويسرا — فرنك سويسري (CHF)</option>
+<option value="SEK" data-i18n="currency.SEK">السويد — كرونة سويدية (SEK)</option>
+<option value="NOK" data-i18n="currency.NOK">النرويج — كرونة نرويجية (NOK)</option>
+<option value="DKK" data-i18n="currency.DKK">الدنمارك — كرونة دنماركية (DKK)</option>
+<option value="ZAR" data-i18n="currency.ZAR">جنوب أفريقيا — راند (ZAR)</option>
+<option value="NGN" data-i18n="currency.NGN">نيجيريا — نايرا (NGN)</option>
+<option value="KES" data-i18n="currency.KES">كينيا — شلن كيني (KES)</option>
+<option value="GHS" data-i18n="currency.GHS">غانا — سيدي (GHS)</option>
+<option value="BRL" data-i18n="currency.BRL">البرازيل — ريال برازيلي (BRL)</option>
+<option value="MXN" data-i18n="currency.MXN">المكسيك — بيزو مكسيكي (MXN)</option>
+<option value="RUB" data-i18n="currency.RUB">روسيا — روبل روسي (RUB)</option>
           </select>
-          <small class="field-help">اختر عملة بلدك لعرض جميع الأجور والمبالغ بها.</small>
+          <small class="field-help" data-i18n="setup.currency.help">اختر عملة بلدك لعرض جميع الأجور والمبالغ بها.</small>
         </label>
         <label class="setup-field-card">
           <span class="setup-field-title">
             <span class="setup-field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
-            عدد ساعات العمل الأساسية يوميًا
+            <span data-i18n="setup.hours.title">عدد ساعات العمل الأساسية يوميًا</span>
           </span>
           <input id="setupNormalHours" type="number" min="0.25" max="24" step="0.25" inputmode="decimal" value="8" required>
-          <small class="field-help">عدد الساعات اليومية قبل احتساب الوقت الإضافي.</small>
+          <small class="field-help" data-i18n="setup.hours.help">عدد الساعات اليومية قبل احتساب الوقت الإضافي.</small>
         </label>
         <div class="setup-field-card">
           <span class="setup-field-title">
             <span class="setup-field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 9h18"/></svg></span>
-            أيام الإجازة الأسبوعية
+            <span data-i18n="setup.rest.title">أيام الإجازة الأسبوعية</span>
           </span>
-          <fieldset class="setup-rest-days" id="setupRestDays" aria-label="اختيار أيام الإجازة الأسبوعية" aria-required="true">
-            <label><input type="checkbox" value="6" data-setup-rest-day><span>السبت</span></label>
-            <label><input type="checkbox" value="0" data-setup-rest-day><span>الأحد</span></label>
-            <label><input type="checkbox" value="1" data-setup-rest-day><span>الإثنين</span></label>
-            <label><input type="checkbox" value="2" data-setup-rest-day><span>الثلاثاء</span></label>
-            <label><input type="checkbox" value="3" data-setup-rest-day><span>الأربعاء</span></label>
-            <label><input type="checkbox" value="4" data-setup-rest-day><span>الخميس</span></label>
-            <label><input type="checkbox" value="5" data-setup-rest-day><span>الجمعة</span></label>
+          <fieldset class="setup-rest-days" id="setupRestDays" aria-label="اختيار أيام الإجازة الأسبوعية" data-i18n-aria-label="setup.rest.aria" aria-required="true">
+            <label><input type="checkbox" value="6" data-setup-rest-day><span data-i18n="setup.day.sat">السبت</span></label>
+            <label><input type="checkbox" value="0" data-setup-rest-day><span data-i18n="setup.day.sun">الأحد</span></label>
+            <label><input type="checkbox" value="1" data-setup-rest-day><span data-i18n="setup.day.mon">الإثنين</span></label>
+            <label><input type="checkbox" value="2" data-setup-rest-day><span data-i18n="setup.day.tue">الثلاثاء</span></label>
+            <label><input type="checkbox" value="3" data-setup-rest-day><span data-i18n="setup.day.wed">الأربعاء</span></label>
+            <label><input type="checkbox" value="4" data-setup-rest-day><span data-i18n="setup.day.thu">الخميس</span></label>
+            <label><input type="checkbox" value="5" data-setup-rest-day><span data-i18n="setup.day.fri">الجمعة</span></label>
           </fieldset>
-          <small class="field-help">يجب تحديد يوم إجازة أسبوعية واحد على الأقل للمتابعة.</small>
+          <small class="field-help" data-i18n="setup.rest.help">يجب تحديد يوم إجازة أسبوعية واحد على الأقل للمتابعة.</small>
         </div>
         <label class="setup-field-card">
           <span class="setup-field-title">
             <span class="setup-field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h18M5 7V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2"/><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M12 11v6m-3-3h6"/></svg></span>
-            معامل أجر الساعة الإضافية
+            <span data-i18n="setup.overtime.title">معامل أجر الساعة الإضافية</span>
           </span>
           <input id="setupOvertimeMultiplier" type="number" min="0.5" max="10" step="0.5" value="1" inputmode="decimal" required>
-          <small class="field-help">اختر معاملًا سريعًا أو أدخل قيمة أخرى:</small>
-          <div class="setup-presets" role="group" aria-label="اختيار معامل الأجر الإضافي">
-            <button class="setup-preset" type="button" data-multiplier="1" aria-pressed="true">1× عادي</button>
-            <button class="setup-preset" type="button" data-multiplier="1.5" aria-pressed="false">1.5×</button>
-            <button class="setup-preset" type="button" data-multiplier="2" aria-pressed="false">2× مضاعف</button>
+          <small class="field-help" data-i18n="setup.overtime.quick">اختر معاملًا سريعًا أو أدخل قيمة أخرى:</small>
+          <div class="setup-presets" role="group" aria-label="اختيار معامل الأجر الإضافي" data-i18n-aria-label="setup.overtime.title">
+            <button class="setup-preset" type="button" data-multiplier="1" aria-pressed="true" data-i18n="setup.overtime.normal">1× عادي</button>
+            <button class="setup-preset" type="button" data-multiplier="1.5" aria-pressed="false" data-i18n="setup.overtime.half">1.5×</button>
+            <button class="setup-preset" type="button" data-multiplier="2" aria-pressed="false" data-i18n="setup.overtime.double">2× مضاعف</button>
           </div>
-          <small class="field-help">1 = أجر الساعة العادي · 1.5 = بسعر ساعة ونصف · 2 = بسعر ساعتين.</small>
+          <small class="field-help" data-i18n="setup.overtime.help">1 = أجر الساعة العادي · 1.5 = بسعر ساعة ونصف · 2 = بسعر ساعتين.</small>
         </label>
       </div>
       <div id="setupError" class="validation" role="alert"></div>
       <button class="primary-btn setup-save-btn" id="saveAndStart" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
-        حفظ الإعدادات وبدء الاستخدام
+        <span data-i18n="setup.save">حفظ الإعدادات وبدء الاستخدام</span>
       </button>
-      <p class="setup-note">تُحفظ هذه الإعدادات في حسابك السحابي، ويلزم الاتصال بالإنترنت لإكمال الحفظ.</p>
+      <p class="setup-note" data-i18n="setup.note">تُحفظ هذه الإعدادات في حسابك السحابي، ويلزم الاتصال بالإنترنت لإكمال الحفظ.</p>
     </form>
   </main>
   <script>
