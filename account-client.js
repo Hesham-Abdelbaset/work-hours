@@ -46,6 +46,12 @@
   }
 
   function el(id) { return document.getElementById(id); }
+  function setGoogleSignInVisible(visible) {
+    const target = el("googleSignInButton");
+    if (target) target.hidden = !visible;
+    const section = target?.closest(".google-auth-section");
+    if (section) section.hidden = !visible;
+  }
   let noticeTimer = null;
   function message(value, kind = "info") {
     const liveRegion = el("accountMessage");
@@ -185,7 +191,7 @@
       gate(true);
       el("accountLoginForm").hidden = true;
       el("accountCodeForm").hidden = true;
-      el("googleSignInButton").hidden = true;
+      setGoogleSignInVisible(false);
       const loginDivider = document.querySelector(".account-login-divider");
       if (loginDivider) loginDivider.hidden = true;
       el("accountTransferPanel").hidden = false;
@@ -319,7 +325,7 @@
         challengeId = result.challengeId;
         emailForm.hidden = true;
         codeForm.hidden = false;
-        el("googleSignInButton").hidden = true;
+        setGoogleSignInVisible(false);
         const loginDivider = document.querySelector(".account-login-divider");
         if (loginDivider) loginDivider.hidden = true;
         el("accountCodeEmail").textContent = email;
@@ -367,7 +373,7 @@
     if (back) back.addEventListener("click",() => {
       codeForm.hidden = true;
       emailForm.hidden = false;
-      el("googleSignInButton").hidden = false;
+      setGoogleSignInVisible(true);
       const loginDivider = document.querySelector(".account-login-divider");
       if (loginDivider) loginDivider.hidden = false;
       challengeId = "";
