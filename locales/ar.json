@@ -950,5 +950,11 @@
   "install.browser": "إذا لم يظهر خيار التثبيت، افتح قائمة المتصفح واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».",
   "language.urdu": "أردو",
   "welcome.documentTitle": "مرحباً بك | تطبيق حساب ساعات العمل",
-  "welcome.creator.label": "تصميم وتطوير"
+  "welcome.creator.label": "تصميم وتطوير",
+  "runtime.push.test.title": "Work Hours — إشعار تجريبي",
+  "runtime.push.test.body": "تم اختبار إشعارات الهاتف بنجاح. هذا إشعار تجريبي للتأكد من وصول الإشعارات إلى جهازك.",
+  "runtime.push.daily.title": "Work Hours — تذكير بتسجيل اليوم",
+  "runtime.push.daily.body": "حان وقت تسجيل يومك! افتح التطبيق وسجّل ساعات عملك لهذا اليوم.",
+  "runtime.push.weekly.title": "Work Hours — تذكير يوم الإجازة",
+  "runtime.push.weekly.body": "اليوم يوم إجازتك الأسبوعية! افتح التطبيق لتسجيل أي ساعات عمل إضافية إن كنت قد عملت اليوم، وتحديث سجلّك."
 }
