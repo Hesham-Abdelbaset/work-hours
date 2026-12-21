@@ -938,5 +938,15 @@
   "runtime.reminder.permissionMissing": "لم يتم السماح بالإشعارات.",
   "runtime.reminder.serviceUnavailable": "خدمة الإشعارات غير مهيأة على الخادم حاليًا.",
   "runtime.reminder.timezoneInvalid": "تحقق من وقت التذكير والأيام والمنطقة الزمنية.",
-  "runtime.reminder.providerRejected": "رفض مزود الإشعارات إرسال الاختبار"
+  "runtime.reminder.providerRejected": "رفض مزود الإشعارات إرسال الاختبار",
+  "welcome.tagline": "تعرّف على تطبيق حساب ساعات العمل",
+  "welcome.subtitle": "تسجيل يومي  •  حساب تلقائي  •  تقارير واضحة",
+  "welcome.nav.welcome": "الترحيب",
+  "welcome.nav.record": "تسجيل ساعات العمل",
+  "welcome.nav.pay": "حساب الأجر",
+  "welcome.nav.reports": "التقارير",
+  "install.safari.share": "لتثبيت التطبيق: اضغط زر المشاركة في Safari، ثم اختر «إضافة إلى الشاشة الرئيسية».",
+  "install.iphone": "لتثبيت التطبيق على iPhone: افتح الموقع في Safari، واضغط زر المشاركة، ثم اختر «إضافة إلى الشاشة الرئيسية».",
+  "install.browser": "إذا لم يظهر خيار التثبيت، افتح قائمة المتصفح واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».",
+  "language.urdu": "أردو"
 }

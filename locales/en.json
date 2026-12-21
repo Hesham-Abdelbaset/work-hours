@@ -938,5 +938,15 @@
   "runtime.reminder.permissionMissing": "Notifications have not been allowed.",
   "runtime.reminder.serviceUnavailable": "The notification service is not currently configured on the server.",
   "runtime.reminder.timezoneInvalid": "Check the reminder time, days, and time zone.",
-  "runtime.reminder.providerRejected": "The notification provider rejected the test"
+  "runtime.reminder.providerRejected": "The notification provider rejected the test",
+  "welcome.tagline": "Discover the Work Hours app",
+  "welcome.subtitle": "Daily records • Automatic calculations • Clear reports",
+  "welcome.nav.welcome": "Welcome",
+  "welcome.nav.record": "Record work hours",
+  "welcome.nav.pay": "Calculate pay",
+  "welcome.nav.reports": "Reports",
+  "install.safari.share": "To install the app: tap the Share button in Safari, then choose “Add to Home Screen”.",
+  "install.iphone": "To install the app on iPhone: open the site in Safari, tap the Share button, then choose “Add to Home Screen”.",
+  "install.browser": "If the install option does not appear, open your browser menu and choose “Install app” or “Add to Home Screen”.",
+  "language.urdu": "Urdu"
 }

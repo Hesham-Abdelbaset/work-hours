@@ -938,5 +938,15 @@
   "runtime.reminder.permissionMissing": "اطلاعات کی اجازت نہیں دی گئی۔",
   "runtime.reminder.serviceUnavailable": "اطلاعات کی سروس فی الحال سرور پر ترتیب نہیں دی گئی۔",
   "runtime.reminder.timezoneInvalid": "یاد دہانی کا وقت، دن اور ٹائم زون چیک کریں۔",
-  "runtime.reminder.providerRejected": "اطلاعات فراہم کنندہ نے ٹیسٹ بھیجنے سے انکار کر دیا"
+  "runtime.reminder.providerRejected": "اطلاعات فراہم کنندہ نے ٹیسٹ بھیجنے سے انکار کر دیا",
+  "welcome.tagline": "Work Hours ایپ کے بارے میں جانیں",
+  "welcome.subtitle": "روزانہ ریکارڈ • خودکار حساب • واضح رپورٹس",
+  "welcome.nav.welcome": "خوش آمدید",
+  "welcome.nav.record": "کام کے اوقات درج کریں",
+  "welcome.nav.pay": "اجرت کا حساب",
+  "welcome.nav.reports": "رپورٹس",
+  "install.safari.share": "ایپ انسٹال کرنے کے لیے Safari میں Share بٹن دبائیں، پھر “Add to Home Screen” منتخب کریں۔",
+  "install.iphone": "iPhone پر ایپ انسٹال کرنے کے لیے سائٹ Safari میں کھولیں، Share بٹن دبائیں، پھر “Add to Home Screen” منتخب کریں۔",
+  "install.browser": "اگر انسٹال کا آپشن ظاہر نہ ہو تو براؤزر مینو کھولیں اور “Install app” یا “Add to Home Screen” منتخب کریں۔",
+  "language.urdu": "اردو"
 }
