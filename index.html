@@ -869,11 +869,52 @@
       max-width:315px;margin:0 auto 19px;
       font-size:12px;line-height:1.85;
     }
+    /* Google sign-in is presented as a compact native-style action card.
+       The Google iframe itself remains provider-controlled and is not restyled. */
     #accountGate .google-sign-in-wrap{
-      min-height:48px;margin:0 auto 13px;padding:3px;
-      border-radius:13px;background:#fff;
+      position:relative;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:9px;
+      width:min(100%,360px);
+      min-height:76px;
+      box-sizing:border-box;
+      margin:0 auto 15px;
+      padding:12px 10px;
+      border:1px solid #dbe6f1;
+      border-radius:17px;
+      background:linear-gradient(145deg,#ffffff,#f6f9fd);
+      box-shadow:0 5px 16px rgba(28,67,110,.055),inset 0 1px 0 #fff;
+      transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease;
     }
-    #accountGate .account-login-divider{margin:2px 0 15px;font-size:11px}
+    #accountGate .google-sign-in-wrap:before{
+      content:"تسجيل دخول سريع وآمن";
+      display:block;
+      color:#536d87;
+      font-size:11px;
+      line-height:1.3;
+      font-weight:800;
+      letter-spacing:0;
+    }
+    #accountGate .google-sign-in-wrap:hover{
+      border-color:#bfd3e7;
+      box-shadow:0 8px 20px rgba(28,67,110,.09),inset 0 1px 0 #fff;
+      transform:translateY(-1px);
+    }
+    #accountGate .google-sign-in-wrap iframe{
+      display:block;
+      max-width:100%;
+      border-radius:10px;
+    }
+    #accountGate .account-login-divider{
+      width:100%;
+      max-width:360px;
+      margin:0 auto 16px;
+      font-size:11px;
+      font-weight:750;
+    }
     #accountGate .account-gate-card form{display:grid;gap:8px;text-align:right}
     #accountGate .account-gate-card label{font-size:12px;margin:0 1px 2px}
     #accountGate .account-gate-card input{
@@ -916,6 +957,18 @@
       border-color:#34536b;
       background:linear-gradient(160deg,#142f43,#102638);
       box-shadow:0 22px 60px rgba(0,0,0,.34);
+    }
+    :root[data-app-theme="premium"] #accountGate .google-sign-in-wrap{
+      border-color:#35536a;
+      background:linear-gradient(145deg,#18364c,#112a3d);
+      box-shadow:0 6px 18px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.035);
+    }
+    :root[data-app-theme="premium"] #accountGate .google-sign-in-wrap:before{
+      color:#c1d6e7;
+    }
+    :root[data-app-theme="premium"] #accountGate .google-sign-in-wrap:hover{
+      border-color:#4b7595;
+      box-shadow:0 9px 22px rgba(0,0,0,.25);
     }
     :root[data-app-theme="premium"] #accountGate .account-gate-card input{
       background:#0c2233;border-color:#3a566d;color:#edf6fd;
