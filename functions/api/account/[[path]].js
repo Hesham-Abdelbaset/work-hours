@@ -275,7 +275,7 @@ async function currentSession(request, env, allowTransferPending = false) {
   const sessionHash = await digest(secret(env) + ":account-session:" + token);
   const now = Date.now();
   const row = await env.DB.prepare(
-    "SELECT s.session_hash,s.user_id,s.device_hash,s.expires_at,u.email,u.account_status,d.binding_status AS device_binding_status FROM account_sessions s JOIN account_users u ON u.user_id = s.user_id LEFT JOIN account_devices d ON d.user_id = s.user_id AND d.device_hash = s.device_hash WHERE s.session_hash = ? AND s.revoked_at IS NULL AND s.expires_at > ? LIMIT 1"
+    "SELECT s.session_hash,s.user_id,s.device_hash,s.created_at,s.expires_at,u.email,u.account_status,d.binding_status AS device_binding_status FROM account_sessions s JOIN account_users u ON u.user_id = s.user_id LEFT JOIN account_devices d ON d.user_id = s.user_id AND d.device_hash = s.device_hash WHERE s.session_hash = ? AND s.revoked_at IS NULL AND s.expires_at > ? LIMIT 1"
   ).bind(sessionHash, now).first();
   if (!row || row.account_status !== "active") return null;
   // The transfer endpoint may accept a freshly OTP-verified session from a
@@ -283,8 +283,13 @@ async function currentSession(request, env, allowTransferPending = false) {
   // This allows a user to move the account back to an earlier device without
   // weakening normal session checks: this exception is used only by
   // transfer-device, and the previous transfer revoked that device's old sessions.
+  // A revoked device may be reactivated only through a freshly OTP-verified
+  // session. Older sessions on revoked devices must not regain transfer access.
+  const freshVerifiedSession = now - Number(row.created_at || 0) <= 10 * 60 * 1000;
   const transferEligibleStatus =
-    row.device_binding_status == null || row.device_binding_status === "transferred";
+    row.device_binding_status == null ||
+    row.device_binding_status === "transferred" ||
+    (row.device_binding_status === "revoked" && freshVerifiedSession);
   if (row.device_binding_status !== "bound" && !(allowTransferPending && transferEligibleStatus)) return null;
   await env.DB.prepare("UPDATE account_sessions SET last_seen_at = ? WHERE session_hash = ?").bind(now, sessionHash).run();
   return { userId: row.user_id, email: row.email, deviceHash: row.device_hash, expiresAt: row.expires_at, sessionHash };
