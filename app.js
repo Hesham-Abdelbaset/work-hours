@@ -539,9 +539,8 @@ function updateRateSettingsSummary(){
 $("rateSettingsToggle").addEventListener("click",()=>{
   setRateSettingsOpen($("rateSettingsToggle").getAttribute("aria-expanded")!=="true");
 });
-const initialRateKey=$("salaryMonth").value;
-const initialSavedRate=settings.monthlyRates[initialRateKey];
-setRateSettingsOpen(!(initialSavedRate&&initialSavedRate.salary!==undefined));
+// Keep the hourly-rate panel collapsed on every app launch and reload.
+setRateSettingsOpen(false);
 updateRateSettingsSummary();
 
 // Restore the requested page only after all report filters have valid values.
