@@ -948,5 +948,7 @@
   "install.safari.share": "To install the app: tap the Share button in Safari, then choose “Add to Home Screen”.",
   "install.iphone": "To install the app on iPhone: open the site in Safari, tap the Share button, then choose “Add to Home Screen”.",
   "install.browser": "If the install option does not appear, open your browser menu and choose “Install app” or “Add to Home Screen”.",
-  "language.urdu": "Urdu"
+  "language.urdu": "Urdu",
+  "welcome.documentTitle": "Welcome | Work Hours app",
+  "welcome.creator.label": "Designed and developed by"
 }

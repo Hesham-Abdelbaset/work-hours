@@ -948,5 +948,7 @@
   "install.safari.share": "ایپ انسٹال کرنے کے لیے Safari میں Share بٹن دبائیں، پھر “Add to Home Screen” منتخب کریں۔",
   "install.iphone": "iPhone پر ایپ انسٹال کرنے کے لیے سائٹ Safari میں کھولیں، Share بٹن دبائیں، پھر “Add to Home Screen” منتخب کریں۔",
   "install.browser": "اگر انسٹال کا آپشن ظاہر نہ ہو تو براؤزر مینو کھولیں اور “Install app” یا “Add to Home Screen” منتخب کریں۔",
-  "language.urdu": "اردو"
+  "language.urdu": "اردو",
+  "welcome.documentTitle": "خوش آمدید | کام کے اوقات کی ایپ",
+  "welcome.creator.label": "ڈیزائن اور ڈیولپمنٹ"
 }
