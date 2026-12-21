@@ -547,8 +547,8 @@ function updateRateSettingsSummary(){
   const raw=$("monthlySalary").value;
   const rateText=$("calculatedRate").value;
   summary.textContent=raw!==""&&rateText!=="—"
-    ? "سعر الساعة: "+rateText
-    : "لم يتم تحديد سعر الساعة بعد";
+    ? tr("runtime.rate.hourlyPrefix","سعر الساعة: ")+rateText
+    : tr("runtime.rate.notSet","لم يتم تحديد سعر الساعة بعد");
 }
 $("rateSettingsToggle").addEventListener("click",()=>{
   setRateSettingsOpen($("rateSettingsToggle").getAttribute("aria-expanded")!=="true");
@@ -587,8 +587,8 @@ function breakDurationLabel(minutes){
   const value=Math.max(0,Number(minutes)||0);
   const hours=Math.floor(value/60),mins=value%60;
   const hourLabel=hours===1?"ساعة واحدة":hours===2?"ساعتان":hours>2?hours+" ساعات":"";
-  if(!hours)return mins+" دقيقة";
-  return mins?hourLabel+" و"+mins+" دقيقة":hourLabel;
+  if(!hours)return mins+" "+tr("runtime.unit.minute","دقيقة");
+  return mins?hourLabel+" "+tr("runtime.unit.and","و")+" "+mins+" دقيقة":hourLabel;
 }
 function setBreakDurationValue(minutes){
   const select=$("breakMinutes"),value=String(Number(minutes)||0);
