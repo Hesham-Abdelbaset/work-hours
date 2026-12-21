@@ -828,24 +828,6 @@
     :root[data-app-theme="premium"] .account-transfer-panel strong{
       border-color:#34536b;background:#0c2233;color:#b7d7ef;
     }
-    /* App-owned Google OAuth button: consistent dimensions and premium visual language. */
-    #accountGate .google-sign-in-wrap{
-      appearance:none;-webkit-appearance:none;display:flex;align-items:center;justify-content:center;gap:12px;
-      width:100%;min-height:54px;margin:0 auto 14px;padding:0 18px;box-sizing:border-box;
-      border:1px solid #d7e0ea;border-radius:14px;background:linear-gradient(180deg,#fff 0%,#f8fafc 100%);
-      color:#26384b;box-shadow:0 2px 5px rgba(24,48,76,.045),0 1px 1px rgba(24,48,76,.035);
-      font-family:inherit;font-size:14px;font-weight:700;line-height:1.3;cursor:pointer;
-      transition:border-color .18s ease,background .18s ease,box-shadow .18s ease,transform .18s ease;
-    }
-    #accountGate .google-sign-in-wrap:hover{border-color:#aebfd1;background:#fff;box-shadow:0 5px 14px rgba(24,48,76,.09);transform:translateY(-1px)}
-    #accountGate .google-sign-in-wrap:focus-visible{outline:3px solid rgba(40,120,200,.28);outline-offset:3px}
-    #accountGate .google-sign-in-wrap:disabled{cursor:wait;opacity:.68;transform:none}
-    #accountGate .google-brand-mark{width:21px;height:21px;flex:0 0 21px}
-    :root[data-app-theme="premium"] #accountGate .google-sign-in-wrap{
-      border-color:#3a5368;background:linear-gradient(180deg,#1b3549 0%,#142c3e 100%);
-      color:#edf5fc;box-shadow:0 3px 9px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.035);
-    }
-    :root[data-app-theme="premium"] #accountGate .google-sign-in-wrap:hover{border-color:#5b7d98;background:#203d53;box-shadow:0 7px 17px rgba(0,0,0,.24)}
   </style>
 
 
@@ -967,6 +949,18 @@
       background:linear-gradient(160deg,#142f43,#102638);
       box-shadow:0 22px 60px rgba(0,0,0,.34);
     }
+    :root[data-app-theme="premium"] #accountGate .google-sign-in-wrap{
+      border-color:#35536a;
+      background:linear-gradient(145deg,#18364c,#112a3d);
+      box-shadow:0 6px 18px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.035);
+    }
+    :root[data-app-theme="premium"] #accountGate .google-sign-in-wrap:before{
+      color:#c1d6e7;
+    }
+    :root[data-app-theme="premium"] #accountGate .google-sign-in-wrap:hover{
+      border-color:#4b7595;
+      box-shadow:0 9px 22px rgba(0,0,0,.25);
+    }
     :root[data-app-theme="premium"] #accountGate .account-gate-card input{
       background:#0c2233;border-color:#3a566d;color:#edf6fd;
     }
@@ -990,4 +984,964 @@
       #accountGate *{scroll-behavior:auto!important;transition:none!important}
     }
   
+    /* Google sign-in card: one clear container, one provider button, no nested frames. */
+    /* Google button sits directly below the divider, without decorative containers. */
+    #accountGate .google-auth-section{display:contents}
+    #accountGate .google-sign-in-wrap{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      width:338px;
+      max-width:100%;
+      min-width:0;
+      min-height:42px;
+      box-sizing:border-box;
+      margin:0 auto 14px;
+      padding:0;
+      border:0;
+      border-radius:0;
+      background:transparent;
+      box-shadow:none;
+      overflow:visible;
+    }
+    #accountGate .google-auth-heading{
+      display:flex;
+      align-items:center;
+      justify-content:flex-start;
+      gap:11px;
+      width:100%;
+      min-width:0;
+      padding:0 2px 2px;
+      color:#294866;
+      text-align:right;
+    }
+    #accountGate .google-auth-icon{
+      display:grid;
+      place-items:center;
+      width:38px;
+      height:38px;
+      flex:0 0 38px;
+      border:1px solid #e1e9f2;
+      border-radius:12px;
+      background:#fff;
+      color:#4285f4;
+      font:800 21px Arial,sans-serif;
+      box-shadow:0 2px 7px rgba(30,60,90,.06);
+    }
+    #accountGate .google-auth-heading span:last-child{
+      display:grid;
+      gap:3px;
+      min-width:0;
+    }
+    #accountGate .google-auth-heading strong{
+      color:inherit;
+      font-size:13px;
+      font-weight:850;
+      line-height:1.45;
+    }
+    #accountGate .google-auth-heading small{
+      color:#8292a5;
+      font-size:11px;
+      line-height:1.5;
+    }
 
+    /* Google Identity Services may create more than one iframe.
+       Size and center the provider frame through its actual mount point. */
+    #accountGate #googleSignInButton{
+      display:flex!important;
+      align-items:center!important;
+      justify-content:center!important;
+      width:300px!important;
+      max-width:100%!important;
+      min-width:0!important;
+      min-height:44px!important;
+      margin:0 auto 14px!important;
+      padding:0!important;
+      box-sizing:border-box!important;
+      border:0!important;
+      border-radius:0!important;
+      background:transparent!important;
+      box-shadow:none!important;
+      overflow:visible!important;
+      transform:none!important;
+    }
+    #accountGate #googleSignInButton iframe,
+    #accountGate iframe[id^="L5Fo6c-"]{
+      display:block!important;
+      width:300px!important;
+      max-width:100%!important;
+      min-width:0!important;
+      margin-left:auto!important;
+      margin-right:auto!important;
+      border:0!important;
+      border-radius:0!important;
+      box-shadow:none!important;
+    }
+    #accountGate .account-login-divider{
+      display:flex!important;
+      align-items:center!important;
+      justify-content:center!important;
+      gap:9px!important;
+      width:300px!important;
+      max-width:100%!important;
+      margin:0 auto 12px!important;
+      box-sizing:border-box!important;
+      text-align:center!important;
+      white-space:nowrap!important;
+    }
+    #accountGate .account-login-divider span{
+      flex:0 0 auto!important;
+      text-align:center!important;
+    }
+    @media(max-width:340px){
+      #accountGate #googleSignInButton,
+      #accountGate .account-login-divider{
+        width:100%!important;
+      }
+      #accountGate #googleSignInButton iframe,
+      #accountGate iframe[id^="L5Fo6c-"]{
+        width:100%!important;
+        max-width:100%!important;
+      }
+    }
+    #accountGate #googleSignInButton[hidden],
+    #accountGate .account-login-divider[hidden]{display:none!important}
+    @media(max-width:370px){
+      #accountGate .google-sign-in-wrap{width:100%}
+      #accountGate .google-sign-in-wrap iframe,
+      #accountGate iframe#L5Fo6c-PQbLGe{
+        width:100%!important;
+        max-width:100%!important;
+      }
+    }
+    /* App-owned Google OAuth button: no embedded provider iframe. */
+    #accountGate .google-sign-in-wrap{
+      appearance:none;-webkit-appearance:none;display:flex;align-items:center;justify-content:center;gap:12px;
+      width:100%;min-height:54px;margin:0 auto 14px;padding:0 18px;box-sizing:border-box;
+      border:1px solid #d7e0ea;border-radius:14px;background:linear-gradient(180deg,#fff 0%,#f8fafc 100%);
+      color:#26384b;box-shadow:0 2px 5px rgba(24,48,76,.045),0 1px 1px rgba(24,48,76,.035);
+      font-family:inherit;font-size:14px;font-weight:700;line-height:1.3;cursor:pointer;
+      transition:border-color .18s ease,background .18s ease,box-shadow .18s ease,transform .18s ease;
+    }
+    #accountGate .google-sign-in-wrap:hover{border-color:#aebfd1;background:#fff;box-shadow:0 5px 14px rgba(24,48,76,.09);transform:translateY(-1px)}
+    #accountGate .google-sign-in-wrap:focus-visible{outline:3px solid rgba(40,120,200,.28);outline-offset:3px}
+    #accountGate .google-sign-in-wrap:disabled{cursor:wait;opacity:.68;transform:none}
+    #accountGate .google-brand-mark{width:21px;height:21px;flex:0 0 21px}
+    :root[data-app-theme="premium"] #accountGate .google-sign-in-wrap{
+      border-color:#3a5368;background:linear-gradient(180deg,#1b3549 0%,#142c3e 100%);
+      color:#edf5fc;box-shadow:0 3px 9px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.035);
+    }
+    :root[data-app-theme="premium"] #accountGate .google-sign-in-wrap:hover{border-color:#5b7d98;background:#203d53;box-shadow:0 7px 17px rgba(0,0,0,.24)}
+</style>
+
+</head>
+<body>
+  <section id="accountGate" class="account-gate" aria-label="تسجيل الدخول" role="dialog" aria-modal="true" hidden>
+    <div class="account-gate-card">
+      <div class="account-gate-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/><path d="M8 3h8"/></svg></div>
+      <h2>مرحبًا بك في Work Hours</h2>
+      <p class="account-gate-intro">سجّل الدخول ببريدك الإلكتروني للوصول إلى سجلاتك من أجهزتك بأمان.</p>
+      <form id="accountLoginForm">
+        <label for="accountEmail">البريد الإلكتروني</label>
+        <input id="accountEmail" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" required maxlength="320">
+        <button class="account-gate-primary" type="submit">إرسال رمز التحقق</button>
+      </form>
+      <div class="account-login-divider"><span>أو</span></div>
+      <button id="googleSignInButton" class="google-sign-in-wrap" type="button" aria-label="المتابعة باستخدام Google">
+        <svg class="google-brand-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z"/>
+          <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44z"/>
+          <path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8z"/>
+          <path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.8 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3c1.6-4.9 6.1-8.5 11.4-8.5z"/>
+        </svg>
+        <span>المتابعة باستخدام Google</span>
+      </button>
+      <form id="accountCodeForm" hidden>
+        <label for="accountOtp">رمز التحقق المرسل إلى <span id="accountCodeEmail"></span></label>
+        <input id="accountOtp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
+        <button class="account-gate-primary" type="submit">تأكيد البريد وتسجيل الدخول</button>
+        <button class="account-gate-secondary" type="button" id="accountBackToEmail">العودة لتغيير البريد</button>
+        <button class="account-gate-secondary" type="button" id="accountResendCode">طلب رمز جديد</button><p id="accountResendCountdown" class="account-resend-countdown" aria-live="polite" hidden></p>
+      </form>
+      <div id="accountTransferPanel" class="account-transfer-panel" hidden>
+        <p class="account-gate-intro">هذا البريد مرتبط بحسابك، لكن هناك جهازًا آخر مرتبطًا به حاليًا.</p>
+        <strong id="accountSignedEmail"></strong>
+        <button id="accountTransferButton" class="account-gate-primary" type="button">نقل الحساب إلى هذا الجهاز</button>
+        <button id="accountTransferLogoutButton" class="account-gate-secondary" type="button">تسجيل الخروج</button>
+      </div>
+      <p id="accountMessage" class="account-gate-message" role="status" aria-live="polite" hidden></p>
+      <div class="account-gate-security"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg>التحقق بالبريد · لا تحتاج إلى كلمة مرور</div>
+    </div>
+  </section>
+  <div id="purchaseActivationOverlay" class="purchase-activation-overlay" hidden role="status" aria-live="polite" aria-atomic="true">
+    <div class="purchase-activation-card">
+      <div class="purchase-activation-mark" aria-hidden="true">
+        <svg class="purchase-activation-spinner" viewBox="0 0 64 64"><circle class="spinner-track" cx="32" cy="32" r="25"/><circle class="spinner-progress" cx="32" cy="32" r="25"/></svg>
+        <svg class="purchase-activation-check" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><path d="m19 33 9 9 18-20"/></svg>
+      </div>
+      <span class="purchase-activation-eyebrow">WORK HOURS · تفعيل آمن</span>
+      <h2 id="purchaseActivationTitle">جاري تفعيل التطبيق</h2>
+      <p id="purchaseActivationText">نتحقق من عملية الشراء ونربط الترخيص بجهازك. لن يستغرق الأمر سوى لحظات.</p>
+      <div class="purchase-activation-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+      <small id="purchaseActivationHint">يرجى إبقاء التطبيق مفتوحًا حتى اكتمال التفعيل</small>
+    </div>
+  </div>
+  <header class="hero">
+    <div class="hero-top">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 64 64" role="img" focusable="false">
+          <defs>
+            <linearGradient id="brandClock" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#cfe5ff"/></linearGradient>
+            <linearGradient id="brandGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe99a"/><stop offset="1" stop-color="#ffbd32"/></linearGradient>
+          </defs>
+          <circle cx="29" cy="30" r="22" fill="url(#brandClock)" stroke="#d9eaff" stroke-width="2"/>
+          <circle cx="29" cy="30" r="17" fill="none" stroke="#2b70c8" stroke-width="2" opacity=".28"/>
+          <path d="M29 17v13l9 6" fill="none" stroke="#1454a4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="29" cy="30" r="2.8" fill="#f3b72d"/>
+          <path d="M42 39h13v16H39V42" fill="#fff" stroke="#f4c34e" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M42 36v6m13-6v6M43 47h8m-8 4h5" fill="none" stroke="#2469bd" stroke-width="2.3" stroke-linecap="round"/>
+          <path d="m43 50 3 3 6-7" fill="none" stroke="#20a875" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1>حساب ساعات العمل</h1>
+        <p>سجّل ساعاتك واحسب أجرك بسهولة</p>
+      </div>
+      <div class="hero-actions"><button type="button" class="download-app-btn" id="installAppButton" aria-label="تحميل التطبيق" title="تحميل التطبيق" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v3h14v-3"/></svg><span>تحميل التطبيق</span></button></div>
+    </div>
+  </header>
+
+  <main class="container">
+  
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+    <div id="licensePanelHomeSlot" hidden></div>
+    <section id="licensePanel" class="panel" aria-label="حالة الترخيص">
+      <div class="license-status-summary">
+        <span class="license-toggle-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg>حالة الترخيص</span>
+        <span class="license-top-status" id="licenseTopStatus" data-state="pending"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span>جارٍ التحقق</span></span>
+      </div>
+      <button type="button" id="licenseToggle" class="license-manage-toggle" aria-expanded="false" aria-controls="licenseDetails">
+        <span class="license-manage-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="3.5"/><path d="m10.5 13 8-8M15 8.5l2 2M17.5 6l2 2"/></svg></span>
+        <span class="license-manage-copy"><strong>إدارة الترخيص والتفعيل</strong><small>عرض التفاصيل وخيارات الشراء أو التفعيل</small></span>
+        <svg class="license-manage-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div id="licenseDetails" hidden>
+      <p id="licenseStatus" role="status" aria-live="polite">جارٍ التحقق من الترخيص…</p>
+       <section id="trialDaysCard" class="trial-days-card" hidden aria-label="الأيام المتبقية من التجربة المجانية">
+         <div class="trial-days-head"><span class="trial-days-icon" aria-hidden="true">⌛</span><span class="trial-days-copy"><strong>رصيد التجربة المجانية</strong><small id="trialDaysCaption">متبقي من الفترة المجانية</small></span><span class="trial-days-count"><strong id="trialDaysRemaining">7</strong><small>أيام</small></span></div>
+         <div class="trial-progress-track" role="progressbar" aria-label="الوقت المتبقي من التجربة المجانية" aria-valuemin="0" aria-valuemax="7" aria-valuenow="7" id="trialProgressTrack"><span id="trialProgressFill"></span></div>
+         <div class="trial-days-foot"><span id="trialDaysElapsed">التجربة مستمرة</span><span id="trialDaysPercent">100%</span></div>
+       </section>
+      <section id="licenseChoiceBlock" class="license-choice-block" aria-label="خيارات الترخيص">
+        <div class="license-section-heading">
+          <span class="license-section-icon" aria-hidden="true">★</span>
+          <div><strong>هل تريد تفعيل النسخة الكاملة؟</strong><small>اختر الطريقة المناسبة لك للمتابعة.</small></div>
+        </div>
+        <button type="button" id="licensePurchaseButton" class="primary-btn license-purchase-btn">شراء الترخيص مدى الحياة</button>
+        <p id="licensePurchaseMessage" role="status" aria-live="polite"></p>
+      </section>
+      <details id="licenseExistingDetails" class="license-existing-details">
+        <summary class="license-existing-summary">
+          <span class="license-existing-summary-copy">
+            <strong id="licenseExistingSummaryLabel">لديك مفتاح تفعيل بالفعل؟</strong>
+          </span>
+          <span class="license-existing-chevron" aria-hidden="true">⌄</span>
+        </summary>
+        <form id="licenseForm" class="license-activation-form">
+        <div id="licenseActivationHeading" class="license-section-heading license-activation-heading">
+          <span class="license-section-icon" aria-hidden="true">✓</span>
+          <div><strong>تفعيل الترخيص</strong><small>الصق مفتاح التفعيل الذي وصلك بعد الشراء.</small></div>
+        </div>
+        <div id="licenseKeyField" class="license-key-field">
+          <label for="licenseKey" class="license-field-label license-key-label"><span class="license-field-icon license-key-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8.2" cy="15.8" r="3.7"/><path d="m10.9 13.1 8-8M15.2 8.8l2 2M17.4 6.6l2 2"/></svg></span><span>مفتاح التفعيل</span></label>
+          <div class="license-code-row"><input id="licenseKey" type="text" autocomplete="off" placeholder="الصق مفتاح التفعيل هنا"></div>
+        </div>
+        <button id="licenseActivateButton" class="secondary-btn license-activate-btn" type="submit">تفعيل الترخيص</button>
+        <p id="licenseFormHelp" class="license-help-text">أدخل مفتاح التفعيل ثم اضغط على زر «تفعيل الترخيص».</p>
+        <div class="license-transfer-option">
+          <div class="license-transfer-copy">
+            <strong>اشتريت التطبيق على جهاز آخر؟</strong>
+            <small>يمكنك نقل التفعيل إلى هذا الجهاز باستخدام رمز نقل التفعيل إلى جهاز آخر.</small>
+          </div>
+          <button type="button" id="recoveryCodeToggle" class="recovery-code-toggle" aria-expanded="false" aria-controls="recoveryCodeField">
+            <span>نقل الترخيص إلى هذا الجهاز</span><span class="license-transfer-arrow" aria-hidden="true">←</span>
+          </button>
+          <div id="recoveryCodeField" hidden>
+            <label for="recoveryCode" class="license-field-label recovery-key-label"><span class="license-field-icon recovery-key-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5"/><path d="M19 12a7.5 7.5 0 1 1-2.1-5.2L20 9"/></svg></span><span>رمز نقل التفعيل إلى جهاز آخر</span></label>
+            <div class="license-code-row">
+              <input id="recoveryCode" type="text" autocomplete="off" placeholder="أدخل رمز نقل التفعيل من الجهاز السابق">
+            </div>
+          </div>
+        </div>
+        </form>
+      </details>
+      <p id="licenseMessage" role="status" aria-live="polite"></p>
+      <p id="recoveryCodeResult" class="recovery-code-result" hidden>
+        <span id="recoveryCodeResultText"></span>
+        <button class="secondary-btn license-download-btn" id="downloadGeneratedRecoveryCode" type="button" hidden>تحميل رمز نقل التفعيل</button>
+      </p>
+      </div>
+    </section>
+    <section id="licenseExpiredNotice" class="license-expired-notice" hidden role="alert" aria-live="assertive">
+      <div class="license-expired-copy">
+        <strong>انتهت الفترة المجانية</strong>
+        <p>يمكنك عرض سجلاتك وتصديرها، لكن إضافة السجلات أو تعديلها أو حذفها تتطلب التفعيل. أدخل مفتاح التفعيل الذي وصلك في الخانة المخصصة.</p>
+      </div>
+      <button type="button" id="licenseExpiredAction">إدخال مفتاح التفعيل</button>
+    </section>
+    <nav class="tabs app-tabs" aria-label="التنقل">
+      <button class="tab active" data-tab="home" type="button" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg>
+        <span>الرئيسية</span>
+      </button>
+      <button class="tab" data-tab="history" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 15h2M14 15h2"/></svg>
+        <span>السجلات</span>
+      </button>
+      <button class="tab" data-tab="settings" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.1h-2.6v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1-1.8-1.8.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H6v-2.6h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1L9 6.6l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.1h2.6v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.8 1.8-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.1V14h-.1a1.7 1.7 0 0 0-1.1 1z"/></svg>
+        <span>الإعدادات</span>
+      </button>
+      <button class="tab" data-tab="contact" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg>
+        <span>تواصل معي</span>
+      </button>
+    </nav>
+
+    <section id="home" class="page active">
+      <div class="section-heading">
+        <h2>تسجيل يوم العمل</h2>
+        <span class="date-chip" id="todayLabel"></span>
+        <script>document.getElementById("todayLabel").textContent=new Intl.DateTimeFormat("ar",{dateStyle:"full"}).format(new Date());</script>
+      </div>
+      <form id="workForm" class="panel">
+        <input type="hidden" id="recordId">
+        <section class="rate-settings-panel" aria-label="احسب سعر الساعة">
+          <div class="rate-section">
+            <button id="rateSettingsToggle" class="rate-settings-toggle" type="button" aria-expanded="false" aria-controls="monthlyRateGroup">
+              <span class="rate-settings-toggle-copy">
+                <span class="label-with-icon startTime"><img src="icons/select.png" alt="">احسب سعر الساعة</span>
+                <small id="rateSettingsSummary">لم يتم تحديد سعر الساعة بعد</small>
+              </span>
+              <svg class="rate-settings-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </div>
+
+          <div id="monthlyRateGroup" class="monthly-rate-panel" hidden>
+            <div class="salary-month-row">
+              <label for="salaryMonth">شهر الراتب
+                <select id="salaryMonth"></select>
+              </label>
+              <div class="month-days-field">
+                <span class="month-days-label">عدد أيام الشهر</span>
+                <div class="input-with-unit month-days-value">
+                  <strong id="salaryMonthDays">—</strong>
+                  <small>يوم</small>
+                </div>
+              </div>
+            </div>
+            <div class="salary-values-grid">
+              <label for="monthlySalary">الراتب الشهري
+                <div class="input-with-unit"><input id="monthlySalary" type="number" min="0" step="0.01" inputmode="decimal" placeholder="مثال:1000"><span data-currency-code>AED</span></div>
+              </label>
+              <label for="calculatedRate">سعر الساعة المحسوب
+                <div class="input-with-unit calculated-rate"><input id="calculatedRate" type="text" readonly value="—"></div>
+              </label>
+            </div>
+            <small class="field-help"><span aria-hidden="true">ⓘ</span> يُحسب سعر الساعة بقسمة الراتب الشهري على عدد أيام الشهر مضروبًا في ساعات العمل اليومية.</small>
+          </div>
+        </section>
+
+        <div class="form-grid">
+          <section class="work-entry-frame" aria-label="بيانات يوم العمل">
+            <div class="work-entry-grid">
+              <label>
+                <span class="label-with-icon startTime"><img src="icons/enter.png" alt="">وقت الحضور</span>
+                <div class="start-time-picker time-picker-field">
+                  <input id="startTime" type="time" value="08:00" required>
+                  <span class="time-picker-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+                </div>
+              </label>
+              <label>
+                <span class="label-with-icon endTime"><img src="icons/exit.png" alt="">وقت الانصراف</span>
+                <div class="end-time-picker time-picker-field">
+                  <input id="endTime" type="time" value="17:00" required>
+                  <span class="time-picker-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+                </div>
+              </label>
+              <label class="work-date-label">
+                <span class="label-with-icon"><img src="icons/calendar.png" alt="">تاريخ العمل</span>
+                <div class="fixed-date-field">
+                  <span id="workDateDisplay" class="fixed-date-display" aria-hidden="true"></span>
+                  <span class="fixed-date-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+                  <input id="workDate" type="date" required aria-label="تاريخ العمل">
+                </div>
+              </label>
+              <label>
+                <span class="label-with-icon"><img src="icons/clock.png" alt="">مدة الاستراحة</span>
+                <div class="input-with-unit break-duration-control">
+                  <select id="breakMinutes" aria-label="مدة الاستراحة">
+                    <option value="60" selected>ساعة واحدة</option>
+                    <option value="120">ساعتان</option>
+                    <option value="180">3 ساعات</option>
+                    <option value="240">4 ساعات</option>
+                    <option value="300">5 ساعات</option>
+                  </select>
+                </div>
+              </label>
+              <label class="notes-field">
+                <span class="label-with-icon"><img src="icons/report.png" alt="">ملاحظات اليوم (اختياري)</span>
+                <textarea id="notes" rows="2" maxlength="300" placeholder="اكتب أي ملاحظة تخص يوم العمل..."></textarea>
+              </label>
+            </div>
+          </section>
+        </div>
+
+        <button type="button" id="calculateBtn" class="primary-btn">احسب ساعات العمل</button>
+        <button type="button" id="showHistoryBtn"
+  class="secondary-btn"
+  style="display:none; width:100%; margin-top:10px;">
+  عرض السجل والتقرير الشهرى
+</button>
+        <div id="validation" class="validation" role="alert" aria-live="assertive"></div>
+        <div id="result" class="result hidden" aria-live="polite">
+          <div class="result-title"><span>✓</span> نتيجة اليوم</div>
+          <div class="result-grid">
+           <div>
+              <small>ساعات العمل الصافية</small>
+              <span class="label-with-icon center"><img src="icons/clock.png" alt=""> </span>
+              <strong id="netHours">—</strong>
+            </div>
+            <div>
+              <small>الأجر المستحق</small>
+                <span class="label-with-icon center"><img src="icons/coins.png" alt=""> </span>
+              <span class="money-inline"><strong id="dailyPay">—</strong><small class="money-currency" data-currency-code>AED</small></span>
+            </div>
+          </div>
+          <div class="result-extra">
+            <span>الساعات العادية: <b id="regularHours">—</b></span>
+            <span>إجمالي الساعات الإضافية: <b id="overtimeHours">—</b></span>
+            <span>أجر الإضافي المصروف: <span class="money-inline"><b id="overtimePay">—</b><small class="money-currency" data-currency-code>AED</small></span></span>
+          </div>
+          <div class="daily-overtime-settlement">
+            <div class="daily-settlement-heading"><strong>تسوية الأوفر تايم لهذا اليوم</strong><small>حدد الساعات التي تريد ترحيلها، وسيُحسب الباقي تلقائيًا للصرف.</small></div>
+            <label for="carryOvertimeHours">الساعات التي تريد ترحيلها (ساعات)</label>
+            <select id="carryOvertimeHours" aria-label="اختر عدد الساعات التي تريد ترحيلها"><option value="0">0:00</option></select>
+            <div class="daily-settlement-preview">
+              <div><span>ساعات تُرحّل</span><b id="carryOvertimeDisplay">0:00</b></div>
+              <div><span>ساعات تُصرف</span><b id="payableOvertimeDisplay">0:00</b></div>
+            </div>
+            <div class="settlement-notes-field">
+              <label for="settlementNotes">ملاحظات التسوية (اختياري)</label>
+              <textarea id="settlementNotes" rows="2" maxlength="300" placeholder="مثال: ترحيل الساعات لتعويض يوم آخر..."></textarea>
+            </div>
+          </div>
+          <button type="submit" class="save-btn" id="saveBtn">حفظ سجل اليوم</button>
+         
+        </div>
+      </form>
+
+      <div class="tip">💡 تُحفظ سجلاتك وإعداداتك في حسابك السحابي، ويلزم الاتصال بالإنترنت لعرضها وحفظها.</div>
+      <div class="mini-summary panel">
+        <div class="mini-summary-item">
+          <div class="mini-summary-copy"><small>أيام مسجلة</small><small>هذا الشهر</small><b id="monthDays">0</b></div>
+          <img class="mini-summary-icon" src="icons/calendar.png" alt="" aria-hidden="true">
+        </div>
+        <div class="mini-summary-item">
+          <div class="mini-summary-copy"><small>إجمالي ساعات</small><small>هذا الشهر</small><b id="monthHours">0:00</b></div>
+          <img class="mini-summary-icon" src="icons/clock.png" alt="" aria-hidden="true">
+        </div>
+        <div class="mini-summary-item">
+          <div class="mini-summary-copy"><small>إجمالي الأجر</small><small>هذا الشهر</small><b id="monthPay">0.00</b><small class="money-currency" data-currency-code>AED</small></div>
+          <img class="mini-summary-icon" src="icons/coins.png" alt="" aria-hidden="true">
+        </div>
+      </div>
+    </section>
+
+    <section id="history" class="page">
+      <div class="section-heading"><h2>السجل والتقارير</h2></div>
+      <div id="printWorkerHeader" class="print-worker-header" aria-hidden="true"></div>
+      <div class="panel">
+        <div class="history-period-heading">
+          <label id="historyPeriodLabel" for="historyFilterMode">طريقة تحديد الفترة</label>
+          <span class="history-period-hint">اختر نطاق عرض السجلات</span>
+        </div>
+        <div class="history-period-switch" role="group" aria-labelledby="historyPeriodLabel">
+          <button type="button" class="history-period-option is-active" data-history-mode="month" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h3m-3 4h3m3-4h2m-2 4h2"/></svg>
+            <span><strong>شهر كامل</strong><small>من أول يوم لآخر يوم</small></span>
+          </button>
+          <button type="button" class="history-period-option" data-history-mode="range" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M7 4v6m10 4v6M9 7h6m-6 10h6"/></svg>
+            <span><strong>فترة مخصصة</strong><small>حدد تاريخ البداية والنهاية</small></span>
+          </button>
+        </div>
+        <select id="historyFilterMode" class="history-period-native" aria-label="طريقة تحديد الفترة">
+          <option value="month">عرض شهر كامل</option>
+          <option value="range">تحديد فترة زمنية</option>
+        </select>
+        <div id="monthFilterGroup">
+          <label for="monthFilter">الشهر</label>
+          <div class="month-picker-field">
+            <input id="monthFilter" type="month" aria-label="الشهر">
+            <span class="month-picker-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+            <small class="field-help">الشهر المحدد يعرض جميع سجلات الشهر من اليوم الأول حتى آخر يوم فيه.</small>
+          </div>
+        </div>
+        <div id="dateRangeFilter" class="date-range-filter hidden">
+          <label class="date-range-field">
+            <span>من تاريخ</span>
+            <span class="date-range-picker-field">
+              <input id="historyStartDate" type="date" aria-label="من تاريخ">
+              <span class="date-range-picker-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+            </span>
+          </label>
+          <label class="date-range-field">
+            <span>إلى تاريخ</span>
+            <span class="date-range-picker-field">
+              <input id="historyEndDate" type="date" aria-label="إلى تاريخ">
+              <span class="date-range-picker-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+            </span>
+          </label>
+          <small class="field-help">سيتم عرض سجلات يوم البداية ويوم النهاية أيضًا.</small>
+        </div>
+        <p id="historyFilterError" class="settlement-error hidden" role="alert"></p>
+        <div class="summary-grid">
+          <div class="summary-item">
+            <img class="summary-item-icon" src="icons/calendar.png" alt="" aria-hidden="true">
+            <div class="summary-item-copy"><small>أيام العمل</small><b id="totalDays">0</b></div>
+          </div>
+          <div class="summary-item">
+            <img class="summary-item-icon" src="icons/clock.png" alt="" aria-hidden="true">
+            <div class="summary-item-copy"><small>إجمالي الساعات</small><b id="totalHours">0:00</b></div>
+          </div>
+          <div class="summary-item">
+            <img class="summary-item-icon" src="icons/coins.png" alt="" aria-hidden="true">
+            <div class="summary-item-copy"><small>إجمالي الأجر المستحق</small><b id="totalPay">0.00</b><small class="money-currency" data-currency-code>AED</small></div>
+          </div>
+        </div>
+      </div>
+      <details class="carry-settlement-panel weekly-foldout" id="carrySettlementPanel">
+        <summary class="carry-settlement-toggle weekly-foldout-summary">
+          <span class="weekly-foldout-heading"><span class="weekly-review-icon carry-foldout-icon" aria-hidden="true">↗</span><span class="weekly-foldout-copy"><strong>الساعات المرحلة من الشهر السابق</strong><small>الساعات المرحلة وقيمتها المضافة إلى راتب الشهر الحالي.</small></span></span>
+          <svg class="weekly-foldout-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="weekly-foldout-content"><div class="carry-settlement-content" id="carrySettlementContent"></div></div>
+      </details>
+      <details class="weekly-foldout weekly-review-section" aria-labelledby="weeklyReviewHeading">
+        <summary class="weekly-foldout-summary">
+          <span class="weekly-foldout-heading"><span class="weekly-review-icon" aria-hidden="true">✓</span><span class="weekly-foldout-copy"><strong id="weeklyReviewHeading">مراجعة الأيام</strong><small>ملخص سريع للأيام المسجلة والمتبقية.</small></span></span>
+          <svg class="weekly-foldout-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="weekly-foldout-content"><div id="weeklyReviewTable"></div></div>
+      </details>
+      <details class="weekly-foldout weekly-totals-section" aria-labelledby="weeklyTotalsHeading">
+        <summary class="weekly-foldout-summary">
+          <span class="weekly-foldout-heading"><span class="weekly-review-icon" aria-hidden="true">∑</span><span class="weekly-foldout-copy"><strong id="weeklyTotalsHeading">إجمالي كل أسبوع</strong><small>الساعات الأساسية والإضافية والأجر أسبوعًا بأسبوع.</small></span></span>
+          <svg class="weekly-foldout-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="weekly-foldout-content"><div id="weeklyTotalsTable"></div></div>
+      </details>
+      <div class="history-heading">
+        <h3>تفاصيل الأيام</h3>
+        <div class="history-heading-actions">
+          <span id="recordsCount">0 سجل</span>
+          <button class="print-btn report-action-btn print-action-btn history-print-btn" id="printReport" type="button" aria-label="طباعة سجل الأيام">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7zM17 11h.01"/></svg>
+            <span>طباعة</span>
+          </button>
+        </div>
+      </div>
+      <div id="recordsList" class="records-list"></div>
+      <div id="emptyState" class="empty-state">لا توجد سجلات في الفترة المحددة.</div>
+      <div class="action-row report-action-row">
+        <button class="secondary-btn report-action-btn export-action-btn" id="exportCsv" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6M8 15l2 2 4-4"/></svg>
+          <span>تصدير Excel</span>
+        </button>
+        <button class="print-btn report-action-btn print-action-btn" id="printReportBottom" type="button" aria-label="طباعة التقرير">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7zM17 11h.01"/></svg>
+          <span>طباعة التقرير</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="settings" class="page">
+      <div class="section-heading"><h2>إعدادات الحساب</h2></div>
+      <form id="settingsForm" class="panel settings-page-form">
+        <section id="accountProfileCard" class="account-profile-card" aria-labelledby="accountProfileHeading" hidden>
+  <div class="account-profile-card-heading">
+    <span class="account-profile-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+    <div class="account-profile-identity">
+      <span class="account-profile-caption" id="accountProfileHeading">حسابي</span>
+      <strong id="accountProfileName">مستخدم Work Hours</strong>
+      <span id="accountProfileEmail" dir="ltr" class="account-profile-email"></span>
+    </div>
+  </div>
+  <div class="account-profile-license-row">
+    <span class="account-profile-license-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+    <span class="account-profile-license-copy"><small>حالة الترخيص</small><strong id="accountProfileLicenseStatus" data-state="pending">جارٍ التحقق</strong></span>
+  </div>
+  <button id="accountLogoutButton" type="button" class="account-profile-logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5.8A1.8 1.8 0 0 0 4 5.8v12.4A1.8 1.8 0 0 0 5.8 20H10"/><path d="M14 8l4 4-4 4M8 12h10"/></svg><span>تسجيل الخروج</span></button>
+</section>
+        <div class="settings-page-intro">يمكنك تعديل ساعات العمل الأساسية ومعامل احتساب أجر الساعات الإضافية في أي وقت.</div>
+        <div class="settings-page-fields">
+          <label class="setup-field-card">
+            <span class="setup-field-title">
+              <span class="setup-field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+              اسم العامل
+            </span>
+            <input id="workerName" type="text" maxlength="80" autocomplete="name" placeholder="اكتب اسم العامل">
+            <small class="field-help">سيظهر هذا الاسم أعلى السجل عند الطباعة أو حفظ التقرير بصيغة PDF.</small>
+            
+          </label>
+          <label class="setup-field-card">
+            <span class="setup-field-title">العملة المستخدمة</span>
+            <select id="currency" required>
+              <option value="AED">الإمارات — درهم إماراتي (AED)</option>
+<option value="SAR">السعودية — ريال سعودي (SAR)</option>
+<option value="EGP">مصر — جنيه مصري (EGP)</option>
+<option value="USD">الولايات المتحدة — دولار أمريكي (USD)</option>
+<option value="EUR">الاتحاد الأوروبي — يورو (EUR)</option>
+<option value="GBP">المملكة المتحدة — جنيه إسترليني (GBP)</option>
+<option value="KWD">الكويت — دينار كويتي (KWD)</option>
+<option value="QAR">قطر — ريال قطري (QAR)</option>
+<option value="BHD">البحرين — دينار بحريني (BHD)</option>
+<option value="OMR">عُمان — ريال عُماني (OMR)</option>
+<option value="JOD">الأردن — دينار أردني (JOD)</option>
+<option value="IQD">العراق — دينار عراقي (IQD)</option>
+<option value="LBP">لبنان — ليرة لبنانية (LBP)</option>
+<option value="MAD">المغرب — درهم مغربي (MAD)</option>
+<option value="DZD">الجزائر — دينار جزائري (DZD)</option>
+<option value="TND">تونس — دينار تونسي (TND)</option>
+<option value="TRY">تركيا — ليرة تركية (TRY)</option>
+<option value="INR">الهند — روبية هندية (INR)</option>
+<option value="PKR">باكستان — روبية باكستانية (PKR)</option>
+<option value="BDT">بنغلاديش — تاكا (BDT)</option>
+<option value="PHP">الفلبين — بيزو فلبيني (PHP)</option>
+<option value="IDR">إندونيسيا — روبية إندونيسية (IDR)</option>
+<option value="MYR">ماليزيا — رينغيت (MYR)</option>
+<option value="SGD">سنغافورة — دولار سنغافوري (SGD)</option>
+<option value="THB">تايلاند — بات (THB)</option>
+<option value="CNY">الصين — يوان صيني (CNY)</option>
+<option value="JPY">اليابان — ين ياباني (JPY)</option>
+<option value="KRW">كوريا الجنوبية — وون (KRW)</option>
+<option value="AUD">أستراليا — دولار أسترالي (AUD)</option>
+<option value="NZD">نيوزيلندا — دولار نيوزيلندي (NZD)</option>
+<option value="CAD">كندا — دولار كندي (CAD)</option>
+<option value="CHF">سويسرا — فرنك سويسري (CHF)</option>
+<option value="SEK">السويد — كرونة سويدية (SEK)</option>
+<option value="NOK">النرويج — كرونة نرويجية (NOK)</option>
+<option value="DKK">الدنمارك — كرونة دنماركية (DKK)</option>
+<option value="ZAR">جنوب أفريقيا — راند (ZAR)</option>
+<option value="NGN">نيجيريا — نايرا (NGN)</option>
+<option value="KES">كينيا — شلن كيني (KES)</option>
+<option value="GHS">غانا — سيدي (GHS)</option>
+<option value="BRL">البرازيل — ريال برازيلي (BRL)</option>
+<option value="MXN">المكسيك — بيزو مكسيكي (MXN)</option>
+<option value="RUB">روسيا — روبل روسي (RUB)</option>
+            </select>
+            <small class="field-help">اختر عملة بلدك. سيستخدمها التطبيق في جميع المبالغ والتقارير.</small>
+          </label>
+          <label class="setup-field-card">
+            <span class="setup-field-title">
+              <span class="setup-field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+              عدد ساعات العمل الأساسية يوميًا
+            </span>
+            <input id="normalHours" type="number" min="0" max="24" step="0.25" required>
+            <small class="field-help">عدد الساعات اليومية قبل احتساب الوقت الإضافي.</small>
+          </label>
+                    <div class="setup-field-card weekly-rest-card">
+            <span class="setup-field-title">
+              <span class="setup-field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 9h18M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01"/></svg></span>
+              أيام العطلة الأسبوعية
+            </span>
+            <fieldset class="weekly-rest-days" aria-label="اختيار أيام العطلة الأسبوعية">
+              <div class="weekly-rest-days-grid">
+                <label><input type="checkbox" value="6" data-weekly-rest-day><span>السبت</span></label>
+                <label><input type="checkbox" value="0" data-weekly-rest-day><span>الأحد</span></label>
+                <label><input type="checkbox" value="1" data-weekly-rest-day><span>الإثنين</span></label>
+                <label><input type="checkbox" value="2" data-weekly-rest-day><span>الثلاثاء</span></label>
+                <label><input type="checkbox" value="3" data-weekly-rest-day><span>الأربعاء</span></label>
+                <label><input type="checkbox" value="4" data-weekly-rest-day><span>الخميس</span></label>
+                <label><input type="checkbox" value="5" data-weekly-rest-day><span>الجمعة</span></label>
+              </div>
+            </fieldset>
+            <small class="field-help">تُضاف ساعات العمل الأساسية تلقائيًا عن كل يوم عطلة تختاره لأنها محسوبة ضمن الراتب الشهري، سواء سجلت دوامًا أم لا. وإذا عملت في يوم العطلة، تُحتسب ساعات دوامك الفعلية كلها أوفر تايم بالإضافة إلى ساعات العطلة الأساسية.</small>
+          </div>
+<label class="setup-field-card">
+            <span class="setup-field-title">
+              <span class="setup-field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h18M5 7V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2"/><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M12 11v6m-3-3h6"/></svg></span>
+              سعر أجر الساعة الإضافية
+            </span>
+            <input id="overtimeMultiplier" type="number" min="1" max="5" step="0.5" required>
+            <small class="field-help">اختر معاملًا سريعًا أو أدخل قيمة أخرى:</small>
+            <div class="setup-presets" role="group" aria-label="اختيار معامل الأجر الإضافي">
+              <button class="setup-preset" type="button" data-settings-multiplier="1" aria-pressed="false">1× عادي</button>
+              <button class="setup-preset" type="button" data-settings-multiplier="1.5" aria-pressed="false">1.5×</button>
+              <button class="setup-preset" type="button" data-settings-multiplier="2" aria-pressed="false">2× مضاعف</button>
+            </div>
+            <small class="field-help">1 = أجر الساعة العادي · 1.5 = بسعر ساعة ونصف · 2 = بسعر ساعتين.</small>
+          </label>
+        </div>
+        <button class="primary-btn setup-save-btn" type="submit" data-license-action>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+          حفظ الإعدادات
+        </button>
+      </form>
+      <details class="panel settings-foldout appearance-settings-card">
+        <summary class="settings-foldout-summary">
+          <span class="settings-foldout-heading">
+            <span class="settings-foldout-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.4-3.4 1.8 1.8 0 0 1 1.3-3.1H18a3 3 0 0 0 3-3c0-4.7-4-8.5-9-8.5Z"/><circle cx="7.5" cy="10" r="1"/><circle cx="11" cy="6.8" r="1"/><circle cx="16" cy="8.5" r="1"/></svg></span>
+            <span class="settings-foldout-copy"><strong>مظهر التطبيق</strong><small>اختر التصميم الذي تفضله ويمكنك تغييره في أي وقت.</small></span>
+          </span>
+          <svg class="settings-foldout-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="settings-foldout-content">
+          <p class="appearance-intro">يتغير شكل التطبيق فور اختيار المظهر، دون التأثير على سجلات العمل أو الحسابات أو الترخيص.</p>
+          <div class="appearance-options" role="group" aria-label="اختيار مظهر التطبيق">
+            <button type="button" class="appearance-option" data-app-theme-choice="classic" aria-pressed="true">
+              <span class="appearance-preview appearance-preview-classic" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="appearance-option-copy"><strong>التصميم الأصلي</strong><small>الأزرق والأبيض</small></span><span class="appearance-check" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="appearance-option" data-app-theme-choice="premium" aria-pressed="false">
+              <span class="appearance-preview appearance-preview-premium" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="appearance-option-copy"><strong>المالي الفاخر</strong><small>كحلي وأخضر أنيق</small></span><span class="appearance-check" aria-hidden="true">✓</span>
+            </button>
+          </div>
+          <button type="button" id="restoreOriginalTheme" class="secondary-btn appearance-restore">استعادة التصميم الأصلي</button>
+          <p id="appearanceFeedback" class="appearance-feedback" role="status" aria-live="polite">التصميم الأصلي هو المظهر الافتراضي.</p>
+        </div>
+      </details>
+      <details class="panel settings-foldout reminder-push-card">
+        <summary class="settings-foldout-summary">
+          <span class="settings-foldout-heading">
+            <span class="settings-foldout-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span>
+            <span class="settings-foldout-copy"><strong>إشعارات الهاتف</strong><small>اربط هاتفك واختبر وصول الإشعارات إليه.</small></span>
+          </span>
+          <svg class="settings-foldout-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="settings-foldout-content reminder-push-content">
+          <div class="reminder-notification-row">
+            <div><strong>حالة ربط الإشعارات</strong><small id="reminderPermissionStatus">لم يتم السماح بإشعارات المتصفح بعد.</small></div>
+            <button id="enableReminderNotifications" class="secondary-btn" type="button">السماح بالإشعارات</button>
+          </div>
+          <div class="reminder-test-row">
+            <button id="testReminderNotification" class="secondary-btn" type="button">إرسال إشعار تجريبي الآن</button>
+            <small>اختبار فوري للتأكد من وصول الإشعارات.</small>
+          </div>
+          <p class="reminder-note">اربط هذا الجهاز مرة واحدة، ثم أرسل إشعارًا تجريبيًا للتأكد من وصول الإشعارات. يحتاج الهاتف إلى اتصال بالإنترنت لاستقبالها.</p>
+          <p id="reminderFeedback" class="reminder-feedback" role="status" aria-live="polite"></p>
+        </div>
+      </details>
+ 
+      <details class="panel settings-foldout reminder-settings-card">
+        <summary class="settings-foldout-summary">
+          <span class="settings-foldout-heading">
+            <span class="settings-foldout-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span>
+            <span class="settings-foldout-copy"><strong>التنبيهات</strong><small>اختر أيام الأسبوع ووقت التنبيه العادي بشكل مستقل عن أيام الإجازة.</small></span>
+          </span>
+          <svg class="settings-foldout-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="settings-foldout-content reminder-settings-content">
+          <label class="reminder-enable-row" for="reminderEnabled">
+            <span><strong>تفعيل التنبيهات العادية</strong><small>ستصلك في الأيام التي تختارها أدناه، سواء كانت أيام عمل أو إجازة.</small></span>
+            <input id="reminderEnabled" type="checkbox" class="reminder-switch">
+          </label>
+          <div id="reminderOptions" class="reminder-options">
+            <fieldset class="reminder-days">
+              <legend>أيام إرسال التنبيه</legend>
+              <div class="reminder-days-grid">
+                <label><input type="checkbox" data-reminder-day="6"><span>السبت</span></label>
+                <label><input type="checkbox" data-reminder-day="0"><span>الأحد</span></label>
+                <label><input type="checkbox" data-reminder-day="1"><span>الإثنين</span></label>
+                <label><input type="checkbox" data-reminder-day="2"><span>الثلاثاء</span></label>
+                <label><input type="checkbox" data-reminder-day="3"><span>الأربعاء</span></label>
+                <label><input type="checkbox" data-reminder-day="4"><span>الخميس</span></label>
+                <label><input type="checkbox" data-reminder-day="5"><span>الجمعة</span></label>
+              </div>
+            </fieldset>
+            <label class="reminder-time-field">وقت التنبيه العادي
+              <input id="reminderTime" type="time" value="10:00">
+            </label>
+          </div>
+          <button id="saveReminderSettings" class="primary-btn reminder-save-btn" type="button">حفظ إعدادات التنبيهات</button>
+        </div>
+      </details>
+
+     <details class="panel settings-foldout settings-privacy-card">
+        <summary class="settings-foldout-summary">
+          <span class="settings-foldout-heading">
+            <span class="settings-foldout-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <span class="settings-foldout-copy"><strong>البيانات والخصوصية</strong><small>النسخ الاحتياطي واستعادة البيانات وإدارتها.</small></span>
+          </span>
+          <svg class="settings-foldout-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="settings-foldout-content">
+          <p>تُحفظ سجلات العمل وإعداداتك في حسابك السحابي بعد التحقق من البريد الإلكتروني، وتُشفّر قبل تخزينها. يلزم الاتصال بالإنترنت لقراءة البيانات وحفظ التغييرات. يمكنك إنشاء ملف تصدير احتياطي إضافي أو استعادة ملف سابق، وتُحفظ البيانات المستعادة في حسابك السحابي.</p>
+          <div class="settings-data-actions">
+            <button class="secondary-btn" id="backupBtn" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg>
+              إنشاء نسخة احتياطية
+            </button>
+            <label class="secondary-btn file-label" for="restoreFile">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 17v3h16v-3"/></svg>
+              استعادة نسخة احتياطية
+              <input id="restoreFile" type="file" accept="application/json">
+            </label>
+          </div>
+          <div class="settings-delete-area">
+            <p>يمكنك حذف جميع سجلات العمل المحفوظة في حسابك السحابي نهائيًا. لن يؤثر ذلك على إعدادات التطبيق.</p>
+            <button class="danger-btn" id="clearData">حذف جميع السجلات</button>
+          </div>
+        </div>
+      </details>
+      <details class="panel settings-foldout settings-about-card">
+        <summary class="settings-foldout-summary">
+          <span class="settings-foldout-heading">
+            <span class="settings-foldout-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9h.01"/></svg></span>
+            <span class="settings-foldout-copy"><strong>حول التطبيق</strong><small>معلومات التطبيق ومميزاته وطريقة عمله.</small></span>
+          </span>
+          <svg class="settings-foldout-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="settings-foldout-content">
+          <div class="settings-about-list">
+            <div class="settings-about-item">
+              <span class="settings-about-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+              <div><strong>اسم التطبيق</strong><small>حساب ساعات العمل</small></div>
+            </div>
+            <div class="settings-about-item">
+              <span class="settings-about-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.4 8 8 9 4.6-1 8-4 8-9V7z"/><path d="M9 12h6"/></svg></span>
+              <div><strong>رقم الإصدار</strong><small>الإصدار التجريبي 1.1</small></div>
+            </div>
+            <div class="settings-about-item">
+              <span class="settings-about-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4M7 9h10M7 13h6"/></svg></span>
+              <div><strong>نوع التطبيق</strong><small>تطبيق ويب يمكن تثبيته على الهاتف والكمبيوتر.</small></div>
+            </div>
+          </div>
+          <div class="settings-about-group">
+            <h4>كيف يعمل التطبيق؟</h4>
+            <ul>
+              <li>حساب ساعات العمل اليومية والأجر المستحق.</li>
+              <li>حساب الساعات الإضافية وفق المعامل الذي تحدده.</li>
+              <li>متابعة السجلات والتقارير الشهرية والفترات المخصصة.</li>
+            </ul>
+          </div>
+          <div class="settings-about-group">
+            <h4>الخصوصية والاتصال بالإنترنت</h4>
+            <p>تُحفظ سجلات العمل وإعداداتك في حسابك السحابي بعد تسجيل الدخول والتحقق من بريدك الإلكتروني. يحتاج التطبيق إلى اتصال بالإنترنت لقراءة السجلات وإضافتها وتعديلها وحفظها. قد يحتفظ المتصفح بملفات الواجهة الثابتة وبعض المعرّفات التقنية، ولا تُعد هذه الملفات نسخة من بيانات عملك.</p>
+          </div>
+          <div class="settings-about-group">
+            <h4>الترخيص</h4>
+            <p>يوفر التطبيق تجربة مجانية لمدة 7 أيام وترخيصًا مدى الحياة مرتبطًا بجهاز واحد، مع إمكانية نقل الترخيص إلى جهاز آخر باستخدام رمز نقل التفعيل إلى جهاز آخر.</p>
+          </div>
+        </div>
+      </details>
+      <div id="licenseSettingsSlot" class="license-settings-slot" aria-label="إدارة الترخيص" hidden></div>
+    </section>
+
+    <section id="contact" class="page">
+      <div class="section-heading"><h2>تواصل معي</h2></div>
+      <div class="contact-profile panel">
+        <img src="my-photo.jpg" alt="صورة أحمد عبدالباسط" class="contact-avatar">
+        <h2>أحمد عبدالباسط</h2>
+        <p>صانع ومطور التطبيق</p>
+        <span class="contact-status"><i></i> يسعدني تواصلك</span>
+        <p class="contact-intro">إذا كان لديك اقتراح أو استفسار أو واجهت مشكلة أثناء استخدام التطبيق، يمكنك التواصل معي عبر الوسائل التالية.</p>
+      </div>
+
+      <div class="contact-links">
+        <!-- استبدل بيانات المثال ببيانات التواصل الخاصة بك -->
+        <a class="contact-link" href="mailto:itsheco3@gmail.com">
+          <span class="contact-link-icon email-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/><path d="M17.5 3.5h.01"/></svg>
+          </span>
+          <span class="contact-link-copy"><strong>البريد الإلكتروني</strong><small>itsheco3@gmail.com</small></span>
+          <span class="contact-arrow">←</span>
+        </a>
+
+        <a class="contact-link" href="https://wa.me/201090683395" target="_blank" rel="noopener">
+          <span class="contact-link-icon whatsapp-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 11.2a8.2 8.2 0 0 1-12.1 7.2L3 20l1.6-4.7a8.2 8.2 0 1 1 15.6-4.1Z"/><path d="M8.3 8.2c.4 2.6 2 4.2 4.7 4.8l1.3-1.1 2.1 1.1c-.3 1.3-1.1 2-2.5 2-3.5-.3-6.4-3.2-6.7-6.7 0-1.4.7-2.2 2-2.5l1.1 2.1-1 1.3"/></svg>
+          </span>
+          <span class="contact-link-copy"><strong>واتساب</strong><small>راسلني مباشرة</small></span>
+          <span class="contact-arrow">←</span>
+        </a>
+
+        <!-- <a class="contact-link" href="https://facebook.com/" target="_blank" rel="noopener">
+          <span class="contact-link-icon facebook-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 21v-8h3l.5-4H14V7c0-1.2.4-2 2-2h2V1.5c-.8-.1-1.8-.2-3-.2-3 0-5 1.8-5 5.2V9H7v4h3v8z"/></svg>
+          </span>
+          <span class="contact-link-copy"><strong>Facebook</strong><small>تابعني على فيسبوك</small></span>
+          <span class="contact-arrow">←</span>
+        </a>
+
+        <a class="contact-link" href="https://linkedin.com/" target="_blank" rel="noopener">
+          <span class="contact-link-icon linkedin-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM3.5 9H7v12H3.5zM10 9h3.3v1.7h.1A3.6 3.6 0 0 1 16.7 9c3.5 0 4.3 2.3 4.3 5.3V21h-3.5v-5.9c0-1.4 0-3.2-2-3.2s-2.3 1.5-2.3 3.1V21H10z"/></svg>
+          </span>
+          <span class="contact-link-copy"><strong>LinkedIn</strong><small>حسابي المهني</small></span>
+          <span class="contact-arrow">←</span>
+        </a> -->
+      </div>
+
+      <div class="contact-thanks">
+        <strong>شكراً لاستخدامك التطبيق</strong>
+        <small>أعمل دائماً على تطويره وتحسين تجربتك.</small>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer app-legal-footer">
+  <nav class="footer-links" aria-label="روابط المعلومات والمساعدة">
+    <a href="/guide/">دليل حساب ساعات العمل</a>
+    <a href="/privacy/">سياسة الخصوصية</a>
+    <a href="/terms/">شروط الاستخدام</a>
+    <a href="/about/">من نحن</a>
+    <a href="/contact/">اتصل بنا</a>
+    <a href="/cookies/">ملفات الارتباط والإعلانات</a>
+    <a href="/faq/">الأسئلة الشائعة</a>
+  </nav>
+  <p>حساب ساعات العمل · سجلاتك محفوظة ضمن حسابك وتتم مزامنتها سحابيًا</p>
+</footer>
+  <script src="work-hours-core.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="account-client.js"></script>
+  <script src="license-client.js"></script>
+  <script>
+    // The calculator must not initialize until the verified cloud snapshot is ready.
+    window.WorkHoursAccount.ready.then(() => {
+      const appScript = document.createElement("script");
+      appScript.src = "app.js";
+      appScript.onerror = () => {
+        const gate = document.getElementById("accountGate");
+        const message = document.getElementById("accountMessage");
+        if (gate) gate.hidden = false;
+        if (message) {
+          message.hidden = false;
+          message.dataset.kind = "error";
+          message.textContent = "تعذر تحميل واجهة التطبيق. تحقق من الاتصال ثم أعد تحميل الصفحة.";
+        }
+      };
+      document.body.appendChild(appScript);
+    });
+  </script>
+  <script>
+  // Quick multiplier presets for the internal settings page.
+  (() => {
+    const input = document.getElementById("overtimeMultiplier");
+    const buttons = [...document.querySelectorAll("[data-settings-multiplier]")];
+    if (!input || !buttons.length) return;
+    const sync = () => buttons.forEach(button => {
+      button.setAttribute("aria-pressed", String(Number(button.dataset.settingsMultiplier) === Number(input.value)));
+    });
+    buttons.forEach(button => button.addEventListener("click", () => {
+      input.value = button.dataset.settingsMultiplier;
+      sync();
+    }));
+    input.addEventListener("input", sync);
+    sync();
+  })();
+  </script>
+</body>
+</html>
