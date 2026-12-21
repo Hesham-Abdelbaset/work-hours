@@ -912,5 +912,9 @@
   "runtime.history.weekly.totalHours": "إجمالي الساعات",
   "runtime.history.weekly.totalPay": "إجمالي الأجر",
   "runtime.history.weekly.daysLogged": "أيام مسجلة",
-  "runtime.history.weekly.holidays": "عطلات"
+  "runtime.history.weekly.holidays": "عطلات",
+  "runtime.history.netPrefix": "· صافي",
+  "runtime.history.breakPrefix": "· استراحة",
+  "license.runtime.reconnect": "إعادة الاتصال والتحقق",
+  "license.runtime.verifying": "جارٍ التحقق من الترخيص"
 }

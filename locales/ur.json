@@ -912,5 +912,9 @@
   "runtime.history.weekly.totalHours": "کل گھنٹے",
   "runtime.history.weekly.totalPay": "کل اجرت",
   "runtime.history.weekly.daysLogged": "ریکارڈ شدہ دن",
-  "runtime.history.weekly.holidays": "چھٹیاں"
+  "runtime.history.weekly.holidays": "چھٹیاں",
+  "runtime.history.netPrefix": "· خالص",
+  "runtime.history.breakPrefix": "· وقفہ",
+  "license.runtime.reconnect": "دوبارہ منسلک ہوں اور تصدیق کریں",
+  "license.runtime.verifying": "لائسنس کی تصدیق ہو رہی ہے"
 }

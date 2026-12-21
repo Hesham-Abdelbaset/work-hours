@@ -912,5 +912,9 @@
   "runtime.history.weekly.totalHours": "Total hours",
   "runtime.history.weekly.totalPay": "Total pay",
   "runtime.history.weekly.daysLogged": "Days recorded",
-  "runtime.history.weekly.holidays": "Holidays"
+  "runtime.history.weekly.holidays": "Holidays",
+  "runtime.history.netPrefix": "· Net",
+  "runtime.history.breakPrefix": "· Break",
+  "license.runtime.reconnect": "Reconnect and verify",
+  "license.runtime.verifying": "Verifying license"
 }
