@@ -237,6 +237,33 @@
     }
   };
 
+  window.handleWorkHoursGoogleCredential = async response => {
+    if (busy) return;
+    busy = true;
+    message("جارٍ التحقق من حساب Google…");
+    try {
+      const result = await api("google",{method:"POST",body:{credential:response?.credential||"",deviceId:deviceId()}});
+      await enterAccount(result);
+    } catch (error) { message(error.message,"error"); }
+    finally { busy = false; }
+  };
+  function initializeGoogleSignIn() {
+    const target = el("googleSignInButton");
+    if (!target || target.dataset.initialized === "true" || !window.google?.accounts?.id) return false;
+    target.dataset.initialized = "true";
+    window.google.accounts.id.initialize({
+      client_id:"269333989603-hkh46ercpbv9uefcj8egsfqhurkr5pcl.apps.googleusercontent.com",
+      callback:window.handleWorkHoursGoogleCredential,
+      auto_select:false,
+      cancel_on_tap_outside:true
+    });
+    window.google.accounts.id.renderButton(target,{type:"standard",theme:"outline",size:"large",text:"continue_with",shape:"rectangular",width:320,locale:"ar"});
+    return true;
+  }
+  const googleLoadTimer = window.setInterval(() => {
+    if (initializeGoogleSignIn()) window.clearInterval(googleLoadTimer);
+  },250);
+  window.setTimeout(()=>window.clearInterval(googleLoadTimer),15000);
   document.addEventListener("DOMContentLoaded", () => {
     const emailForm = el("accountLoginForm");
     const codeForm = el("accountCodeForm");
