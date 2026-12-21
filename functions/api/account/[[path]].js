@@ -280,7 +280,8 @@ async function verifyGoogleAccessToken(accessToken) {
   if (audience !== GOOGLE_WEB_CLIENT_ID) throw new Error("هذا الحساب لا يطابق عميل Google المعتمد.");
   if (!Number.isFinite(Number(info.expires_in)) || Number(info.expires_in) <= 0) throw new Error("انتهت صلاحية جلسة Google. حاول مجددًا.");
   const scopes = String(info.scope || "").split(/\s+/);
-  if (!scopes.includes("openid") || !scopes.includes("email")) throw new Error("لم يمنح Google صلاحية التحقق من البريد الإلكتروني.");
+  const hasEmailScope = scopes.includes("email") || scopes.includes("https://www.googleapis.com/auth/userinfo.email");
+  if (!scopes.includes("openid") || !hasEmailScope) throw new Error("لم يمنح Google صلاحية التحقق من البريد الإلكتروني.");
   const email = normalizeEmail(info.email);
   const verified = info.email_verified === true || info.email_verified === "true";
   if (!verified || !validEmail(email)) throw new Error("يجب استخدام حساب Google ببريد إلكتروني موثّق.");
