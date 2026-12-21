@@ -246,27 +246,47 @@
     }
   };
 
-  window.handleWorkHoursGoogleCredential = async response => {
-    if (busy) return;
+  let googleTokenClient = null;
+  function setGoogleBusy(value) {
+    const button = el("googleSignInButton");
+    if (!button) return;
+    button.disabled = !!value;
+    button.setAttribute("aria-busy", value ? "true" : "false");
+  }
+  function handleGoogleToken(response) {
+    if (response?.error) {
+      if (response.error !== "popup_closed" && response.error !== "access_denied") message("تعذر إكمال تسجيل الدخول باستخدام Google. حاول مجددًا.","error");
+      return;
+    }
+    if (!response?.access_token || busy) {
+      if (!response?.access_token) message("لم يكتمل التحقق من Google. حاول مجددًا.","error");
+      return;
+    }
     busy = true;
+    setGoogleBusy(true);
     message("جارٍ التحقق من حساب Google…");
-    try {
-      const result = await api("google",{method:"POST",body:{credential:response?.credential||"",deviceId:deviceId()}});
-      await enterAccount(result);
-    } catch (error) { message(error.message,"error"); }
-    finally { busy = false; }
-  };
+    api("google",{method:"POST",body:{accessToken:response.access_token,deviceId:deviceId()}})
+      .then(enterAccount)
+      .catch(error => message(error.message,"error"))
+      .finally(() => { busy = false; setGoogleBusy(false); });
+  }
   function initializeGoogleSignIn() {
-    const target = el("googleSignInButton");
-    if (!target || target.dataset.initialized === "true" || !window.google?.accounts?.id) return false;
-    target.dataset.initialized = "true";
-    window.google.accounts.id.initialize({
+    const button = el("googleSignInButton");
+    if (!button || button.dataset.initialized === "true" || !window.google?.accounts?.oauth2) return false;
+    button.dataset.initialized = "true";
+    googleTokenClient = window.google.accounts.oauth2.initTokenClient({
       client_id:"269333989603-hkh46ercpbv9uefcj8egsfqhurkr5pcl.apps.googleusercontent.com",
-      callback:window.handleWorkHoursGoogleCredential,
-      auto_select:false,
-      cancel_on_tap_outside:true
+      scope:"openid email",
+      callback:handleGoogleToken,
+      error_callback:error => {
+        if (error?.type !== "popup_closed") message("تعذر إكمال تسجيل الدخول باستخدام Google. حاول مجددًا.","error");
+      }
     });
-    window.google.accounts.id.renderButton(target,{type:"standard",theme:"outline",size:"large",text:"continue_with",shape:"rectangular",width:300,locale:"ar"});
+    button.addEventListener("click", () => {
+      if (!googleTokenClient || busy) return;
+      try { googleTokenClient.requestAccessToken({prompt:"select_account"}); }
+      catch (_) { message("تعذر فتح نافذة Google. تحقق من إعدادات المتصفح ثم حاول مجددًا.","error"); }
+    });
     return true;
   }
   const googleLoadTimer = window.setInterval(() => {
