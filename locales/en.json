@@ -902,5 +902,15 @@
   "settings.setup.multiplier.invalid": "Check overtime multiplier",
   "settings.setup.multiplier.help": "Enter an overtime multiplier between 0.5 and 10.",
   "settings.setup.cloud.unconfirmed": "The server did not confirm that cloud settings were saved.",
-  "settings.setup.cloud.failed": "Could not save settings to the cloud. Check your internet connection and try again."
+  "settings.setup.cloud.failed": "Could not save settings to the cloud. Check your internet connection and try again.",
+  "runtime.history.pageRange.sameMonth": "Days {start} to {end} ({month})",
+  "runtime.history.pageRange.differentMonth": "Days {start} {startMonth} to {end} {endMonth}",
+  "runtime.record.hoursLabel": "Working hours",
+  "runtime.history.weekly.period": "Period",
+  "runtime.history.weekly.regular": "Regular hours",
+  "runtime.history.weekly.overtime": "Overtime hours",
+  "runtime.history.weekly.totalHours": "Total hours",
+  "runtime.history.weekly.totalPay": "Total pay",
+  "runtime.history.weekly.daysLogged": "Days recorded",
+  "runtime.history.weekly.holidays": "Holidays"
 }

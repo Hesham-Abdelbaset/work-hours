@@ -902,5 +902,15 @@
   "settings.setup.multiplier.invalid": "تحقق من معامل الإضافي",
   "settings.setup.multiplier.help": "أدخل معاملًا إضافيًا بين 0.5 و10.",
   "settings.setup.cloud.unconfirmed": "لم يؤكد الخادم حفظ الإعدادات السحابية.",
-  "settings.setup.cloud.failed": "تعذر حفظ الإعدادات في السحابة. تحقق من الاتصال بالإنترنت ثم حاول مرة أخرى."
+  "settings.setup.cloud.failed": "تعذر حفظ الإعدادات في السحابة. تحقق من الاتصال بالإنترنت ثم حاول مرة أخرى.",
+  "runtime.history.pageRange.sameMonth": "الأيام من يوم {start} إلى يوم {end} (شهر {month})",
+  "runtime.history.pageRange.differentMonth": "الأيام من يوم {start} {startMonth} إلى يوم {end} {endMonth}",
+  "runtime.record.hoursLabel": "ساعات العمل",
+  "runtime.history.weekly.period": "الفترة",
+  "runtime.history.weekly.regular": "ساعات عادية",
+  "runtime.history.weekly.overtime": "ساعات إضافية",
+  "runtime.history.weekly.totalHours": "إجمالي الساعات",
+  "runtime.history.weekly.totalPay": "إجمالي الأجر",
+  "runtime.history.weekly.daysLogged": "أيام مسجلة",
+  "runtime.history.weekly.holidays": "عطلات"
 }

@@ -902,5 +902,15 @@
   "settings.setup.multiplier.invalid": "اضافی وقت کا تناسب چیک کریں",
   "settings.setup.multiplier.help": "0.5 سے 10 کے درمیان اضافی وقت کا تناسب درج کریں۔",
   "settings.setup.cloud.unconfirmed": "سرور نے کلاؤڈ ترتیبات محفوظ ہونے کی تصدیق نہیں کی۔",
-  "settings.setup.cloud.failed": "ترتیبات کلاؤڈ میں محفوظ نہیں ہو سکیں۔ انٹرنیٹ کنکشن چیک کر کے دوبارہ کوشش کریں۔"
+  "settings.setup.cloud.failed": "ترتیبات کلاؤڈ میں محفوظ نہیں ہو سکیں۔ انٹرنیٹ کنکشن چیک کر کے دوبارہ کوشش کریں۔",
+  "runtime.history.pageRange.sameMonth": "دن {start} سے {end} تک ({month})",
+  "runtime.history.pageRange.differentMonth": "دن {start} {startMonth} سے {end} {endMonth} تک",
+  "runtime.record.hoursLabel": "کام کے اوقات",
+  "runtime.history.weekly.period": "مدت",
+  "runtime.history.weekly.regular": "عام گھنٹے",
+  "runtime.history.weekly.overtime": "اضافی گھنٹے",
+  "runtime.history.weekly.totalHours": "کل گھنٹے",
+  "runtime.history.weekly.totalPay": "کل اجرت",
+  "runtime.history.weekly.daysLogged": "ریکارڈ شدہ دن",
+  "runtime.history.weekly.holidays": "چھٹیاں"
 }
