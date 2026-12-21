@@ -288,7 +288,7 @@ async function verifyGoogleCredential(credential) {
   if (claims.iss !== "https://accounts.google.com" && claims.iss !== "accounts.google.com") throw new Error("جهة إصدار Google غير صالحة.");
   if (claims.aud !== GOOGLE_WEB_CLIENT_ID) throw new Error("هذا الحساب لا يطابق عميل Google المعتمد.");
   const now = Math.floor(Date.now()/1000);
-  if (!Number.isFinite(Number(claims.exp)) || Number(claims.exp) <= now || Number(claims.iat) > now + 300) throw new Error("انتهت صلاحية جلسة Google. حاول مجددًا.");
+  if (!Number.isFinite(Number(claims.exp)) || !Number.isFinite(Number(claims.iat)) || Number(claims.exp) <= now || Number(claims.iat) > now + 300 || Number(claims.iat) < now - 3600) throw new Error("انتهت صلاحية جلسة Google. حاول مجددًا.");
   if (claims.email_verified !== true && claims.email_verified !== "true") throw new Error("يجب تأكيد البريد الإلكتروني لدى Google أولًا.");
   const email = normalizeEmail(claims.email);
   if (!validEmail(email)) throw new Error("لم يقدم Google بريدًا إلكترونيًا صالحًا.");
