@@ -98,6 +98,9 @@
       .wh-language-wrap{position:fixed;top:max(12px,env(safe-area-inset-top));inset-inline-end:12px;z-index:10020}
       .wh-language-menu{position:absolute;top:52px;inset-inline-end:0;width:205px;padding:7px;border:1px solid #dce7f3;border-radius:17px;background:#fff;box-shadow:0 18px 48px rgba(14,39,66,.20);display:none;direction:inherit}
       .wh-language-menu.is-open{display:block}
+      .wh-language-wrap.wh-language-inline{position:relative;top:auto;inset:auto;display:inline-flex;flex:0 0 auto}
+      .wh-language-inline .wh-language-trigger{height:40px;background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.42);color:#fff;box-shadow:inset 0 1px rgba(255,255,255,.16)}
+      .wh-language-inline .wh-language-menu{top:48px}
       .wh-language-option{display:flex;align-items:center;gap:10px;width:100%;padding:11px 10px;border:0;border-radius:11px;background:transparent;color:#20364d;text-align:start;font:600 14px/1.4 system-ui,sans-serif;cursor:pointer}
       .wh-language-option:hover,.wh-language-option[aria-pressed="true"]{background:#edf5ff}
       .wh-language-option-code{display:grid;place-items:center;width:34px;height:30px;border-radius:9px;background:#e5f0fb;color:#1c6097;font-size:11px;font-weight:800}
@@ -166,7 +169,13 @@
     wrap.innerHTML = `
       <button type="button" id="whLanguageTrigger" class="wh-language-trigger" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg><span class="wh-language-current"></span></button>
       <div class="wh-language-menu" id="whLanguageMenu" role="menu">${languageOptionsMarkup()}</div>`;
-    document.body.appendChild(wrap);
+    const heroActions = document.querySelector(".hero-actions");
+    if (heroActions) {
+      wrap.classList.add("wh-language-inline");
+      heroActions.insertBefore(wrap, heroActions.firstChild);
+    } else {
+      document.body.appendChild(wrap);
+    }
     const trigger = wrap.querySelector("#whLanguageTrigger");
     const menu = wrap.querySelector("#whLanguageMenu");
     trigger.addEventListener("click", () => {
