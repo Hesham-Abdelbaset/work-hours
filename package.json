@@ -5,6 +5,7 @@
   "description": "Work Hours PWA and cloud account service",
   "scripts": {
     "test": "node --test",
-    "check:syntax": "node --check app.js && node --check account-client.js && node --check license-client.js && node --check admin/admin.js && node --input-type=module --check < worker.js && node --input-type=module --check < functions/api/account/[[path]].js && node --input-type=module --check < functions/api/license/[[path]].js && node --input-type=module --check < functions/api/admin/[[path]].js && node --input-type=module --check < functions/api/reminders.js && node --input-type=module --check < functions/api/backup/[[path]].js && node --input-type=module --check < functions/api/paddle/claim.js && node --input-type=module --check < functions/api/paddle/webhook.js"
+    "check:syntax": "node --check i18n.js && npm run check:locales && node --check app.js && node --check account-client.js && node --check license-client.js && node --check admin/admin.js && node --input-type=module --check < worker.js && node --input-type=module --check < functions/api/account/[[path]].js && node --input-type=module --check < functions/api/license/[[path]].js && node --input-type=module --check < functions/api/admin/[[path]].js && node --input-type=module --check < functions/api/reminders.js && node --input-type=module --check < functions/api/backup/[[path]].js && node --input-type=module --check < functions/api/paddle/claim.js && node --input-type=module --check < functions/api/paddle/webhook.js",
+    "check:locales": "node scripts/check-locales.mjs"
   }
 }
