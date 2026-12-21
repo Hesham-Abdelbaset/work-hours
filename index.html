@@ -604,6 +604,232 @@
 
 </style>
 
+  <style>
+    /* Refined account sign-in experience */
+    .account-gate{
+      padding:clamp(14px,4vw,28px);
+      background:
+        radial-gradient(ellipse at 12% 8%,rgba(45,130,220,.18),transparent 34%),
+        radial-gradient(ellipse at 90% 92%,rgba(35,181,157,.12),transparent 36%),
+        linear-gradient(145deg,#eaf2fc 0%,#f7faff 52%,#edf4fb 100%);
+      -webkit-backdrop-filter:blur(12px);
+      backdrop-filter:blur(12px);
+    }
+    .account-gate-card{
+      position:relative;
+      width:min(100%,460px);
+      box-sizing:border-box;
+      padding:clamp(25px,5vw,36px);
+      overflow:hidden;
+      border:1px solid rgba(202,219,239,.9);
+      border-radius:28px;
+      background:linear-gradient(155deg,rgba(255,255,255,.98),rgba(247,250,255,.98));
+      box-shadow:0 28px 80px rgba(24,61,104,.16),0 3px 10px rgba(24,61,104,.04);
+      text-align:center;
+      isolation:isolate;
+    }
+    .account-gate-card:before{
+      content:"";
+      position:absolute;
+      z-index:-1;
+      top:0;left:12%;right:12%;
+      height:3px;
+      border-radius:0 0 8px 8px;
+      background:linear-gradient(90deg,#25b99a,#2878c8 52%,#70a9ed);
+    }
+    .account-gate-mark{
+      width:68px;height:68px;
+      margin:0 auto 18px;
+      border:1px solid #d8e8fa;
+      border-radius:21px;
+      background:linear-gradient(145deg,#e5f1ff,#f4f9ff);
+      color:#216bb7;
+      box-shadow:0 9px 22px rgba(35,105,180,.12),inset 0 1px 0 #fff;
+    }
+    .account-gate-mark svg{width:31px;height:31px}
+    .account-gate-card h2{
+      margin:0 0 9px;
+      color:#173b60;
+      font-size:clamp(21px,4vw,25px);
+      font-weight:900;
+      letter-spacing:-.35px;
+    }
+    .account-gate-intro{
+      max-width:340px;
+      margin:0 auto 23px;
+      color:#71839a;
+      font-size:13px;
+      line-height:2;
+    }
+    .google-sign-in-wrap{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      width:100%;
+      min-height:54px;
+      box-sizing:border-box;
+      margin:0 auto 17px;
+      padding:5px;
+      border:1px solid #e1e9f3;
+      border-radius:15px;
+      background:linear-gradient(180deg,#fff,#f9fbfe);
+      box-shadow:0 3px 10px rgba(31,67,108,.035);
+      transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease;
+    }
+    .google-sign-in-wrap:hover{
+      border-color:#c9dced;
+      box-shadow:0 6px 16px rgba(31,67,108,.07);
+      transform:translateY(-1px);
+    }
+    .google-sign-in-wrap iframe{max-width:100%;border-radius:10px}
+    .account-login-divider{
+      display:flex;align-items:center;gap:13px;
+      margin:3px 0 17px;
+      color:#91a0b2;font-size:11px;font-weight:700;
+    }
+    .account-login-divider:before,.account-login-divider:after{
+      content:"";height:1px;flex:1;
+      background:linear-gradient(90deg,transparent,#dce5ef);
+    }
+    .account-login-divider:after{background:linear-gradient(90deg,#dce5ef,transparent)}
+    .account-gate-card form{display:grid;gap:9px;text-align:right}
+    .account-gate-card label{
+      margin:0 1px 1px;
+      color:#344f6e;
+      font-size:12px;
+      font-weight:850;
+    }
+    .account-gate-card input{
+      width:100%;height:53px;box-sizing:border-box;
+      padding:0 15px;
+      border:1px solid #d8e3ef;
+      border-radius:14px;
+      background:#f9fbfe;
+      color:#17324d;
+      font-size:15px;
+      font-weight:600;
+      transition:border-color .2s ease,background .2s ease,box-shadow .2s ease;
+    }
+    .account-gate-card input:hover{border-color:#b9cfe5;background:#fff}
+    .account-gate-card input:focus{
+      border-color:#438bd0;background:#fff;
+      box-shadow:0 0 0 4px rgba(55,132,211,.11);
+    }
+    .account-gate-primary{
+      display:flex;align-items:center;justify-content:center;
+      width:100%;min-height:52px;
+      margin:5px 0 0;padding:10px 16px;
+      border:1px solid #1764ae;border-radius:14px;
+      background:linear-gradient(135deg,#1768bd,#287fc9 58%,#3294d8);
+      color:#fff;font:inherit;font-size:14px;font-weight:850;
+      box-shadow:0 7px 16px rgba(29,105,180,.19),inset 0 1px 0 rgba(255,255,255,.2);
+      cursor:pointer;
+      transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;
+    }
+    .account-gate-primary:hover:not(:disabled){
+      transform:translateY(-1px);
+      box-shadow:0 10px 21px rgba(29,105,180,.24);
+      filter:saturate(1.08);
+    }
+    .account-gate-primary:active:not(:disabled){transform:scale(.99)}
+    .account-gate-primary:disabled{opacity:.58;cursor:wait;box-shadow:none}
+    .account-gate-secondary{
+      min-height:38px;margin:2px auto 0;padding:7px 12px;
+      border:0;border-radius:10px;background:transparent;
+      color:#2875b8;font:inherit;font-size:12px;font-weight:750;
+      cursor:pointer;transition:background .18s ease,color .18s ease;
+    }
+    .account-gate-secondary:hover{background:#edf5fd;color:#155b9e}
+    .account-gate-message{
+      margin:16px 0 0;padding:12px 14px;
+      border:1px solid #dce9f8;border-radius:13px;
+      background:#f0f6ff;color:#315d8b;
+      font-size:12px;font-weight:650;line-height:1.9;text-align:right;
+    }
+    .account-gate-message[data-kind=error]{border-color:#f2d1d1;background:#fff3f2;color:#a83232}
+    .account-gate-message[data-kind=success]{border-color:#ccebd9;background:#effaf3;color:#147447}
+    .account-gate-message[data-kind=warning]{border-color:#f0dfbd;background:#fff9ed;color:#946200}
+    .account-gate-security{
+      display:flex;align-items:center;justify-content:center;gap:8px;
+      width:fit-content;max-width:100%;
+      margin:21px auto 0;padding:8px 12px;
+      border:1px solid #e5edf5;border-radius:999px;
+      background:rgba(246,249,253,.85);
+      color:#7b8da2;font-size:10px;font-weight:700;
+    }
+    .account-gate-security svg{width:16px;height:16px;color:#23966d;stroke-width:2}
+    .account-conflict-choice{
+      margin-top:16px;padding:15px;
+      border:1px solid #dce7f3;border-radius:15px;
+      background:#f7faff;text-align:right;
+    }
+    .account-conflict-choice p{color:#526b87}
+    .account-transfer-panel{padding-top:8px}
+    .account-transfer-panel strong{
+      display:block;margin:14px 0;padding:10px 12px;
+      border:1px solid #e0e9f3;border-radius:11px;
+      background:#f7faff;color:#315c84;
+      font-size:13px;overflow-wrap:anywhere;
+    }
+    @media(max-width:420px){
+      .account-gate{padding:13px}
+      .account-gate-card{padding:25px 19px;border-radius:23px}
+      .account-gate-mark{width:60px;height:60px;border-radius:18px;margin-bottom:15px}
+      .account-gate-intro{margin-bottom:19px;font-size:12px}
+      .account-gate-security{margin-top:17px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .google-sign-in-wrap,.account-gate-primary,.account-gate-secondary{transition:none}
+    }
+    :root[data-app-theme="premium"] .account-gate{
+      background:
+        radial-gradient(ellipse at 12% 8%,rgba(40,120,200,.22),transparent 35%),
+        radial-gradient(ellipse at 90% 90%,rgba(35,185,154,.10),transparent 34%),
+        linear-gradient(145deg,#081725,#0c2031 55%,#10283a);
+    }
+    :root[data-app-theme="premium"] .account-gate-card{
+      border-color:#34536b;
+      background:linear-gradient(155deg,#142f43,#102638);
+      box-shadow:0 30px 85px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.035);
+    }
+    :root[data-app-theme="premium"] .account-gate-mark{
+      border-color:#34536b;background:linear-gradient(145deg,#1b405a,#173247);
+      color:#9dd4ff;box-shadow:0 8px 20px rgba(0,0,0,.18);
+    }
+    :root[data-app-theme="premium"] .account-gate-card h2{color:#e6f2fb}
+    :root[data-app-theme="premium"] .account-gate-intro{color:#a0b5c8}
+    :root[data-app-theme="premium"] .google-sign-in-wrap{
+      border-color:#3b566c;background:#f8fafc;
+      box-shadow:0 4px 13px rgba(0,0,0,.16);
+    }
+    :root[data-app-theme="premium"] .account-login-divider{color:#8fa8bc}
+    :root[data-app-theme="premium"] .account-login-divider:before{background:linear-gradient(90deg,transparent,#38546a)}
+    :root[data-app-theme="premium"] .account-login-divider:after{background:linear-gradient(90deg,#38546a,transparent)}
+    :root[data-app-theme="premium"] .account-gate-card label{color:#c2d4e3}
+    :root[data-app-theme="premium"] .account-gate-card input{
+      border-color:#3a566d;background:#0c2233;color:#edf6fd;
+    }
+    :root[data-app-theme="premium"] .account-gate-card input::placeholder{color:#7892a8}
+    :root[data-app-theme="premium"] .account-gate-card input:hover,
+    :root[data-app-theme="premium"] .account-gate-card input:focus{
+      border-color:#4b91c8;background:#102a3e;
+    }
+    :root[data-app-theme="premium"] .account-gate-secondary{color:#8fc8f4}
+    :root[data-app-theme="premium"] .account-gate-secondary:hover{background:#1b3b52;color:#c3e4ff}
+    :root[data-app-theme="premium"] .account-gate-message{
+      border-color:#35536a;background:#17364c;color:#c0d9ec;
+    }
+    :root[data-app-theme="premium"] .account-gate-message[data-kind=error]{border-color:#70434a;background:#402b35;color:#ffc0c0}
+    :root[data-app-theme="premium"] .account-gate-message[data-kind=success]{border-color:#315e53;background:#193d3b;color:#a9ebc8}
+    :root[data-app-theme="premium"] .account-gate-message[data-kind=warning]{border-color:#6b5736;background:#403722;color:#f4d28d}
+    :root[data-app-theme="premium"] .account-gate-security{
+      border-color:#34536b;background:rgba(8,25,39,.5);color:#9bb2c5;
+    }
+    :root[data-app-theme="premium"] .account-transfer-panel strong{
+      border-color:#34536b;background:#0c2233;color:#b7d7ef;
+    }
+  </style>
+
 </head>
 <body>
   <section id="accountGate" class="account-gate" aria-label="تسجيل الدخول" role="dialog" aria-modal="true" hidden>
