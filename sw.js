@@ -1,4 +1,4 @@
-const CACHE = "work-hours-cache-v130";
+const CACHE = "work-hours-cache-v131";
 const ASSETS = [
   "./styles.css", "./app.js", "./install.js", "./account-client.js", "./i18n.js",
   "./locales/ar.json", "./locales/ur.json", "./locales/en.json",
