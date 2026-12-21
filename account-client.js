@@ -266,7 +266,7 @@
       auto_select:false,
       cancel_on_tap_outside:true
     });
-    window.google.accounts.id.renderButton(target,{type:"standard",theme:"outline",size:"large",text:"continue_with",shape:"rectangular",width:320,locale:"ar"});
+    window.google.accounts.id.renderButton(target,{type:"standard",theme:"outline",size:"large",text:"continue_with",shape:"rectangular",width:338,locale:"ar"});
     return true;
   }
   const googleLoadTimer = window.setInterval(() => {
