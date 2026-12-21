@@ -229,6 +229,10 @@ async function verifyCode(request, env) {
   ).bind(now, challengeId, email, now, challenge.code_hash).run();
   if (Number(consumed.meta?.changes || 0) !== 1) return json({ error: "تم استخدام الرمز أو انتهت صلاحيته. اطلب رمزًا جديدًا." }, 409);
 
+  return completeVerifiedLogin(env, request, email, data.deviceId, now);
+}
+ 
+async function completeVerifiedLogin(env, request, email, rawDeviceId, now = Date.now()) {
   const userId = crypto.randomUUID();
   await env.DB.prepare(
     "INSERT OR IGNORE INTO account_users (user_id,email,email_verified_at,account_status,created_at,updated_at) VALUES (?,?,?,'active',?,?)"
@@ -237,8 +241,7 @@ async function verifyCode(request, env) {
     "SELECT user_id,email,account_status,trial_started_at,trial_expires_at FROM account_users WHERE email = ?"
   ).bind(email).first();
   if (!user || user.account_status !== "active") return json({ error: "هذا الحساب موقوف. تواصل مع الدعم." }, 403);
-
-  const deviceId = typeof data.deviceId === "string" ? data.deviceId : "";
+  const deviceId = typeof rawDeviceId === "string" ? rawDeviceId : "";
   if (deviceId.length < 16 || deviceId.length > 100) return json({error:"معرّف الجهاز غير صالح."},400);
   const deviceHash = await digest("work-hours-device-v1:" + deviceId);
   const deviceStatus = await bindLoginDevice(env,user.user_id,deviceHash,request,now);
@@ -251,7 +254,6 @@ async function verifyCode(request, env) {
       .bind(startedAt,expiresAtTrial,now,user.user_id).run();
   }
   await linkMatchingLicenses(env,user.user_id,email,now);
-
   const token = randomToken(32);
   const sessionHash = await digest(secret(env) + ":account-session:" + token);
   const expiresAt = now + SESSION_TTL_MS;
@@ -259,13 +261,61 @@ async function verifyCode(request, env) {
   await env.DB.prepare(
     "INSERT INTO account_sessions (session_hash,user_id,created_at,expires_at,last_seen_at,device_hash,user_agent_hash) VALUES (?,?,?,?,?,?,?)"
   ).bind(sessionHash, user.user_id, now, expiresAt, now, deviceHash, uaHash).run();
-
   return json({
     authenticated: true,
     user: { id: user.user_id, email: user.email, emailVerified: true },
     deviceStatus,
     expiresAt
   }, 200, { "set-cookie": cookie(token, SESSION_TTL_MS / 1000, new URL(request.url).protocol === "https:") });
+}
+
+
+const GOOGLE_WEB_CLIENT_ID = "269333989603-hkh46ercpbv9uefcj8egsfqhurkr5pcl.apps.googleusercontent.com";
+let googleJwksCache = null;
+let googleJwksExpiresAt = 0;
+function decodeJwtPart(value) {
+  const normalized = value.replace(/-/g,"+").replace(/_/g,"/");
+  const padded = normalized + "=".repeat((4-normalized.length%4)%4);
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(padded), c => c.charCodeAt(0))));
+}
+async function verifyGoogleCredential(credential) {
+  if (typeof credential !== "string" || credential.length > 12000) throw new Error("رمز Google غير صالح.");
+  const parts = credential.split(".");
+  if (parts.length !== 3) throw new Error("رمز Google غير صالح.");
+  const header = decodeJwtPart(parts[0]);
+  const claims = decodeJwtPart(parts[1]);
+  if (header.alg !== "RS256" || typeof header.kid !== "string") throw new Error("توقيع Google غير صالح.");
+  if (claims.iss !== "https://accounts.google.com" && claims.iss !== "accounts.google.com") throw new Error("جهة إصدار Google غير صالحة.");
+  if (claims.aud !== GOOGLE_WEB_CLIENT_ID) throw new Error("هذا الحساب لا يطابق عميل Google المعتمد.");
+  const now = Math.floor(Date.now()/1000);
+  if (!Number.isFinite(Number(claims.exp)) || Number(claims.exp) <= now || Number(claims.iat) > now + 300) throw new Error("انتهت صلاحية جلسة Google. حاول مجددًا.");
+  if (claims.email_verified !== true && claims.email_verified !== "true") throw new Error("يجب تأكيد البريد الإلكتروني لدى Google أولًا.");
+  const email = normalizeEmail(claims.email);
+  if (!validEmail(email)) throw new Error("لم يقدم Google بريدًا إلكترونيًا صالحًا.");
+  if (!googleJwksCache || googleJwksExpiresAt <= Date.now()) {
+    const response = await fetch("https://www.googleapis.com/oauth2/v3/certs", {cf:{cacheTtl:300}});
+    if (!response.ok) throw new Error("تعذر التحقق من توقيع Google حاليًا.");
+    googleJwksCache = await response.json();
+    googleJwksExpiresAt = Date.now() + 5*60*1000;
+  }
+  const jwk = (googleJwksCache.keys || []).find(key => key.kid === header.kid && key.kty === "RSA");
+  if (!jwk) { googleJwksCache = null; throw new Error("مفتاح توقيع Google غير متاح. حاول مجددًا."); }
+  const key = await crypto.subtle.importKey("jwk",jwk,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"]);
+  const signature = Uint8Array.from(atob(parts[2].replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-parts[2].length%4)%4)),c=>c.charCodeAt(0));
+  const signed = new TextEncoder().encode(parts[0]+"."+parts[1]);
+  if (!await crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,signature,signed)) throw new Error("تعذر إثبات هوية حساب Google.");
+  return email;
+}
+async function googleLogin(request, env) {
+  let data;
+  try { data = await readJsonLimited(request, 16384); } catch (error) { return json({error:"بيانات تسجيل الدخول غير صالحة."},error?.status||400); }
+  try {
+    const email = await verifyGoogleCredential(data.credential);
+    return await completeVerifiedLogin(env,request,email,data.deviceId);
+  } catch (error) {
+    const message = error?.message || "تعذر التحقق من حساب Google.";
+    return json({error:message},401);
+  }
 }
 
 async function currentSession(request, env, allowTransferPending = false) {
@@ -497,6 +547,7 @@ async function handle(request, env) {
 
   if (path === "request-code" && request.method === "POST") return requestCode(request, env);
   if (path === "verify-code" && request.method === "POST") return verifyCode(request, env);
+  if (path === "google" && request.method === "POST") return googleLogin(request, env);
 
   if (path === "me" && request.method === "GET") {
     const session = await currentSession(request, env);
