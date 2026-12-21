@@ -1084,5 +1084,8 @@
   "runtime.record.overtimePay": "Pay:",
   "runtime.record.edit": "Edit record",
   "runtime.record.delete": "Delete record",
-  "runtime.unit.hour": "hour"
+  "runtime.unit.hour": "hour",
+  "runtime.unit.hour.one": "one hour",
+  "runtime.unit.hour.two": "two hours",
+  "runtime.unit.hour.plural": "hours"
 }
