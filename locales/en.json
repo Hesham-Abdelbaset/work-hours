@@ -950,5 +950,11 @@
   "install.browser": "If the install option does not appear, open your browser menu and choose “Install app” or “Add to Home Screen”.",
   "language.urdu": "Urdu",
   "welcome.documentTitle": "Welcome | Work Hours app",
-  "welcome.creator.label": "Designed and developed by"
+  "welcome.creator.label": "Designed and developed by",
+  "runtime.push.test.title": "Work Hours — Test notification",
+  "runtime.push.test.body": "Phone notifications were tested successfully. This test confirms that notifications can reach your device.",
+  "runtime.push.daily.title": "Work Hours — Daily work reminder",
+  "runtime.push.daily.body": "It's time to log your day. Open the app and record your working hours for today.",
+  "runtime.push.weekly.title": "Work Hours — Weekly day-off reminder",
+  "runtime.push.weekly.body": "Today is your weekly day off. Open the app to record any extra hours if you worked today and update your records."
 }
