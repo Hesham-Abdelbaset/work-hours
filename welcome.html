@@ -2003,6 +2003,60 @@ body{
 @media(max-height:650px) and (max-width:700px){.work-scene-stage{inset:0 0 31%}.work-calendar{top:45%;width:clamp(235px,67vw,300px)}.work-time-chip{top:7%}.work-entry-card{bottom:1%}}
 @media(prefers-reduced-motion:reduce){.work-calendar,.work-time-chip,.work-entry-card,.work-pen{animation:none!important}}
 
+
+/* Premium 3D earnings scene — slide three */
+.premium-pay-scene{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;overflow:hidden!important;background:radial-gradient(ellipse at 52% 43%,#254d7c 0%,#142f59 43%,#0b1c3c 100%)}
+.pay-scene-stage{position:absolute;inset:3% 4% 31%;perspective:1200px;isolation:isolate}
+.pay-scene-aura{position:absolute;left:19%;top:8%;width:62%;height:76%;border-radius:50%;background:radial-gradient(ellipse,rgba(93,164,255,.24),rgba(61,112,184,.09) 48%,transparent 72%);filter:blur(14px)}
+.pay-platform{position:absolute;z-index:0;left:13%;right:13%;bottom:2%;height:18%;border-radius:50%;background:radial-gradient(ellipse,rgba(77,147,220,.25),rgba(28,72,128,.08) 55%,transparent 75%);filter:blur(11px)}
+.pay-wallet{position:absolute;z-index:2;left:50%;top:52%;width:clamp(250px,37vw,370px);height:240px;transform:translate(-50%,-50%) rotateX(13deg) rotateY(-17deg) rotateZ(-7deg);transform-style:preserve-3d;animation:payWalletFloat 6.5s ease-in-out infinite}
+.pay-wallet-back{position:absolute;inset:8px 2px 0 12px;border-radius:31px;background:linear-gradient(145deg,#286b91,#123c63 65%,#0c2b4c);box-shadow:0 26px 44px #0005;transform:translateZ(-16px)}
+.pay-wallet-body{position:absolute;inset:0;border:1px solid rgba(218,248,255,.34);border-radius:30px;background:linear-gradient(145deg,#2d7896 0%,#15516f 44%,#103654 100%);box-shadow:inset 0 2px 2px #ffffff55,inset 0 -12px 24px #061c3533,0 30px 55px #0005;overflow:hidden}
+.pay-wallet-body:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.22),transparent 32%,transparent 70%,rgba(7,27,51,.18));pointer-events:none}
+.pay-wallet-seam{position:absolute;left:0;right:0;top:57%;height:1px;background:#b7e9e655;box-shadow:0 2px 0 #061f3344}
+.pay-wallet-label{position:absolute;top:19px;left:23px;right:23px;display:flex;justify-content:space-between;color:#c8f2ee;font:800 9px Arial,sans-serif;letter-spacing:1.4px}
+.pay-wallet-label span{color:#9fc5d6;font-size:8px}
+.pay-wallet-card{position:absolute;left:50%;top:49%;width:68%;height:136px;padding:16px;box-sizing:border-box;border:1px solid #ffffff80;border-radius:17px;background:linear-gradient(135deg,#f8fcff 0%,#d9e8f3 100%);box-shadow:0 14px 25px #071c354d,inset 0 1px #fff;transform:translate(-50%,-50%) translateZ(28px) rotateZ(2deg);color:#183a56}
+.pay-card-chip{width:29px;height:22px;border-radius:6px;border:1px solid #c5a76d;background:linear-gradient(135deg,#f8e3a7,#c9a45b);box-shadow:inset 0 1px #fff}
+.pay-card-number{margin-top:15px;color:#24465e;font:800 10px Arial,sans-serif;letter-spacing:1px}
+.pay-card-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:13px}
+.pay-card-bottom small{color:#7891a3;font:800 7px Arial,sans-serif;letter-spacing:1px}
+.pay-card-bottom b{color:#168b86;font:900 11px Arial,sans-serif}
+.pay-wallet-clasp{position:absolute;right:-1px;top:64%;width:56px;height:39px;border:1px solid #c9a96a;border-radius:9px 0 0 9px;background:linear-gradient(145deg,#f5d78d,#a97b35);box-shadow:0 5px 12px #061b344d;transform:translateZ(18px)}
+.pay-wallet-clasp i{position:absolute;left:20px;top:13px;width:9px;height:9px;border:2px solid #6f5127;border-radius:50%}
+.pay-amount-card,.pay-hour-card,.pay-overtime-card{position:absolute;z-index:4;border:1px solid rgba(232,248,255,.3);background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.08));box-shadow:0 18px 38px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.2);backdrop-filter:blur(17px);color:#fff}
+.pay-amount-card{right:5%;top:13%;width:164px;padding:14px 15px;border-radius:17px;transform:rotate(5deg);animation:payCardFloat 5.7s ease-in-out infinite}
+.pay-amount-top{display:flex;justify-content:space-between;align-items:center;color:#c9e1ee;font:700 9px Cairo,Tahoma,sans-serif}
+.pay-amount-top i{display:grid;place-items:center;width:20px;height:20px;border-radius:7px;background:#8fe3d21f;color:#9debd8;font:900 14px Arial,sans-serif;font-style:normal}
+.pay-amount-card>strong{display:block;margin-top:9px;color:#fff;font:900 23px Arial,sans-serif;letter-spacing:.2px}
+.pay-amount-card>strong small{font-size:12px;color:#aee9da}
+.pay-amount-rule{height:4px;margin-top:12px;border-radius:8px;background:#ffffff20;overflow:hidden}
+.pay-amount-rule span{display:block;width:72%;height:100%;border-radius:8px;background:linear-gradient(90deg,#8fe3d2,#d6f6e9)}
+.pay-amount-foot{display:flex;justify-content:space-between;margin-top:8px}
+.pay-amount-foot b{color:#9cebd6;font:800 9px Arial,sans-serif}
+.pay-amount-foot small{color:#c2d9e7;font:600 8px Cairo,Tahoma,sans-serif}
+.pay-hour-card{left:4%;top:22%;display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:15px;transform:rotate(-5deg);animation:payMetricFloat 6.2s ease-in-out infinite}
+.pay-hour-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:linear-gradient(145deg,#b5f1df,#55c4ac);color:#12515a;font:900 21px Arial,sans-serif}
+.pay-hour-card small,.pay-overtime-card small{display:block;color:#c7dfec;font:600 9px Cairo,Tahoma,sans-serif}
+.pay-hour-card b,.pay-overtime-card b{display:block;margin-top:2px;color:#fff;font:800 13px Arial,sans-serif}
+.pay-hour-card em{font-size:8px;color:#a8e9d8;font-style:normal}
+.pay-overtime-card{right:8%;bottom:5%;display:flex;align-items:center;gap:9px;padding:10px 13px;border-radius:14px;transform:rotate(-4deg);animation:payMetricFloat 5.4s ease-in-out infinite reverse}
+.pay-overtime-symbol{display:grid;place-items:center;width:27px;height:27px;border-radius:9px;background:linear-gradient(145deg,#f6d995,#d49a43);color:#573b13;font:900 19px Arial,sans-serif}
+.pay-coin{position:absolute;z-index:3;width:54px;height:54px;border:5px solid #f5d58c;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff0bd,#e5b95e 48%,#a9772f);box-shadow:0 10px 20px #0005,inset 0 0 0 2px #fff6;display:grid;place-items:center;color:#80551f;font:900 9px Arial,sans-serif}
+.pay-coin:after{content:"";position:absolute;inset:-8px -5px;border:3px solid #d7a64f;border-radius:50%;transform:translateZ(-8px)}
+.pay-coin.coin-one{left:13%;bottom:10%;animation:payCoinLift 5.8s ease-in-out infinite}
+.pay-coin.coin-two{left:23%;bottom:4%;width:42px;height:42px;opacity:.88;animation:payCoinLift 6.4s ease-in-out infinite reverse}
+.pay-light-streak{position:absolute;z-index:1;width:105px;height:1px;background:linear-gradient(90deg,transparent,#b4e9ff,transparent);opacity:.55}
+.pay-light-streak.streak-one{left:4%;top:46%;transform:rotate(-26deg)}.pay-light-streak.streak-two{right:4%;bottom:27%;transform:rotate(24deg)}
+@keyframes payWalletFloat{0%,100%{translate:0 0;transform:translate(-50%,-50%) rotateX(13deg) rotateY(-17deg) rotateZ(-7deg)}50%{translate:0 -10px;transform:translate(-50%,-50%) rotateX(10deg) rotateY(-13deg) rotateZ(-5deg)}}
+@keyframes payCardFloat{0%,100%{translate:0 0}50%{translate:0 -9px}}
+@keyframes payMetricFloat{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@keyframes payCoinLift{0%,100%{translate:0 0;rotate:-5deg}50%{translate:0 -10px;rotate:5deg}}
+@media(max-width:700px){.pay-scene-stage{inset:2% 0 34%}.pay-wallet{top:52%;width:clamp(245px,73vw,330px);height:215px}.pay-wallet-card{height:119px;padding:13px}.pay-amount-card{right:3%;top:12%;width:145px;padding:11px 12px}.pay-amount-card>strong{font-size:20px}.pay-hour-card{left:3%;top:24%;padding:9px 10px}.pay-overtime-card{right:4%;bottom:3%;padding:9px 10px}.pay-coin.coin-one{left:8%;bottom:8%;width:45px;height:45px}.pay-coin.coin-two{left:18%;bottom:3%;width:36px;height:36px}}
+@media(max-width:380px){.pay-wallet{width:clamp(230px,75vw,280px);height:195px}.pay-wallet-card{height:108px;padding:11px}.pay-amount-card{width:132px;right:2%;top:9%}.pay-hour-card{left:2%;top:23%;gap:7px}.pay-overtime-card{right:2%;bottom:2%}.pay-coin.coin-one{left:5%}}
+@media(max-height:650px) and (max-width:700px){.pay-scene-stage{inset:0 0 31%}.pay-wallet{top:49%;width:clamp(230px,64vw,290px);height:190px}.pay-amount-card{top:6%}.pay-hour-card{top:17%}.pay-overtime-card{bottom:1%}}
+@media(prefers-reduced-motion:reduce){.pay-wallet,.pay-amount-card,.pay-hour-card,.pay-overtime-card,.pay-coin{animation:none!important}}
+
 </style>
 
 </head>
@@ -2064,27 +2118,36 @@ body{
 </section>
 
       <section class="slide motion-slide" data-slide="2" aria-label="حساب الأجر" data-i18n-aria-label="intro.pay.title">
-  <svg class="motion-scene" viewBox="0 170 800 650" preserveAspectRatio="xMidYMid slice" role="img" aria-label="احسب أجرك والإضافي" data-i18n-aria-label="intro.pay.title">
-<defs><linearGradient id="g2" x2="1" y2="1"><stop stop-color="#142e68"/><stop offset=".6" stop-color="#315da8"/><stop offset="1" stop-color="#101c48"/></linearGradient><linearGradient id="coin"><stop stop-color="#ffe6a0"/><stop offset="1" stop-color="#d69a36"/></linearGradient></defs><rect width="800" height="1400" fill="url(#g2)"/>
-<g class="scene-object">
-  <g class="wallet-art">
-    <rect x="235" y="355" width="330" height="235" rx="42" fill="#eaf5ff" fill-opacity=".09" stroke="#9debd8" stroke-width="7"/>
-    <path d="M238 410h324" stroke="#9debd8" stroke-opacity=".65" stroke-width="5"/>
-    <path d="M270 355v-28q0-24 24-24h208q24 0 24 24v28" fill="#fff" fill-opacity=".07" stroke="#b8e8e8" stroke-width="5"/>
-    <rect x="445" y="450" width="120" height="82" rx="22" fill="#153d68" stroke="#ffdc8a" stroke-width="5"/>
-    <circle cx="477" cy="491" r="7" fill="#ffdc8a"/>
-    <circle cx="350" cy="470" r="83" fill="url(#coin)" fill-opacity=".18" stroke="#ffdc8a" stroke-width="6"/>
-    <circle cx="350" cy="470" r="65" fill="none" stroke="#ffdc8a" stroke-opacity=".45" stroke-width="3" stroke-dasharray="5 9"/>
-    <text class="currency-mark" x="350" y="493" text-anchor="middle" font-size="54" font-family="Cairo,Tahoma,sans-serif" fill="#ffdc8a" font-weight="900">د.إ</text>
-    <circle cx="535" cy="325" r="62" fill="#0d3156" stroke="#8fe3d2" stroke-width="7"/>
-    <path d="M535 288v39l27 16" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="535" cy="325" r="6" fill="#8fe3d2"/>
-    <path d="M278 625h244" stroke="#9debd8" stroke-width="6" stroke-linecap="round" opacity=".75"/>
-    <circle cx="310" cy="625" r="10" fill="#9debd8"/>
-    <circle cx="490" cy="625" r="10" fill="#9debd8"/>
-  </g>
-</g>
-<g fill="#fff" text-anchor="middle" font-family="Cairo,Tahoma,sans-serif"><text x="400" y="900" font-size="60" font-weight="800" data-i18n="intro.pay.title">احسب أجرك والإضافي</text><text x="400" y="975" font-size="28" fill="#d5e6ff" data-i18n="intro.pay.body">اعرف مستحقاتك بوضوح ودقة</text></g></svg><div class="responsive-slide-copy"><span class="responsive-slide-kicker" data-i18n="intro.pay.kicker">حساب دقيق</span><h1 data-i18n="intro.pay.title">احسب أجرك والإضافي</h1><p data-i18n="intro.pay.body">اعرف مستحقاتك بوضوح ودقة</p></div><div class="spacer"></div>
+  <div class="motion-scene premium-pay-scene" role="img" aria-label="محفظة مالية ثلاثية الأبعاد وحساب الأجر" data-i18n-aria-label="intro.pay.title">
+    <div class="pay-scene-stage" aria-hidden="true">
+      <div class="pay-scene-aura"></div>
+      <div class="pay-platform"></div>
+      <div class="pay-wallet">
+        <div class="pay-wallet-back"></div>
+        <div class="pay-wallet-body">
+          <div class="pay-wallet-seam"></div>
+          <div class="pay-wallet-label">WORK HOURS <span>PAYMENT</span></div>
+          <div class="pay-wallet-card">
+            <div class="pay-card-chip"></div>
+            <div class="pay-card-number">•••• &nbsp; •••• &nbsp; 2048</div>
+            <div class="pay-card-bottom"><small>MONTHLY EARNINGS</small><b>AED</b></div>
+          </div>
+          <div class="pay-wallet-clasp"><i></i></div>
+        </div>
+      </div>
+      <div class="pay-amount-card">
+        <div class="pay-amount-top"><span>إجمالي المستحقات</span><i>↗</i></div>
+        <strong><small>د.إ</small> 2,450</strong>
+        <div class="pay-amount-rule"><span></span></div>
+        <div class="pay-amount-foot"><b>+ 12.5%</b><small>هذا الشهر</small></div>
+      </div>
+      <div class="pay-hour-card"><span class="pay-hour-icon">◷</span><span><small>سعر الساعة</small><b>12.50 <em>د.إ</em></b></span></div>
+      <div class="pay-overtime-card"><span class="pay-overtime-symbol">＋</span><span><small>العمل الإضافي</small><b>× 1.5</b></span></div>
+      <div class="pay-coin coin-one"><span>د.إ</span></div>
+      <div class="pay-coin coin-two"><span>د.إ</span></div>
+      <span class="pay-light-streak streak-one"></span><span class="pay-light-streak streak-two"></span>
+    </div>
+  </div><div class="responsive-slide-copy"><span class="responsive-slide-kicker" data-i18n="intro.pay.kicker">حساب دقيق</span><h1 data-i18n="intro.pay.title">احسب أجرك والإضافي</h1><p data-i18n="intro.pay.body">اعرف مستحقاتك بوضوح ودقة</p></div><div class="spacer"></div>
 </section>
 
       <section class="slide motion-slide" data-slide="3" aria-label="التقارير" data-i18n-aria-label="intro.reports.title">
