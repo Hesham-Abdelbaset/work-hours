@@ -4935,7 +4935,7 @@ html[dir="ltr"] .contact-links .contact-arrow{
   position:fixed!important;
   z-index:999!important;
   inset-inline-end:max(18px,env(safe-area-inset-right,0px));
-  bottom:calc(94px + env(safe-area-inset-bottom,0px));
+  bottom:calc(99px + env(safe-area-inset-bottom,0px));
   width:56px;height:56px;
   display:grid;place-items:center;
   padding:0;
@@ -4973,7 +4973,7 @@ html[dir="ltr"] .contact-links .contact-arrow{
   border-color:rgba(143,202,239,.7);
 }
 @media(max-width:430px){
-  #historyBackToTop{inset-inline-end:14px;bottom:calc(88px + env(safe-area-inset-bottom,0px));width:52px;height:52px}
+  #historyBackToTop{inset-inline-end:14px;bottom:calc(93px + env(safe-area-inset-bottom,0px));width:52px;height:52px}
 }
 @media(prefers-reduced-motion:reduce){#historyBackToTop{transition:none}}
 @media print{#historyBackToTop{display:none!important}}
