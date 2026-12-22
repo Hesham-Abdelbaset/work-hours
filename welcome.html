@@ -2057,6 +2057,28 @@ body{
 @media(max-height:650px) and (max-width:700px){.pay-scene-stage{inset:0 0 31%}.pay-wallet{top:49%;width:clamp(230px,64vw,290px);height:190px}.pay-amount-card{top:6%}.pay-hour-card{top:17%}.pay-overtime-card{bottom:1%}}
 @media(prefers-reduced-motion:reduce){.pay-wallet,.pay-amount-card,.pay-hour-card,.pay-overtime-card,.pay-coin{animation:none!important}}
 
+
+/* Premium 3D analytics scene — slide four */
+.premium-report-scene{position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;perspective:1100px;background:radial-gradient(ellipse at 50% 44%,#49b6b044 0,transparent 42%),linear-gradient(145deg,#0b254b 0%,#135b78 55%,#172d5d 100%)}
+.report-stage{position:relative;width:min(100%,760px);height:100%;min-height:320px;display:grid;place-items:center;transform-style:preserve-3d}
+.report-glow{position:absolute;width:56%;height:58%;border-radius:50%;background:#5be4c2;filter:blur(75px);opacity:.16;transform:translateY(4%)}
+.report-orbit{position:absolute;width:min(64%,490px);aspect-ratio:1;border:1px solid #a8f2e51c;border-radius:50%;transform:rotateX(68deg) rotateZ(-18deg)}
+.report-orbit-one{animation:report-orbit-spin 24s linear infinite}
+.report-orbit-two{width:min(76%,580px);border-style:dashed;opacity:.55;transform:rotateX(68deg) rotateZ(28deg)}
+.report-platform{position:absolute;bottom:12%;width:min(66%,500px);height:17%;border-radius:50%;background:linear-gradient(90deg,#0b274c,#277d91 48%,#0b274c);box-shadow:0 25px 45px #020e2770,inset 0 2px 3px #a9f7e344;transform:rotateX(68deg) translateZ(-35px)}
+.report-dashboard{position:relative;z-index:2;width:min(66%,490px);padding:clamp(14px,2.2vw,23px);border:1px solid #d8f5ff65;border-radius:22px;background:linear-gradient(145deg,#f8fdfffa,#dcecf5ed);color:#16344e;box-shadow:0 30px 65px #020d2c78,0 7px 18px #03152d55,inset 0 1px #fff;transform:rotateY(-13deg) rotateX(7deg) rotateZ(-2deg);animation:report-dashboard-float 6s ease-in-out infinite}
+.report-topline{display:flex;align-items:center;gap:9px;margin-bottom:13px}.report-brand-mark{display:grid;place-items:center;width:27px;height:27px;border-radius:8px;background:linear-gradient(145deg,#1c9b9b,#1762a4);color:white;font-size:9px;font-weight:900;box-shadow:0 4px 9px #147d9850}.report-top-label{font-size:8px;letter-spacing:1.8px;font-weight:900;color:#58758a}.report-live-dot{margin-left:auto;width:7px;height:7px;border-radius:50%;background:#1ebd9b;box-shadow:0 0 0 4px #1ebd9b20}
+.report-heading{display:flex;justify-content:space-between;align-items:center;font-size:clamp(11px,1.3vw,15px);font-weight:850;margin-bottom:11px}.report-period{color:#7792a4;letter-spacing:3px}
+.report-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}.report-metric{padding:10px;border-radius:11px;background:linear-gradient(145deg,#eaf5f8,#fff);border:1px solid #d9eaf0;box-shadow:0 4px 12px #17435b0c}.report-metric-pay{background:linear-gradient(145deg,#e4f6f1,#f9fffd)}.report-metric small,.report-floating-card small{display:block;font-size:7px;letter-spacing:1px;color:#6d8799;font-weight:900}.report-metric strong{display:block;margin-top:5px;font-size:clamp(17px,2.3vw,25px);letter-spacing:-.7px;color:#173d5a}.report-metric strong span{font-size:11px;color:#638093}.report-metric strong b{font-size:8px;color:#6b8795;letter-spacing:0}.report-metric i{font-size:8px;font-style:normal;color:#0a9c7b;font-weight:900}
+.report-chart{position:relative;margin-top:12px;padding:10px 10px 7px;border-radius:12px;background:#f4f9fb;border:1px solid #e1edf1}.report-chart-head{display:flex;justify-content:space-between;font-size:9px;font-weight:900;color:#284e66}.report-chart-head small{font-size:7px;color:#8ba0ad;letter-spacing:.8px}.report-chart-grid{position:absolute;left:10px;right:10px;top:43px;bottom:27px;display:flex;flex-direction:column;justify-content:space-between}.report-chart-grid i{border-top:1px dashed #9cb4c333}.report-bars{height:clamp(64px,10vh,100px);display:flex;align-items:flex-end;justify-content:space-around;gap:7px;padding:9px 4px 0;position:relative}.report-bars b{width:8%;height:var(--bar);border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#56d5ba,#2385ad 85%);box-shadow:0 4px 9px #2288a52b;transform-origin:bottom;animation:report-bar-rise .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--delay)}.report-bars b:nth-child(6){background:linear-gradient(180deg,#8ce9d2,#258ab0)}.report-chart-labels{display:flex;justify-content:space-around;color:#8ca2af;font-size:7px;font-weight:800}
+.report-floating-card{position:absolute;z-index:4;padding:12px 14px;border:1px solid #d9f7f080;border-radius:13px;background:linear-gradient(145deg,#ffffffed,#e7f5f5e8);color:#173e59;box-shadow:0 15px 30px #03152e66,inset 0 1px #fff;backdrop-filter:blur(12px);animation:report-card-float 5s ease-in-out infinite}.report-hours-card{left:4%;top:21%;width:clamp(112px,17%,150px);transform:rotateY(13deg) rotateZ(-7deg)}.report-total-card{right:3%;bottom:20%;width:clamp(116px,18%,158px);transform:rotateY(-12deg) rotateZ(6deg);animation-delay:-2.1s}.report-mini-icon,.report-total-icon{display:grid;place-items:center;width:24px;height:24px;margin-bottom:8px;border-radius:8px;background:#d9f5ed;color:#078b7b;font-size:17px;font-weight:900}.report-total-icon{background:#e0edff;color:#2878c8}.report-floating-card strong{display:block;margin-top:5px;font-size:clamp(15px,1.8vw,20px);white-space:nowrap}.report-floating-card em{font-size:9px;font-style:normal;color:#7792a1}.report-mini-track{height:4px;margin-top:9px;border-radius:9px;background:#dce9eb;overflow:hidden}.report-mini-track i{display:block;width:76%;height:100%;border-radius:9px;background:linear-gradient(90deg,#29b89c,#4b9ed0)}
+.report-coin{position:absolute;z-index:3;display:grid;place-items:center;width:clamp(32px,4.5vw,48px);aspect-ratio:1;border:3px solid #ffe7a0;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff1bb,#e7a83c 55%,#9d5c19);color:#885016;font-size:11px;font-weight:900;box-shadow:0 9px 16px #06152e66,inset 0 2px 4px #fff9c4;transform:rotateX(18deg)}.report-coin-one{right:18%;top:13%;animation:report-coin-float 4.2s ease-in-out infinite}.report-coin-two{left:19%;bottom:13%;width:clamp(25px,3.5vw,37px);animation:report-coin-float 4.8s ease-in-out -1.7s infinite}
+@keyframes report-orbit-spin{to{transform:rotateX(68deg) rotateZ(342deg)}}@keyframes report-dashboard-float{0%,100%{translate:0 0}50%{translate:0 -8px}}@keyframes report-card-float{0%,100%{translate:0 0}50%{translate:0 -10px}}@keyframes report-coin-float{0%,100%{translate:0 0 rotateY(0)}50%{translate:0 -11px rotateY(24deg)}}@keyframes report-bar-rise{from{transform:scaleY(.08);opacity:.45}to{transform:scaleY(1);opacity:1}}
+@media(max-width:700px){.premium-report-scene{min-height:250px}.report-stage{min-height:260px}.report-dashboard{width:66%;padding:12px;border-radius:17px}.report-hours-card{left:1%;top:19%;width:clamp(103px,27%,132px);padding:10px}.report-total-card{right:1%;bottom:17%;width:clamp(108px,29%,140px);padding:10px}.report-metric{padding:8px}.report-bars{height:65px}.report-orbit{width:68%}.report-orbit-two{width:82%}.report-platform{width:76%;bottom:9%}.report-coin-one{right:13%;top:11%}.report-coin-two{left:13%;bottom:10%}}
+@media(max-width:390px){.report-dashboard{width:70%;padding:10px}.report-hours-card{left:0;top:13%;width:105px}.report-total-card{right:0;bottom:12%;width:110px}.report-floating-card small{font-size:6px}.report-floating-card strong{font-size:14px}.report-metric strong{font-size:17px}.report-chart{margin-top:8px;padding:8px}.report-bars{height:57px}}
+@media(max-height:650px){.report-stage{min-height:220px}.report-dashboard{padding:10px}.report-topline{margin-bottom:8px}.report-heading{margin-bottom:7px}.report-chart{margin-top:8px}.report-bars{height:54px}.report-hours-card{top:12%}.report-total-card{bottom:12%}}
+@media(prefers-reduced-motion:reduce){.report-orbit-one,.report-dashboard,.report-floating-card,.report-coin,.report-bars b{animation:none!important}.report-dashboard{translate:0 0}}
+
 </style>
 
 </head>
@@ -2151,10 +2173,30 @@ body{
 </section>
 
       <section class="slide motion-slide" data-slide="3" aria-label="التقارير" data-i18n-aria-label="intro.reports.title">
-  <svg class="motion-scene" viewBox="0 170 800 650" preserveAspectRatio="xMidYMid slice" role="img" aria-label="تابع تقاريرك ومستحقاتك" data-i18n-aria-label="intro.reports.title">
-<defs><linearGradient id="g3" x2="1" y2="1"><stop stop-color="#092c52"/><stop offset=".55" stop-color="#087b82"/><stop offset="1" stop-color="#182d62"/></linearGradient></defs><rect width="800" height="1400" fill="url(#g3)"/>
-<g class="scene-object"><g transform="translate(-22 0)" fill="#8fe3d2"><g opacity=".85"><path class="chart-bar bar-one" d="M230 650V510h65v140z"/><path class="chart-bar bar-two" d="M330 650V410h65v240z"/><path class="chart-bar bar-three" d="M430 650V330h65v320z"/><path class="chart-bar bar-four" d="M530 650V250h65v400z"/></g><path d="m230 470 135-95 115-70 130-100" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="m585 205 28 0-5 28" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/></g></g>
-<g fill="#fff" text-anchor="middle" font-family="Cairo,Tahoma,sans-serif"><text x="400" y="900" font-size="55" font-weight="800" data-i18n="intro.reports.title">تابع تقاريرك ومستحقاتك</text><text x="400" y="975" font-size="28" fill="#bce7e9" data-i18n="intro.reports.body">صورة واضحة عن ساعاتك وأجرك</text></g></svg><div class="responsive-slide-copy"><span class="responsive-slide-kicker" data-i18n="intro.reports.kicker">تقارير واضحة</span><h1 data-i18n="intro.reports.title">تابع تقاريرك ومستحقاتك</h1><p data-i18n="intro.reports.body">صورة واضحة عن ساعاتك وأجرك</p></div><div class="spacer"></div>
+  <div class="motion-scene premium-report-scene" role="img" aria-label="لوحة تقارير ساعات العمل والمستحقات">
+    <div class="report-stage">
+      <div class="report-glow"></div>
+      <div class="report-orbit report-orbit-one"></div><div class="report-orbit report-orbit-two"></div>
+      <div class="report-platform"></div>
+      <div class="report-dashboard">
+        <div class="report-topline"><span class="report-brand-mark">WH</span><span class="report-top-label">WORK SUMMARY</span><span class="report-live-dot"></span></div>
+        <div class="report-heading"><span>Monthly overview</span><span class="report-period">•••</span></div>
+        <div class="report-metrics">
+          <div class="report-metric"><small>WORK HOURS</small><strong>168<span>h</span></strong><i>+12.5%</i></div>
+          <div class="report-metric report-metric-pay"><small>EARNINGS</small><strong><b> AED</b> 4,280</strong><i>+8.2%</i></div>
+        </div>
+        <div class="report-chart">
+          <div class="report-chart-head"><span>Hours trend</span><small>THIS MONTH</small></div>
+          <div class="report-chart-grid"><i></i><i></i><i></i></div>
+          <div class="report-bars"><b style="--bar:38%;--delay:0s"></b><b style="--bar:57%;--delay:.08s"></b><b style="--bar:46%;--delay:.16s"></b><b style="--bar:72%;--delay:.24s"></b><b style="--bar:61%;--delay:.32s"></b><b style="--bar:88%;--delay:.4s"></b><b style="--bar:76%;--delay:.48s"></b></div>
+          <div class="report-chart-labels"><span>W1</span><span>W2</span><span>W3</span><span>W4</span></div>
+        </div>
+      </div>
+      <div class="report-floating-card report-hours-card"><span class="report-mini-icon">◷</span><small>DAILY AVERAGE</small><strong>8.0 <em>hrs</em></strong><div class="report-mini-track"><i></i></div></div>
+      <div class="report-floating-card report-total-card"><span class="report-total-icon">↗</span><small>OVERTIME</small><strong>+ 12.5 <em>hrs</em></strong></div>
+      <div class="report-coin report-coin-one"><span>د.إ</span></div><div class="report-coin report-coin-two"><span>د.إ</span></div>
+    </div>
+  </div><div class="responsive-slide-copy"><span class="responsive-slide-kicker" data-i18n="intro.reports.kicker">تقارير واضحة</span><h1 data-i18n="intro.reports.title">تابع تقاريرك ومستحقاتك</h1><p data-i18n="intro.reports.body">صورة واضحة عن ساعاتك وأجرك</p></div><div class="spacer"></div>
 </section>
 
       <section class="slide motion-slide creator-slide" data-slide="4" aria-label="صانع التطبيق" data-i18n-aria-label="intro.creator.aria">
