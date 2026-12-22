@@ -446,6 +446,15 @@ function showTab(tab){
   // Reveal the app only after the saved destination has been activated and prepared.
   document.documentElement.classList.remove("page-restoring","app-route-pending");
 }
+function updateHistoryBackToTop(){
+  const button=$("historyBackToTop");
+  if(!button)return;
+  const inHistory=$("history")?.classList.contains("active");
+  button.classList.toggle("is-visible",Boolean(inHistory&&window.scrollY>320));
+}
+window.addEventListener("scroll",updateHistoryBackToTop,{passive:true});
+window.addEventListener("resize",updateHistoryBackToTop);
+$("historyBackToTop")?.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",event=>{if(event.data?.type==="OPEN_WORK_HOURS_HOME")showTab("home");});
 // A fresh successful sign-in always starts at the calculator; reload restoration keeps its saved tab.
 window.addEventListener("workhours:login-complete",()=>showTab("home"));
