@@ -866,7 +866,7 @@
   "runtime.history.deleteFailed": "تعذر حذف السجلات من السحابة. أُعيدت البيانات إلى الشاشة.",
   "runtime.theme.saveFailed": "تعذر حفظ مظهر التطبيق في السحابة.",
   "runtime.overtime.multiplier": "مضاعف {value} من سعر الساعة",
-  "runtime.history.recordCount": "{records} records · {holidays} holidays",
+  "runtime.history.recordCount": "{records} سجل · {holidays} عطلات",
   "license.runtime.price.atCheckout": "شراء الترخيص مدى الحياة — عرض السعر عند الدفع",
   "license.runtime.device.browser": "متصفح",
   "license.runtime.entitlement.invalid": "تعذر التحقق من تصريح الترخيص الموقع.",
