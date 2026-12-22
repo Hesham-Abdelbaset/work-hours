@@ -4960,8 +4960,7 @@ html[dir="ltr"] .contact-links .contact-arrow{
 }
 #historyBackToTop svg{
   position:relative;width:25px;height:25px;display:block;
-  fill:none;stroke:currentColor;stroke-width:2.15;
-  stroke-linecap:round;stroke-linejoin:round;
+  fill:currentColor;stroke:none;
 }
 #historyBackToTop:hover{
   box-shadow:0 13px 32px rgba(5,29,52,.4),0 0 0 7px rgba(40,120,200,.14),inset 0 1px 0 rgba(255,255,255,.42);
