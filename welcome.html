@@ -1905,6 +1905,7 @@ body{
 .premium-coin-stack .coin{position:absolute;left:0;width:100%;height:31px;border-radius:50%;border:2px solid #ffe7a4;background:linear-gradient(180deg,#fff0b7 0%,#e4b65f 24%,#a96e2c 62%,#f0c66f 100%);box-shadow:inset 0 3px 5px #fff8d5,inset 0 -5px 8px #79491d,0 8px 12px #061a2b80}
 .premium-coin-stack .coin:after{content:"";position:absolute;left:-1px;right:-1px;top:12px;height:19px;border-radius:0 0 18px 18px;background:linear-gradient(90deg,#8b561f,#f4d17d 24%,#b67b30 58%,#f9df9b);transform:translateZ(-5px);z-index:-1}
 .premium-coin-stack .coin i{position:absolute;inset:0;display:grid;place-items:center;color:#80501e;font-size:18px;font-style:normal;font-weight:900;text-shadow:0 1px #fff0bc}
+html[lang="en"] .premium-coin-stack .coin i,html[lang="ur"] .premium-coin-stack .coin i{font-size:10px;letter-spacing:-.5px}
 .premium-coin-stack .coin-back{top:0;transform:translateY(0)}
 .premium-coin-stack .coin-middle{top:22px}
 .premium-coin-stack .coin-front{top:44px}
@@ -2143,7 +2144,7 @@ body{
         <div class="premium-clock-rim"></div>
       </div>
       <div class="premium-coin-stack">
-        <div class="coin coin-back"><i>د</i></div><div class="coin coin-middle"><i>د</i></div><div class="coin coin-front"><i>د</i></div>
+        <div class="coin coin-back"><i data-i18n="intro.visual.coinMark">د</i></div><div class="coin coin-middle"><i data-i18n="intro.visual.coinMark">د</i></div><div class="coin coin-front"><i data-i18n="intro.visual.coinMark">د</i></div>
       </div>
       <div class="premium-time-card">
         <span class="time-card-label" data-i18n="intro.visual.brand">حساب ساعات العمل</span><strong>08:00</strong><span class="time-card-rule"></span><small data-i18n="intro.visual.timeValue">وقتك يستحق</small>
@@ -2220,7 +2221,7 @@ body{
         <div class="report-heading"><span data-i18n="intro.visual.monthlyOverview">نظرة شهرية</span><span class="report-period">•••</span></div>
         <div class="report-metrics">
           <div class="report-metric"><small data-i18n="intro.visual.workHours">ساعات العمل</small><strong>168<span>h</span></strong><i>+12.5%</i></div>
-          <div class="report-metric report-metric-pay"><small data-i18n="intro.visual.earnings">الأرباح</small><strong><b> AED</b> 4,280</strong><i>+8.2%</i></div>
+          <div class="report-metric report-metric-pay"><small data-i18n="intro.visual.earnings">الأرباح</small><strong><b data-i18n="intro.visual.currency">د.إ</b> 4,280</strong><i>+8.2%</i></div>
         </div>
         <div class="report-chart">
           <div class="report-chart-head"><span data-i18n="intro.visual.hoursTrend">اتجاه الساعات</span><small data-i18n="intro.visual.thisMonth">هذا الشهر</small></div>
