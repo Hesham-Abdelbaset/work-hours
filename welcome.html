@@ -1873,14 +1873,6 @@ body{
   0%,100%{transform:rotate(-7deg)}
   50%{transform:rotate(9deg)}
 }
-@media(max-width:700px){
-  .motion-slide[data-slide="0"]::before{top:22%;left:8%;width:clamp(38px,11vw,58px)}
-  .motion-slide[data-slide="0"]::after{right:8%;bottom:39%;width:clamp(28px,8vw,44px)}
-}
-@media(max-height:650px){
-  .motion-slide[data-slide="0"]::before{top:18%}
-  .motion-slide[data-slide="0"]::after{bottom:34%}
-}
 @media(prefers-reduced-motion:reduce){
   .motion-slide[data-slide="0"]::before,
   .motion-slide[data-slide="0"]::after,
@@ -1902,9 +1894,23 @@ body{
     <main class="slides" id="introSlides">
       <section class="slide motion-slide active" data-slide="0" aria-label="الترحيب" data-i18n-aria-label="intro.welcome.title">
   <svg class="motion-scene" viewBox="0 170 800 650" preserveAspectRatio="xMidYMid slice" role="img" aria-label="وقتك يستحق" data-i18n-aria-label="intro.welcome.title">
-<defs><radialGradient id="g0"><stop stop-color="#2469b9"/><stop offset="1" stop-color="#07182f"/></radialGradient><linearGradient id="t0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#9debd8"/></linearGradient></defs>
+<defs><radialGradient id="g0"><stop stop-color="#2469b9"/><stop offset="1" stop-color="#07182f"/></radialGradient><linearGradient id="t0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#9debd8"/></linearGradient><radialGradient id="premiumGold"><stop offset="0" stop-color="#fff8dc"/><stop offset=".38" stop-color="#f6d58b"/><stop offset=".78" stop-color="#c88a37"/><stop offset="1" stop-color="#8a551e"/></radialGradient><linearGradient id="premiumGoldRim" x2="0" y2="1"><stop stop-color="#fff1bd"/><stop offset=".48" stop-color="#e7b85e"/><stop offset="1" stop-color="#9b6125"/></linearGradient></defs>
 <rect width="800" height="1400" fill="url(#g0)"/><circle class="scene-orbit" cx="400" cy="470" r="210" fill="none" stroke="#8bded2" stroke-opacity=".25" stroke-width="2"/><circle class="scene-orbit orbit-two" cx="400" cy="470" r="260" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>
 <g class="scene-object"><circle cx="400" cy="455" r="132" fill="#fff" fill-opacity=".07" stroke="#b5f5e6" stroke-width="4"/><circle cx="400" cy="455" r="100" fill="#fff" fill-opacity=".08"/><path class="clock-hands" d="M400 370v85l65 38" fill="none" stroke="url(#t0)" stroke-width="15" stroke-linecap="round"/></g>
+<g class="premium-coin premium-coin-one" transform="translate(210 430) rotate(-16)">
+  <ellipse cx="0" cy="8" rx="47" ry="53" fill="#6d421d" opacity=".55"/>
+  <circle r="47" fill="url(#premiumGoldRim)" stroke="#fff0bc" stroke-width="3"/>
+  <circle r="39" fill="url(#premiumGold)" stroke="#9b6428" stroke-width="2"/>
+  <circle r="32" fill="none" stroke="#fff2c8" stroke-opacity=".82" stroke-width="2" stroke-dasharray="3 5"/>
+  <text y="13" text-anchor="middle" font-family="Arial,sans-serif" font-size="35" font-weight="900" fill="#87531e">د</text>
+</g>
+<g class="premium-coin premium-coin-two" transform="translate(590 555) rotate(13) scale(.76)">
+  <ellipse cx="0" cy="8" rx="47" ry="53" fill="#6d421d" opacity=".55"/>
+  <circle r="47" fill="url(#premiumGoldRim)" stroke="#fff0bc" stroke-width="3"/>
+  <circle r="39" fill="url(#premiumGold)" stroke="#9b6428" stroke-width="2"/>
+  <circle r="32" fill="none" stroke="#fff2c8" stroke-opacity=".82" stroke-width="2" stroke-dasharray="3 5"/>
+  <text y="13" text-anchor="middle" font-family="Arial,sans-serif" font-size="35" font-weight="900" fill="#87531e">$</text>
+</g>
 <g fill="#fff" text-anchor="middle" font-family="Cairo,Tahoma,sans-serif"><text x="400" y="900" font-size="54" font-weight="800" data-i18n="intro.welcome.title">وقتك يستحق</text><text x="400" y="975" font-size="27" fill="#b9d9ef" data-i18n="intro.welcome.body">كل ساعة لها قيمة… وكل جهد يستحق التقدير</text></g></svg><div class="responsive-slide-copy"><span class="responsive-slide-kicker">WORK HOURS</span><h1 data-i18n="intro.welcome.title">وقتك يستحق</h1><p data-i18n="intro.welcome.body">كل ساعة لها قيمة… وكل جهد يستحق التقدير</p></div><div class="spacer"></div>
 </section>
 
