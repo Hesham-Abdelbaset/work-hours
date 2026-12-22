@@ -1122,5 +1122,13 @@
   "intro.visual.week3": "W3",
   "intro.visual.week4": "W4",
   "intro.visual.dailyAverage": "DAILY AVERAGE",
-  "intro.visual.coinMark": "AED"
+  "intro.visual.coinMark": "AED",
+  "app.footer.guide": "Work Hours Guide",
+  "app.footer.privacy": "Privacy Policy",
+  "app.footer.terms": "Terms of Use",
+  "app.footer.about": "About Us",
+  "app.footer.contact": "Contact Us",
+  "app.footer.cookies": "Cookies & Advertising",
+  "app.footer.faq": "Frequently Asked Questions",
+  "app.footer.copyright": "Work Hours · Your records are saved in your account and synced to the cloud"
 }
