@@ -1130,5 +1130,6 @@
   "app.footer.contact": "Contact Us",
   "app.footer.cookies": "Cookies & Advertising",
   "app.footer.faq": "Frequently Asked Questions",
-  "app.footer.copyright": "Work Hours · Your records are saved in your account and synced to the cloud"
+  "app.footer.copyright": "Work Hours · Your records are saved in your account and synced to the cloud",
+  "history.backToTop": "Back to top",
 }
