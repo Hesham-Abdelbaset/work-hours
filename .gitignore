@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Capacitor-generated web bundle (source files remain in the repository root)
+www/
+
+# Android local/build output
+android/.gradle/
+android/local.properties
+android/.idea/
+android/**/build/
+android/captures/
+android/.externalNativeBuild/
+android/.cxx/
+
+# Signing material must never be committed
+*.jks
+*.keystore
+keystore.properties
+
+# OS/editor files
+.DS_Store
+Thumbs.db
