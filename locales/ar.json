@@ -1122,5 +1122,13 @@
   "intro.visual.week3": "أ3",
   "intro.visual.week4": "أ4",
   "intro.visual.dailyAverage": "المتوسط اليومي",
-  "intro.visual.coinMark": "د"
+  "intro.visual.coinMark": "د",
+  "app.footer.guide": "دليل حساب ساعات العمل",
+  "app.footer.privacy": "سياسة الخصوصية",
+  "app.footer.terms": "شروط الاستخدام",
+  "app.footer.about": "من نحن",
+  "app.footer.contact": "اتصل بنا",
+  "app.footer.cookies": "ملفات الارتباط والإعلانات",
+  "app.footer.faq": "الأسئلة الشائعة",
+  "app.footer.copyright": "حساب ساعات العمل · سجلاتك محفوظة ضمن حسابك وتتم مزامنتها سحابيًا"
 }
