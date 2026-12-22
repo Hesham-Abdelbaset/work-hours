@@ -1783,6 +1783,111 @@ body{
 
 
 
+
+<style id="welcome-premium-3d-experiment">
+/* Premium 3D financial experiment — slide one only. Navigation and slide logic remain untouched. */
+.motion-slide[data-slide="0"]{
+  --gold-hi:#fff1bd;
+  --gold:#f2c66d;
+  --gold-deep:#a96a22;
+  isolation:isolate;
+}
+.motion-slide[data-slide="0"]>.motion-scene{
+  filter:drop-shadow(0 24px 34px rgba(0,0,0,.34));
+}
+.motion-slide[data-slide="0"] .scene-object{
+  filter:drop-shadow(0 22px 26px rgba(0,0,0,.34)) drop-shadow(0 0 24px rgba(255,211,124,.16));
+}
+.motion-slide[data-slide="0"] .scene-object>circle:first-child{
+  fill:rgba(255,224,160,.12);
+  stroke:var(--gold);
+  stroke-width:7;
+}
+.motion-slide[data-slide="0"] .scene-object>circle:nth-child(2){
+  fill:rgba(255,255,255,.12);
+  stroke:rgba(255,239,199,.62);
+  stroke-width:2;
+}
+.motion-slide[data-slide="0"] .clock-hands{
+  stroke:var(--gold-hi);
+  stroke-width:17;
+  filter:drop-shadow(0 4px 5px rgba(0,0,0,.42));
+  animation:premiumClockSweep 5.5s cubic-bezier(.45,0,.55,1) infinite!important;
+}
+.motion-slide[data-slide="0"]::before,
+.motion-slide[data-slide="0"]::after{
+  content:"";
+  position:absolute;
+  z-index:1;
+  display:block;
+  pointer-events:none;
+  border-radius:50%;
+  background:
+    radial-gradient(circle at 29% 23%,#fff9df 0 5%,#ffe8a7 8%,#f1c56c 27%,#c48735 62%,#784516 86%,#f5d28a 100%);
+  border:2px solid rgba(255,235,181,.88);
+  box-shadow:
+    inset 0 3px 5px rgba(255,255,255,.72),
+    inset 0 -7px 12px rgba(91,48,10,.34),
+    0 14px 24px rgba(0,0,0,.36),
+    0 0 24px rgba(255,205,111,.22);
+  transform-style:preserve-3d;
+}
+.motion-slide[data-slide="0"]::before{
+  width:clamp(42px,7vw,78px);
+  aspect-ratio:1;
+  top:clamp(23%,29vh,35%);
+  left:clamp(8%,13vw,18%);
+  animation:premiumCoinFloat 5.2s ease-in-out infinite;
+}
+.motion-slide[data-slide="0"]::after{
+  width:clamp(28px,4.8vw,54px);
+  aspect-ratio:1;
+  right:clamp(9%,14vw,19%);
+  bottom:clamp(24%,27vh,34%);
+  opacity:.92;
+  animation:premiumCoinFloat 6.4s .7s ease-in-out infinite reverse;
+}
+.motion-slide[data-slide="0"] .scene-orbit{
+  stroke:#f5d58f!important;
+  stroke-opacity:.36!important;
+  filter:drop-shadow(0 0 8px rgba(255,218,145,.3));
+}
+.motion-slide[data-slide="0"] .scene-orbit.orbit-two{
+  stroke:#d7eaff!important;
+  stroke-opacity:.2!important;
+}
+.motion-slide[data-slide="0"] .responsive-slide-kicker{
+  color:#ffe4a6;
+  border-color:rgba(255,220,151,.48);
+  background:linear-gradient(110deg,rgba(255,213,133,.17),rgba(255,255,255,.07));
+  box-shadow:0 8px 28px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.18);
+}
+.motion-slide[data-slide="0"] .responsive-slide-copy h1{
+  text-shadow:0 6px 24px rgba(0,0,0,.36),0 0 22px rgba(255,214,145,.12);
+}
+@keyframes premiumCoinFloat{
+  0%,100%{translate:0 0;rotate:-13deg;scale:1}
+  50%{translate:0 -17px;rotate:9deg;scale:1.055}
+}
+@keyframes premiumClockSweep{
+  0%,100%{transform:rotate(-7deg)}
+  50%{transform:rotate(9deg)}
+}
+@media(max-width:700px){
+  .motion-slide[data-slide="0"]::before{top:22%;left:8%;width:clamp(38px,11vw,58px)}
+  .motion-slide[data-slide="0"]::after{right:8%;bottom:39%;width:clamp(28px,8vw,44px)}
+}
+@media(max-height:650px){
+  .motion-slide[data-slide="0"]::before{top:18%}
+  .motion-slide[data-slide="0"]::after{bottom:34%}
+}
+@media(prefers-reduced-motion:reduce){
+  .motion-slide[data-slide="0"]::before,
+  .motion-slide[data-slide="0"]::after,
+  .motion-slide[data-slide="0"] .clock-hands{animation:none!important}
+}
+</style>
+
 </head>
 <body data-language-first-run>
   <div class="app-shell">
