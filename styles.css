@@ -4930,12 +4930,50 @@ html[dir="ltr"] .contact-links .contact-arrow{
 .carry-foldout-icon svg{width:22px;height:22px}
 
 
-/* Fixed return-to-top control for long history reports. */
-#history .history-back-to-top{position:fixed;z-index:80;inset-inline-end:18px;bottom:calc(88px + env(safe-area-inset-bottom,0px));width:48px;height:48px;display:grid;place-items:center;padding:0;border:1px solid rgba(126,177,218,.48);border-radius:16px;background:linear-gradient(145deg,#2878c8,#18558f);color:#fff;box-shadow:0 8px 22px rgba(10,42,73,.28),inset 0 1px 0 rgba(255,255,255,.22);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(9px);transition:opacity .2s ease,transform .2s ease,visibility .2s ease;cursor:pointer}
-#history .history-back-to-top.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
-#history .history-back-to-top svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
-#history .history-back-to-top:active{transform:translateY(1px) scale(.96)}
-:root[data-app-theme="premium"] #history .history-back-to-top{background:linear-gradient(145deg,#3288d2,#1d5e96);border-color:#659bc5;box-shadow:0 8px 24px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.2)}
-@media(max-width:430px){#history .history-back-to-top{inset-inline-end:14px;bottom:calc(82px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:14px}}
-@media(prefers-reduced-motion:reduce){#history .history-back-to-top{transition:none}}
-@media print{#history .history-back-to-top{display:none!important}}
+/* Viewport-fixed premium return-to-top control; kept outside animated page panels. */
+#historyBackToTop{
+  position:fixed!important;
+  z-index:999!important;
+  inset-inline-end:max(18px,env(safe-area-inset-right,0px));
+  bottom:calc(94px + env(safe-area-inset-bottom,0px));
+  width:56px;height:56px;
+  display:grid;place-items:center;
+  padding:0;
+  border:1px solid rgba(143,202,239,.62);
+  border-radius:50%;
+  color:#f5fbff;
+  background:radial-gradient(circle at 32% 24%,rgba(105,190,246,.95) 0%,rgba(40,120,200,.98) 42%,#123d68 100%);
+  box-shadow:0 10px 28px rgba(5,29,52,.34),0 0 0 5px rgba(40,120,200,.11),inset 0 1px 0 rgba(255,255,255,.38);
+  opacity:0;visibility:hidden;pointer-events:none;
+  transform:translate3d(0,12px,0) scale(.9);
+  transition:opacity .22s ease,transform .22s cubic-bezier(.2,.8,.2,1),visibility .22s ease,box-shadow .22s ease;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  backdrop-filter:blur(12px);
+}
+#historyBackToTop::before{
+  content:"";position:absolute;inset:5px;border:1px solid rgba(255,255,255,.2);border-radius:50%;pointer-events:none;
+}
+#historyBackToTop.is-visible{
+  opacity:1;visibility:visible;pointer-events:auto;
+  transform:translate3d(0,0,0) scale(1);
+}
+#historyBackToTop svg{
+  position:relative;width:25px;height:25px;display:block;
+  fill:none;stroke:currentColor;stroke-width:2.15;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+#historyBackToTop:hover{
+  box-shadow:0 13px 32px rgba(5,29,52,.4),0 0 0 7px rgba(40,120,200,.14),inset 0 1px 0 rgba(255,255,255,.42);
+}
+#historyBackToTop:active{transform:translate3d(0,2px,0) scale(.94)}
+#historyBackToTop:focus-visible{outline:3px solid #8ecfff;outline-offset:4px}
+:root[data-app-theme="premium"] #historyBackToTop{
+  background:radial-gradient(circle at 32% 24%,#58b7f4 0%,#2878c8 44%,#102f4b 100%);
+  border-color:rgba(143,202,239,.7);
+}
+@media(max-width:430px){
+  #historyBackToTop{inset-inline-end:14px;bottom:calc(88px + env(safe-area-inset-bottom,0px));width:52px;height:52px}
+}
+@media(prefers-reduced-motion:reduce){#historyBackToTop{transition:none}}
+@media print{#historyBackToTop{display:none!important}}
