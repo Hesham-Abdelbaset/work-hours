@@ -1814,37 +1814,15 @@ body{
   filter:drop-shadow(0 4px 5px rgba(0,0,0,.42));
   animation:premiumClockSweep 5.5s cubic-bezier(.45,0,.55,1) infinite!important;
 }
-.motion-slide[data-slide="0"]::before,
-.motion-slide[data-slide="0"]::after{
-  content:"";
-  position:absolute;
-  z-index:1;
-  display:block;
-  pointer-events:none;
-  border-radius:50%;
-  background:
-    radial-gradient(circle at 29% 23%,#fff9df 0 5%,#ffe8a7 8%,#f1c56c 27%,#c48735 62%,#784516 86%,#f5d28a 100%);
-  border:2px solid rgba(255,235,181,.88);
-  box-shadow:
-    inset 0 3px 5px rgba(255,255,255,.72),
-    inset 0 -7px 12px rgba(91,48,10,.34),
-    0 14px 24px rgba(0,0,0,.36),
-    0 0 24px rgba(255,205,111,.22);
-  transform-style:preserve-3d;
-}
-.motion-slide[data-slide="0"]::before{
-  width:clamp(42px,7vw,78px);
-  aspect-ratio:1;
-  top:clamp(23%,29vh,35%);
-  left:clamp(8%,13vw,18%);
+/* Animate the actual currency coins in the SVG; no extra decorative spheres. */
+.motion-slide[data-slide="0"] .premium-coin-one{
+  transform-box:fill-box;
+  transform-origin:center;
   animation:premiumCoinFloat 5.2s ease-in-out infinite;
 }
-.motion-slide[data-slide="0"]::after{
-  width:clamp(28px,4.8vw,54px);
-  aspect-ratio:1;
-  right:clamp(9%,14vw,19%);
-  bottom:clamp(24%,27vh,34%);
-  opacity:.92;
+.motion-slide[data-slide="0"] .premium-coin-two{
+  transform-box:fill-box;
+  transform-origin:center;
   animation:premiumCoinFloat 6.4s .7s ease-in-out infinite reverse;
 }
 .motion-slide[data-slide="0"] .scene-orbit{
@@ -1874,8 +1852,7 @@ body{
   50%{transform:rotate(9deg)}
 }
 @media(prefers-reduced-motion:reduce){
-  .motion-slide[data-slide="0"]::before,
-  .motion-slide[data-slide="0"]::after,
+  .motion-slide[data-slide="0"] .premium-coin,
   .motion-slide[data-slide="0"] .clock-hands{animation:none!important}
 }
 </style>
@@ -1897,19 +1874,23 @@ body{
 <defs><radialGradient id="g0"><stop stop-color="#2469b9"/><stop offset="1" stop-color="#07182f"/></radialGradient><linearGradient id="t0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#9debd8"/></linearGradient><radialGradient id="premiumGold"><stop offset="0" stop-color="#fff8dc"/><stop offset=".38" stop-color="#f6d58b"/><stop offset=".78" stop-color="#c88a37"/><stop offset="1" stop-color="#8a551e"/></radialGradient><linearGradient id="premiumGoldRim" x2="0" y2="1"><stop stop-color="#fff1bd"/><stop offset=".48" stop-color="#e7b85e"/><stop offset="1" stop-color="#9b6125"/></linearGradient></defs>
 <rect width="800" height="1400" fill="url(#g0)"/><circle class="scene-orbit" cx="400" cy="470" r="210" fill="none" stroke="#8bded2" stroke-opacity=".25" stroke-width="2"/><circle class="scene-orbit orbit-two" cx="400" cy="470" r="260" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>
 <g class="scene-object"><circle cx="400" cy="455" r="132" fill="#fff" fill-opacity=".07" stroke="#b5f5e6" stroke-width="4"/><circle cx="400" cy="455" r="100" fill="#fff" fill-opacity=".08"/><path class="clock-hands" d="M400 370v85l65 38" fill="none" stroke="url(#t0)" stroke-width="15" stroke-linecap="round"/></g>
-<g class="premium-coin premium-coin-one" transform="translate(210 430) rotate(-16)">
-  <ellipse cx="0" cy="8" rx="47" ry="53" fill="#6d421d" opacity=".55"/>
-  <circle r="47" fill="url(#premiumGoldRim)" stroke="#fff0bc" stroke-width="3"/>
-  <circle r="39" fill="url(#premiumGold)" stroke="#9b6428" stroke-width="2"/>
-  <circle r="32" fill="none" stroke="#fff2c8" stroke-opacity=".82" stroke-width="2" stroke-dasharray="3 5"/>
-  <text y="13" text-anchor="middle" font-family="Arial,sans-serif" font-size="35" font-weight="900" fill="#87531e">د</text>
+<g transform="translate(220 455) rotate(-16)">
+  <g class="premium-coin premium-coin-one">
+    <ellipse cx="0" cy="8" rx="47" ry="53" fill="#6d421d" opacity=".55"/>
+    <circle r="47" fill="url(#premiumGoldRim)" stroke="#fff0bc" stroke-width="3"/>
+    <circle r="39" fill="url(#premiumGold)" stroke="#9b6428" stroke-width="2"/>
+    <circle r="32" fill="none" stroke="#fff2c8" stroke-opacity=".82" stroke-width="2" stroke-dasharray="3 5"/>
+    <text y="13" text-anchor="middle" font-family="Arial,sans-serif" font-size="35" font-weight="900" fill="#87531e">د</text>
+  </g>
 </g>
-<g class="premium-coin premium-coin-two" transform="translate(590 555) rotate(13) scale(.76)">
-  <ellipse cx="0" cy="8" rx="47" ry="53" fill="#6d421d" opacity=".55"/>
-  <circle r="47" fill="url(#premiumGoldRim)" stroke="#fff0bc" stroke-width="3"/>
-  <circle r="39" fill="url(#premiumGold)" stroke="#9b6428" stroke-width="2"/>
-  <circle r="32" fill="none" stroke="#fff2c8" stroke-opacity=".82" stroke-width="2" stroke-dasharray="3 5"/>
-  <text y="13" text-anchor="middle" font-family="Arial,sans-serif" font-size="35" font-weight="900" fill="#87531e">$</text>
+<g transform="translate(580 455) rotate(13) scale(.76)">
+  <g class="premium-coin premium-coin-two">
+    <ellipse cx="0" cy="8" rx="47" ry="53" fill="#6d421d" opacity=".55"/>
+    <circle r="47" fill="url(#premiumGoldRim)" stroke="#fff0bc" stroke-width="3"/>
+    <circle r="39" fill="url(#premiumGold)" stroke="#9b6428" stroke-width="2"/>
+    <circle r="32" fill="none" stroke="#fff2c8" stroke-opacity=".82" stroke-width="2" stroke-dasharray="3 5"/>
+    <text y="13" text-anchor="middle" font-family="Arial,sans-serif" font-size="35" font-weight="900" fill="#87531e">$</text>
+  </g>
 </g>
 <g fill="#fff" text-anchor="middle" font-family="Cairo,Tahoma,sans-serif"><text x="400" y="900" font-size="54" font-weight="800" data-i18n="intro.welcome.title">وقتك يستحق</text><text x="400" y="975" font-size="27" fill="#b9d9ef" data-i18n="intro.welcome.body">كل ساعة لها قيمة… وكل جهد يستحق التقدير</text></g></svg><div class="responsive-slide-copy"><span class="responsive-slide-kicker">WORK HOURS</span><h1 data-i18n="intro.welcome.title">وقتك يستحق</h1><p data-i18n="intro.welcome.body">كل ساعة لها قيمة… وكل جهد يستحق التقدير</p></div><div class="spacer"></div>
 </section>
