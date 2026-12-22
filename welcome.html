@@ -1855,6 +1855,104 @@ body{
   .motion-slide[data-slide="0"] .premium-coin,
   .motion-slide[data-slide="0"] .clock-hands{animation:none!important}
 }
+
+/* Original 3D hero artwork — built as dimensional objects, not copied from the reference. */
+.motion-slide[data-slide="0"]>.premium-hero-scene{
+  position:relative!important;inset:auto!important;grid-column:1;grid-row:1;
+  display:block!important;overflow:visible!important;isolation:isolate;
+  width:100%!important;height:100%!important;min-height:260px;
+  background:transparent!important;filter:none!important;transform:none!important;
+}
+.premium-hero-stage{
+  position:absolute;inset:8% 2% 5%;perspective:1100px;transform-style:preserve-3d;
+  display:grid;place-items:center;
+}
+.premium-stage-glow{
+  position:absolute;width:68%;height:68%;top:16%;left:16%;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(66,157,224,.28),rgba(22,87,137,.10) 48%,transparent 72%);
+  filter:blur(18px);
+}
+.premium-clock{
+  position:absolute;z-index:3;left:50%;top:43%;width:clamp(174px,24vw,270px);aspect-ratio:1;
+  transform:translate(-50%,-50%) rotateX(12deg) rotateY(-13deg);
+  transform-style:preserve-3d;filter:drop-shadow(0 28px 28px rgba(0,0,0,.42));
+  animation:heroClockFloat 6s ease-in-out infinite;
+}
+.premium-clock-side{
+  position:absolute;inset:7%;border-radius:50%;
+  background:linear-gradient(135deg,#8b5b27,#f5d58f 24%,#9b642b 52%,#e8bd69 78%,#75471e);
+  transform:translateZ(-15px) scale(1.045);
+  box-shadow:0 20px 32px rgba(0,0,0,.35);
+}
+.premium-clock-face{
+  position:absolute;inset:8%;border-radius:50%;
+  background:radial-gradient(circle at 34% 25%,#fff 0,#eaf4f8 7%,#b7cbd8 34%,#263f57 72%,#0a1d34 100%);
+  border:8px solid #d6ad61;
+  box-shadow:inset 0 4px 9px rgba(255,255,255,.9),inset 0 -18px 28px rgba(4,19,37,.55),0 0 0 5px rgba(255,232,174,.16);
+  transform:translateZ(5px);
+}
+.clock-marker{position:absolute;display:block;background:#f6d58f;border-radius:9px;box-shadow:0 1px 3px #23384b}
+.marker-12,.marker-6{width:5px;height:15px;left:calc(50% - 2.5px)}
+.marker-12{top:8%}.marker-6{bottom:8%}
+.marker-3,.marker-9{height:5px;width:15px;top:calc(50% - 2.5px)}
+.marker-3{right:8%}.marker-9{left:8%}
+.clock-hour-hand,.clock-minute-hand{position:absolute;left:50%;bottom:50%;display:block;transform-origin:50% 100%;border-radius:9px;background:linear-gradient(90deg,#8d642d,#fff0bd 45%,#a87532);box-shadow:0 2px 4px #15283c}
+.clock-hour-hand{height:29%;width:7px;transform:translateX(-50%) rotate(38deg)}
+.clock-minute-hand{height:39%;width:4px;transform:translateX(-50%) rotate(8deg)}
+.clock-center{position:absolute;z-index:2;left:50%;top:50%;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8d7,#d7a64d 65%,#80501e);transform:translate(-50%,-50%);box-shadow:0 2px 4px #13263b}
+.premium-clock-rim{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,239,198,.8);box-shadow:inset 0 0 0 3px rgba(103,67,27,.6),0 0 28px rgba(240,194,105,.16);transform:translateZ(12px);pointer-events:none}
+.premium-coin-stack{position:absolute;z-index:4;left:9%;top:57%;width:clamp(74px,11vw,118px);height:95px;transform:rotateY(24deg) rotateZ(-12deg);transform-style:preserve-3d;animation:heroCoinLift 5.2s ease-in-out infinite}
+.premium-coin-stack .coin{position:absolute;left:0;width:100%;height:31px;border-radius:50%;border:2px solid #ffe7a4;background:linear-gradient(180deg,#fff0b7 0%,#e4b65f 24%,#a96e2c 62%,#f0c66f 100%);box-shadow:inset 0 3px 5px #fff8d5,inset 0 -5px 8px #79491d,0 8px 12px #061a2b80}
+.premium-coin-stack .coin:after{content:"";position:absolute;left:-1px;right:-1px;top:12px;height:19px;border-radius:0 0 18px 18px;background:linear-gradient(90deg,#8b561f,#f4d17d 24%,#b67b30 58%,#f9df9b);transform:translateZ(-5px);z-index:-1}
+.premium-coin-stack .coin i{position:absolute;inset:0;display:grid;place-items:center;color:#80501e;font-size:18px;font-style:normal;font-weight:900;text-shadow:0 1px #fff0bc}
+.premium-coin-stack .coin-back{top:0;transform:translateY(0)}
+.premium-coin-stack .coin-middle{top:22px}
+.premium-coin-stack .coin-front{top:44px}
+.premium-time-card{
+  position:absolute;z-index:5;right:7%;top:58%;width:clamp(112px,16vw,170px);padding:14px 13px 12px;
+  border:1px solid rgba(211,235,255,.48);border-radius:17px;
+  background:linear-gradient(145deg,rgba(247,252,255,.22),rgba(103,161,202,.10));
+  box-shadow:0 18px 34px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.35);
+  backdrop-filter:blur(13px);transform:rotateY(-15deg) rotateZ(7deg);
+  display:flex;flex-direction:column;gap:5px;color:#fff;
+  animation:heroCardFloat 5.8s .4s ease-in-out infinite;
+}
+.time-card-label{font-size:8px;letter-spacing:2px;color:#a9e9df;font-weight:800}
+.premium-time-card strong{font-size:clamp(22px,3vw,31px);line-height:1.15;letter-spacing:1px;text-shadow:0 3px 12px #061a2b}
+.time-card-rule{height:2px;width:100%;background:linear-gradient(90deg,#f1cc7b,rgba(241,204,123,0));margin:2px 0}
+.premium-time-card small{font-size:7px;letter-spacing:1px;color:#d4e8f6;font-weight:700}
+.premium-stage-base{
+  position:absolute;left:13%;right:13%;bottom:8%;height:14%;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(3,13,28,.58),rgba(3,13,28,.18) 52%,transparent 74%);
+  filter:blur(9px);transform:rotateX(68deg) translateZ(-20px);
+}
+.premium-light-trail{position:absolute;z-index:1;display:block;width:28%;height:2px;border-radius:50%;background:linear-gradient(90deg,transparent,#f2d18a,transparent);filter:blur(1px);opacity:.65}
+.trail-one{top:25%;right:12%;transform:rotate(-24deg)}.trail-two{bottom:24%;left:12%;transform:rotate(18deg);opacity:.35}
+@keyframes heroClockFloat{0%,100%{translate:0 0}50%{translate:0 -11px}}
+@keyframes heroCoinLift{0%,100%{translate:0 0;rotate:-2deg}50%{translate:0 -13px;rotate:2deg}}
+@keyframes heroCardFloat{0%,100%{translate:0 0}50%{translate:0 -9px}}
+@media(max-width:700px){
+ .motion-slide[data-slide="0"]>.premium-hero-scene{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0}
+ .premium-hero-stage{inset:4% 0 35%}
+ .premium-clock{top:42%;width:clamp(170px,54vw,230px)}
+ .premium-coin-stack{left:6%;top:58%;width:76px;height:85px}
+ .premium-time-card{right:5%;top:58%;width:112px;padding:11px 10px}
+ .premium-stage-base{bottom:5%;left:8%;right:8%}
+}
+@media(max-width:380px){
+ .premium-hero-stage{inset:2% -3% 37%}
+ .premium-clock{width:164px}
+ .premium-coin-stack{left:4%;top:58%;width:66px}
+ .premium-time-card{right:4%;top:59%;width:101px}
+}
+@media(max-height:650px) and (max-width:700px){
+ .premium-hero-stage{inset:0 0 32%}
+ .premium-clock{top:40%;width:clamp(142px,39vh,190px)}
+ .premium-coin-stack,.premium-time-card{top:58%}
+}
+@media(prefers-reduced-motion:reduce){
+ .premium-clock,.premium-coin-stack,.premium-time-card{animation:none!important}
+}
 </style>
 
 </head>
@@ -1870,29 +1968,27 @@ body{
 
     <main class="slides" id="introSlides">
       <section class="slide motion-slide active" data-slide="0" aria-label="الترحيب" data-i18n-aria-label="intro.welcome.title">
-  <svg class="motion-scene" viewBox="0 170 800 650" preserveAspectRatio="xMidYMid slice" role="img" aria-label="وقتك يستحق" data-i18n-aria-label="intro.welcome.title">
-<defs><radialGradient id="g0"><stop stop-color="#2469b9"/><stop offset="1" stop-color="#07182f"/></radialGradient><linearGradient id="t0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#9debd8"/></linearGradient><radialGradient id="premiumGold"><stop offset="0" stop-color="#fff8dc"/><stop offset=".38" stop-color="#f6d58b"/><stop offset=".78" stop-color="#c88a37"/><stop offset="1" stop-color="#8a551e"/></radialGradient><linearGradient id="premiumGoldRim" x2="0" y2="1"><stop stop-color="#fff1bd"/><stop offset=".48" stop-color="#e7b85e"/><stop offset="1" stop-color="#9b6125"/></linearGradient></defs>
-<rect width="800" height="1400" fill="url(#g0)"/><circle class="scene-orbit" cx="400" cy="470" r="210" fill="none" stroke="#8bded2" stroke-opacity=".25" stroke-width="2"/><circle class="scene-orbit orbit-two" cx="400" cy="470" r="260" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>
-<g class="scene-object"><circle cx="400" cy="455" r="132" fill="#fff" fill-opacity=".07" stroke="#b5f5e6" stroke-width="4"/><circle cx="400" cy="455" r="100" fill="#fff" fill-opacity=".08"/><path class="clock-hands" d="M400 370v85l65 38" fill="none" stroke="url(#t0)" stroke-width="15" stroke-linecap="round"/></g>
-<g transform="translate(220 455) rotate(-16)">
-  <g class="premium-coin premium-coin-one">
-    <ellipse cx="0" cy="8" rx="47" ry="53" fill="#6d421d" opacity=".55"/>
-    <circle r="47" fill="url(#premiumGoldRim)" stroke="#fff0bc" stroke-width="3"/>
-    <circle r="39" fill="url(#premiumGold)" stroke="#9b6428" stroke-width="2"/>
-    <circle r="32" fill="none" stroke="#fff2c8" stroke-opacity=".82" stroke-width="2" stroke-dasharray="3 5"/>
-    <text y="13" text-anchor="middle" font-family="Arial,sans-serif" font-size="35" font-weight="900" fill="#87531e">د</text>
-  </g>
-</g>
-<g transform="translate(580 455) rotate(13) scale(.76)">
-  <g class="premium-coin premium-coin-two">
-    <ellipse cx="0" cy="8" rx="47" ry="53" fill="#6d421d" opacity=".55"/>
-    <circle r="47" fill="url(#premiumGoldRim)" stroke="#fff0bc" stroke-width="3"/>
-    <circle r="39" fill="url(#premiumGold)" stroke="#9b6428" stroke-width="2"/>
-    <circle r="32" fill="none" stroke="#fff2c8" stroke-opacity=".82" stroke-width="2" stroke-dasharray="3 5"/>
-    <text y="13" text-anchor="middle" font-family="Arial,sans-serif" font-size="35" font-weight="900" fill="#87531e">$</text>
-  </g>
-</g>
-<g fill="#fff" text-anchor="middle" font-family="Cairo,Tahoma,sans-serif"><text x="400" y="900" font-size="54" font-weight="800" data-i18n="intro.welcome.title">وقتك يستحق</text><text x="400" y="975" font-size="27" fill="#b9d9ef" data-i18n="intro.welcome.body">كل ساعة لها قيمة… وكل جهد يستحق التقدير</text></g></svg><div class="responsive-slide-copy"><span class="responsive-slide-kicker">WORK HOURS</span><h1 data-i18n="intro.welcome.title">وقتك يستحق</h1><p data-i18n="intro.welcome.body">كل ساعة لها قيمة… وكل جهد يستحق التقدير</p></div><div class="spacer"></div>
+  <div class="motion-scene premium-hero-scene" role="img" aria-label="ساعة ثلاثية الأبعاد ومجسمات مالية" data-i18n-aria-label="intro.welcome.title">
+    <div class="premium-hero-stage" aria-hidden="true">
+      <div class="premium-stage-glow"></div>
+      <div class="premium-clock">
+        <div class="premium-clock-side"></div>
+        <div class="premium-clock-face">
+          <span class="clock-marker marker-12"></span><span class="clock-marker marker-3"></span><span class="clock-marker marker-6"></span><span class="clock-marker marker-9"></span>
+          <span class="clock-center"></span><span class="clock-hour-hand"></span><span class="clock-minute-hand"></span>
+        </div>
+        <div class="premium-clock-rim"></div>
+      </div>
+      <div class="premium-coin-stack">
+        <div class="coin coin-back"><i>د</i></div><div class="coin coin-middle"><i>د</i></div><div class="coin coin-front"><i>د</i></div>
+      </div>
+      <div class="premium-time-card">
+        <span class="time-card-label">WORK HOURS</span><strong>08:00</strong><span class="time-card-rule"></span><small>YOUR TIME HAS VALUE</small>
+      </div>
+      <div class="premium-stage-base"></div>
+      <span class="premium-light-trail trail-one"></span><span class="premium-light-trail trail-two"></span>
+    </div>
+  </div><div class="responsive-slide-copy"><span class="responsive-slide-kicker">WORK HOURS</span><h1 data-i18n="intro.welcome.title">وقتك يستحق</h1><p data-i18n="intro.welcome.body">كل ساعة لها قيمة… وكل جهد يستحق التقدير</p></div><div class="spacer"></div>
 </section>
 
       <section class="slide motion-slide" data-slide="1" aria-label="تسجيل ساعات العمل" data-i18n-aria-label="intro.work.title">
