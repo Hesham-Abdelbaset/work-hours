@@ -4454,9 +4454,9 @@ main.container{
   background:linear-gradient(145deg,#dcf8ed,#c2f0dd);
 }
 .tabs.app-tabs .tab.active{
-  border-color:transparent!important;
-  background:linear-gradient(180deg,rgba(231,243,255,.92),rgba(218,236,253,.78))!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 3px 10px rgba(28,103,176,.12)!important;
+  border-color:#b8d3ec!important;
+  background:linear-gradient(180deg,#d6e8f8,#c4dcf2)!important;
+  box-shadow:inset 0 2px 5px rgba(24,72,112,.10),inset 0 -1px 0 rgba(255,255,255,.42),0 4px 12px rgba(28,103,176,.18)!important;
   animation:navTabReveal .34s cubic-bezier(.2,.8,.2,1) both;
 }
 .tabs.app-tabs .tab.active svg{
@@ -4475,9 +4475,9 @@ main.container{
   text-shadow:0 1px 0 rgba(255,255,255,.45);
 }
 :root[data-app-theme="premium"] .tabs.app-tabs .tab.active{
-  background:linear-gradient(180deg,#23445e,#1a354b)!important;
-  border-color:#355d79!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 12px rgba(0,0,0,.22)!important;
+  background:linear-gradient(180deg,#1d3a50,#142d40)!important;
+  border-color:#4a7897!important;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.07),0 5px 15px rgba(0,0,0,.30),0 0 0 1px rgba(87,158,204,.10)!important;
 }
 :root[data-app-theme="premium"] .tabs.app-tabs .tab.active span{
   color:#e4f3ff;
