@@ -4928,3 +4928,14 @@ html[dir="ltr"] .contact-links .contact-arrow{
 /* Crisp, consistent line icons for the history summary foldouts. */
 .weekly-foldout-heading .weekly-review-icon svg{width:23px;height:23px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .carry-foldout-icon svg{width:22px;height:22px}
+
+
+/* Fixed return-to-top control for long history reports. */
+#history .history-back-to-top{position:fixed;z-index:80;inset-inline-end:18px;bottom:calc(88px + env(safe-area-inset-bottom,0px));width:48px;height:48px;display:grid;place-items:center;padding:0;border:1px solid rgba(126,177,218,.48);border-radius:16px;background:linear-gradient(145deg,#2878c8,#18558f);color:#fff;box-shadow:0 8px 22px rgba(10,42,73,.28),inset 0 1px 0 rgba(255,255,255,.22);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(9px);transition:opacity .2s ease,transform .2s ease,visibility .2s ease;cursor:pointer}
+#history .history-back-to-top.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
+#history .history-back-to-top svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+#history .history-back-to-top:active{transform:translateY(1px) scale(.96)}
+:root[data-app-theme="premium"] #history .history-back-to-top{background:linear-gradient(145deg,#3288d2,#1d5e96);border-color:#659bc5;box-shadow:0 8px 24px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.2)}
+@media(max-width:430px){#history .history-back-to-top{inset-inline-end:14px;bottom:calc(82px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:14px}}
+@media(prefers-reduced-motion:reduce){#history .history-back-to-top{transition:none}}
+@media print{#history .history-back-to-top{display:none!important}}
