@@ -249,8 +249,15 @@
     try { dictionary = await loadLanguage(current); }
     catch (error) { console.error("Work Hours default language unavailable:",error); dictionary = {}; }
     try {
-      sourceDictionary = current === "ar" ? dictionary : await loadLanguage("ar");
-      sourceLookup = new Map(Object.entries(sourceDictionary).map(([key,value]) => [String(value).trim(),key]));
+      // Keep a lookup for every supported language. Text nodes without an explicit
+      // data-i18n key must be reversible when users switch languages repeatedly.
+      sourceLookup = new Map();
+      for (const language of SUPPORTED) {
+        const source = language === current ? dictionary : await loadLanguage(language);
+        for (const [key,value] of Object.entries(source)) {
+          if (typeof value === "string" && value.trim()) sourceLookup.set(value.trim(),key);
+        }
+      }
     } catch (error) { console.error("Work Hours source language unavailable:",error); }
     applyTranslations();
     createLanguageGate();
