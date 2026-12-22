@@ -1112,6 +1112,17 @@ function renderMiniSummary(){
   $("monthHours").textContent=minutesToTime(list.reduce((s,r)=>s+r.netMinutes,0)+rest.minutes);
   $("monthPay").textContent=moneyAmount(list.reduce((sum,r)=>sum+Number(r.pay||0),0)+rest.amount);
 }
+
+// Rebuild language-dependent content after every in-app language switch.
+// Rendering first is important: generated history/settings labels must then
+// pass through the active dictionary in the same turn, without a page reload.
+document.addEventListener("workhours:language-changed",()=>{
+  try { renderHistory(); } catch(error) { console.warn("Unable to refresh history language",error); }
+  try { renderMiniSummary(); } catch(error) { console.warn("Unable to refresh summary language",error); }
+  try { updateRateSettingsSummary(); } catch(error) { console.warn("Unable to refresh calculator language",error); }
+  try { updateReminderPermissionStatus(); } catch(error) { console.warn("Unable to refresh settings language",error); }
+  window.WorkHoursI18n?.applyTranslations?.(document);
+});
 function download(name,content,type){
   const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
