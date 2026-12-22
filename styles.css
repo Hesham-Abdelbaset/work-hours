@@ -4923,3 +4923,8 @@ html[dir="ltr"] .contact-links .contact-arrow{
     min-width:44px!important;
   }
 }
+
+
+/* Crisp, consistent line icons for the history summary foldouts. */
+.weekly-foldout-heading .weekly-review-icon svg{width:23px;height:23px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.carry-foldout-icon svg{width:22px;height:22px}
