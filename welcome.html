@@ -2081,6 +2081,43 @@ body{
 
 </style>
 
+
+<style id="creator-premium-3d">
+/* Premium 3D creator identity scene */
+.motion-slide.creator-slide{background:#071a30!important;color:#f5fbff}
+.creator-slide>.creator-background{overflow:hidden;background:
+ radial-gradient(ellipse at 50% 34%,rgba(41,135,173,.34),transparent 42%),
+ radial-gradient(ellipse at 15% 82%,rgba(27,105,139,.19),transparent 38%),
+ linear-gradient(145deg,#061629 0%,#0c3150 52%,#081c34 100%)}
+.creator-backdrop-grid{position:absolute;inset:0;opacity:.2;background-image:linear-gradient(rgba(159,220,239,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(159,220,239,.12) 1px,transparent 1px);background-size:54px 54px;mask-image:linear-gradient(transparent,#000 25%,#000 78%,transparent);transform:perspective(600px) rotateX(58deg) scale(1.8) translateY(20%)}
+.creator-backdrop-orbit{position:absolute;left:50%;top:35%;border:1px solid rgba(135,225,224,.18);border-radius:50%;transform:translate(-50%,-50%) rotateX(68deg)}
+.creator-backdrop-orbit.orbit-a{width:min(82vw,760px);height:min(82vw,760px)}
+.creator-backdrop-orbit.orbit-b{width:min(66vw,610px);height:min(66vw,610px);border-style:dashed;animation:creator-orbit-spin 48s linear infinite}
+.creator-backdrop-glow{position:absolute;left:50%;top:35%;width:min(78vw,680px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(68,188,198,.18),rgba(36,117,164,.07) 43%,transparent 70%)}
+.creator-backdrop-floor{position:absolute;left:50%;bottom:-18%;width:130%;height:45%;transform:translateX(-50%) perspective(500px) rotateX(64deg);border:1px solid rgba(137,220,224,.17);border-radius:50%;background:radial-gradient(ellipse,rgba(29,126,151,.22),transparent 68%);box-shadow:0 -20px 90px rgba(35,152,177,.1)}
+.creator-slide>.creator-content{gap:clamp(9px,1.8vh,18px);padding:clamp(18px,3.4vh,34px) 22px max(22px,env(safe-area-inset-bottom))}
+.creator-portrait-stage{position:relative;isolation:isolate;display:grid;place-items:center;width:min(100%,310px);height:clamp(166px,25vh,226px);flex:0 0 auto}
+.creator-portrait-stage:before{content:"";position:absolute;width:clamp(150px,22vh,210px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(111,229,218,.2),rgba(53,147,174,.09) 52%,transparent 72%);filter:blur(4px)}
+.creator-stage-orbit{position:absolute;left:50%;top:47%;width:clamp(174px,27vh,250px);height:clamp(78px,12vh,110px);border:1px solid rgba(137,235,225,.5);border-radius:50%;transform:translate(-50%,-50%) rotate(-18deg);box-shadow:0 0 24px rgba(74,208,204,.12),inset 0 0 18px rgba(74,208,204,.07)}
+.creator-stage-orbit-two{width:clamp(196px,30vh,278px);height:clamp(94px,14vh,128px);border-color:rgba(190,224,255,.22);transform:translate(-50%,-50%) rotate(25deg)}
+.creator-stage-platform{position:absolute;left:50%;bottom:8px;width:clamp(164px,26vh,238px);height:clamp(45px,7vh,64px);transform:translateX(-50%) perspective(260px) rotateX(58deg);border:1px solid rgba(156,238,231,.62);border-radius:50%;background:linear-gradient(145deg,rgba(93,205,207,.35),rgba(18,67,99,.88) 55%,rgba(7,28,51,.96));box-shadow:0 17px 30px rgba(0,0,0,.38),0 0 28px rgba(63,203,198,.18)}
+.creator-stage-platform:after{content:"";position:absolute;inset:8px 12px;border:1px solid rgba(220,255,250,.28);border-radius:50%}
+.creator-stage-glint{position:absolute;z-index:2;right:clamp(24px,10vw,72px);top:25%;width:7px;height:7px;border-radius:50%;background:#b8fff0;box-shadow:0 0 9px 3px rgba(121,255,229,.55),0 0 28px 8px rgba(87,216,218,.2);animation:creator-glint 3.4s ease-in-out infinite}
+.creator-slide .developer-photo{position:relative!important;z-index:3;width:clamp(118px,18vh,158px)!important;height:clamp(118px,18vh,158px)!important;inset:auto!important;left:auto!important;top:auto!important;transform:none!important;border:5px solid rgba(223,255,249,.96);box-shadow:0 0 0 8px rgba(91,226,211,.13),0 18px 42px rgba(0,0,0,.48),0 0 35px rgba(84,209,206,.18)}
+.creator-slide .creator-copy{gap:clamp(4px,.8vh,8px)}
+.creator-slide .creator-eyebrow{border-color:rgba(129,230,218,.34);background:linear-gradient(135deg,rgba(103,218,205,.15),rgba(255,255,255,.04));color:#aaf3e7;letter-spacing:.5px}
+.creator-slide .creator-copy h1{color:#e7f5ff}
+.creator-slide .creator-name{font-size:clamp(34px,6vh,52px);letter-spacing:.2px;text-shadow:0 4px 24px rgba(71,203,202,.24)}
+.creator-slide .creator-thanks{color:#c4dce9}
+.creator-slide .actions{margin-top:clamp(8px,1.4vh,16px)!important}
+.creator-slide .actions .start-button{background:linear-gradient(115deg,#2b9ac0,#246cc2 60%,#2355a5);box-shadow:0 12px 30px rgba(27,113,175,.32),inset 0 1px rgba(255,255,255,.3)}
+.creator-slide .actions .download-button{border-color:rgba(202,235,255,.3);background:linear-gradient(135deg,rgba(255,255,255,.15),rgba(255,255,255,.06));color:#effaff}
+@keyframes creator-orbit-spin{to{transform:translate(-50%,-50%) rotateX(68deg) rotate(360deg)}}
+@keyframes creator-glint{0%,100%{opacity:.55;transform:scale(.8)}50%{opacity:1;transform:scale(1.25)}}
+@media(max-width:700px){.creator-slide>.creator-content{gap:clamp(8px,1.5vh,14px);padding:clamp(14px,2.5vh,24px) 16px max(20px,env(safe-area-inset-bottom))}.creator-portrait-stage{height:clamp(154px,23vh,196px)}.creator-slide .creator-name{font-size:clamp(32px,5.7vh,43px)}}
+@media(max-height:620px){.creator-slide>.creator-content{gap:6px;padding-top:9px;padding-bottom:10px}.creator-portrait-stage{height:clamp(124px,22vh,150px)}.creator-slide .developer-photo{width:104px!important;height:104px!important}.creator-stage-platform{bottom:2px}.creator-slide .creator-name{font-size:30px}.creator-slide .creator-thanks{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.creator-backdrop-orbit,.creator-stage-glint{animation:none!important}}
+</style>
 </head>
 <body data-language-first-run>
   <div class="app-shell">
@@ -2200,27 +2237,21 @@ body{
 </section>
 
       <section class="slide motion-slide creator-slide" data-slide="4" aria-label="صانع التطبيق" data-i18n-aria-label="intro.creator.aria">
-  <svg class="motion-scene creator-background" viewBox="0 0 1000 1400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs>
-      <linearGradient id="g4" x2="1" y2="1"><stop stop-color="#08182f"/><stop offset=".55" stop-color="#174d78"/><stop offset="1" stop-color="#10243e"/></linearGradient>
-      <radialGradient id="halo"><stop stop-color="#8fe3d2" stop-opacity=".2"/><stop offset="1" stop-color="#8fe3d2" stop-opacity="0"/></radialGradient>
-    </defs>
-    <rect width="1000" height="1400" fill="url(#g4)"/>
-    <circle cx="500" cy="390" r="330" fill="url(#halo)"/>
-    <circle cx="500" cy="390" r="205" fill="none" stroke="#8fe3d2" stroke-opacity=".34" stroke-width="3"/>
-    <circle cx="500" cy="390" r="232" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="2" stroke-dasharray="9 18"/>
-    <g class="scene-orbit" style="transform-box:view-box;transform-origin:500px 390px">
-      <circle cx="500" cy="185" r="10" fill="#8fe3d2"/>
-      <circle cx="500" cy="185" r="19" fill="none" stroke="#8fe3d2" stroke-opacity=".32" stroke-width="2"/>
-    </g>
-    <g class="scene-orbit orbit-two" style="transform-box:view-box;transform-origin:500px 390px">
-      <circle cx="500" cy="158" r="7" fill="#fff" opacity=".9"/>
-      <circle cx="500" cy="158" r="14" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2"/>
-    </g>
-    <circle cx="500" cy="390" r="8" fill="#8fe3d2" opacity=".7"/>
-  </svg>
+  <div class="creator-background" aria-hidden="true">
+  <div class="creator-backdrop-grid"></div>
+  <div class="creator-backdrop-orbit orbit-a"></div>
+  <div class="creator-backdrop-orbit orbit-b"></div>
+  <div class="creator-backdrop-glow"></div>
+  <div class="creator-backdrop-floor"></div>
+</div>
   <div class="creator-content">
-    <img class="developer-photo" src="my-photo.jpg" alt="صورة مطور التطبيق أحمد عبدالباسط" data-i18n-alt="intro.creator.alt" loading="eager" decoding="async">
+    <div class="creator-portrait-stage" aria-label="صورة صانع التطبيق">
+      <span class="creator-stage-orbit creator-stage-orbit-one"></span>
+      <span class="creator-stage-orbit creator-stage-orbit-two"></span>
+      <span class="creator-stage-platform"></span>
+      <span class="creator-stage-glint"></span>
+      <img class="developer-photo" src="my-photo.jpg" alt="صورة صانع التطبيق عبدالباسط" data-i18n-alt="intro.creator.alt" loading="eager" decoding="async">
+    </div>
     <div class="creator-copy">
       <span class="creator-eyebrow" data-i18n="intro.creator.kicker">وراء هذا التطبيق</span>
       <!-- <h1>تصميم وتطوير</h1> -->
