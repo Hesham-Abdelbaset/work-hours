@@ -1953,6 +1953,56 @@ body{
 @media(prefers-reduced-motion:reduce){
  .premium-clock,.premium-coin-stack,.premium-time-card{animation:none!important}
 }
+
+/* Premium 3D work-calendar scene — slide two */
+.premium-work-scene{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;overflow:hidden!important;background:radial-gradient(ellipse at 50% 42%,#174f70 0%,#103454 43%,#091d37 100%)}
+.work-scene-stage{position:absolute;inset:4% 5% 31%;perspective:1100px;isolation:isolate}
+.work-scene-halo{position:absolute;width:62%;height:74%;left:19%;top:8%;border-radius:50%;background:radial-gradient(ellipse,rgba(74,190,190,.2),rgba(36,112,157,.08) 48%,transparent 72%);filter:blur(12px)}
+.work-calendar{position:absolute;z-index:2;left:50%;top:48%;width:clamp(260px,38vw,390px);padding:22px 24px 18px;box-sizing:border-box;border:1px solid rgba(255,255,255,.72);border-radius:23px;background:linear-gradient(145deg,#fbfdff 0%,#e7f0f7 100%);box-shadow:0 34px 65px rgba(0,0,0,.36),inset 0 2px 2px #fff;transform:translate(-50%,-50%) rotateX(9deg) rotateY(-13deg) rotateZ(-3deg);animation:workCalendarFloat 6.5s ease-in-out infinite}
+.work-calendar-top{display:flex;align-items:center;justify-content:space-between;padding-bottom:13px;border-bottom:1px solid #d9e4ed;color:#648097;font:800 9px/1 Arial,sans-serif;letter-spacing:1.4px}
+.work-calendar-month{font-size:8px;color:#91a5b5}
+.work-calendar-heading{display:flex;justify-content:space-between;align-items:center;margin:17px 0 14px;color:#14324b}
+.work-calendar-heading strong{font-family:Cairo,Tahoma,sans-serif;font-size:18px;font-weight:900}
+.work-calendar-week{font:700 10px Arial,sans-serif;color:#8499aa}
+.work-calendar-days,.work-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;text-align:center}
+.work-calendar-days{margin-bottom:8px;color:#8498a9;font:700 10px Cairo,Tahoma,sans-serif}
+.work-day{position:relative;display:flex;min-height:47px;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid #e1eaf0;border-radius:10px;background:linear-gradient(145deg,#fff,#f1f6fa);color:#26465f;font-family:Arial,sans-serif;box-shadow:0 3px 7px rgba(24,58,82,.05)}
+.work-day b{font-size:11px}
+.work-day i{font-size:8px;font-style:normal;color:#138c80;font-weight:900}
+.work-day.done{background:linear-gradient(145deg,#e4f8f2,#d5f0e8);border-color:#b5e4d6}
+.work-day.current{background:linear-gradient(145deg,#173f61,#0c2b49);border-color:#3a9b9a;color:#fff;box-shadow:0 5px 13px rgba(13,67,90,.24)}
+.work-day.current i{color:#9ef0d9;font-size:8px}
+.work-day.rest{background:#f0f3f6;color:#8a9aa8}
+.work-day small{font:700 7px Cairo,Tahoma,sans-serif}
+.work-calendar-footer{display:flex;align-items:center;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid #d9e4ed;color:#668094;font:700 9px Cairo,Tahoma,sans-serif}
+.work-footer-dot{width:7px;height:7px;border-radius:50%;background:#1aa68e;box-shadow:0 0 0 4px #1aa68e20}
+.work-calendar-footer strong{margin-inline-start:auto;color:#148a7e;font:800 11px Arial,sans-serif}
+.work-time-chip,.work-entry-card{position:absolute;z-index:4;display:flex;align-items:center;gap:11px;border:1px solid rgba(220,248,255,.28);background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.09));box-shadow:0 18px 38px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.22);backdrop-filter:blur(16px);color:#fff}
+.work-time-chip{right:8%;top:17%;padding:12px 16px;border-radius:16px;transform:rotate(5deg);animation:workChipFloat 5.5s ease-in-out infinite}
+.work-chip-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:linear-gradient(145deg,#a8f0dc,#42bba9);color:#104b53;font:900 17px Arial,sans-serif;box-shadow:0 5px 13px #071c3533}
+.work-time-chip small,.work-entry-copy small{display:block;color:#c2dce9;font:600 9px Cairo,Tahoma,sans-serif}
+.work-time-chip strong{display:block;margin-top:2px;color:#fff;font:800 17px Arial,sans-serif;letter-spacing:.5px}
+.work-entry-card{left:5%;bottom:4%;padding:12px 14px;border-radius:15px;transform:rotate(-5deg);animation:workEntryFloat 6s ease-in-out infinite}
+.work-entry-mark{display:flex;align-items:flex-end;gap:3px;width:25px;height:26px;padding:5px;box-sizing:border-box;border-radius:8px;background:rgba(143,227,210,.16)}
+.work-entry-mark i{display:block;width:4px;border-radius:3px;background:#8fe3d2}
+.work-entry-mark i:nth-child(1){height:9px}.work-entry-mark i:nth-child(2){height:15px}.work-entry-mark i:nth-child(3){height:11px}
+.work-entry-copy strong{display:block;margin-top:2px;color:#fff;font:800 11px Cairo,Tahoma,sans-serif;white-space:nowrap}
+.work-entry-check{display:grid;place-items:center;width:23px;height:23px;margin-inline-start:4px;border-radius:50%;background:#8fe3d2;color:#104a52;font:900 13px Arial,sans-serif}
+.work-pen{position:absolute;z-index:1;right:13%;bottom:7%;width:12px;height:150px;border-radius:8px;background:linear-gradient(90deg,#a6c8d7,#f5fbff 38%,#6e9caf 72%,#d8edf2);box-shadow:0 12px 24px #0005;transform:rotate(35deg);transform-origin:center;animation:workPenSway 7s ease-in-out infinite}
+.work-pen:before{content:"";position:absolute;top:-13px;left:0;width:12px;height:20px;border-radius:7px 7px 2px 2px;background:linear-gradient(90deg,#d4e9ee,#fff,#8caebb)}
+.work-pen:after{content:"";position:absolute;bottom:-14px;left:3px;border-left:3px solid transparent;border-right:3px solid transparent;border-top:15px solid #b6d1d9}
+.work-scene-platform{position:absolute;z-index:0;left:16%;right:16%;bottom:1%;height:17%;border-radius:50%;background:radial-gradient(ellipse,rgba(80,188,184,.23),rgba(27,93,128,.1) 48%,transparent 72%);filter:blur(10px)}
+.work-scene-light{position:absolute;z-index:3;width:100px;height:1px;background:linear-gradient(90deg,transparent,#9eeede,transparent);opacity:.55}
+.work-scene-light.light-a{left:8%;top:35%;transform:rotate(-25deg)}.work-scene-light.light-b{right:8%;bottom:24%;transform:rotate(22deg)}
+@keyframes workCalendarFloat{0%,100%{translate:0 0;transform:translate(-50%,-50%) rotateX(9deg) rotateY(-13deg) rotateZ(-3deg)}50%{translate:0 -11px;transform:translate(-50%,-50%) rotateX(7deg) rotateY(-10deg) rotateZ(-2deg)}}
+@keyframes workChipFloat{0%,100%{translate:0 0}50%{translate:0 -9px}}
+@keyframes workEntryFloat{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@keyframes workPenSway{0%,100%{rotate:-2deg}50%{rotate:3deg}}
+@media(max-width:700px){.work-scene-stage{inset:3% 0 34%}.work-calendar{top:48%;width:clamp(250px,76vw,340px);padding:18px 17px 15px;transform:translate(-50%,-50%) rotateX(8deg) rotateY(-10deg) rotateZ(-3deg)}.work-calendar-heading strong{font-size:16px}.work-day{min-height:41px}.work-time-chip{right:4%;top:12%;padding:10px 12px}.work-entry-card{left:3%;bottom:3%;padding:10px 11px}.work-pen{right:7%;height:112px}}
+@media(max-width:380px){.work-calendar{width:clamp(238px,78vw,290px);padding:15px 13px 13px}.work-calendar-days,.work-calendar-grid{gap:5px}.work-day{min-height:37px}.work-time-chip{top:10%;right:3%;gap:8px}.work-entry-card{left:2%;gap:8px}}
+@media(max-height:650px) and (max-width:700px){.work-scene-stage{inset:0 0 31%}.work-calendar{top:45%;width:clamp(235px,67vw,300px)}.work-time-chip{top:7%}.work-entry-card{bottom:1%}}
+@media(prefers-reduced-motion:reduce){.work-calendar,.work-time-chip,.work-entry-card,.work-pen{animation:none!important}}
+
 </style>
 
 </head>
@@ -1992,10 +2042,25 @@ body{
 </section>
 
       <section class="slide motion-slide" data-slide="1" aria-label="تسجيل ساعات العمل" data-i18n-aria-label="intro.work.title">
-  <svg class="motion-scene" viewBox="0 170 800 650" preserveAspectRatio="xMidYMid slice" role="img" aria-label="سجّل ساعات عملك" data-i18n-aria-label="intro.work.title">
-<defs><linearGradient id="g1" x2="1" y2="1"><stop stop-color="#123b70"/><stop offset=".52" stop-color="#087d91"/><stop offset="1" stop-color="#10264d"/></linearGradient></defs><rect width="800" height="1400" fill="url(#g1)"/>
-<g class="scene-object"><rect x="270" y="300" width="260" height="330" rx="30" fill="#eaf5ff" fill-opacity=".12" stroke="#a9e8e0" stroke-width="4"/><path d="M270 375h260" stroke="#a9e8e0" stroke-width="4"/><g fill="#8fe3d2"><rect x="310" y="420" width="48" height="48" rx="8"/><rect x="376" y="420" width="48" height="48" rx="8"/><rect x="442" y="420" width="48" height="48" rx="8"/><rect x="310" y="495" width="48" height="48" rx="8"/><rect x="376" y="495" width="48" height="48" rx="8"/></g><rect x="442" y="495" width="48" height="48" rx="8" fill="#fff"/><path class="calendar-check" d="m452 517 10 10 20-25" stroke="#0b6572" stroke-width="6" fill="none" stroke-linecap="round"/></g>
-<g fill="#fff" text-anchor="middle" font-family="Cairo,Tahoma,sans-serif"><text x="400" y="900" font-size="62" font-weight="800" data-i18n="intro.work.title">سجّل ساعات عملك</text><text x="400" y="975" font-size="28" fill="#bce7e9" data-i18n="intro.work.body">نظّم أيامك وتابع وقتك بسهولة</text></g></svg><div class="responsive-slide-copy"><span class="responsive-slide-kicker" data-i18n="intro.work.kicker">تسجيل وتنظيم</span><h1 data-i18n="intro.work.title">سجّل ساعات عملك</h1><p data-i18n="intro.work.body">نظّم أيامك وتابع وقتك بسهولة</p></div><div class="spacer"></div>
+  <div class="motion-scene premium-work-scene" role="img" aria-label="تقويم ثلاثي الأبعاد لتنظيم ساعات العمل" data-i18n-aria-label="intro.work.title">
+    <div class="work-scene-stage" aria-hidden="true">
+      <div class="work-scene-halo"></div>
+      <div class="work-calendar">
+        <div class="work-calendar-top"><span class="work-calendar-brand">WORK HOURS</span><span class="work-calendar-month">WEEKLY PLAN</span></div>
+        <div class="work-calendar-heading"><strong>جدول العمل</strong><span class="work-calendar-week">01 — 07</span></div>
+        <div class="work-calendar-days"><span>س</span><span>ح</span><span>ن</span><span>ث</span><span>ر</span><span>خ</span><span>ج</span></div>
+        <div class="work-calendar-grid">
+          <span class="work-day done"><b>01</b><i>✓</i></span><span class="work-day done"><b>02</b><i>✓</i></span><span class="work-day done"><b>03</b><i>✓</i></span><span class="work-day current"><b>04</b><i>08:00</i></span><span class="work-day"><b>05</b></span><span class="work-day"><b>06</b></span><span class="work-day rest"><b>07</b><small>راحة</small></span>
+        </div>
+        <div class="work-calendar-footer"><span class="work-footer-dot"></span><span>تم تسجيل ساعاتك</span><strong>4 / 6</strong></div>
+      </div>
+      <div class="work-time-chip"><span class="work-chip-icon">✓</span><span><small>ساعات اليوم</small><strong>08:00</strong></span></div>
+      <div class="work-entry-card"><span class="work-entry-mark"><i></i><i></i><i></i></span><span class="work-entry-copy"><small>تسجيل الحضور</small><strong>08:00 صباحًا</strong></span><span class="work-entry-check">✓</span></div>
+      <div class="work-pen"><span></span></div>
+      <div class="work-scene-platform"></div>
+      <span class="work-scene-light light-a"></span><span class="work-scene-light light-b"></span>
+    </div>
+  </div><div class="responsive-slide-copy"><span class="responsive-slide-kicker" data-i18n="intro.work.kicker">تسجيل وتنظيم</span><h1 data-i18n="intro.work.title">سجّل ساعات عملك</h1><p data-i18n="intro.work.body">نظّم أيامك وتابع وقتك بسهولة</p></div><div class="spacer"></div>
 </section>
 
       <section class="slide motion-slide" data-slide="2" aria-label="حساب الأجر" data-i18n-aria-label="intro.pay.title">
