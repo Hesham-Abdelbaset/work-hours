@@ -28,7 +28,7 @@
     }
   </script>
   <script>
-    document.documentElement.classList.add("license-checking","account-checking","license-status-pending","app-route-pending");
+    document.documentElement.classList.add("license-checking","account-checking","license-status-pending","app-route-pending","startup-progress-active");
     try {
       const navigation = performance.getEntriesByType("navigation")[0];
       if (navigation && navigation.type === "reload") {
@@ -39,11 +39,43 @@
       }
     } catch (_) {}
   </script>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      let progress = 3;
+      const completed = { account: false, license: false, route: false };
+      const fill = () => {
+        const bar = document.querySelector("#startupProgressIndicator .startup-progress-fill");
+        const check = document.querySelector("#startupProgressIndicator .startup-progress-check");
+        if (bar) bar.style.width = progress + "%";
+        if (check) check.style.left = progress + "%";
+        root.style.setProperty("--startup-progress", progress + "%");
+      };
+      const advance = value => { progress = Math.max(progress, Math.min(100, value)); fill(); };
+      document.addEventListener("DOMContentLoaded", () => advance(15), { once: true });
+      window.addEventListener("load", () => advance(25), { once: true });
+      window.addEventListener("workhours:account-ready", () => { completed.account = true; advance(58); finishIfReady(); });
+      window.addEventListener("workhours:license-ready", () => { completed.license = true; advance(82); finishIfReady(); });
+      window.addEventListener("workhours:route-ready", () => { completed.route = true; advance(94); finishIfReady(); });
+      function finishIfReady() {
+        if (!completed.account || !completed.license || !completed.route) return;
+        advance(100);
+        root.classList.add("startup-progress-complete");
+        window.setTimeout(() => {
+          root.classList.remove("startup-progress-active", "startup-progress-complete", "license-checking", "page-restoring", "app-route-pending");
+          root.style.removeProperty("--startup-progress");
+        }, 320);
+      }
+      window.WorkHoursStartupProgress = { advance };
+      fill();
+    })();
+  </script>
   <style>
     html.license-status-pending #licensePanel{display:none!important;}
     html.app-route-pending .page{visibility:hidden!important;}
     html.license-checking body>*:not(#offlineAccessGate):not(#accountGate):not(#startupProgressIndicator),
-    html.page-restoring body>*:not(#offlineAccessGate):not(#accountGate):not(#startupProgressIndicator){visibility:hidden}
+    html.page-restoring body>*:not(#offlineAccessGate):not(#accountGate):not(#startupProgressIndicator),
+    html.startup-progress-active body>*:not(#offlineAccessGate):not(#accountGate):not(#startupProgressIndicator){visibility:hidden}
     html.license-checking body,html.page-restoring body{
       background:radial-gradient(ellipse at 50% 48%,#f8fbff 0%,#eef4ff 58%,#e7effb 100%);
     }
@@ -63,19 +95,20 @@
       overflow:visible;
     }
     html.license-checking #startupProgressIndicator,
-    html.page-restoring #startupProgressIndicator{display:block}
+    html.page-restoring #startupProgressIndicator,
+    html.startup-progress-active #startupProgressIndicator{display:block}
     #startupProgressIndicator .startup-progress-fill{
       position:absolute;
       inset:0 auto 0 0;
-      width:8%;
+      width:3%;
       border-radius:inherit;
       background:linear-gradient(90deg,#35d4ff,#087cf0);
       box-shadow:0 0 8px rgba(18,130,245,.3);
-      animation:work-hours-startup-fill 1.9s cubic-bezier(.45,0,.35,1) infinite alternate;
+      transition:width .42s cubic-bezier(.2,.75,.25,1);
     }
     #startupProgressIndicator .startup-progress-check{
       position:absolute;
-      left:8%;
+      left:3%;
       top:50%;
       display:grid;
       place-items:center;
@@ -88,7 +121,7 @@
       box-shadow:0 2px 10px rgba(18,100,232,.28);
       font:800 19px/1 Arial,sans-serif;
       transform:translate(-50%,-50%);
-      animation:work-hours-startup-check 1.9s cubic-bezier(.45,0,.35,1) infinite alternate;
+      transition:left .42s cubic-bezier(.2,.75,.25,1);
     }
     html.license-checking.startup-message body::after{
       content:attr(data-loader-message);
@@ -115,11 +148,10 @@
     html[lang="ur"].license-checking.startup-message body::after{content:"ایپ تیار کی جا رہی ہے اور اکاؤنٹ اور لائسنس کی جانچ ہو رہی ہے…"}
     html[lang="en"].page-restoring body::after{content:"Restoring your page…"}
     html[lang="ur"].page-restoring body::after{content:"صفحہ بحال کیا جا رہا ہے…"}
-    @keyframes work-hours-startup-fill{from{width:8%}to{width:78%}}
-    @keyframes work-hours-startup-check{from{left:8%}to{left:78%}}
+    html.startup-progress-complete #startupProgressIndicator .startup-progress-check{box-shadow:0 0 0 5px rgba(35,190,130,.13),0 2px 12px rgba(18,160,110,.35);border-color:#45d6a0;background:linear-gradient(145deg,#20bd86,#07865d)}
     @media(prefers-reduced-motion:reduce){
-      #startupProgressIndicator .startup-progress-fill{animation:none;width:78%}
-      #startupProgressIndicator .startup-progress-check{animation:none;left:78%}
+      #startupProgressIndicator .startup-progress-fill,
+      #startupProgressIndicator .startup-progress-check{transition:none}
     }
   </style>
   <meta name="theme-color" content="#1264e8">
