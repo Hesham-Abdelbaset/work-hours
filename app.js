@@ -444,7 +444,7 @@ function showTab(tab){
   if(tab==="history")renderHistory();
   if(tab==="settings")fillSettings();
   // Reveal the app only after the saved destination has been activated and prepared.
-  document.documentElement.classList.remove("page-restoring","app-route-pending");
+  window.dispatchEvent(new CustomEvent("workhours:route-ready"));
 }
 function updateHistoryBackToTop(){
   const button=$("historyBackToTop");
