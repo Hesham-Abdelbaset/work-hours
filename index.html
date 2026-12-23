@@ -47,24 +47,26 @@
     html.license-checking body,html.page-restoring body{
       background:radial-gradient(ellipse at 50% 48%,#f8fbff 0%,#eef4ff 58%,#e7effb 100%);
     }
-    /* A light particle-wave orbit around the Work Hours clock mark. */
+    /* Compact blue progress bar with a moving-glow check badge. */
     html.license-checking body::before,html.page-restoring body::before{
       content:"";
       position:fixed;
       z-index:2147483647;
-      top:calc(50% - 66px);
-      left:calc(50% - 44px);
-      width:88px;
-      height:88px;
+      top:calc(50% - 25px);
+      left:50%;
+      width:min(340px,calc(100vw - 48px));
+      height:50px;
       box-sizing:border-box;
-      border-radius:50%;
+      transform:translateX(-50%);
+      border-radius:28px;
       background:
-        radial-gradient(circle at 50% 50%,#f8fbff 0 20px,transparent 21px),
-        repeating-conic-gradient(from 0deg,#1264e8 0deg 7deg,transparent 7deg 29deg,#22b9a0 29deg 34deg,transparent 34deg 60deg);
-      -webkit-mask:radial-gradient(circle,transparent 0 27px,#000 28px 42px,transparent 43px);
-      mask:radial-gradient(circle,transparent 0 27px,#000 28px 42px,transparent 43px);
-      filter:drop-shadow(0 3px 8px rgba(18,100,232,.22));
-      animation:work-hours-startup-orbit 2.4s linear infinite;
+        linear-gradient(135deg,transparent 42%,#fff 43% 57%,transparent 58%) calc(78% - 3px) 50% / 10px 17px no-repeat,
+        linear-gradient(45deg,transparent 42%,#fff 43% 57%,transparent 58%) calc(78% + 4px) 50% / 18px 10px no-repeat,
+        radial-gradient(circle,#1264e8 0 16px,#38c5ff 17px 19px,rgba(56,197,255,.22) 20px 21px,transparent 22px) 78% 50% / 46px 46px no-repeat,
+        linear-gradient(90deg,#35d4ff 0%,#087cf0 77%,#087cf0 78%,transparent 78%) 50% 50% / 100% 9px no-repeat,
+        linear-gradient(90deg,rgba(18,100,232,.12),rgba(18,100,232,.12)) 50% 50% / 100% 9px no-repeat;
+      filter:drop-shadow(0 0 7px rgba(18,100,232,.28));
+      animation:work-hours-startup-progress-glow 1.8s ease-in-out infinite;
       pointer-events:none;
     }
     html.license-checking.startup-message body::after{
@@ -92,7 +94,10 @@
     html[lang="ur"].license-checking.startup-message body::after{content:"ایپ تیار کی جا رہی ہے اور اکاؤنٹ اور لائسنس کی جانچ ہو رہی ہے…"}
     html[lang="en"].page-restoring body::after{content:"Restoring your page…"}
     html[lang="ur"].page-restoring body::after{content:"صفحہ بحال کیا جا رہا ہے…"}
-    @keyframes work-hours-startup-orbit{to{transform:rotate(360deg)}}
+    @keyframes work-hours-startup-progress-glow{
+      0%,100%{filter:drop-shadow(0 0 5px rgba(18,100,232,.2))}
+      50%{filter:drop-shadow(0 0 11px rgba(18,160,255,.48))}
+    }
     @media(prefers-reduced-motion:reduce){html.license-checking body::before,html.page-restoring body::before{animation:none}}
   </style>
   <meta name="theme-color" content="#1264e8">
