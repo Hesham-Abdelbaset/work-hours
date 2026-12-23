@@ -458,7 +458,8 @@
         render();
       } finally {
         // Reveal the license panel only after its authoritative state has been rendered.
-        document.documentElement.classList.remove("license-checking", "license-status-pending");
+        document.documentElement.classList.remove("license-status-pending");
+        window.dispatchEvent(new CustomEvent("workhours:license-ready"));
         connectLicenseEvents();
       }
     })();
