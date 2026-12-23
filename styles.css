@@ -4987,3 +4987,7 @@ html[dir="ltr"] .contact-links .contact-arrow{
 }
 @media(prefers-reduced-motion:reduce){#historyBackToTop{transition:none}#historyBackToTop.is-visible::after{animation:none;opacity:0}}
 @media print{#historyBackToTop{display:none!important}}
+
+/* Keep currency codes out of the calculator result and history total icon layouts. */
+#result .money-currency,
+#totalPay + .money-currency{display:none!important}
