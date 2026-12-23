@@ -47,8 +47,10 @@
       const fill = () => {
         const bar = document.querySelector("#startupProgressIndicator .startup-progress-fill");
         const check = document.querySelector("#startupProgressIndicator .startup-progress-check");
+        const percent = document.querySelector("#startupProgressIndicator .startup-progress-percent");
         if (bar) bar.style.width = progress + "%";
         if (check) check.style.left = progress + "%";
+        if (percent) percent.textContent = Math.round(progress) + "%";
         root.style.setProperty("--startup-progress", progress + "%");
       };
       const advance = value => { progress = Math.max(progress, Math.min(100, value)); fill(); };
@@ -148,6 +150,16 @@
     html[lang="ur"].license-checking.startup-message body::after{content:"ایپ تیار کی جا رہی ہے اور اکاؤنٹ اور لائسنس کی جانچ ہو رہی ہے…"}
     html[lang="en"].page-restoring body::after{content:"Restoring your page…"}
     html[lang="ur"].page-restoring body::after{content:"صفحہ بحال کیا جا رہا ہے…"}
+    #startupProgressIndicator .startup-progress-percent{
+      position:absolute;top:42px;left:50%;min-width:58px;padding:5px 10px;
+      border:1px solid rgba(18,100,232,.13);border-radius:999px;color:#1559a6;
+      background:rgba(255,255,255,.94);box-shadow:0 4px 14px rgba(20,70,130,.08);
+      font:800 14px/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums;
+      text-align:center;transform:translateX(-50%);letter-spacing:.2px;
+    }
+    html.startup-progress-complete #startupProgressIndicator .startup-progress-percent{
+      color:#07865d;border-color:rgba(35,190,130,.25);background:#f0fff8;
+    }
     html.startup-progress-complete #startupProgressIndicator .startup-progress-check{box-shadow:0 0 0 5px rgba(35,190,130,.13),0 2px 12px rgba(18,160,110,.35);border-color:#45d6a0;background:linear-gradient(145deg,#20bd86,#07865d)}
     @media(prefers-reduced-motion:reduce){
       #startupProgressIndicator .startup-progress-fill,
@@ -1105,6 +1117,7 @@
   <div id="startupProgressIndicator" aria-hidden="true">
     <span class="startup-progress-fill"></span>
     <span class="startup-progress-check">✓</span>
+    <span class="startup-progress-percent" dir="ltr" aria-live="polite">3%</span>
   </div>
   <section id="accountGate" class="account-gate" aria-label="تسجيل الدخول" data-i18n-aria-label="account.aria" role="dialog" aria-modal="true" hidden>
     <div class="account-gate-card">
