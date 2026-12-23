@@ -232,7 +232,10 @@
       // Always release the reload cover once session restoration has resolved.
       // A signed-out or transfer-required account must show its account gate,
       // while a successfully restored account is revealed by app.js showTab().
-      document.documentElement.classList.remove("license-checking", "page-restoring");
+      if (!readyDone) {
+        // A signed-out or blocked account has reached its real stopping point: show the login/transfer gate.
+        document.documentElement.classList.remove("license-checking", "page-restoring", "startup-progress-active");
+      }
     }
   }
 
