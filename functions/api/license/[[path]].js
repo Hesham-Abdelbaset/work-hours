@@ -467,7 +467,31 @@ async function handle(request, env) {
     });
   }
   if (action !== "status" && action !== "trial") return json({ error: "Unknown license action." }, 404);
-  if (action === "status") await ensureLicenseControlSchema(env);
+  if (action === "status") {
+    await ensureLicenseControlSchema(env);
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS creator_device_entitlements (
+      device_hash TEXT PRIMARY KEY,
+      activated_at INTEGER NOT NULL,
+      activated_by TEXT NOT NULL DEFAULT 'developer-dashboard',
+      revoked_at INTEGER,
+      created_at INTEGER NOT NULL,
+      updated_at INTEGER NOT NULL
+    )`).run();
+    const creatorDevice = await env.DB.prepare(
+      "SELECT activated_at FROM creator_device_entitlements WHERE device_hash = ? AND revoked_at IS NULL LIMIT 1"
+    ).bind(deviceHash).first();
+    if (creatorDevice) {
+      const creatorEntitlement = await signEntitlement(env, {
+        v:1,
+        kind:"creator",
+        deviceHash,
+        licenseHash:null,
+        issuedAt:now,
+        expiresAt:null
+      });
+      return json({status:"creator", checkedAt:now, activatedAt:creatorDevice.activated_at, entitlement:creatorEntitlement});
+    }
+  }
 
   const activation = await env.DB.prepare(
     "SELECT a.license_hash, l.status FROM activations a JOIN licenses l ON l.license_hash = a.license_hash JOIN account_licenses al ON al.license_hash=a.license_hash AND al.user_id=? AND al.unlinked_at IS NULL WHERE a.device_hash = ? ORDER BY a.last_seen_at DESC LIMIT 1"
