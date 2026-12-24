@@ -3,6 +3,22 @@
   const button = document.getElementById("installAppButton");
   if (!button) return;
 
+  // A native Capacitor app is already installed; the web install prompt
+  // belongs only to browser/PWA visitors.
+  const isNativeApp = () => {
+    const capacitor = window.Capacitor;
+    return Boolean(
+      capacitor &&
+      typeof capacitor.isNativePlatform === "function" &&
+      capacitor.isNativePlatform()
+    );
+  };
+
+  if (isNativeApp()) {
+    button.hidden = true;
+    return;
+  }
+
   // Determine the display mode before revealing the button to prevent a flash
   // inside an already-installed PWA on every page load.
   const isInstalled = () =>
