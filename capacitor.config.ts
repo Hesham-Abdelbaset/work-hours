@@ -4,7 +4,13 @@ const config: CapacitorConfig = {
   appId: 'com.itsheco.workhours',
   appName: 'Work Hours',
   webDir: 'www',
-  // Keep the web bundle local. Do not point this app at the public preview URL.
+  // TEMPORARY: load the Preview web app so Android uses the same-origin
+  // account, device, license, and OTP APIs during device testing.
+  // Remove this server.url before producing a production APK/AAB.
+  server: {
+    url: 'https://work-hours-preview.itsheco3.workers.dev',
+    cleartext: false
+  },
   android: {
     allowMixedContent: false
   }
