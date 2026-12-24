@@ -284,6 +284,14 @@ async function handle(request, env) {
     }))});
   }
   if (action === "creator" && request.method === "POST") {
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS creator_device_entitlements (
+      device_hash TEXT PRIMARY KEY,
+      activated_at INTEGER NOT NULL,
+      activated_by TEXT NOT NULL DEFAULT 'developer-dashboard',
+      revoked_at INTEGER,
+      created_at INTEGER NOT NULL,
+      updated_at INTEGER NOT NULL
+    )`).run();
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
     if (!env.LICENSE_PRIVATE_KEY_PKCS8) return json({error:"خدمة توقيع التراخيص غير مهيأة."}, 503);
     let data;
@@ -293,6 +301,10 @@ async function handle(request, env) {
     }
     const deviceHash = await digest("work-hours-device-v1:" + data.deviceId);
     const now = Date.now();
+    await env.DB.prepare(
+      "INSERT INTO creator_device_entitlements (device_hash, activated_at, activated_by, revoked_at, created_at, updated_at) VALUES (?, ?, 'developer-dashboard', NULL, ?, ?) " +
+      "ON CONFLICT(device_hash) DO UPDATE SET activated_at = excluded.activated_at, activated_by = excluded.activated_by, revoked_at = NULL, updated_at = excluded.updated_at"
+    ).bind(deviceHash, now, now, now).run();
     const payload = {v:1, kind:"creator", deviceHash, licenseHash:null, issuedAt:now, expiresAt:null};
     const privateKey = await crypto.subtle.importKey("pkcs8", fromB64(env.LICENSE_PRIVATE_KEY_PKCS8), {name:"Ed25519"}, false, ["sign"]);
     const signature = await crypto.subtle.sign({name:"Ed25519"}, privateKey, new TextEncoder().encode(JSON.stringify(payload)));
