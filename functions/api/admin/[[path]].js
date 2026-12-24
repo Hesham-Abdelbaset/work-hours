@@ -284,6 +284,13 @@ async function handle(request, env) {
     }))});
   }
   if (action === "creator" && request.method === "POST") {
+    if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
+    if (!env.LICENSE_PRIVATE_KEY_PKCS8) return json({error:"خدمة توقيع التراخيص غير مهيأة."}, 503);
+    let data;
+    try { data = await readJsonLimited(request, 128 * 1024); } catch (error) { return json({error:"بيانات الطلب غير صحيحة."}, error?.status || 400); }
+    if (typeof data.deviceId !== "string" || data.deviceId.length < 16 || data.deviceId.length > 100) {
+      return json({error:"تعذر التعرف على هذا الجهاز."}, 400);
+    }
     await env.DB.prepare(`CREATE TABLE IF NOT EXISTS creator_device_entitlements (
       device_hash TEXT PRIMARY KEY,
       activated_at INTEGER NOT NULL,
@@ -292,13 +299,6 @@ async function handle(request, env) {
       created_at INTEGER NOT NULL,
       updated_at INTEGER NOT NULL
     )`).run();
-    if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
-    if (!env.LICENSE_PRIVATE_KEY_PKCS8) return json({error:"خدمة توقيع التراخيص غير مهيأة."}, 503);
-    let data;
-    try { data = await readJsonLimited(request, 128 * 1024); } catch (error) { return json({error:"بيانات الطلب غير صحيحة."}, error?.status || 400); }
-    if (typeof data.deviceId !== "string" || data.deviceId.length < 16 || data.deviceId.length > 100) {
-      return json({error:"تعذر التعرف على هذا الجهاز."}, 400);
-    }
     const deviceHash = await digest("work-hours-device-v1:" + data.deviceId);
     const now = Date.now();
     await env.DB.prepare(
