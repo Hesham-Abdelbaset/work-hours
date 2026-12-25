@@ -285,32 +285,34 @@ async function handle(request, env) {
   }
   if (action === "creator" && request.method === "POST") {
     if (!sameOrigin(request)) return json({error:"طلب غير مسموح."}, 403);
-    if (!env.LICENSE_PRIVATE_KEY_PKCS8) return json({error:"خدمة توقيع التراخيص غير مهيأة."}, 503);
     let data;
     try { data = await readJsonLimited(request, 128 * 1024); } catch (error) { return json({error:"بيانات الطلب غير صحيحة."}, error?.status || 400); }
-    if (typeof data.deviceId !== "string" || data.deviceId.length < 16 || data.deviceId.length > 100) {
-      return json({error:"تعذر التعرف على هذا الجهاز."}, 400);
+    const email = typeof data.email === "string" ? data.email.trim().toLowerCase() : "";
+    if (email.length > 320 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return json({error:"أدخل بريد حساب صحيحًا."}, 400);
     }
-    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS creator_device_entitlements (
-      device_hash TEXT PRIMARY KEY,
+    const user = await env.DB.prepare(
+      "SELECT user_id,email,email_verified_at,account_status FROM account_users WHERE email = ? LIMIT 1"
+    ).bind(email).first();
+    if (!user || user.account_status !== "active" || !user.email_verified_at) {
+      return json({error:"لم يتم العثور على حساب نشط وموثّق بهذا البريد. سجّل الدخول إلى التطبيق بهذا البريد أولًا."}, 404);
+    }
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS creator_account_entitlements (
+      user_id TEXT PRIMARY KEY,
       activated_at INTEGER NOT NULL,
       activated_by TEXT NOT NULL DEFAULT 'developer-dashboard',
       revoked_at INTEGER,
       created_at INTEGER NOT NULL,
-      updated_at INTEGER NOT NULL
+      updated_at INTEGER NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES account_users(user_id) ON DELETE RESTRICT
     )`).run();
-    const deviceHash = await digest("work-hours-device-v1:" + data.deviceId);
     const now = Date.now();
-    const payload = {v:1, kind:"creator", deviceHash, licenseHash:null, issuedAt:now, expiresAt:null};
-    const privateKey = await crypto.subtle.importKey("pkcs8", fromB64(env.LICENSE_PRIVATE_KEY_PKCS8), {name:"Ed25519"}, false, ["sign"]);
-    const signature = await crypto.subtle.sign({name:"Ed25519"}, privateKey, new TextEncoder().encode(JSON.stringify(payload)));
-    const entitlement = {payload, signature:b64(signature)};
     await env.DB.prepare(
-      "INSERT INTO creator_device_entitlements (device_hash, activated_at, activated_by, revoked_at, created_at, updated_at) VALUES (?, ?, 'developer-dashboard', NULL, ?, ?) " +
-      "ON CONFLICT(device_hash) DO UPDATE SET activated_at = excluded.activated_at, activated_by = excluded.activated_by, revoked_at = NULL, updated_at = excluded.updated_at"
-    ).bind(deviceHash, now, now, now).run();
-    await audit(env, "creator_device_activated", deviceHash.slice(-12));
-    return json({ok:true, entitlement});
+      "INSERT INTO creator_account_entitlements (user_id, activated_at, activated_by, revoked_at, created_at, updated_at) VALUES (?, ?, 'developer-dashboard', NULL, ?, ?) " +
+      "ON CONFLICT(user_id) DO UPDATE SET activated_at = excluded.activated_at, activated_by = excluded.activated_by, revoked_at = NULL, updated_at = excluded.updated_at"
+    ).bind(user.user_id, now, now, now).run();
+    await audit(env, "creator_account_activated", user.user_id);
+    return json({ok:true, email:user.email, activatedAt:now});
   }
   if (action === "device-monitor" && request.method === "GET") {
     await ensureDeviceMonitoringSchema(env);
