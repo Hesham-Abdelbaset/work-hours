@@ -469,18 +469,21 @@ async function handle(request, env) {
   if (action !== "status" && action !== "trial") return json({ error: "Unknown license action." }, 404);
   if (action === "status") {
     await ensureLicenseControlSchema(env);
-    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS creator_device_entitlements (
-      device_hash TEXT PRIMARY KEY,
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS creator_account_entitlements (
+      user_id TEXT PRIMARY KEY,
       activated_at INTEGER NOT NULL,
       activated_by TEXT NOT NULL DEFAULT 'developer-dashboard',
       revoked_at INTEGER,
       created_at INTEGER NOT NULL,
-      updated_at INTEGER NOT NULL
+      updated_at INTEGER NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES account_users(user_id) ON DELETE RESTRICT
     )`).run();
-    const creatorDevice = await env.DB.prepare(
-      "SELECT activated_at FROM creator_device_entitlements WHERE device_hash = ? AND revoked_at IS NULL LIMIT 1"
-    ).bind(deviceHash).first();
-    if (creatorDevice) {
+    const creatorAccount = await env.DB.prepare(
+      "SELECT activated_at FROM creator_account_entitlements WHERE user_id = ? AND revoked_at IS NULL LIMIT 1"
+    ).bind(account.userId).first();
+    if (creatorAccount) {
+      // The privilege belongs to the verified account, but each signed client
+      // envelope remains bound to the current device to prevent token copying.
       const creatorEntitlement = await signEntitlement(env, {
         v:1,
         kind:"creator",
@@ -489,7 +492,7 @@ async function handle(request, env) {
         issuedAt:now,
         expiresAt:null
       });
-      return json({status:"creator", checkedAt:now, activatedAt:creatorDevice.activated_at, entitlement:creatorEntitlement});
+      return json({status:"creator", checkedAt:now, activatedAt:creatorAccount.activated_at, entitlement:creatorEntitlement});
     }
   }
 
