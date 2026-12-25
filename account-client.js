@@ -254,6 +254,60 @@
   };
 
   let googleTokenClient = null;
+  let nativeGoogleSignIn = null;
+  const GOOGLE_WEB_CLIENT_ID = "269333989603-hkh46ercpbv9uefcj8egsfqhurkr5pcl.apps.googleusercontent.com";
+  function isNativeAndroid() {
+    return window.Capacitor?.isNativePlatform?.() === true &&
+      window.Capacitor?.getPlatform?.() === "android";
+  }
+  async function initializeNativeGoogleSignIn(button) {
+    try {
+      const registerPlugin = window.Capacitor?.registerPlugin;
+      if (typeof registerPlugin !== "function") {
+        throw new Error("تعذر تهيئة خدمة Google الأصلية على هذا الجهاز.");
+      }
+      nativeGoogleSignIn = registerPlugin("GoogleSignIn");
+      await nativeGoogleSignIn.initialize({
+        clientId: GOOGLE_WEB_CLIENT_ID,
+        scopes: ["openid", "email"]
+      });
+      button.disabled = false;
+      button.setAttribute("aria-busy", "false");
+      button.addEventListener("click", async () => {
+        if (!nativeGoogleSignIn || busy) return;
+        busy = true;
+        setGoogleBusy(true);
+        message(tr("account.google.checking", "جارٍ التحقق من حساب Google…"));
+        try {
+          const result = await nativeGoogleSignIn.signIn();
+          if (!result?.accessToken) {
+            throw new Error(tr("account.google.verify", "لم يكتمل التحقق من Google. حاول مجددًا."));
+          }
+          const profile = await api("google", {
+            method: "POST",
+            body: { accessToken: result.accessToken, deviceId: deviceId() }
+          });
+          await enterAccount(profile, { afterLogin: true });
+        } catch (error) {
+          const code = error?.code || error?.message || "";
+          if (!["AUTHORIZATION_CANCELED", "SIGN_IN_CANCELED"].includes(code)) {
+            const fallback = code === "NO_CREDENTIAL_AVAILABLE"
+              ? "لم يتم العثور على حساب Google متاح على الجهاز."
+              : code === "PROVIDER_CONFIGURATION_ERROR"
+                ? "إعدادات تسجيل الدخول باستخدام Google غير مكتملة."
+                : error?.message || tr("account.google.failed", "تعذر إكمال تسجيل الدخول باستخدام Google. حاول مجددًا.");
+            message(fallback, "error");
+          }
+        } finally {
+          busy = false;
+          setGoogleBusy(false);
+        }
+      });
+    } catch (error) {
+      button.disabled = true;
+      message(error?.message || tr("account.google.unavailable", "تعذر تحميل خدمة تسجيل الدخول باستخدام Google. أعد تحميل الصفحة وحاول مجددًا."), "error");
+    }
+  }
   function setGoogleBusy(value) {
     const button = el("googleSignInButton");
     if (!button) return;
@@ -279,10 +333,16 @@
   }
   function initializeGoogleSignIn() {
     const button = el("googleSignInButton");
-    if (!button || button.dataset.initialized === "true" || !window.google?.accounts?.oauth2) return false;
+    if (!button || button.dataset.initialized === "true") return false;
+    if (isNativeAndroid()) {
+      button.dataset.initialized = "true";
+      initializeNativeGoogleSignIn(button);
+      return true;
+    }
+    if (!window.google?.accounts?.oauth2) return false;
     button.dataset.initialized = "true";
     googleTokenClient = window.google.accounts.oauth2.initTokenClient({
-      client_id:"269333989603-hkh46ercpbv9uefcj8egsfqhurkr5pcl.apps.googleusercontent.com",
+      client_id:GOOGLE_WEB_CLIENT_ID,
       scope:"openid email",
       callback:handleGoogleToken,
       error_callback:error => {
