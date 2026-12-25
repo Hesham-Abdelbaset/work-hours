@@ -1003,18 +1003,17 @@
   $("#activateCreatorDevice").addEventListener("click", async () => {
     const button = $("#activateCreatorDevice");
     const status = $("#creatorDeviceMessage");
-    button.disabled = true; message(status, "جارٍ تفعيل هذا الجهاز...");
+    const email = ($("#creatorAccountEmail")?.value || "").trim().toLowerCase();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      message(status, "أدخل بريد حساب المطور الصحيح.", true);
+      return;
+    }
+    button.disabled = true; message(status, "جارٍ ربط صلاحية المطور بالحساب...");
     try {
-      let deviceId = localStorage.getItem("work-hours-license-device-v1");
-      if (!deviceId) {
-        deviceId = crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(24))).map(x => x.toString(16).padStart(2, "0")).join("");
-        localStorage.setItem("work-hours-license-device-v1", deviceId);
-      }
-      const data = await api("creator", {method:"POST", body:{deviceId}});
-      if (!data.entitlement) throw new Error("لم يصل تصريح المطور من الخادم.");
-      localStorage.setItem("work-hours-license-entitlement-v1", JSON.stringify(data.entitlement));
-      message(status, "تم تفعيل هذا المتصفح كجهاز المطور مدى الحياة. افتح التطبيق أو حدّث صفحته.");
-    } catch (error) { message(status, error.message || "تعذر تفعيل الجهاز.", true); }
+      const data = await api("creator", {method:"POST", body:{email}});
+      if (!data.ok) throw new Error("لم يتم حفظ صلاحية حساب المطور.");
+      message(status, "تم منح حساب " + email + " صلاحية المطور الدائمة. سجّل الدخول بهذا الحساب في التطبيق على أي جهاز.");
+    } catch (error) { message(status, error.message || "تعذر منح صلاحية المطور للحساب.", true); }
     finally { button.disabled = false; }
   });
   $("#deviceMonitorEnabled")?.addEventListener("change", () => {
