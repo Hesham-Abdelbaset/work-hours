@@ -467,9 +467,11 @@
         </div>
       </section>
       <section id="creatorPanel" class="panel admin-page" data-admin-page="creatorPanel" hidden>
-        <div class="page-heading"><div><h2>إدارة جهاز المطور</h2><p class="muted">تفعيل جهازك الشخصي بصلاحية المطور الدائمة.</p></div></div>
-        <p class="muted">استخدم هذا الخيار على أجهزتك ومتصفحاتك أنت. يمنح الجهاز الحالي صلاحية المطور مدى الحياة. لا ترسل بيانات دخول اللوحة لأي شخص.</p>
-        <button id="activateCreatorDevice" type="button">تفعيل هذا الجهاز كجهاز المطور</button>
+        <div class="page-heading"><div><h2>صلاحية حساب المطور</h2><p class="muted">ربط صلاحية المطور بحساب Work Hours الموثّق بدلًا من جهاز محدد.</p></div></div>
+        <p class="muted">أدخل البريد الإلكتروني نفسه المستخدم لتسجيل الدخول إلى التطبيق. يجب أن يكون الحساب مسجلًا وموثّقًا. ستعمل صلاحية المطور على أجهزتك بعد تسجيل الدخول بالحساب نفسه، سواء بالبريد أو Google.</p>
+        <label for="creatorAccountEmail">البريد الإلكتروني لحساب المطور</label>
+        <input id="creatorAccountEmail" type="email" maxlength="320" autocomplete="email" placeholder="name@example.com" required>
+        <button id="activateCreatorDevice" type="button">منح حساب المطور الصلاحية الدائمة</button>
         <p id="creatorDeviceMessage" class="feedback" role="status" aria-live="polite"></p>
       </section>
       <section id="giftPanel" class="panel admin-page" data-admin-page="giftPanel" hidden>
