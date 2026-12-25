@@ -390,7 +390,15 @@
               !Number.isFinite(p.issuedAt) ||
               (p.kind !== "creator" && p.issuedAt + OFFLINE_WINDOW_MS <= Date.now())
             );
-            if (accepted && p.kind === "creator") return;
+            if (accepted && p.kind === "creator") {
+              // A creator entitlement is account-scoped. Never let a cached
+              // device-bound creator envelope authorize a different account.
+              // Clear it and require the current verified account's online status.
+              try { localStorage.removeItem(CACHE_KEY); } catch (_) {}
+              state = "checking";
+              detail = null;
+              render();
+            }
             if (p?.kind === "creator" && cachedEntitlementExpired) {
               state = "verification_required";
               detail = p;
