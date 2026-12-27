@@ -1,4 +1,4 @@
-const CACHE = "work-hours-cache-v175";
+const CACHE = "work-hours-cache-v176";
 const ASSETS = [
   "./styles.css", "./app.js", "./install.js", "./account-client.js", "./i18n.js", "./vendor/capacitor-core.js", "./vendor/capacitor-google-sign-in.js",
   "./locales/ar.json", "./locales/ur.json", "./locales/en.json",
@@ -123,3 +123,5 @@ self.addEventListener("fetch", event => {
   })());
 });
 
+
+[executed on device: DESKTOP-IJRTQEB (441f93a3-ed31-4727-8c77-caebf9d60306)]

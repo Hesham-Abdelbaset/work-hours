@@ -4998,8 +4998,6 @@ html[dir="ltr"] .contact-links .contact-arrow{
 #totalPay + .money-currency{display:none!important}
 
 /* Localized in-app month dialog. */
-
-
 /* Restored premium localized month selector: visual trigger + accessible dialog. */
 .month-picker-field input[type="month"]{display:none!important}
 .month-picker-trigger{
@@ -5098,3 +5096,82 @@ html[dir="ltr"] .contact-links .contact-arrow{
   .time-wheel-period{height:44px;gap:3px;padding-left:4px}
   .time-wheel-period .time-period-option{height:38px;min-height:38px;font-size:10px;border-radius:9px}
 }
+
+/* Reference restoration: classic light three-column time wheel. */
+.time-wheel-dialog{
+  width:min(100%,410px)!important;
+  padding:24px 20px 20px!important;
+  border-radius:28px!important;
+  background:linear-gradient(155deg,#f9fcff,#eaf2fa)!important;
+  border:1px solid rgba(255,255,255,.9)!important;
+  color:#173451!important;
+  box-shadow:0 30px 90px rgba(0,0,0,.38),inset 0 1px 0 #fff!important;
+}
+.time-wheel-header h2{color:#173451!important}
+.time-wheel-header p{color:#718096!important}
+.time-wheel-labels,
+.time-wheel-columns{
+  grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr) minmax(0,1fr)!important;
+  gap:8px!important;
+}
+.time-wheel-labels{color:#627d98!important}
+.time-wheel-columns{padding:8px 5px!important}
+.time-wheel-period{
+  position:relative!important;
+  z-index:3!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:center!important;
+  gap:14px!important;
+  height:220px!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0 0 0 10px!important;
+  overflow:visible!important;
+  border-left:1px solid rgba(69,111,150,.25)!important;
+}
+.time-wheel-period .time-period-option{
+  flex:0 0 68px!important;
+  width:100%!important;
+  min-width:0!important;
+  height:68px!important;
+  min-height:68px!important;
+  padding:0 5px!important;
+  border:1px solid #cbd9e6!important;
+  border-radius:18px!important;
+  background:#e7eff7!important;
+  color:#71869a!important;
+  font:inherit!important;
+  font-size:19px!important;
+  font-weight:800!important;
+  line-height:1.2!important;
+  white-space:nowrap!important;
+  box-shadow:none!important;
+}
+.time-wheel-period .time-period-option.is-selected{
+  border:1px solid #1594d2!important;
+  background:linear-gradient(135deg,#08a9e8,#0874b9)!important;
+  color:#fff!important;
+  box-shadow:0 9px 22px rgba(0,130,195,.22)!important;
+}
+.time-wheel-columns::after{z-index:0!important}
+.time-wheel-period .time-period-option{position:relative;z-index:4}
+@media(max-width:380px){
+  .time-wheel-dialog{padding:18px 13px 15px!important;border-radius:23px!important}
+  .time-wheel-labels,
+  .time-wheel-columns{
+    grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr) minmax(0,.92fr)!important;
+    gap:5px!important;
+  }
+  .time-wheel-columns{padding:6px 2px!important}
+  .time-wheel-column{height:204px!important;scroll-padding-block:80px!important}
+  .time-wheel-spacer{height:80px!important}
+  .time-wheel-period{height:204px!important;gap:10px!important;padding-left:5px!important}
+  .time-wheel-period .time-period-option{
+    flex-basis:62px!important;height:62px!important;min-height:62px!important;
+    font-size:16px!important;border-radius:14px!important;
+  }
+}
+
+[executed on device: DESKTOP-IJRTQEB (441f93a3-ed31-4727-8c77-caebf9d60306)]
