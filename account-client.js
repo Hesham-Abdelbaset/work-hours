@@ -299,7 +299,7 @@
           resolveReady(false);
         }
         // A signed-out or blocked account has reached its real stopping point: show the login/transfer gate.
-        document.documentElement.classList.remove("license-checking", "page-restoring", "startup-progress-active");
+
       }
     }
   }
@@ -385,16 +385,8 @@
       message(error?.message || tr("account.google.unavailable", "Google sign-in is unavailable. Please try again later."), "error");
     }
   }
-  function beginAuthTransition() {
-    const root = document.documentElement;
-    root.classList.add("auth-transition-active", "license-checking", "startup-progress-active");
-    if (root.classList.contains('native-app')) window.WhNativeLoader?.show?.();
-  }
-  function endAuthTransition() {
-    const root = document.documentElement;
-    root.classList.remove("auth-transition-active", "license-checking", "startup-progress-active", "startup-progress-complete");
-    if (root.classList.contains('native-app')) window.WhNativeLoader?.hide?.();
-  }
+  function beginAuthTransition() {}
+  function endAuthTransition() {}
   function setGoogleBusy(value) {
     const button = el("googleSignInButton");
     if (!button) return;
@@ -614,4 +606,3 @@
     document.addEventListener("visibilitychange",() => { if(document.visibilityState==="visible") window.WorkHoursAccount?.sync?.(); });
   });
 })();
-
