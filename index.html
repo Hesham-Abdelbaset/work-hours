@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <script>
-    // Set the saved interface language before the startup loader can paint.
+    // Set the saved interface language before the app UI is rendered.
     // This prevents the Arabic fallback message from flashing on English/Urdu sessions.
     try {
       const savedLanguage = localStorage.getItem("work-hours-language-v1");
