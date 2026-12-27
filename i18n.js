@@ -202,16 +202,7 @@
     style.textContent = `
       html[lang="ur"] body,html[lang="ur"] button,html[lang="ur"] input,html[lang="ur"] select,html[lang="ur"] textarea{font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic",Tahoma,sans-serif}
       html[lang="ur"] body{line-height:2}
-
-      .wh-language-loading-overlay{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;padding:24px;background:rgba(9,28,45,.34);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);opacity:0;visibility:hidden;transition:opacity .18s ease,visibility .18s ease;font-family:system-ui,"Cairo",Tahoma,sans-serif}
-      .wh-language-loading-overlay.is-visible{opacity:1;visibility:visible}
-      .wh-language-loading-card{display:grid;justify-items:center;gap:20px;width:min(290px,calc(100vw - 56px));padding:28px 22px 25px;border:1px solid rgba(255,255,255,.82);border-radius:25px;background:linear-gradient(150deg,#fff,#f1f7fd);box-shadow:0 24px 70px rgba(8,31,54,.28),inset 0 1px #fff;text-align:center}
-      .wh-language-loading-mark{position:relative;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:linear-gradient(145deg,#173d5b,#0f2638);color:#fff;box-shadow:0 10px 25px rgba(15,38,56,.2),inset 0 1px rgba(255,255,255,.18)}
-      .wh-language-loading-mark svg{display:block;width:40px;height:40px;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))}
-      .wh-language-loading-mark i{position:absolute;inset:-8px;border:3px solid rgba(40,120,200,.14);border-top-color:#2878c8;border-left-color:#35b8df;border-radius:50%;animation:wh-language-spin .85s linear infinite}
-      .wh-language-loading-text{margin:0;color:#173b5c;font-size:14px;font-weight:800;line-height:1.9}
-      @keyframes wh-language-spin{to{transform:rotate(360deg)}}
-      @media(prefers-reduced-motion:reduce){.wh-language-loading-overlay{transition:none}.wh-language-loading-mark i{animation:none;border-top-color:#2878c8}}
+      
 
       .wh-language-trigger{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:48px;height:44px;padding:0 11px;border:1px solid #d9e5f2;border-radius:14px;background:rgba(255,255,255,.94);color:#174b75;box-shadow:0 5px 16px rgba(20,55,90,.10),inset 0 1px rgba(255,255,255,.8);font:700 12px/1 system-ui,sans-serif;cursor:pointer;z-index:10020}
       .wh-language-trigger svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
