@@ -14,161 +14,10 @@
     } catch (_) {}
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <script>if(window.WhNativeLoader)document.documentElement.classList.add('native-app');</script>
-<script>
-    document.documentElement.classList.add("license-checking","account-checking","license-status-pending","app-route-pending","startup-progress-active");
-    try {
-      const navigation = performance.getEntriesByType("navigation")[0];
-      if (navigation && navigation.type === "reload") {
-        // Keep the startup cover visible until app.js restores the last active page.
-        document.documentElement.classList.add("page-restoring");
-      } else {
-        document.documentElement.classList.add("startup-message");
-      }
-    } catch (_) {}
-  </script>
-  <script>
-    (() => {
-      const root = document.documentElement;
-      let progress = 3;
-      const completed = { account: false, license: false, route: false };
-      const fill = () => {
-        const bar = document.querySelector("#startupProgressIndicator .startup-progress-fill");
-        const check = document.querySelector("#startupProgressIndicator .startup-progress-check");
-        const percent = document.querySelector("#startupProgressIndicator .startup-progress-percent");
-        if (bar) bar.style.width = progress + "%";
-        if (check) check.style.left = progress + "%";
-        if (percent) percent.textContent = Math.round(progress) + "%";
-        root.style.setProperty("--startup-progress", progress + "%");
-      };
-      const advance = value => { progress = Math.max(progress, Math.min(100, value)); fill(); };
-      document.addEventListener("DOMContentLoaded", () => advance(15), { once: true });
-      window.addEventListener("load", () => advance(25), { once: true });
-      window.addEventListener("workhours:account-ready", () => { completed.account = true; advance(58); finishIfReady(); });
-      window.addEventListener("workhours:license-ready", () => { completed.license = true; advance(82); finishIfReady(); });
-      window.addEventListener("workhours:route-ready", () => { completed.route = true; advance(94); finishIfReady(); });
-      function finishIfReady() {
-        if (!completed.account || !completed.license || !completed.route) return;
-        advance(100);
-        root.classList.add("startup-progress-complete");
-        window.setTimeout(() => {
-          root.classList.remove("startup-progress-active", "startup-progress-complete", "license-checking", "page-restoring", "app-route-pending", "auth-transition-active");
-          root.style.removeProperty("--startup-progress");
-        }, 320);
-      }
-      window.WorkHoursStartupProgress = { advance };
-      fill();
-    })();
-  </script>
+  <script>document.documentElement.classList.add('license-status-pending');</script>
   <style>
     html.license-status-pending #licensePanel{display:none!important;}
-    html.app-route-pending .page{visibility:hidden!important;}
-    html.license-checking body>*:not(#offlineAccessGate):not(#accountGate):not(#startupProgressIndicator),
-    html.page-restoring body>*:not(#offlineAccessGate):not(#accountGate):not(#startupProgressIndicator),
-    html.startup-progress-active body>*:not(#offlineAccessGate):not(#accountGate):not(#startupProgressIndicator){visibility:hidden}
-    html.auth-transition-active #accountGate{visibility:hidden!important}
-    html.license-checking body,html.page-restoring body,html.auth-transition-active body{
-      background:radial-gradient(ellipse at 50% 48%,#f8fbff 0%,#eef4ff 58%,#e7effb 100%);
-    }
-    /* Minimal animated progress track with a travelling check badge. */
-    html.native-app #startupProgressIndicator{display:none!important}
-    #startupProgressIndicator{
-      display:none;
-      position:fixed;
-      z-index:2147483647;
-      top:50%;
-      left:50%;
-      width:min(340px,calc(100vw - 56px));
-      height:8px;
-      transform:translate(-50%,-50%);
-      border-radius:20px;
-      background:rgba(18,100,232,.13);
-      pointer-events:none;
-      overflow:visible;
-    }
-    html.license-checking #startupProgressIndicator,
-    html.page-restoring #startupProgressIndicator,
-    html.startup-progress-active #startupProgressIndicator,html.auth-transition-active #startupProgressIndicator{display:block}
-    #startupProgressIndicator .startup-progress-fill{
-      position:absolute;
-      inset:0 auto 0 0;
-      width:3%;
-      border-radius:inherit;
-      background:linear-gradient(90deg,#35d4ff,#087cf0);
-      box-shadow:0 0 8px rgba(18,130,245,.3);
-      transition:width .42s cubic-bezier(.2,.75,.25,1);
-    }
-    #startupProgressIndicator .startup-progress-check{
-      position:absolute;
-      left:3%;
-      top:50%;
-      display:grid;
-      place-items:center;
-      width:34px;
-      height:34px;
-      border:2px solid #56c9ff;
-      border-radius:50%;
-      color:#fff;
-      background:linear-gradient(145deg,#168df5,#0759ce);
-      box-shadow:0 2px 10px rgba(18,100,232,.28);
-      font:800 19px/1 Arial,sans-serif;
-      transform:translate(-50%,-50%);
-      transition:left .42s cubic-bezier(.2,.75,.25,1);
-    }
-    html.license-checking.startup-message body::after{
-      content:attr(data-loader-message);
-      position:fixed;
-      z-index:2147483647;
-      top:calc(50% + 56px);
-      left:16px;
-      right:16px;
-      color:#315477;
-      font-family:inherit;
-      font-size:14px;
-      font-weight:700;
-      line-height:1.8;
-      text-align:center;
-      pointer-events:none;
-    }
-    html.page-restoring body::after{
-      content:"جارٍ استعادة الصفحة…";
-      position:fixed;z-index:2147483647;top:calc(50% + 25px);left:16px;right:16px;
-      color:#315477;font-family:inherit;font-size:14px;font-weight:700;line-height:1.8;
-      text-align:center;pointer-events:none;
-    }
-    html[lang="en"].license-checking.startup-message body::after{content:"Preparing the app and checking your account and license…"}
-    html[lang="ur"].license-checking.startup-message body::after{content:"ایپ تیار کی جا رہی ہے اور اکاؤنٹ اور لائسنس کی جانچ ہو رہی ہے…"}
-    html[lang="en"].page-restoring body::after{content:"Restoring your page…"}
-    html[lang="ur"].page-restoring body::after{content:"صفحہ بحال کیا جا رہا ہے…"}
-    #startupProgressIndicator .startup-progress-percent{
-      position:absolute;bottom:24px;left:50%;min-width:68px;padding:6px 12px;
-      border:1px solid rgba(18,100,232,.15);border-radius:999px;color:#1559a6;
-      background:rgba(255,255,255,.96);box-shadow:0 4px 14px rgba(20,70,130,.09);
-      font:900 16px/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums;
-      text-align:center;transform:translateX(-50%);letter-spacing:.25px;
-    }
-    html.startup-progress-complete #startupProgressIndicator .startup-progress-percent{
-      color:#07865d;border-color:rgba(35,190,130,.25);background:#f0fff8;
-    }
-    html.startup-progress-complete #startupProgressIndicator .startup-progress-check{box-shadow:0 0 0 5px rgba(35,190,130,.13),0 2px 12px rgba(18,160,110,.35);border-color:#45d6a0;background:linear-gradient(145deg,#20bd86,#07865d)}
-    @media(prefers-reduced-motion:reduce){
-      #startupProgressIndicator .startup-progress-fill,
-      #startupProgressIndicator .startup-progress-check{transition:none}
-    }
-
-    /* Branded, quiet startup cover: never expose internal preparation steps or percentages. */
-    html.license-checking body::after,html.page-restoring body::after{display:none!important;content:none!important}
-    html.native-app #startupProgressIndicator{display:none!important}
-    #startupProgressIndicator{width:88px;height:88px;display:none;border:0;border-radius:50%;background:transparent;overflow:visible;box-shadow:none}
-    #startupProgressIndicator::before{content:"";position:absolute;inset:0;border:4px solid rgba(40,120,200,.13);border-top-color:#2878c8;border-right-color:#38bde8;border-radius:50%;animation:wh-startup-spin .95s linear infinite;filter:drop-shadow(0 5px 12px rgba(24,103,180,.18))}
-    #startupProgressIndicator::after{content:"";position:absolute;inset:13px;border:1px solid #e5edf6;border-radius:50%;background:#fff;box-shadow:0 8px 22px rgba(15,38,56,.14),inset 0 1px rgba(255,255,255,.9)}
-    #startupProgressIndicator .startup-progress-fill{display:none!important}
-    #startupProgressIndicator .startup-progress-check{left:50%!important;top:50%;z-index:2;display:grid;place-items:center;width:58px;height:58px;border:0;border-radius:0;background:transparent;box-shadow:none;transform:translate(-50%,-50%)}
-    #startupProgressIndicator .startup-brand-mark{display:block;width:48px;height:48px;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))}
-    #startupProgressIndicator .startup-progress-percent{display:none!important}
-    html.startup-progress-complete #startupProgressIndicator .startup-progress-check{color:#fff;background:transparent;border:0;box-shadow:none}
-    @keyframes wh-startup-spin{to{transform:rotate(360deg)}}
-    @media(prefers-reduced-motion:reduce){#startupProgressIndicator::before{animation:none;border-top-color:#2878c8}}
+    html.account-checking,html.account-checking body{overflow:hidden}
   </style>
   <meta name="theme-color" content="#1264e8">
   <meta name="description" content="تطبيق شخصي لحساب ساعات العمل والأجر اليومي والشهري" data-i18n-content="app.meta.description">
@@ -1121,12 +970,7 @@
 
   <script src="i18n.js?v=20261227-fix4"></script>
 </head>
-<body data-loader-message="جارٍ تجهيز التطبيق والتحقق من الحساب والترخيص…" data-i18n-loader-message="loader.start">
-  <div id="startupProgressIndicator" aria-hidden="true">
-    <span class="startup-progress-fill"></span>
-    <span class="startup-progress-check" aria-label="Work Hours"><svg class="startup-brand-mark" viewBox="0 0 76 76" role="img" aria-hidden="true"><path d="M7 25 16 53 27 36 38 53 47 25" fill="none" stroke="#0f2638" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M49 25v28M66 25v28M49 39h17" fill="none" stroke="#65dcff" stroke-width="6.2" stroke-linecap="round"/><path d="M12 27A29 18 0 0 1 65 23" fill="none" stroke="#38bde8" stroke-width="3.2" stroke-linecap="round"/><circle cx="38.5" cy="11.5" r="2.8" fill="#38bde8"/></svg></span>
-    <span class="startup-progress-percent" dir="ltr" aria-live="polite">3%</span>
-  </div>
+<body>
   <section id="accountGate" class="account-gate" aria-label="تسجيل الدخول" data-i18n-aria-label="account.aria" role="dialog" aria-modal="true" hidden>
     <div class="account-gate-card">
       <div class="account-gate-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/><path d="M8 3h8"/></svg></div>
@@ -1164,19 +1008,6 @@
       <div class="account-gate-security"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span data-i18n="account.security">التحقق بالبريد · لا تحتاج إلى كلمة مرور</span></div>
     </div>
   </section>
-  <div id="purchaseActivationOverlay" class="purchase-activation-overlay" hidden role="status" aria-live="polite" aria-atomic="true">
-    <div class="purchase-activation-card">
-      <div class="purchase-activation-mark" aria-hidden="true">
-        <svg class="purchase-activation-spinner" viewBox="0 0 64 64"><circle class="spinner-track" cx="32" cy="32" r="25"/><circle class="spinner-progress" cx="32" cy="32" r="25"/></svg>
-        <svg class="purchase-activation-check" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><path d="m19 33 9 9 18-20"/></svg>
-      </div>
-      <span class="purchase-activation-eyebrow">WORK HOURS · تفعيل آمن</span>
-      <h2 id="purchaseActivationTitle">جاري تفعيل التطبيق</h2>
-      <p id="purchaseActivationText">نتحقق من عملية الشراء ونربط الترخيص بجهازك. لن يستغرق الأمر سوى لحظات.</p>
-      <div class="purchase-activation-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-      <small id="purchaseActivationHint">يرجى إبقاء التطبيق مفتوحًا حتى اكتمال التفعيل</small>
-    </div>
-  </div>
   <header class="hero">
     <div class="hero-top">
       <div class="brand-icon" aria-hidden="true">
@@ -1984,4 +1815,3 @@
   </script>
 </body>
 </html>
-
