@@ -1,3 +1,5 @@
+[Reading 1141 lines from start (total: 1141 lines, 0 remaining)]
+
 {
   "language.title": "Choose your app language",
   "language.subtitle": "You can change it anytime in the app",
@@ -696,7 +698,7 @@
   "legal.cookies.meta": "Storage and technologies",
   "legal.cookies.h1": "1. What are cookies?",
   "legal.cookies.h2": "2. What does Work Hours use?",
-  "legal.cookies.local": "Local storage:",
+  "legal.cookies.local": "Technical storage on the device:",
   "legal.cookies.service": "Cache and Service Worker:",
   "legal.cookies.license": "License and reminder services:",
   "legal.cookies.license.body": "They exchange technical data required to activate and verify the license or send notifications you choose to enable.",
@@ -848,8 +850,8 @@
   "runtime.account.cloudMissing": "Cloud account data was not available before the calculator started.",
   "runtime.notify.supportCheckFailed": "Could not check notification support.",
   "runtime.notify.updateFailed": "Could not update phone notification status.",
-  "runtime.notify.savedNeedsLink": "Settings were saved on this device, but you must link your phone once through the Phone Notifications section.",
-  "runtime.notify.localNeedsLink": "Settings were saved locally, but you must link your phone once through the Phone Notifications section.",
+  "runtime.notify.savedNeedsLink": "Notification settings were saved, but you must link your phone once through the Phone Notifications section.",
+  "runtime.notify.localNeedsLink": "The notification settings could not be confirmed as saved. Open Phone Notifications, link your phone once, and try again.",
   "runtime.salary.saveFailed": "Could not save the salary to the cloud.",
   "runtime.rate.label": "Hourly rate:",
   "runtime.hour.unit": "hours",
@@ -1131,5 +1133,13 @@
   "app.footer.cookies": "Cookies & Advertising",
   "app.footer.faq": "Frequently Asked Questions",
   "app.footer.copyright": "Work Hours · Your records are saved in your account and synced to the cloud",
-  "history.backToTop": "Back to top"
+  "history.backToTop": "Back to top",
+  "history.month.dialogTitle": "Choose month",
+  "history.month.dialogMonth": "Month",
+  "history.month.dialogYear": "Year",
+  "history.month.dialogApply": "Apply",
+  "history.month.dialogCancel": "Cancel",
+  "language.loading": "Changing app language…"
 }
+
+[executed on device: DESKTOP-IJRTQEB (441f93a3-ed31-4727-8c77-caebf9d60306)]

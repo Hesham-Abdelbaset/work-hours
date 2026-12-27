@@ -1,6 +1,8 @@
-const CACHE = "work-hours-cache-v134";
+[Reading 124 lines from start (total: 124 lines, 0 remaining)]
+
+﻿const CACHE = "work-hours-cache-v174";
 const ASSETS = [
-  "./styles.css", "./app.js", "./install.js", "./account-client.js", "./i18n.js",
+  "./styles.css", "./app.js", "./install.js", "./account-client.js", "./i18n.js", "./vendor/capacitor-core.js", "./vendor/capacitor-google-sign-in.js",
   "./locales/ar.json", "./locales/ur.json", "./locales/en.json",
   "./license-client.js", "./manifest.webmanifest", "./icon.svg"
 ];
@@ -52,8 +54,8 @@ self.addEventListener("activate", event => {
 self.addEventListener("push", event => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch {}
-  event.waitUntil(self.registration.showNotification(data.title || "Work Hours — تذكير ساعات العمل", {
-    body: data.body || "لا تنسَ مراجعة ساعات عملك.",
+  event.waitUntil(self.registration.showNotification(data.title || "Work Hours - ????? ?????? ?????", {
+    body: data.body || "?? ???? ?????? ????? ????.",
     icon: "./icon.svg",
     badge: "./icon.svg",
     tag: data.tag || "work-hours-reminder",
@@ -81,7 +83,7 @@ self.addEventListener("notificationclick", event => {
 // Only interface resources are eligible for Cache Storage.
 // HTML navigation, account data, API responses, and user records are never cached.
 const STATIC_ASSETS = new Set([
-  "styles.css", "app.js", "install.js", "account-client.js", "i18n.js",
+  "styles.css", "app.js", "install.js", "account-client.js", "i18n.js", "vendor/capacitor-core.js", "vendor/capacitor-google-sign-in.js",
   "locales/ar.json", "locales/ur.json", "locales/en.json",
   "license-client.js", "manifest.webmanifest", "icon.svg", "my-photo.jpg"
 ]);
@@ -122,3 +124,5 @@ self.addEventListener("fetch", event => {
     }
   })());
 });
+
+[executed on device: DESKTOP-IJRTQEB (441f93a3-ed31-4727-8c77-caebf9d60306)]

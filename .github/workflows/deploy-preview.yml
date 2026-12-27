@@ -1,9 +1,11 @@
-name: Deploy Work Hours Preview
+[Reading 132 lines from start (total: 132 lines, 0 remaining)]
+
+﻿name: Deploy Work Hours Preview
 
 on:
   push:
     branches:
-      - feature/license-system-cloudflare
+      - feature/android-capacitor
   workflow_dispatch:
 
 permissions:
@@ -21,12 +23,22 @@ jobs:
       - name: Checkout preview branch
         uses: actions/checkout@v4
         with:
-          ref: feature/license-system-cloudflare
+          ref: feature/android-capacitor
 
       - name: Set up Node.js for tests
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Prepare Preview static assets
+        run: npm run prepare:preview
+      - name: Verify Preview assets were generated
+        shell: bash
+        run: |
+          test -s preview-dist/index.html
+          test -s preview-dist/welcome.html
+          test -s preview-dist/_headers
       - name: Run financial calculation tests
         run: npm test
       - name: Check locale completeness
@@ -120,3 +132,5 @@ jobs:
           await check("/api/backup", 413, oversized(3 * 1024 * 1024 + 1));
           await check("/api/paddle/webhook", 413, oversized(1024 * 1024 + 1));
           NODE
+
+[executed on device: DESKTOP-IJRTQEB (441f93a3-ed31-4727-8c77-caebf9d60306)]

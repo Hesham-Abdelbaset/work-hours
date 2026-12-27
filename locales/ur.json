@@ -1,3 +1,5 @@
+[Reading 1141 lines from start (total: 1141 lines, 0 remaining)]
+
 {
   "language.title": "ایپ کی زبان منتخب کریں",
   "language.subtitle": "آپ بعد میں ایپ کے اندر زبان تبدیل کر سکتے ہیں",
@@ -696,7 +698,7 @@
   "legal.cookies.meta": "اسٹوریج اور ٹیکنالوجیز",
   "legal.cookies.h1": "1. کوکیز کیا ہیں؟",
   "legal.cookies.h2": "2. Work Hours کیا استعمال کرتا ہے؟",
-  "legal.cookies.local": "لوکل اسٹوریج:",
+  "legal.cookies.local": "آلے پر تکنیکی اسٹوریج:",
   "legal.cookies.service": "کیش اور سروس ورکر:",
   "legal.cookies.license": "لائسنس اور یاد دہانی کی خدمات:",
   "legal.cookies.license.body": "یہ لائسنس فعال اور تصدیق کرنے یا آپ کی منتخب کردہ اطلاعات بھیجنے کے لیے ضروری تکنیکی ڈیٹا کا تبادلہ کرتی ہیں۔",
@@ -848,8 +850,8 @@
   "runtime.account.cloudMissing": "کیلکولیٹر شروع ہونے سے پہلے کلاؤڈ اکاؤنٹ کا ڈیٹا دستیاب نہیں تھا۔",
   "runtime.notify.supportCheckFailed": "اطلاعات کی معاونت چیک نہیں ہو سکی۔",
   "runtime.notify.updateFailed": "فون اطلاعات کی حالت اپ ڈیٹ نہیں ہو سکی۔",
-  "runtime.notify.savedNeedsLink": "ترتیبات اس آلے پر محفوظ ہو گئیں، لیکن فون اطلاعات کے حصے سے فون کو ایک بار منسلک کرنا ضروری ہے۔",
-  "runtime.notify.localNeedsLink": "ترتیبات مقامی طور پر محفوظ ہو گئیں، لیکن فون اطلاعات کے حصے سے فون کو ایک بار منسلک کرنا ضروری ہے۔",
+  "runtime.notify.savedNeedsLink": "اطلاعات کی ترتیبات محفوظ ہو گئی ہیں، لیکن فون اطلاعات کے حصے میں فون کو ایک بار منسلک کرنا ضروری ہے۔",
+  "runtime.notify.localNeedsLink": "اطلاعات کی ترتیبات محفوظ ہونے کی تصدیق نہیں ہو سکی۔ فون اطلاعات کا حصہ کھولیں، فون کو ایک بار منسلک کریں اور دوبارہ کوشش کریں۔",
   "runtime.salary.saveFailed": "تنخواہ کلاؤڈ میں محفوظ نہیں ہو سکی۔",
   "runtime.rate.label": "فی گھنٹہ اجرت:",
   "runtime.hour.unit": "گھنٹے",
@@ -945,9 +947,9 @@
   "welcome.nav.record": "کام کے اوقات درج کریں",
   "welcome.nav.pay": "اجرت کا حساب",
   "welcome.nav.reports": "رپورٹس",
-  "install.safari.share": "ایپ انسٹال کرنے کے لیے Safari میں Share بٹن دبائیں، پھر “Add to Home Screen” منتخب کریں۔",
-  "install.iphone": "iPhone پر ایپ انسٹال کرنے کے لیے سائٹ Safari میں کھولیں، Share بٹن دبائیں، پھر “Add to Home Screen” منتخب کریں۔",
-  "install.browser": "اگر انسٹال کا آپشن ظاہر نہ ہو تو براؤزر مینو کھولیں اور “Install app” یا “Add to Home Screen” منتخب کریں۔",
+  "install.safari.share": "ایپ انسٹال کرنے کے لیے Safari میں Share بٹن دبائیں، پھر “Add to Home Screen” (ہوم اسکرین پر شامل کریں) منتخب کریں۔",
+  "install.iphone": "iPhone پر ایپ انسٹال کرنے کے لیے سائٹ Safari میں کھولیں، Share بٹن دبائیں، پھر “Add to Home Screen” (ہوم اسکرین پر شامل کریں) منتخب کریں۔",
+  "install.browser": "اگر انسٹال کا آپشن ظاہر نہ ہو تو براؤزر مینو کھولیں اور “Install app” (ایپ انسٹال کریں) یا “Add to Home Screen” (ہوم اسکرین پر شامل کریں) منتخب کریں۔",
   "language.urdu": "اردو",
   "welcome.documentTitle": "خوش آمدید | کام کے اوقات کی ایپ",
   "welcome.creator.label": "ڈیزائن اور ڈیولپمنٹ",
@@ -1131,5 +1133,13 @@
   "app.footer.cookies": "کوکیز اور اشتہارات",
   "app.footer.faq": "اکثر پوچھے گئے سوالات",
   "app.footer.copyright": "کام کے اوقات · آپ کے ریکارڈز آپ کے اکاؤنٹ میں محفوظ ہیں اور کلاؤڈ کے ذریعے ہم آہنگ کیے جاتے ہیں",
-  "history.backToTop": "صفحے کے اوپر جائیں"
+  "history.backToTop": "صفحے کے اوپر جائیں",
+  "history.month.dialogTitle": "مہینہ منتخب کریں",
+  "history.month.dialogMonth": "مہینہ",
+  "history.month.dialogYear": "سال",
+  "history.month.dialogApply": "لاگو کریں",
+  "history.month.dialogCancel": "منسوخ کریں",
+  "language.loading": "ایپ کی زبان تبدیل کی جا رہی ہے…"
 }
+
+[executed on device: DESKTOP-IJRTQEB (441f93a3-ed31-4727-8c77-caebf9d60306)]

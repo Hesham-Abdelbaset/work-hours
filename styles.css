@@ -1,3 +1,5 @@
+[Reading 5000 lines from start (total: 5305 lines, 305 remaining)]
+
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
 :root{--blue:#1264e8;--blue2:#0d53c7;--ink:#17243a;--muted:#738098;--line:#e2e9f5;--bg:#f3f6fc;--green:#16834b;--red:#d93d4b}
 *{box-sizing:border-box}
@@ -501,6 +503,8 @@ input[type="date"]::-webkit-clear-button{
   gap:8px;
   width:100%;
 }
+.month-picker-display{position:absolute;top:0;left:42px;right:46px;height:56px;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;pointer-events:none;z-index:1;color:#263a55;font-size:16px;font-weight:600;direction:auto}
+.month-picker-field input[type="month"]{color:transparent!important;-webkit-text-fill-color:transparent!important;caret-color:transparent;position:relative;z-index:0}
 .month-picker-field input[type="month"]{
   display:block;
   width:100%;
@@ -837,6 +841,9 @@ input[type="date"]::-webkit-clear-button{
   border-radius:13px;font-size:22px;font-weight:900;background:rgba(255,255,255,.16);color:#fff;
 }
 .app-toast-message{flex:1;font-size:15px;font-weight:750;line-height:1.7}
+.app-toast-icon svg{width:23px;height:23px;display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.app-toast-close{display:grid;place-items:center;font-family:Arial,sans-serif;font-size:25px;font-weight:400;padding:0}
+
 .app-toast-close{
   width:30px;height:30px;flex:0 0 30px;border:0;border-radius:9px;background:rgba(255,255,255,.10);
   color:#fff;font-size:23px;line-height:1;cursor:pointer;
@@ -4090,7 +4097,7 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
   box-shadow:0 18px 48px rgba(12,35,61,.32);direction:rtl;
   animation:account-notice-in .32s cubic-bezier(.2,.8,.2,1) both;
 }
-.account-notice-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.14);font-size:22px;font-weight:900}
+.account-notice-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.14);font-size:0;font-weight:900}.account-notice-icon svg{width:23px;height:23px;display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .account-notice-copy{display:grid;gap:3px;flex:1;min-width:0;font-size:13px;line-height:1.75}
 .account-notice-copy strong{font-size:14px;color:#fff}
 .account-notice-close{width:30px;height:30px;flex:0 0 30px;border:0;border-radius:9px;background:rgba(255,255,255,.12);color:#fff;font-size:23px;line-height:1;cursor:pointer}
@@ -4991,3 +4998,7 @@ html[dir="ltr"] .contact-links .contact-arrow{
 /* Keep currency codes out of the calculator result and history total icon layouts. */
 #result .money-currency,
 #totalPay + .money-currency{display:none!important}
+
+/* Localized in-app month dialog. */
+
+[executed on device: DESKTOP-IJRTQEB (441f93a3-ed31-4727-8c77-caebf9d60306)]

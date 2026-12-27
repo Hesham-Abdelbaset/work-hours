@@ -1,12 +1,31 @@
+[Reading 452 lines from start (total: 452 lines, 0 remaining)]
+
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <script>
+  <script src="vendor/capacitor-core.js"></script>
+<script>
+(() => {
+  if (!window.Capacitor?.isNativePlatform?.() || !("serviceWorker" in navigator)) return;
+  const resetKey = "work-hours-native-sw-reset-v1";
+  try { if (sessionStorage.getItem(resetKey) === "done") { sessionStorage.removeItem(resetKey); return; } } catch (_) {}
+  (async () => {
+    const registrations = await navigator.serviceWorker.getRegistrations();
+    const hadController = !!navigator.serviceWorker.controller;
+    await Promise.all(registrations.map(registration => registration.unregister()));
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.filter(key => key.startsWith("work-hours-cache-")).map(key => caches.delete(key)));
+    }
+
+  })().catch(error => console.warn("Work Hours native cache cleanup:", error));
+})();
+</script><script>
     // Register the offline worker as early as possible on every app entry page.
     // Bypass the browser HTTP cache when checking for a newer worker script.
-    if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !window.Capacitor?.isNativePlatform?.()) {
       navigator.serviceWorker.register(new URL("./sw.js", location.href), {
         updateViaCache: "none"
       }).then(registration => {
@@ -16,8 +35,16 @@
       });
     }
   </script>
-  <script>document.documentElement.classList.add("license-checking","account-checking");</script>
-  <style>html.license-checking body>*:not(#offlineAccessGate):not(#accountGate){visibility:hidden}html.license-checking body{background:#eef4ff}</style>
+  <script>document.documentElement.classList.add("license-checking","account-checking","startup-progress-active");</script>
+  <style>html.license-checking body>*:not(#offlineAccessGate):not(#accountGate){visibility:hidden}html.license-checking body{background:#eef4ff}    .account-login-divider{display:flex;align-items:center;gap:13px;margin:16px auto;color:#91a0b2;font-size:11px;font-weight:700;width:100%;max-width:360px}
+    .account-login-divider:before,.account-login-divider:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#dce5ef)}
+    .account-login-divider:after{background:linear-gradient(90deg,#dce5ef,transparent)}
+    .google-sign-in-wrap{appearance:none;-webkit-appearance:none;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:54px;margin:0 auto 14px;padding:10px 18px;box-sizing:border-box;border:1px solid #d7e0ea;border-radius:14px;background:linear-gradient(180deg,#fff 0%,#f8fafc 100%);color:#26384b;box-shadow:0 2px 5px rgba(24,48,76,.045),0 1px 1px rgba(24,48,76,.035),inset 0 1px 2px rgba(24,48,76,.045);font-family:inherit;font-size:14px;font-weight:700;line-height:1.3;cursor:pointer;pointer-events:auto;user-select:none;-webkit-tap-highlight-color:transparent}
+    #accountGate .google-sign-in-wrap:disabled{cursor:wait;opacity:.82}
+    #accountGate .google-brand-mark{width:21px;height:21px;flex:0 0 21px}
+    #accountGate #googleSignInButton:not([hidden]){display:flex!important;visibility:visible!important;opacity:1!important;min-height:54px;flex:0 0 auto}
+    #accountGate #googleSignInButton[hidden]{display:none!important}
+</style>
   <meta name="theme-color" content="#1264e8">
   <meta name="description" content="إعدادات حساب ساعات العمل">
   <title data-i18n="setup.documentTitle">إعدادات حساب ساعات العمل</title>
@@ -83,15 +110,28 @@
     @media(max-width:420px){.account-gate-card{padding:24px 18px;border-radius:21px}.account-gate-card h2{font-size:21px}}
   </style>
 
-  <script src="i18n.js"></script>
+  <script src="i18n.js?v=20261227-fix4"></script>
+  <script>if(window.WhNativeLoader)document.documentElement.classList.add('native-app');</script>
+<style>html.native-app #settingsStartupLoader{display:none!important}#settingsStartupLoader{display:none;position:fixed;inset:0;z-index:2147483646;place-items:center;background:radial-gradient(ellipse at 50% 45%,#ffffff 0%,#f3f7fc 58%,#eaf1f9 100%);pointer-events:none}html.startup-progress-active #settingsStartupLoader{display:grid}.settings-loader-ring{position:absolute;width:88px;height:88px;border:4px solid rgba(40,120,200,.13);border-top-color:#2878c8;border-right-color:#38bde8;border-radius:50%;animation:settings-loader-spin .95s linear infinite;filter:drop-shadow(0 5px 12px rgba(24,103,180,.18))}.settings-loader-mark{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#ffffff;border:1px solid #e5edf6;box-shadow:0 8px 22px rgba(15,38,56,.14),inset 0 1px rgba(255,255,255,.9)}.settings-loader-mark svg{width:40px;height:40px;display:block}@keyframes settings-loader-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.settings-loader-ring{animation-duration:2.5s}}</style>
 </head>
-<body>
-  <section id="accountGate" class="account-gate" aria-label="تسجيل الدخول" data-i18n-aria-label="account.aria" role="dialog" aria-modal="true">
+<body data-language-first-run>
+  <div id="settingsStartupLoader" aria-hidden="true"><span class="settings-loader-ring"></span><span class="settings-loader-mark"><svg viewBox="0 0 76 76" aria-hidden="true" focusable="false"><path d="M7 25 16 53 27 36 38 53 47 25" fill="none" stroke="#0f2638" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M49 25v28M66 25v28M49 39h17" fill="none" stroke="#2878c8" stroke-width="6.2" stroke-linecap="round"/><path d="M12 27A29 18 0 0 1 65 23" fill="none" stroke="#38bde8" stroke-width="3.2" stroke-linecap="round"/><circle cx="38.5" cy="11.5" r="2.8" fill="#38bde8"/></svg></span></div><script>window.addEventListener("workhours:account-ready",()=>{document.documentElement.classList.remove("startup-progress-active");window.WhNativeLoader?.hide?.();},{once:true});</script>
+  <section id="accountGate" class="account-gate" hidden aria-label="تسجيل الدخول" data-i18n-aria-label="account.aria" role="dialog" aria-modal="true">
     <div class="account-gate-card">
       <div class="account-gate-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/><path d="M8 3h8"/></svg></div>
       <h2 data-i18n="account.title">مرحبًا بك في Work Hours</h2>
       <p class="account-gate-intro" data-i18n="account.intro">سجّل الدخول ببريدك الإلكتروني للوصول إلى سجلاتك من أجهزتك بأمان.</p>
       <form id="accountLoginForm"><label for="accountEmail" data-i18n="account.email">البريد الإلكتروني</label><input id="accountEmail" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" required maxlength="320"><button class="account-gate-primary" type="submit" data-i18n="account.send">إرسال رمز التحقق</button></form>
+      <div class="account-login-divider"><span data-i18n="account.or">&#1571;&#1608;</span></div>
+      <button id="googleSignInButton" class="google-sign-in-wrap" type="button" aria-label="&#1575;&#1604;&#1605;&#1578;&#1575;&#1576;&#1593;&#1577; &#1576;&#1575;&#1587;&#1578;&#1582;&#1583;&#1575;&#1605; Google" data-i18n-aria-label="account.google" disabled aria-busy="true">
+        <svg class="google-brand-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z"/>
+          <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44z"/>
+          <path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8z"/>
+          <path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.8 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3c1.6-4.9 6.1-8.5 11.4-8.5z"/>
+        </svg>
+        <span data-i18n="account.google">&#1575;&#1604;&#1605;&#1578;&#1575;&#1576;&#1593;&#1577; &#1576;&#1575;&#1587;&#1578;&#1582;&#1583;&#1575;&#1605; Google</span>
+      </button>
       <form id="accountCodeForm" hidden><label for="accountOtp"><span data-i18n="account.otp.label">رمز التحقق المرسل إلى</span> <span id="accountCodeEmail"></span></label><input id="accountOtp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required><button class="account-gate-primary" type="submit" data-i18n="account.otp.confirm">تأكيد البريد وتسجيل الدخول</button><button class="account-gate-secondary" type="button" id="accountBackToEmail" data-i18n="account.back">العودة لتغيير البريد</button><button class="account-gate-secondary" type="button" id="accountResendCode" data-i18n="account.resend">طلب رمز جديد</button><p id="accountResendCountdown" class="account-resend-countdown" aria-live="polite" hidden></p></form>
       <div id="accountTransferPanel" class="account-transfer-panel" hidden><p class="account-gate-intro" data-i18n="account.transfer.intro">هذا البريد مرتبط بحسابك، لكن هناك جهازًا آخر مرتبطًا به حاليًا.</p><strong id="accountSignedEmail"></strong><button id="accountTransferButton" class="account-gate-primary" type="button" data-i18n="account.transfer.button">نقل الحساب إلى هذا الجهاز</button><button id="accountTransferLogoutButton" class="account-gate-secondary" type="button" data-i18n="account.logout">تسجيل الخروج</button></div>
       <p id="accountMessage" class="account-gate-message" role="status" aria-live="polite" hidden></p>
@@ -222,7 +262,6 @@
     </form>
   </main>
   <script>
-    const SETUP_KEY = "work-hours-setup-complete-v1";
 
     function populateCurrencyOptions() {
       const select = document.getElementById("setupCurrency");
@@ -255,11 +294,38 @@
       }
     }
     document.addEventListener("DOMContentLoaded", () => {
-      window.WorkHoursAccount.ready.then(() => {
-        const data = window.WorkHoursAccount.getData();
-        applySavedSetup(data?.settings || {});
-      }).catch(error => showSetupToast(error.message || "تعذر تحميل إعدادات الحساب من السحابة."));
-    });
+  let justLoggedIn = false;
+  const routeAfterAccountReady = () => {
+    const data = window.WorkHoursAccount.getData();
+    const onboarding = window.WorkHoursAccount.getOnboarding?.() || {};
+    applySavedSetup(data?.settings || {});
+    if (onboarding.preferredLanguage && !onboarding.introCompletedAt) { location.replace("welcome.html"); return; }
+    if (onboarding.preferredLanguage && onboarding.introCompletedAt && onboarding.initialSetupCompletedAt) {
+      if (justLoggedIn) {
+        try { sessionStorage.setItem("work-hours-intro-navigation-v1", "allowed"); } catch (_) {}
+        location.replace("index.html?from-intro=1");
+      } else {
+        try { sessionStorage.setItem("work-hours-app-session-v1", "allowed"); } catch (_) {}
+        location.replace("index.html");
+      }
+      return;
+    }
+    document.documentElement.classList.remove("startup-progress-active");
+    window.WhNativeLoader?.hide?.();
+    window.dispatchEvent(new CustomEvent("workhours:account-ready"));
+  };
+  // Re-evaluate the cloud route after login/transfer even if the initial ready promise resolved false.
+  window.addEventListener("workhours:login-complete", () => {
+    justLoggedIn = true;
+    routeAfterAccountReady();
+  });
+  window.WorkHoursAccount.ready.then(routeAfterAccountReady).catch(error => {
+    document.documentElement.classList.remove("startup-progress-active");
+    window.WhNativeLoader?.hide?.();
+    showSetupToast(error.message || "تعذر تحميل إعدادات الحساب. حاول مجددًا.");
+  });
+  document.addEventListener("workhours:language-selected", () => location.replace("welcome.html"));
+});
 
     function showSetupToast(message) {
       const region = document.getElementById("toastRegion");
@@ -340,9 +406,13 @@
         const workerName = document.getElementById("setupWorkerName").value.trim();
         const weeklyRestDays = [...document.querySelectorAll("[data-setup-rest-day]:checked")].map(input => Number(input.value));
         const updated = { ...saved, workerName, weeklyRestDays, normalHours, overtimeMultiplier, currency };
-        const savedToCloud = await window.WorkHoursAccount.saveData({records:cloud.records,settings:updated});
+        const onboarding = window.WorkHoursAccount.getOnboarding?.() || {};
+        const savedToCloud = await window.WorkHoursAccount.saveData({
+          records:cloud.records,
+          settings:updated,
+          onboarding:{...onboarding,initialSetupCompletedAt:Date.now(),lastRoute:"home"}
+        });
         if (!savedToCloud) throw new Error("لم يؤكد الخادم حفظ الإعدادات السحابية.");
-        localStorage.setItem(SETUP_KEY, "true");
 
         // Authorize the immediate move from first-time setup to the calculator.
         // The calculator consumes this one-time session flag before opening.
@@ -376,7 +446,11 @@
     });
 
   </script>
-<script src="account-client.js"></script>
-<script src="license-client.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="vendor/capacitor-google-sign-in.js"></script>
+<script src="account-client.js?v=20261227-fix2"></script>
+<script src="license-client.js?v=20261227-fix3"></script>
 </body>
 </html>
+
+[executed on device: DESKTOP-IJRTQEB (441f93a3-ed31-4727-8c77-caebf9d60306)]

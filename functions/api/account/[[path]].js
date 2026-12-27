@@ -1,3 +1,5 @@
+[Reading 632 lines from start (total: 632 lines, 0 remaining)]
+
 const SESSION_COOKIE = "wh_account_session";
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const CODE_TTL_MS = 10 * 60 * 1000;
@@ -271,36 +273,46 @@ async function completeVerifiedLogin(env, request, email, rawDeviceId, now = Dat
 
 
 const GOOGLE_WEB_CLIENT_ID = "269333989603-hkh46ercpbv9uefcj8egsfqhurkr5pcl.apps.googleusercontent.com";
-async function verifyGoogleAccessToken(accessToken) {
-  if (typeof accessToken !== "string" || accessToken.length < 20 || accessToken.length > 8192) throw new Error("رمز Google غير صالح.");
-  const response = await fetch("https://oauth2.googleapis.com/tokeninfo?access_token=" + encodeURIComponent(accessToken), {headers:{"accept":"application/json"},cf:{cacheTtl:0}});
-  if (!response.ok) throw new Error("تعذر التحقق من جلسة Google. حاول مجددًا.");
+async function verifyGoogleIdToken(idToken) {
+  if (typeof idToken !== "string" || idToken.length < 100 || idToken.length > 8192) throw new Error("Google did not return a valid identity token. Please try again.");
+  const response = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(idToken), {headers:{"accept":"application/json"},cf:{cacheTtl:0}});
+  if (!response.ok) throw new Error("Google could not verify this sign-in. Please try again.");
   const info = await response.json();
-  const audience = info.aud || info.audience || info.azp || info.issued_to || "";
-  if (audience !== GOOGLE_WEB_CLIENT_ID) throw new Error("هذا الحساب لا يطابق عميل Google المعتمد.");
-  if (!Number.isFinite(Number(info.expires_in)) || Number(info.expires_in) <= 0) throw new Error("انتهت صلاحية جلسة Google. حاول مجددًا.");
-  const scopes = String(info.scope || "").split(/\s+/);
-  const hasEmailScope = scopes.includes("email") || scopes.includes("https://www.googleapis.com/auth/userinfo.email");
-  if (!scopes.includes("openid") || !hasEmailScope) throw new Error("لم يمنح Google صلاحية التحقق من البريد الإلكتروني.");
-  const profileResponse = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
-    headers: {authorization:"Bearer " + accessToken,accept:"application/json"},
-    cf: {cacheTtl:0}
-  });
-  if (!profileResponse.ok) throw new Error("تعذر قراءة بيانات حساب Google الموثّق.");
-  const profile = await profileResponse.json();
-  const email = normalizeEmail(profile.email || info.email);
-  const verified = profile.email_verified === true || profile.email_verified === "true" ||
-    info.email_verified === true || info.email_verified === "true" ||
-    info.verified_email === true || info.verified_email === "true";
-  if (!verified || !validEmail(email)) throw new Error("يجب استخدام حساب Google ببريد إلكتروني موثّق.");
+  if ((info.aud || "") !== GOOGLE_WEB_CLIENT_ID) throw new Error("The Google identity token was issued for a different application client.");
+  const GOOGLE_ANDROID_CLIENT_ID = "269333989603-56as67m10uk60br6bhhh404o0g3n1ck3.apps.googleusercontent.com";
+  if (info.azp && info.azp !== GOOGLE_ANDROID_CLIENT_ID) throw new Error("The Google identity token was issued by an untrusted Android client.");
+  if (!Number.isFinite(Number(info.exp)) || Number(info.exp) * 1000 <= Date.now()) throw new Error("The Google sign-in token has expired. Please try again.");
+  if (!["accounts.google.com", "https://accounts.google.com"].includes(info.iss)) throw new Error("Google returned an untrusted token issuer.");
+  const email = normalizeEmail(info.email || "");
+  if (!info.sub || !(info.email_verified === true || info.email_verified === "true") || !validEmail(email)) throw new Error("Google did not confirm a verified email address.");
   return email;
 }
+async function verifyGoogleAccessToken(accessToken) {
+  if (typeof accessToken !== "string" || accessToken.length < 20 || accessToken.length > 8192) throw new Error("Google did not return a valid access token. Please try again.");
+  const response = await fetch("https://oauth2.googleapis.com/tokeninfo?access_token=" + encodeURIComponent(accessToken), {headers:{"accept":"application/json"},cf:{cacheTtl:0}});
+  if (!response.ok) throw new Error("Google could not verify this sign-in. Please try again.");
+  const info = await response.json();
+  const audience = info.issued_to || info.azp || info.aud || info.audience || "";
+  if (audience !== GOOGLE_WEB_CLIENT_ID) throw new Error("The Google access token was issued for a different application client.");
+  if (!Number.isFinite(Number(info.expires_in)) || Number(info.expires_in) <= 0) throw new Error("The Google access token has expired. Please try again.");
+  const scopes = String(info.scope || "").split(/\s+/);
+  const hasEmailScope = scopes.includes("email") || scopes.includes("https://www.googleapis.com/auth/userinfo.email");
+  if (!scopes.includes("openid") || !hasEmailScope) throw new Error("Google did not grant the required email verification permissions.");
+  const profileResponse = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {headers:{authorization:"Bearer " + accessToken,accept:"application/json"},cf:{cacheTtl:0}});
+  if (!profileResponse.ok) throw new Error("Google could not retrieve the verified account profile.");
+  const profile = await profileResponse.json();
+  const email = normalizeEmail(profile.email || info.email);
+  const verified = profile.email_verified === true || profile.email_verified === "true" || info.email_verified === true || info.email_verified === "true" || info.verified_email === true || info.verified_email === "true";
+  if (!verified || !validEmail(email)) throw new Error("Google did not confirm a verified email address.");
+  return email;
+}
+
 async function googleLogin(request, env) {
   let data;
   try { data = await readJsonLimited(request, 16384); }
   catch (error) { return json({error:"بيانات تسجيل الدخول غير صالحة."},error?.status||400); }
   try {
-    const email = await verifyGoogleAccessToken(data.accessToken);
+    const email = data.idToken ? await verifyGoogleIdToken(data.idToken) : await verifyGoogleAccessToken(data.accessToken);
     return await completeVerifiedLogin(env,request,email,data.deviceId);
   } catch (error) {
     return json({error:error?.message || "تعذر التحقق من حساب Google."},401);
@@ -396,7 +408,7 @@ async function accountSync(request, env, session, migrationOnly = false) {
       Uint8Array.from(atob(envelope.data),c=>c.charCodeAt(0))
     );
     const backup = JSON.parse(new TextDecoder().decode(plain));
-    if (!backup || !Array.isArray(backup.records) || !backup.settings || typeof backup.settings !== "object") {
+    if (!backup || !Array.isArray(backup.records) || !backup.settings || typeof backup.settings !== "object" || (backup.onboarding !== undefined && (!backup.onboarding || typeof backup.onboarding !== "object" || Array.isArray(backup.onboarding)))) {
       return json({error:"نسخة الحساب السحابية غير صالحة."},500);
     }
     return json({exists:true,backup,updatedAt:Number(envelope.updatedAt)||0,migrationId:envelope.migrationId||null});
@@ -405,7 +417,7 @@ async function accountSync(request, env, session, migrationOnly = false) {
   let data;
   try { data = await readJsonLimited(request, 2 * 1024 * 1024); } catch (error) { return json({error:error?.status===413?"حجم بيانات المزامنة أكبر من الحد المسموح.":"بيانات المزامنة غير صالحة."},error?.status||400); }
   const backup=data.backup;
-  if (!backup || !Array.isArray(backup.records) || !backup.settings || typeof backup.settings !== "object") {
+  if (!backup || !Array.isArray(backup.records) || !backup.settings || typeof backup.settings !== "object" || (backup.onboarding !== undefined && (!backup.onboarding || typeof backup.onboarding !== "object" || Array.isArray(backup.onboarding)))) {
     return json({error:"بيانات النسخة السحابية غير مكتملة."},400);
   }
   const existing = await env.BACKUPS.get(key);
@@ -426,7 +438,7 @@ async function accountSync(request, env, session, migrationOnly = false) {
       return json({error:"توجد بيانات أحدث على جهاز آخر. استعد النسخة الأحدث قبل الحفظ.",conflict:true,updatedAt:currentUpdatedAt},409);
     }
   }
-  const plain = new TextEncoder().encode(JSON.stringify({version:1,records:backup.records,settings:backup.settings,createdAt:Date.now()}));
+  const plain = new TextEncoder().encode(JSON.stringify({version:1,records:backup.records,settings:backup.settings,onboarding:backup.onboarding && typeof backup.onboarding === "object" && !Array.isArray(backup.onboarding) ? backup.onboarding : {},createdAt:Date.now()}));
   if (plain.byteLength > 2*1024*1024) return json({error:"حجم بيانات الحساب أكبر من الحد المسموح."},413);
   const iv=crypto.getRandomValues(new Uint8Array(12));
   const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},await accountEncryptionKey(env),plain);
@@ -620,3 +632,5 @@ export async function onRequest(context) {
     return json({ error: message }, 503);
   }
 }
+
+[executed on device: DESKTOP-IJRTQEB (441f93a3-ed31-4727-8c77-caebf9d60306)]

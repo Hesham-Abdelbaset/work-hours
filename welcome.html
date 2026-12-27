@@ -1,12 +1,15 @@
+[Reading 2388 lines from start (total: 2388 lines, 0 remaining)]
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>if(window.WhNativeLoader)document.documentElement.classList.add("native-app");</script>
   <script>
     // Register the offline worker as early as possible on every app entry page.
     // Bypass the browser HTTP cache when checking for a newer worker script.
-    if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !window.WhNativeLoader && !window.Capacitor?.isNativePlatform?.()) {
       navigator.serviceWorker.register(new URL("./sw.js", location.href), {
         updateViaCache: "none"
       }).then(registration => {
@@ -362,7 +365,7 @@
  .motion-slide:not(.creator-slide) .actions{bottom:12px}
 }
 
- 
+
 /* Developer welcome slide: a single centered composition with real HTML typography. */
 .creator-slide{position:relative;isolation:isolate;overflow:hidden!important;padding:0!important}
 .creator-slide>.creator-background{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;transform:none!important;z-index:0;pointer-events:none}
@@ -553,17 +556,18 @@
     .creator-slide .actions .start-button,.creator-slide .actions .start-button svg{transition:none}
   }
 
+
 </style>
   <meta name="theme-color" content="#173c7a">
-  <meta name="description" content="تعرّف على تطبيق حساب ساعات العمل">
-  <title>مرحباً بك | تطبيق حساب ساعات العمل</title>
+  <meta name="description" content="وقتك يستحق - حساب ساعات العمل">
+  <title>وقتك يستحق | حساب ساعات العمل</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <style>
-/* Work Hours onboarding — unified responsive visual system */
+/* Work Hours onboarding ? unified responsive visual system */
 :root{color-scheme:light;--blue:#2874ed;--blue-deep:#17499f;--navy:#142f60;--green:#19b985;--ink:#19365f;--muted:#73839b;--line:#e5edf8}
 *{box-sizing:border-box}
 html,body{width:100%;min-height:100%;max-width:100%;margin:0;overflow-x:hidden}
@@ -595,7 +599,7 @@ button,a{font:inherit}
 .eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px #19b98519}
 .copy h1,.creator-copy h1{margin:10px 0 6px;color:#173b78;font-size:clamp(21px,5.2vw,25px);line-height:1.5;font-weight:900;letter-spacing:-.4px;text-wrap:balance}
 .copy p,.creator-copy p{max-width:350px;margin:0 auto;color:var(--muted);font-size:12px;line-height:1.95}
-.slide[data-slide="0"] .copy:after{content:"تسجيل يومي  •  حساب تلقائي  •  تقارير واضحة";display:block;margin:14px auto 0;padding:10px 8px;border:1px solid #e1ebfa;border-radius:13px;color:#3b6498;background:linear-gradient(100deg,#f0f6ff,#f1fbf7);font-size:10px;font-weight:800}
+.slide[data-slide="0"] .copy:after{content:"سجّل ساعات عملك  ?  احسب أجرك والإضافي  ?  تابع تقاريرك ومستحقاتك";display:block;margin:14px auto 0;padding:10px 8px;border:1px solid #e1ebfa;border-radius:13px;color:#3b6498;background:linear-gradient(100deg,#f0f6ff,#f1fbf7);font-size:10px;font-weight:800}
 .benefit-list{display:grid;gap:9px;margin:14px 0 0}
 .benefit{min-height:62px;display:flex;align-items:center;gap:12px;padding:10px 13px;border:1px solid #e6edf7;border-radius:17px;text-align:right;background:linear-gradient(135deg,#fff,#f9fbff);box-shadow:0 7px 20px #173c7a0a;transition:transform .22s,box-shadow .22s,border-color .22s}
 .benefit-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border:1px solid #dce9fc;border-radius:12px;color:#2563eb;background:linear-gradient(145deg,#edf4ff,#e5efff);box-shadow:inset 0 1px #fff}
@@ -710,9 +714,9 @@ button,a{font:inherit}
  .visual{flex-basis:270px}
  .visual-art{height:205px}
 }
-  
 
-/* Developer profile — refined editorial card */
+
+/* Developer profile ? refined editorial card */
 .creator-slide{gap:0}
 .creator-hero{
   padding:25px 18px 24px;
@@ -769,7 +773,7 @@ button,a{font:inherit}
   .profile-image{width:92px;height:92px}
 }
 
-/* Immersive full-screen onboarding — slides 1–4 */
+/* Immersive full-screen onboarding ? slides 1?4 */
 html,body{width:100%;height:100%;min-height:100%;overflow:hidden}
 body{
   min-height:100vh;
@@ -995,7 +999,7 @@ body{
 }
 
 
-/* Full-screen motion onboarding — responsive composition for tall phones */
+/* Full-screen motion onboarding ? responsive composition for tall phones */
 @media (max-width:700px) {
   html, body { width:100%; height:100%; min-height:100%; }
   body {
@@ -1183,7 +1187,7 @@ body{
 }
 
 
-/* Work Hours — vivid 3D motion onboarding direction */
+/* Work Hours ? vivid 3D motion onboarding direction */
 .visual{isolation:isolate;perspective:1000px;overflow:hidden}
 .visual-art{z-index:2;transform-style:preserve-3d;animation:wh-art-float 4.8s ease-in-out infinite,wh-art-turn 11s ease-in-out infinite}
 .visual-art:before{transform:rotate(-8deg) rotateX(9deg) rotateY(-10deg);box-shadow:inset 0 1px #ffffff90,0 22px 42px #061b4555,0 0 42px #72b5ff30;animation:wh-glass-pulse 5s ease-in-out infinite}
@@ -1309,6 +1313,7 @@ body{
   .slide>.visual,.slide>.visual *{animation:none!important;transition:none!important}
 }
 
+
 </style>
 
 <style id="welcome-text-direction-motion">
@@ -1360,6 +1365,7 @@ body{
     transform:none!important;
   }
 }
+
 </style>
 
 
@@ -1766,13 +1772,11 @@ body{
 @media(max-height:650px) and (max-width:700px){.motion-slide:not(.creator-slide)>.motion-scene{height:100%!important;max-height:100%!important}.motion-slide:not(.creator-slide) .scene-object{animation:introIconLiftCompact 3.2s cubic-bezier(.45,0,.55,1) infinite}@keyframes introIconLiftCompact{0%,100%{transform:translateY(0) scale(.60)}50%{transform:translateY(-6px) scale(.63)}}.motion-slide:not(.creator-slide){padding-bottom:104px!important}.motion-slide:not(.creator-slide) .responsive-slide-copy{padding-top:8px}.motion-slide:not(.creator-slide) .responsive-slide-kicker{margin-bottom:5px}.motion-slide:not(.creator-slide) .responsive-slide-copy h1{font-size:21px}}
 @media(prefers-reduced-motion:reduce){.motion-slide .scene-object,.motion-slide .scene-orbit{animation:none!important}}
 
+
 </style>
 
   <script src="install.js" defer></script>
-  <script>
-    try { if (!localStorage.getItem("work-hours-language-v1")) document.documentElement.classList.add("language-choice-pending"); } catch (_) {}
-  </script>
-  <style>html.language-choice-pending .app-shell{visibility:hidden!important}</style>
+
 
 
 
@@ -1785,7 +1789,7 @@ body{
 
 
 <style id="welcome-premium-3d-experiment">
-/* Premium 3D financial experiment — slide one only. Navigation and slide logic remain untouched. */
+/* Premium 3D financial experiment ? slide one only. Navigation and slide logic remain untouched. */
 .motion-slide[data-slide="0"]{
   --gold-hi:#fff1bd;
   --gold:#f2c66d;
@@ -1856,7 +1860,7 @@ body{
   .motion-slide[data-slide="0"] .clock-hands{animation:none!important}
 }
 
-/* Original 3D hero artwork — built as dimensional objects, not copied from the reference. */
+/* Original 3D hero artwork ? built as dimensional objects, not copied from the reference. */
 .motion-slide[data-slide="0"]>.premium-hero-scene{
   position:relative!important;inset:auto!important;grid-column:1;grid-row:1;
   display:block!important;overflow:visible!important;isolation:isolate;
@@ -1955,7 +1959,7 @@ html[lang="en"] .premium-coin-stack .coin i,html[lang="ur"] .premium-coin-stack 
  .premium-clock,.premium-coin-stack,.premium-time-card{animation:none!important}
 }
 
-/* Premium 3D work-calendar scene — slide two */
+/* Premium 3D work-calendar scene ? slide two */
 .premium-work-scene{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;overflow:hidden!important;background:radial-gradient(ellipse at 50% 42%,#174f70 0%,#103454 43%,#091d37 100%)}
 .work-scene-stage{position:absolute;inset:4% 5% 31%;perspective:1100px;isolation:isolate}
 .work-scene-halo{position:absolute;width:62%;height:74%;left:19%;top:8%;border-radius:50%;background:radial-gradient(ellipse,rgba(74,190,190,.2),rgba(36,112,157,.08) 48%,transparent 72%);filter:blur(12px)}
@@ -2005,7 +2009,7 @@ html[lang="en"] .premium-coin-stack .coin i,html[lang="ur"] .premium-coin-stack 
 @media(prefers-reduced-motion:reduce){.work-calendar,.work-time-chip,.work-entry-card,.work-pen{animation:none!important}}
 
 
-/* Premium 3D earnings scene — slide three */
+/* Premium 3D earnings scene ? slide three */
 .premium-pay-scene{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;overflow:hidden!important;background:radial-gradient(ellipse at 52% 43%,#254d7c 0%,#142f59 43%,#0b1c3c 100%)}
 .pay-scene-stage{position:absolute;inset:3% 4% 31%;perspective:1200px;isolation:isolate}
 .pay-scene-aura{position:absolute;left:19%;top:8%;width:62%;height:76%;border-radius:50%;background:radial-gradient(ellipse,rgba(93,164,255,.24),rgba(61,112,184,.09) 48%,transparent 72%);filter:blur(14px)}
@@ -2059,7 +2063,7 @@ html[lang="en"] .premium-coin-stack .coin i,html[lang="ur"] .premium-coin-stack 
 @media(prefers-reduced-motion:reduce){.pay-wallet,.pay-amount-card,.pay-hour-card,.pay-overtime-card,.pay-coin{animation:none!important}}
 
 
-/* Premium 3D analytics scene — slide four */
+/* Premium 3D analytics scene ? slide four */
 .premium-report-scene{position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;perspective:1100px;background:radial-gradient(ellipse at 50% 44%,#49b6b044 0,transparent 42%),linear-gradient(145deg,#0b254b 0%,#135b78 55%,#172d5d 100%)}
 .report-stage{position:relative;width:min(100%,760px);height:100%;min-height:320px;display:grid;place-items:center;transform-style:preserve-3d}
 .report-glow{position:absolute;width:56%;height:58%;border-radius:50%;background:#5be4c2;filter:blur(75px);opacity:.16;transform:translateY(4%)}
@@ -2079,6 +2083,7 @@ html[lang="en"] .premium-coin-stack .coin i,html[lang="ur"] .premium-coin-stack 
 @media(max-width:390px){.report-dashboard{width:70%;padding:10px}.report-hours-card{left:0;top:2%;width:105px}.report-total-card{right:0;bottom:25%;width:110px}.report-floating-card small{font-size:6px}.report-floating-card strong{font-size:14px}.report-metric strong{font-size:17px}.report-chart{margin-top:8px;padding:8px}.report-bars{height:57px}}
 @media(max-height:650px){.report-stage{min-height:220px}.report-dashboard{padding:10px}.report-topline{margin-bottom:8px}.report-heading{margin-bottom:7px}.report-chart{margin-top:8px}.report-bars{height:54px}.report-hours-card{top:2%}.report-total-card{bottom:25%}}
 @media(prefers-reduced-motion:reduce){.report-orbit-one,.report-dashboard,.report-floating-card,.report-coin,.report-bars b{animation:none!important}.report-dashboard{translate:0 0}}
+
 
 </style>
 
@@ -2118,21 +2123,43 @@ html[lang="en"] .premium-coin-stack .coin i,html[lang="ur"] .premium-coin-stack 
 @media(max-width:700px){.creator-slide>.creator-content{gap:clamp(8px,1.5vh,14px);padding:clamp(14px,2.5vh,24px) 16px max(20px,env(safe-area-inset-bottom))}.creator-portrait-stage{height:clamp(154px,23vh,196px)}.creator-slide .creator-name{font-size:clamp(32px,5.7vh,43px)}}
 @media(max-height:620px){.creator-slide>.creator-content{gap:6px;padding-top:9px;padding-bottom:10px}.creator-portrait-stage{height:clamp(124px,22vh,150px)}.creator-slide .developer-photo{width:104px!important;height:104px!important}.creator-stage-platform{bottom:2px}.creator-slide .creator-name{font-size:30px}.creator-slide .creator-thanks{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.creator-backdrop-orbit,.creator-stage-glint{animation:none!important}}
+
+
+</style>
+<style>html.language-choice-pending body>.app-shell{visibility:hidden!important}</style><script>document.documentElement.classList.add("language-choice-pending");</script>
+
+<style>
+/* Keep the Start button arrow aligned with the active interface language. */
+html[dir="rtl"] #startAppButton svg{transform:scaleX(-1)}
+html[dir="ltr"] #startAppButton svg{transform:none}
+html[dir="rtl"] #startAppButton:hover svg{transform:scaleX(-1) translateX(3px)}
+html[dir="ltr"] #startAppButton:hover svg{transform:translateX(-3px)}
+</style>
+<style id="instant-start-transition-loader">
+#startTransitionLoader{display:none;position:fixed;inset:0;z-index:2147483647;place-items:center;background:radial-gradient(ellipse at 50% 45%,#fff 0%,#f3f7fc 58%,#eaf1f9 100%);pointer-events:all}
+html.start-transition-active #startTransitionLoader{display:grid}html.native-app #startTransitionLoader{display:none!important}
+#startTransitionLoader .start-loader-ring{position:absolute;width:88px;height:88px;border:4px solid rgba(40,120,200,.13);border-top-color:#2878c8;border-right-color:#38bde8;border-radius:50%;animation:start-loader-spin .95s linear infinite;filter:drop-shadow(0 5px 12px rgba(24,103,180,.18))}
+#startTransitionLoader .start-loader-mark{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#ffffff;border:1px solid #e5edf6;box-shadow:0 8px 22px rgba(15,38,56,.14),inset 0 1px rgba(255,255,255,.9)}
+#startTransitionLoader svg{width:40px;height:40px;display:block}
+@keyframes start-loader-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#startTransitionLoader .start-loader-ring{animation-duration:2.5s}}
 </style>
 </head>
-<body data-language-first-run>
+<body data-intro-guest="true" data-language-first-run>
+<div id="startTransitionLoader" aria-hidden="true"><span class="start-loader-ring"></span><span class="start-loader-mark"><svg viewBox="0 0 76 76" aria-hidden="true" focusable="false"><path d="M7 25 16 53 27 36 38 53 47 25" fill="none" stroke="#0f2638" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M49 25v28M66 25v28M49 39h17" fill="none" stroke="#2878c8" stroke-width="6.2" stroke-linecap="round"/><path d="M12 27A29 18 0 0 1 65 23" fill="none" stroke="#38bde8" stroke-width="3.2" stroke-linecap="round"/><circle cx="38.5" cy="11.5" r="2.8" fill="#38bde8"/></svg></span></div>
+
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
         <span data-i18n="intro.brand">حساب ساعات العمل</span>
       </div>
-      <button type="button" class="skip-button" id="skipIntro" data-i18n="intro.skip">تخطي</button>
+      <div class="hero-actions"><button type="button" class="skip-button" id="skipIntro" data-i18n="intro.skip">تخطي</button></div>
     </header>
 
     <main class="slides" id="introSlides">
-      <section class="slide motion-slide active" data-slide="0" aria-label="الترحيب" data-i18n-aria-label="intro.welcome.title">
-  <div class="motion-scene premium-hero-scene" role="img" aria-label="ساعة ثلاثية الأبعاد ومجسمات مالية" data-i18n-aria-label="intro.welcome.title">
+      <section class="slide motion-slide active" data-slide="0" aria-label="وقتك يستحق" data-i18n-aria-label="intro.welcome.title">
+  <div class="motion-scene premium-hero-scene" role="img" aria-label="وقتك يستحق" data-i18n-aria-label="intro.welcome.title">
     <div class="premium-hero-stage" aria-hidden="true">
       <div class="premium-stage-glow"></div>
       <div class="premium-clock">
@@ -2155,21 +2182,21 @@ html[lang="en"] .premium-coin-stack .coin i,html[lang="ur"] .premium-coin-stack 
   </div><div class="responsive-slide-copy"><span class="responsive-slide-kicker" data-i18n="intro.visual.brand">حساب ساعات العمل</span><h1 data-i18n="intro.welcome.title">وقتك يستحق</h1><p data-i18n="intro.welcome.body">كل ساعة لها قيمة… وكل جهد يستحق التقدير</p></div><div class="spacer"></div>
 </section>
 
-      <section class="slide motion-slide" data-slide="1" aria-label="تسجيل ساعات العمل" data-i18n-aria-label="intro.work.title">
-  <div class="motion-scene premium-work-scene" role="img" aria-label="تقويم ثلاثي الأبعاد لتنظيم ساعات العمل" data-i18n-aria-label="intro.work.title">
+      <section class="slide motion-slide" data-slide="1" aria-label="سجّل ساعات عملك" data-i18n-aria-label="intro.work.title">
+  <div class="motion-scene premium-work-scene" role="img" aria-label="سجّل ساعات عملك" data-i18n-aria-label="intro.work.title">
     <div class="work-scene-stage" aria-hidden="true">
       <div class="work-scene-halo"></div>
       <div class="work-calendar">
         <div class="work-calendar-top"><span class="work-calendar-brand" data-i18n="intro.visual.brand">حساب ساعات العمل</span><span class="work-calendar-month" data-i18n="intro.visual.weeklyPlan">خطة الأسبوع</span></div>
-        <div class="work-calendar-heading"><strong data-i18n="intro.visual.workSchedule">جدول العمل</strong><span class="work-calendar-week">01 — 07</span></div>
+        <div class="work-calendar-heading"><strong data-i18n="intro.visual.workSchedule">جدول العمل</strong><span class="work-calendar-week">01 ? 07</span></div>
         <div class="work-calendar-days"><span data-i18n="intro.visual.day.sat">س</span><span data-i18n="intro.visual.day.sun">ح</span><span data-i18n="intro.visual.day.mon">ن</span><span data-i18n="intro.visual.day.tue">ث</span><span data-i18n="intro.visual.day.wed">ر</span><span data-i18n="intro.visual.day.thu">خ</span><span data-i18n="intro.visual.day.fri">ج</span></div>
         <div class="work-calendar-grid">
-          <span class="work-day done"><b>01</b><i>✓</i></span><span class="work-day done"><b>02</b><i>✓</i></span><span class="work-day done"><b>03</b><i>✓</i></span><span class="work-day current"><b>04</b><i>08:00</i></span><span class="work-day"><b>05</b></span><span class="work-day"><b>06</b></span><span class="work-day rest"><b>07</b><small data-i18n="intro.visual.rest">راحة</small></span>
+          <span class="work-day done"><b>01</b><i>&#10003;</i></span><span class="work-day done"><b>02</b><i>&#10003;</i></span><span class="work-day done"><b>03</b><i>&#10003;</i></span><span class="work-day current"><b>04</b><i>08:00</i></span><span class="work-day"><b>05</b></span><span class="work-day"><b>06</b></span><span class="work-day rest"><b>07</b><small data-i18n="intro.visual.rest">راحة</small></span>
         </div>
         <div class="work-calendar-footer"><span class="work-footer-dot"></span><span data-i18n="intro.visual.hoursRecorded">تم تسجيل ساعاتك</span><strong>4 / 6</strong></div>
       </div>
-      <div class="work-time-chip"><span class="work-chip-icon">✓</span><span><small data-i18n="intro.visual.hoursToday">ساعات اليوم</small><strong>08:00</strong></span></div>
-      <div class="work-entry-card"><span class="work-entry-mark"><i></i><i></i><i></i></span><span class="work-entry-copy"><small data-i18n="intro.visual.clockIn">تسجيل الحضور</small><strong data-i18n="intro.visual.morningTime">08:00 صباحًا</strong></span><span class="work-entry-check">✓</span></div>
+      <div class="work-time-chip"><span class="work-chip-icon">&#10003;</span><span><small data-i18n="intro.visual.hoursToday">ساعات اليوم</small><strong>08:00</strong></span></div>
+      <div class="work-entry-card"><span class="work-entry-mark"><i></i><i></i><i></i></span><span class="work-entry-copy"><small data-i18n="intro.visual.clockIn">تسجيل الحضور</small><strong data-i18n="intro.visual.morningTime">08:00 صباحًا</strong></span><span class="work-entry-check">&#10003;</span></div>
       <div class="work-pen"><span></span></div>
       <div class="work-scene-platform"></div>
       <span class="work-scene-light light-a"></span><span class="work-scene-light light-b"></span>
@@ -2177,8 +2204,8 @@ html[lang="en"] .premium-coin-stack .coin i,html[lang="ur"] .premium-coin-stack 
   </div><div class="responsive-slide-copy"><span class="responsive-slide-kicker" data-i18n="intro.work.kicker">تسجيل وتنظيم</span><h1 data-i18n="intro.work.title">سجّل ساعات عملك</h1><p data-i18n="intro.work.body">نظّم أيامك وتابع وقتك بسهولة</p></div><div class="spacer"></div>
 </section>
 
-      <section class="slide motion-slide" data-slide="2" aria-label="حساب الأجر" data-i18n-aria-label="intro.pay.title">
-  <div class="motion-scene premium-pay-scene" role="img" aria-label="محفظة مالية ثلاثية الأبعاد وحساب الأجر" data-i18n-aria-label="intro.pay.title">
+      <section class="slide motion-slide" data-slide="2" aria-label="احسب أجرك والإضافي" data-i18n-aria-label="intro.pay.title">
+  <div class="motion-scene premium-pay-scene" role="img" aria-label="احسب أجرك والإضافي" data-i18n-aria-label="intro.pay.title">
     <div class="pay-scene-stage" aria-hidden="true">
       <div class="pay-scene-aura"></div>
       <div class="pay-platform"></div>
@@ -2189,20 +2216,20 @@ html[lang="en"] .premium-coin-stack .coin i,html[lang="ur"] .premium-coin-stack 
           <div class="pay-wallet-label"><span data-i18n="intro.visual.brand">حساب ساعات العمل</span> <span data-i18n="intro.visual.payment">الدفع</span></div>
           <div class="pay-wallet-card">
             <div class="pay-card-chip"></div>
-            <div class="pay-card-number">•••• &nbsp; •••• &nbsp; 2048</div>
+            <div class="pay-card-number">???? &nbsp; ???? &nbsp; 2048</div>
             <div class="pay-card-bottom"><small data-i18n="intro.visual.monthlyEarnings">المستحقات الشهرية</small><b data-i18n="intro.visual.currency">د.إ</b></div>
           </div>
           <div class="pay-wallet-clasp"><i></i></div>
         </div>
       </div>
       <div class="pay-amount-card">
-        <div class="pay-amount-top"><span data-i18n="intro.visual.totalDue">إجمالي المستحقات</span><i>↗</i></div>
+        <div class="pay-amount-top"><span data-i18n="intro.visual.totalDue">إجمالي المستحقات</span><i>?</i></div>
         <strong><small data-i18n="intro.visual.currency">د.إ</small> 2,450</strong>
         <div class="pay-amount-rule"><span></span></div>
         <div class="pay-amount-foot"><b>+ 12.5%</b><small data-i18n="intro.visual.thisMonth">هذا الشهر</small></div>
       </div>
-      <div class="pay-hour-card"><span class="pay-hour-icon">◷</span><span><small data-i18n="intro.visual.hourlyRate">سعر الساعة</small><b>12.50 <em data-i18n="intro.visual.currency">د.إ</em></b></span></div>
-      <div class="pay-overtime-card"><span class="pay-overtime-symbol">＋</span><span><small data-i18n="intro.visual.overtime">العمل الإضافي</small><b>× 1.5</b></span></div>
+      <div class="pay-hour-card"><span class="pay-hour-icon">?</span><span><small data-i18n="intro.visual.hourlyRate">سعر الساعة</small><b>12.50 <em data-i18n="intro.visual.currency">د.إ</em></b></span></div>
+      <div class="pay-overtime-card"><span class="pay-overtime-symbol">+</span><span><small data-i18n="intro.visual.overtime">العمل الإضافي</small><b>? 1.5</b></span></div>
       <div class="pay-coin coin-one"><span data-i18n="intro.visual.currency">د.إ</span></div>
       <div class="pay-coin coin-two"><span>د.إ</span></div>
       <span class="pay-light-streak streak-one"></span><span class="pay-light-streak streak-two"></span>
@@ -2210,15 +2237,15 @@ html[lang="en"] .premium-coin-stack .coin i,html[lang="ur"] .premium-coin-stack 
   </div><div class="responsive-slide-copy"><span class="responsive-slide-kicker" data-i18n="intro.pay.kicker">حساب دقيق</span><h1 data-i18n="intro.pay.title">احسب أجرك والإضافي</h1><p data-i18n="intro.pay.body">اعرف مستحقاتك بوضوح ودقة</p></div><div class="spacer"></div>
 </section>
 
-      <section class="slide motion-slide" data-slide="3" aria-label="التقارير" data-i18n-aria-label="intro.reports.title">
-  <div class="motion-scene premium-report-scene" role="img" aria-label="لوحة تقارير ساعات العمل والمستحقات">
+      <section class="slide motion-slide" data-slide="3" aria-label="تابع تقاريرك ومستحقاتك" data-i18n-aria-label="intro.reports.title">
+  <div class="motion-scene premium-report-scene" role="img" aria-label="تابع تقاريرك ومستحقاتك">
     <div class="report-stage">
       <div class="report-glow"></div>
       <div class="report-orbit report-orbit-one"></div><div class="report-orbit report-orbit-two"></div>
       <div class="report-platform"></div>
       <div class="report-dashboard">
         <div class="report-topline"><span class="report-brand-mark">WH</span><span class="report-top-label" data-i18n="intro.visual.workSummary">ملخص العمل</span><span class="report-live-dot"></span></div>
-        <div class="report-heading"><span data-i18n="intro.visual.monthlyOverview">نظرة شهرية</span><span class="report-period">•••</span></div>
+        <div class="report-heading"><span data-i18n="intro.visual.monthlyOverview">نظرة شهرية</span><span class="report-period">???</span></div>
         <div class="report-metrics">
           <div class="report-metric"><small data-i18n="intro.visual.workHours">ساعات العمل</small><strong>168<span>h</span></strong><i>+12.5%</i></div>
           <div class="report-metric report-metric-pay"><small data-i18n="intro.visual.earnings">الأرباح</small><strong><b data-i18n="intro.visual.currency">د.إ</b> 4,280</strong><i>+8.2%</i></div>
@@ -2230,8 +2257,8 @@ html[lang="en"] .premium-coin-stack .coin i,html[lang="ur"] .premium-coin-stack 
           <div class="report-chart-labels"><span data-i18n="intro.visual.week1">أ1</span><span data-i18n="intro.visual.week2">أ2</span><span data-i18n="intro.visual.week3">أ3</span><span data-i18n="intro.visual.week4">أ4</span></div>
         </div>
       </div>
-      <div class="report-floating-card report-hours-card"><span class="report-mini-icon">◷</span><small data-i18n="intro.visual.dailyAverage">المتوسط اليومي</small><strong>8.0 <em>hrs</em></strong><div class="report-mini-track"><i></i></div></div>
-      <div class="report-floating-card report-total-card"><span class="report-total-icon">↗</span><small data-i18n="intro.visual.overtime">العمل الإضافي</small><strong>+ 12.5 <em>hrs</em></strong></div>
+      <div class="report-floating-card report-hours-card"><span class="report-mini-icon">?</span><small data-i18n="intro.visual.dailyAverage">المتوسط اليومي</small><strong>8.0 <em>hrs</em></strong><div class="report-mini-track"><i></i></div></div>
+      <div class="report-floating-card report-total-card"><span class="report-total-icon">?</span><small data-i18n="intro.visual.overtime">العمل الإضافي</small><strong>+ 12.5 <em>hrs</em></strong></div>
       <div class="report-coin report-coin-one"><span>د.إ</span></div><div class="report-coin report-coin-two"><span>د.إ</span></div>
     </div>
   </div><div class="responsive-slide-copy"><span class="responsive-slide-kicker" data-i18n="intro.reports.kicker">تقارير واضحة</span><h1 data-i18n="intro.reports.title">تابع تقاريرك ومستحقاتك</h1><p data-i18n="intro.reports.body">صورة واضحة عن ساعاتك وأجرك</p></div><div class="spacer"></div>
@@ -2246,7 +2273,7 @@ html[lang="en"] .premium-coin-stack .coin i,html[lang="ur"] .premium-coin-stack 
   <div class="creator-backdrop-floor"></div>
 </div>
   <div class="creator-content">
-    <div class="creator-portrait-stage" aria-label="صورة صانع التطبيق" data-i18n-aria-label="intro.creator.alt">
+    <div class="creator-portrait-stage" aria-label="صورة صانع التطبيق عبدالباسط" data-i18n-aria-label="intro.creator.alt">
       <span class="creator-stage-orbit creator-stage-orbit-one"></span>
       <span class="creator-stage-orbit creator-stage-orbit-two"></span>
       <span class="creator-stage-platform"></span>
@@ -2255,13 +2282,12 @@ html[lang="en"] .premium-coin-stack .coin i,html[lang="ur"] .premium-coin-stack 
     </div>
     <div class="creator-copy">
       <span class="creator-eyebrow" data-i18n="intro.creator.kicker">وراء هذا التطبيق</span>
-      <!-- <h1>تصميم وتطوير</h1> -->
       <p class="creator-name" data-i18n="intro.creator.name">عبدالباسط</p>
       <p class="creator-thanks" data-i18n="intro.creator.thanks">شكرًا لثقتك… أتمنى أن يجعل التطبيق وقتك وعملك أوضح وأسهل.</p>
     </div>
     <div class="actions">
       <a class="start-button" id="startAppButton" href="settings.html"><span data-i18n="intro.start">ابدأ استخدام التطبيق</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      <button type="button" class="download-button" id="installAppButton"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg><span data-i18n="intro.install">تحميل التطبيق</span></button>
+
     </div>
   </div>
 </section>
@@ -2280,11 +2306,14 @@ html[lang="en"] .premium-coin-stack .coin i,html[lang="ur"] .premium-coin-stack 
     </main>
   </div>
 
-  <script src="i18n.js"></script>
+  <script src="i18n.js?v=20261227-fix4"></script>
+  <script src="account-client.js?v=20261227-fix2"></script>
   <script>
     (() => {
-      const start = () => {
-      const SETUP_KEY = "work-hours-setup-complete-v1";
+      const start = async () => {
+        await window.WorkHoursAccount?.ready;
+        const cloudOnboarding = window.WorkHoursAccount?.getOnboarding?.() || {};
+
       const slides = [...document.querySelectorAll(".slide")];
       const dots = [...document.querySelectorAll(".progress-dot")];
       const previous = document.getElementById("previousSlide");
@@ -2292,41 +2321,26 @@ html[lang="en"] .premium-coin-stack .coin i,html[lang="ur"] .premium-coin-stack 
       const skip = document.getElementById("skipIntro");
       const navigation = document.getElementById("introNavigation");
       const startButton = document.getElementById("startAppButton");
-      const installButton = document.getElementById("installAppButton");
       let current = 0;
       const creatorIndex = slides.length - 1;
 
-      // First-time visitors must complete the initial settings before opening the calculator.
-      // Returning visitors who already saved setup data can go straight to the calculator.
-      function getStartDestination() {
+      // The tour is complete only after the user explicitly starts the app.
+      startButton.href = "settings.html";
+      startButton.addEventListener("click", async event => {
+        event.preventDefault();
+        if(window.WhNativeLoader)window.WhNativeLoader.show(); document.documentElement.classList.add("start-transition-active");
+        startButton.setAttribute("aria-busy","true");
+        startButton.style.pointerEvents = "none";
         try {
-          const setupComplete = localStorage.getItem(SETUP_KEY) === "true";
-          return setupComplete ? "index.html?from-intro=1" : "settings.html";
-        } catch (_) {
-          // If storage is unavailable, do not skip the required first-time setup.
-          return "settings.html";
-        }
-      }
-      const INTRO_NAVIGATION_KEY = "work-hours-intro-navigation-v1";
-
-      startButton.href = getStartDestination();
-      startButton.addEventListener("click", event => {
-        const destination = getStartDestination();
-        startButton.href = destination;
-
-        try {
-          if (destination.startsWith("index.html?from-intro=1")) {
-            // Authorize only this immediate navigation from the welcome page.
-            sessionStorage.setItem(INTRO_NAVIGATION_KEY, "allowed");
-          } else {
-            sessionStorage.removeItem(INTRO_NAVIGATION_KEY);
-          }
-        } catch (_) {
-          // If session storage is unavailable, fail safely and show the welcome page.
-          if (destination.startsWith("index.html?from-intro=1")) {
-            event.preventDefault();
-            window.location.href = "welcome.html";
-          }
+          if (!window.WorkHoursAccount?.getData?.()) { window.location.href = "settings.html"; return; }
+          await window.WorkHoursAccount.updateOnboarding({introCompletedAt:Date.now()});
+          window.location.href = "settings.html";
+        } catch (error) {
+          if(window.WhNativeLoader)window.WhNativeLoader.hide(); document.documentElement.classList.remove("start-transition-active");
+          startButton.removeAttribute("aria-busy");
+          startButton.style.pointerEvents = "";
+          console.error("Could not save intro completion:",error);
+          window.alert(error?.message || "يلزم الاتصال بالإنترنت لحفظ بياناتك.");
         }
       });
 
@@ -2354,10 +2368,6 @@ html[lang="en"] .premium-coin-stack .coin i,html[lang="ur"] .premium-coin-stack 
         next.textContent = window.WorkHoursI18n?.translate("intro.next", "التالي") || "التالي";
         skip.hidden = current === creatorIndex;
         navigation.classList.toggle("creator-mode", current === creatorIndex);
-        const installed = installButton.dataset.installed === "true" ||
-          window.matchMedia("(display-mode: standalone)").matches ||
-          window.navigator.standalone === true;
-        installButton.hidden = installed;
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
@@ -2378,3 +2388,5 @@ html[lang="en"] .premium-coin-stack .coin i,html[lang="ur"] .premium-coin-stack 
   </script>
 </body>
 </html>
+
+[executed on device: DESKTOP-IJRTQEB (441f93a3-ed31-4727-8c77-caebf9d60306)]

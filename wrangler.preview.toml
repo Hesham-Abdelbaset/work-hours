@@ -1,3 +1,5 @@
+[Reading 40 lines from start (total: 40 lines, 0 remaining)]
+
 # Separate test Worker. This config must never target the production Worker or database.
 name = "work-hours-preview"
 main = "worker.js"
@@ -14,7 +16,7 @@ VAPID_PUBLIC_KEY = "BOvm6DzlUUnvtAecxi4VNRNRQo5XvkxcofUq3xJ7he86L-W1beglcPc_iLiQ
 VAPID_SUBJECT = "mailto:itsheco3@gmail.com"
 
 [assets]
-directory = "."
+directory = "./preview-dist"
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
 
@@ -38,3 +40,5 @@ class_name = "LicenseEventsHub"
 [[migrations]]
 tag = "v1-license-events"
 new_sqlite_classes = ["LicenseEventsHub"]
+
+[executed on device: DESKTOP-IJRTQEB (441f93a3-ed31-4727-8c77-caebf9d60306)]

@@ -1,3 +1,5 @@
+[Reading 924 lines from start (total: 924 lines, 0 remaining)]
+
 // License client: records/settings remain local and untouched.
 (() => {
   const DEVICE_KEY = "work-hours-license-device-v1";
@@ -17,6 +19,7 @@
   let pendingPurchaseClaimToken = "";
   let purchaseClaimStarted = false;
   let initializePromise = null;
+  let lastInitializeAt = 0;
   let cachedEntitlementExpired = false;
   let cachedLicensedDeviceMismatch = false;
 
@@ -359,13 +362,7 @@
       cachedEntitlementExpired = false;
       cachedLicensedDeviceMismatch = false;
       try {
-        // Internet is mandatory: never unlock the app from a locally cached entitlement.
-        if (!navigator.onLine) {
-          state = "verification_required";
-          detail = null;
-          render();
-          return;
-        }
+        // navigator.onLine is unreliable in Android WebView; the server check below is authoritative.
         // Remove the legacy developer key if storage is available; never persist admin credentials in the browser.
         try { localStorage.removeItem("work-hours-creator-access-key-v1"); } catch (_) {}
         // Keep storage access inside the guarded block: if the browser blocks
@@ -405,7 +402,7 @@
               render();
               return;
             }
-            if (cachedEntitlementExpired && !navigator.onLine) {
+            if (false && cachedEntitlementExpired && !navigator.onLine) {
               state = "verification_required";
               detail = p;
               render();
@@ -471,7 +468,7 @@
         connectLicenseEvents();
       }
     })();
-    try { await initializePromise; } finally { initializePromise = null; }
+    try { await initializePromise; } finally { lastInitializeAt = Date.now(); initializePromise = null; }
   }
   let licenseEventsSocket = null;
   let licenseEventsReconnectTimer = null;
@@ -733,59 +730,99 @@
     refresh: initialize,
     backupRequest
   };
+  let paddleSdkPromise = null;
+  function loadPaddleSdk() {
+    if (window.Paddle) return Promise.resolve(window.Paddle);
+    if (paddleSdkPromise) return paddleSdkPromise;
+    paddleSdkPromise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://cdn.paddle.com/paddle/v2/paddle.js";
+      script.async = true;
+      script.onload = () => {
+        if (window.Paddle) resolve(window.Paddle);
+        else { paddleSdkPromise = null; reject(new Error("Checkout SDK unavailable")); }
+      };
+      script.onerror = () => { paddleSdkPromise = null; reject(new Error("Could not load secure checkout")); };
+      document.head.appendChild(script);
+    });
+    return paddleSdkPromise;
+  }
+
+  async function initializePaddle() {
+    if (paddleReady && window.Paddle) return;
+    const [Paddle, config] = await Promise.all([loadPaddleSdk(), loadPaddleConfig()]);
+    Paddle.Environment.set(config.environment);
+    Paddle.Initialize({
+      token: config.clientToken,
+      eventCallback: event => {
+        const purchaseMessage = document.getElementById("licensePurchaseMessage");
+        if (event?.name === "checkout.completed") {
+          const transactionId = event?.data?.transaction_id || event?.data?.transactionId;
+          const claimToken = (() => {
+            try { return pendingPurchaseClaimToken || sessionStorage.getItem("work-hours-pending-paddle-claim-v1") || ""; }
+            catch (_) { return ""; }
+          })();
+          showPurchaseActivationOverlay();
+          if (purchaseMessage) {
+            purchaseMessage.hidden = false;
+            purchaseMessage.textContent = tr("license.runtime.payment.processing", "Your payment is complete. Activating your purchase?");
+          }
+          if (transactionId) {
+            claimPurchase(transactionId, claimToken).catch(error => {
+              if (purchaseMessage) purchaseMessage.textContent = error.message || tr("license.runtime.purchase.autoFailedNow", "Could not activate the purchase yet. Please try again.");
+            });
+          } else if (purchaseMessage) {
+            purchaseMessage.textContent = tr("license.runtime.payment.noReference", "The payment confirmation did not include a transaction reference. Contact support if you were charged.");
+            finishPurchaseActivationOverlay(false);
+          }
+        }
+        if (event?.name === "checkout.error") {
+          pendingPurchaseClaimToken = "";
+          try { sessionStorage.removeItem("work-hours-pending-paddle-claim-v1"); } catch (_) {}
+          if (purchaseMessage) purchaseMessage.textContent = tr("license.runtime.payment.failed", "Checkout could not be completed. Please try again.");
+        }
+      }
+    });
+    paddleReady = true;
+    updateLocalizedPurchasePrice().catch(() => {});
+  }
+
   document.addEventListener("DOMContentLoaded", async () => {
-    if (window.WorkHoursAccount?.ready) await window.WorkHoursAccount.ready;
+    const accountReady = window.WorkHoursAccount?.ready ? await window.WorkHoursAccount.ready : true;
+    const needsAccountLogin = accountReady === false;
+    if (needsAccountLogin) {
+      // Authentication is required before license status can be queried.
+      // Keep the email/Google account gate visible instead of mislabeling HTTP 401 as offline.
+      state = "pending";
+      detail = null;
+      render();
+      document.documentElement.classList.remove("license-status-pending");
+      window.dispatchEvent(new CustomEvent("workhours:license-ready"));
+      window.addEventListener("workhours:login-complete", () => {
+        initializePromise = null;
+        initialize();
+      });
+    }
+    if (window.WorkHoursI18n?.ready) await window.WorkHoursI18n.ready;
     render();
     setupCodeDownloads();
     const purchaseButton = document.getElementById("licensePurchaseButton");
     const purchaseMessage = document.getElementById("licensePurchaseMessage");
     if (purchaseButton) {
-      if (window.Paddle) {
-        try {
-          const config = await loadPaddleConfig();
-          window.Paddle.Environment.set(config.environment);
-          window.Paddle.Initialize({
-            token: config.clientToken,
-            eventCallback: event => {
-              if (event?.name === "checkout.completed") {
-                const transactionId = event?.data?.transaction_id || event?.data?.transactionId;
-                const claimToken = (() => {
-                  try { return pendingPurchaseClaimToken || sessionStorage.getItem("work-hours-pending-paddle-claim-v1") || ""; }
-                  catch (_) { return ""; }
-                })();
-                showPurchaseActivationOverlay();
-                if (purchaseMessage) {
-                  purchaseMessage.hidden = false;
-                  purchaseMessage.textContent = "اكتمل الدفع. جارٍ تأكيد الشراء وتفعيل التطبيق تلقائيًا…";
-                }
-                if (transactionId) {
-                  claimPurchase(transactionId, claimToken).catch(error => {
-                    if (purchaseMessage) purchaseMessage.textContent = error.message || "تعذر إكمال التفعيل التلقائي الآن.";
-                  });
-                } else if (purchaseMessage) {
-                  purchaseMessage.textContent = "اكتمل الدفع، لكن لم نستلم مرجع العملية من خدمة الدفع. لا تشترِ مرة أخرى؛ حدّث التطبيق بعد لحظات.";
-                  finishPurchaseActivationOverlay(false);
-                }
-              }
-              if (event?.name === "checkout.error") {
-                pendingPurchaseClaimToken = "";
-                try { sessionStorage.removeItem("work-hours-pending-paddle-claim-v1"); } catch (_) {}
-                if (purchaseMessage) purchaseMessage.textContent = "تعذر إكمال الدفع. يرجى المحاولة مرة أخرى أو التواصل معنا.";
-              }
-            }
-          });
-          paddleReady = true;
-          updateLocalizedPurchasePrice();
-        } catch (error) {
-          if (purchaseMessage) purchaseMessage.textContent = "تعذر تهيئة نافذة الدفع. يرجى تحديث الصفحة والمحاولة مرة أخرى.";
-        }
-      } else if (purchaseMessage) {
-        purchaseMessage.textContent = "تعذر تحميل خدمة الدفع. تحقق من اتصال الإنترنت ثم حدّث الصفحة.";
-      }
-      purchaseButton.addEventListener("click", () => {
+      purchaseButton.addEventListener("click", async () => {
         if (!paddleReady || !window.Paddle) {
-          if (purchaseMessage) purchaseMessage.textContent = "نافذة الدفع غير جاهزة حاليًا. حدّث الصفحة وحاول مرة أخرى.";
-          return;
+          purchaseButton.disabled = true;
+          try {
+            await initializePaddle();
+          } catch (error) {
+            if (purchaseMessage) {
+              purchaseMessage.hidden = false;
+              purchaseMessage.textContent = tr("license.runtime.payment.loadFailed", "Secure checkout could not be loaded. Check your connection and try again.");
+            }
+            purchaseButton.disabled = false;
+            return;
+          }
+          purchaseButton.disabled = false;
         }
         try {
           const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
@@ -800,7 +837,7 @@
           });
         } catch (error) {
           try { sessionStorage.removeItem("work-hours-pending-paddle-claim-v1"); } catch (_) {}
-          if (purchaseMessage) purchaseMessage.textContent = "لم نتمكن من فتح نافذة الدفع. يرجى المحاولة مرة أخرى.";
+          if (purchaseMessage) purchaseMessage.textContent = tr("license.runtime.payment.openFailed", "Checkout could not be opened. Please try again.");
         }
       });
     }
@@ -843,8 +880,8 @@
         if (typeof window.showToast === "function") window.showToast(error.message, "error");
       }
     });
-    initialize();
-    scheduleDeviceHeartbeat(1500);
+    if (!needsAccountLogin) initialize();
+    if (!needsAccountLogin) scheduleDeviceHeartbeat(1500);
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") scheduleDeviceHeartbeat(1000);
     });
@@ -857,22 +894,35 @@
         claimPurchase(pendingTransaction, pendingClaimToken).catch(() => { finishPurchaseActivationOverlay(false); });
       }
     } catch (_) {}
+    // Trial status does not need a network round-trip every 15 seconds.
+    // Signed entitlements remain authoritative; refresh periodically while visible.
     window.setInterval(() => {
+      if (document.visibilityState !== "visible" || !navigator.onLine) return;
       const lastVerifiedAt = Number(detail?.checkedAt || detail?.issuedAt || 0);
       const verificationExpired = lastVerifiedAt > 0 && Date.now() - lastVerifiedAt >= OFFLINE_WINDOW_MS;
       if ((state === "licensed" || state === "trial") && verificationExpired) {
         state = "verification_required";
         render();
+        initialize();
         return;
       }
-      if (state === "trial" && navigator.onLine) initialize();
-      else if (state === "verification_required" && navigator.onLine) initialize();
-      else if (state === "expired") renderTrialDays();
-      else refreshDeviceVerification();
-    }, 15000);
+      if (state === "trial") {
+        if (Date.now() - lastInitializeAt >= 5 * 60 * 1000) initialize();
+      } else if (state === "verification_required") {
+        initialize();
+      } else if (state === "expired") {
+        renderTrialDays();
+      } else if (state === "licensed" || state === "revoked") {
+        refreshDeviceVerification();
+      }
+    }, 60000);
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") refreshDeviceVerification();
+      if (document.visibilityState !== "visible" || !navigator.onLine) return;
+      if (state === "trial" && Date.now() - lastInitializeAt >= 60000) initialize();
+      else refreshDeviceVerification();
     });
     window.addEventListener("online", initialize);
   });
 })();
+
+[executed on device: DESKTOP-IJRTQEB (441f93a3-ed31-4727-8c77-caebf9d60306)]

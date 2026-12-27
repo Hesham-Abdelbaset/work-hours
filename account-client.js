@@ -1,4 +1,9 @@
+[Reading 616 lines from start (total: 616 lines, 0 remaining)]
+
 (() => {
+  // Capacitor forwards native plugin response payloads to the WebView console.
+  // Never log Google identity tokens or other credential-bearing plugin results.
+  if (window.Capacitor?.isNativePlatform?.()) window.Capacitor.logFromNative = () => {};
   const API = "/api/account";
   const DEVICE_KEY = "work-hours-license-device-v1";
   const LEGACY_SYNC_KEY = "work-hours-account-sync-v1";
@@ -11,6 +16,7 @@
   let cloudUpdatedAt = 0;
   let resolveReady;
   let readyDone = false;
+  let readyResolved = false;
   const ready = new Promise(resolve => { resolveReady = resolve; });
 
   function deviceId() {
@@ -73,19 +79,19 @@
     const icon = document.createElement("span");
     icon.className = "account-notice-icon";
     icon.setAttribute("aria-hidden", "true");
-    icon.textContent = kind === "success" ? "✓" : kind === "error" ? "!" : kind === "warning" ? "⚠" : "i";
+    icon.innerHTML = kind === "success" ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.2 4.2L19 6.8"/></svg>' : kind === "error" ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5m0 3h.01"/><circle cx="12" cy="12" r="9"/></svg>' : kind === "warning" ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5m0 3h.01"/><path d="M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3l-7.5-13.1a2 2 0 0 0-3.4 0Z"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>';
     const copy = document.createElement("span");
     copy.className = "account-notice-copy";
     const heading = document.createElement("strong");
-    heading.textContent = kind === "success" ? tr("account.success", "تم بنجاح") : kind === "error" ? tr("account.error.complete", "تعذر إكمال العملية") : kind === "warning" ? tr("account.notice", "تنبيه") : tr("account.notification", "إشعار");
+    heading.textContent = kind === "success" ? tr("account.success", "Success") : kind === "error" ? tr("account.error.complete", "Something went wrong") : kind === "warning" ? tr("account.notice", "Notice") : tr("account.notification", "Notification");
     const body = document.createElement("span");
     body.textContent = value;
     copy.append(heading, body);
     const close = document.createElement("button");
     close.type = "button";
     close.className = "account-notice-close";
-    close.setAttribute("aria-label", tr("account.close", "إغلاق الإشعار"));
-    close.textContent = "×";
+    close.setAttribute("aria-label", tr("account.close", "Close notification"));
+    close.textContent = "\u00D7";
     close.addEventListener("click", () => notice.remove());
     notice.append(icon, copy, close);
     document.body.appendChild(notice);
@@ -108,16 +114,27 @@
     if(profileEmail) profileEmail.textContent=el("accountSignedEmail")?.textContent||email;
     const profileName=el("accountProfileName");
     const workerName=el("workerName");
-    if(profileName) profileName.textContent=workerName?.value?.trim()||tr("account.user", "مستخدم Work Hours");
+    if(profileName) profileName.textContent=workerName?.value?.trim()||tr("account.user", "Work Hours user");
     gate(false);
-    resolveReady(true);
+    if (!readyResolved) { readyResolved = true; resolveReady(true); }
     window.dispatchEvent(new CustomEvent("workhours:account-ready"));
   }
   function cloneData(data) {
     return JSON.parse(JSON.stringify({
       records:Array.isArray(data?.records)?data.records:[],
-      settings:data?.settings&&typeof data.settings==="object"?data.settings:{}
+      settings:data?.settings&&typeof data.settings==="object"?data.settings:{},
+      onboarding:normalizeOnboarding(data?.onboarding ?? cloudData?.onboarding)
     }));
+  }
+  function normalizeOnboarding(value) {
+    const source = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+    const timestamp = input => Number.isFinite(Number(input)) && Number(input) > 0 ? Number(input) : null;
+    return {
+      preferredLanguage: ["ar","ur","en"].includes(source.preferredLanguage) ? source.preferredLanguage : null,
+      introCompletedAt: timestamp(source.introCompletedAt),
+      initialSetupCompletedAt: timestamp(source.initialSetupCompletedAt),
+      lastRoute: ["home","history","settings","contact"].includes(source.lastRoute) ? source.lastRoute : null
+    };
   }
   function applyBackup(backup, updatedAt) {
     cloudData = cloneData(backup);
@@ -151,19 +168,42 @@
     return true;
   }
   function isValidCloudSnapshot(result) {
-    return !!result?.exists &&
-      Array.isArray(result.backup?.records) &&
-      !!result.backup?.settings &&
-      typeof result.backup.settings === "object";
+    return !!result?.exists && Array.isArray(result.backup?.records) && !!result.backup?.settings &&
+      typeof result.backup.settings === "object" && (result.backup.onboarding === undefined ||
+      (!!result.backup.onboarding && typeof result.backup.onboarding === "object" && !Array.isArray(result.backup.onboarding)));
+  }
+  async function migrateLegacyOnboarding() {
+    if (!cloudData) return;
+    const hasExistingUsage = cloudData.records.length > 0 || Object.keys(cloudData.settings || {}).length > 0;
+    if (!hasExistingUsage) return;
+    let legacyLanguage = "ar", legacyRoute = null;
+    try { const value = localStorage.getItem("work-hours-language-v1"); if (["ar","ur","en"].includes(value)) legacyLanguage = value; } catch (_) {}
+    try { const value = localStorage.getItem("work-hours-active-tab-v1"); if (["home","history","settings","contact"].includes(value)) legacyRoute = value; } catch (_) {}
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const current = normalizeOnboarding(cloudData.onboarding);
+      if (current.introCompletedAt && current.initialSetupCompletedAt && current.preferredLanguage) return;
+      const now = Date.now();
+      const next = normalizeOnboarding({...current,preferredLanguage:current.preferredLanguage || legacyLanguage,introCompletedAt:current.introCompletedAt || now,initialSetupCompletedAt:current.initialSetupCompletedAt || now,lastRoute:current.lastRoute || legacyRoute});
+      const migrated = cloneData({...cloudData,onboarding:next});
+      try {
+        const saved = await syncNow(false,migrated);
+        if (saved) { cloudData = migrated; return; }
+      } catch (error) {
+        if (error?.status !== 409 || attempt === 1) { console.warn("Legacy onboarding migration deferred:",error); return; }
+        const latest = await api("sync");
+        if (!isValidCloudSnapshot(latest)) return;
+        applyBackup(latest.backup,latest.updatedAt);
+      }
+    }
   }
   async function reconcileCloud() {
-    if (!navigator.onLine) throw new Error(tr("account.cloud.openRequired", "الاتصال بالإنترنت مطلوب لفتح بيانات الحساب."));
+    // navigator.onLine is unreliable in some Android WebViews; let fetch verify connectivity.
     let result = await api("sync");
     if (!result.exists) {
       // A newly created account (or an account whose first sync never completed)
       // needs an initial cloud document before the app can become ready.
       // Create it conditionally at version 0 so an existing snapshot is never overwritten.
-      const initialSnapshot = {records:[],settings:{}};
+      const initialSnapshot = {records:[],settings:{},onboarding:normalizeOnboarding({})};
       try {
         const seeded = await api("sync",{
           method:"POST",
@@ -183,6 +223,7 @@
       throw new Error(tr("account.cloud.invalid", "النسخة السحابية غير مكتملة أو غير صالحة. لم نفتح التطبيق حفاظًا على بياناتك."));
     }
     applyBackup(result.backup,result.updatedAt);
+    await migrateLegacyOnboarding();
   }
   async function enterAccount(data, options = {}) {
     const profile = data || await api("me");
@@ -201,15 +242,17 @@
       return false;
     }
     if (profile.deviceStatus !== "bound") throw new Error(tr("account.device.verify", "تعذر تأكيد ارتباط هذا الجهاز بالحساب."));
-    el("accountSignedEmail").textContent = profile.user?.email || email;
+    const signedEmail = el("accountSignedEmail");
+    if (signedEmail) signedEmail.textContent = profile.user?.email || email;
     try {
       await reconcileCloud();
     } catch (error) {
       gate(true);
-      message((error?.message||tr("account.cloud.loadFailed", "تعذر تحميل بيانات الحساب من السحابة."))+tr("account.reload", " أعد تحميل الصفحة للمحاولة مجددًا."),"error");
+      message((error?.message||tr("account.cloud.loadFailed", "Could not load account data from the cloud."))+tr("account.reload", " Reload the page to try again."),"error");
       console.warn("Initial cloud bootstrap failed:",error);
       return false;
     }
+    if (options.afterLogin === true) window.__workHoursJustLoggedIn = true;
     finishReady();
     if (options.afterLogin === true) {
       window.dispatchEvent(new CustomEvent("workhours:login-complete"));
@@ -221,11 +264,29 @@
       const profile = await api("me");
       await enterAccount(profile);
     } catch (error) {
+      if (document.body?.dataset?.introGuest === "true") {
+        if (error.status !== 401) console.warn("Intro continues without an account session:", error);
+        finishReady();
+        return;
+      }
       if (error.status === 401) {
+        if (!el("accountGate")) { location.replace("settings.html"); return; }
         gate(true);
-        message(tr("account.login.required", "سجّل الدخول ببريدك الإلكتروني للمتابعة."));
+        el("accountLoginForm").hidden = false;
+        el("accountCodeForm").hidden = true;
+        el("accountTransferPanel").hidden = true;
+        setGoogleSignInVisible(true);
+        const divider = document.querySelector(".account-login-divider");
+        if (divider) divider.hidden = false;
       } else {
+        if (!el("accountGate")) { console.warn("Account session restore failed on intro page:", error); location.replace("settings.html"); return; }
         gate(true);
+        el("accountLoginForm").hidden = false;
+        el("accountCodeForm").hidden = true;
+        el("accountTransferPanel").hidden = true;
+        setGoogleSignInVisible(true);
+        const divider = document.querySelector(".account-login-divider");
+        if (divider) divider.hidden = false;
         message(error.message,"error");
       }
     } finally {
@@ -233,6 +294,12 @@
       // A signed-out or transfer-required account must show its account gate,
       // while a successfully restored account is revealed by app.js showTab().
       if (!readyDone) {
+        // Resolve bootstrap for a visible login/transfer gate without hiding it.
+        const accountGate = el("accountGate");
+        if (accountGate && !accountGate.hidden && !readyResolved) {
+          readyResolved = true;
+          resolveReady(false);
+        }
         // A signed-out or blocked account has reached its real stopping point: show the login/transfer gate.
         document.documentElement.classList.remove("license-checking", "page-restoring", "startup-progress-active");
       }
@@ -242,6 +309,15 @@
   window.WorkHoursAccount = {
     ready,
     getData() { return cloudData ? cloneData(cloudData) : null; },
+    getOnboarding() { return normalizeOnboarding(cloudData?.onboarding); },
+    async updateOnboarding(patch) {
+      if (!readyDone || !cloudData) throw new Error(tr("account.cloud.notReady", "لم يكتمل تحميل بيانات الحساب السحابية بعد."));
+      const current = normalizeOnboarding(cloudData.onboarding);
+      const next = normalizeOnboarding({...current,...(patch && typeof patch === "object" ? patch : {})});
+      if (JSON.stringify(current) === JSON.stringify(next)) return next;
+      await saveData({...cloudData,onboarding:next});
+      return next;
+    },
     async saveData(data) { return saveData(data); },
     async syncNow() { if (!readyDone || !navigator.onLine) return false; return syncNow(false); },
     // No background upload from browser storage: the server is authoritative.
@@ -262,11 +338,11 @@
   }
   async function initializeNativeGoogleSignIn(button) {
     try {
-      const registerPlugin = window.Capacitor?.registerPlugin;
-      if (typeof registerPlugin !== "function") {
-        throw new Error("تعذر تهيئة خدمة Google الأصلية على هذا الجهاز.");
+      const GoogleSignIn = window.capacitorGoogleSignIn?.GoogleSignIn;
+      if (typeof GoogleSignIn?.initialize !== "function" || typeof GoogleSignIn?.signIn !== "function") {
+        throw new Error("تعذر تحميل إضافة Google الأصلية. تحقق من تحميل ملف الإضافة ثم أعد المحاولة.");
       }
-      nativeGoogleSignIn = registerPlugin("GoogleSignIn");
+      nativeGoogleSignIn = GoogleSignIn;
       await nativeGoogleSignIn.initialize({
         clientId: GOOGLE_WEB_CLIENT_ID,
         scopes: ["openid", "email"]
@@ -276,26 +352,29 @@
       button.addEventListener("click", async () => {
         if (!nativeGoogleSignIn || busy) return;
         busy = true;
+        beginAuthTransition();
         setGoogleBusy(true);
-        message(tr("account.google.checking", "جارٍ التحقق من حساب Google…"));
+        message(tr("account.google.checking", "Checking your Google account…"));
         try {
           const result = await nativeGoogleSignIn.signIn();
-          if (!result?.accessToken) {
-            throw new Error(tr("account.google.verify", "لم يكتمل التحقق من Google. حاول مجددًا."));
+          if (!result?.idToken) {
+            throw new Error(tr("account.google.verify", "Google verification did not complete. Please try again."));
           }
           const profile = await api("google", {
             method: "POST",
-            body: { accessToken: result.accessToken, deviceId: deviceId() }
+            body: { idToken: result.idToken, deviceId: deviceId() }
           });
-          await enterAccount(profile, { afterLogin: true });
+          const entered = await enterAccount(profile, { afterLogin: true });
+          if (!entered) endAuthTransition();
         } catch (error) {
+          endAuthTransition();
           const code = error?.code || error?.message || "";
           if (!["AUTHORIZATION_CANCELED", "SIGN_IN_CANCELED"].includes(code)) {
             const fallback = code === "NO_CREDENTIAL_AVAILABLE"
-              ? "لم يتم العثور على حساب Google متاح على الجهاز."
+              ? "No Google account is available on this device."
               : code === "PROVIDER_CONFIGURATION_ERROR"
-                ? "إعدادات تسجيل الدخول باستخدام Google غير مكتملة."
-                : error?.message || tr("account.google.failed", "تعذر إكمال تسجيل الدخول باستخدام Google. حاول مجددًا.");
+                ? "Google Play services is unavailable or needs an update."
+                : error?.message || tr("account.google.failed", "Google sign-in could not be completed. Please try again.");
             message(fallback, "error");
           }
         } finally {
@@ -305,8 +384,18 @@
       });
     } catch (error) {
       button.disabled = true;
-      message(error?.message || tr("account.google.unavailable", "تعذر تحميل خدمة تسجيل الدخول باستخدام Google. أعد تحميل الصفحة وحاول مجددًا."), "error");
+      message(error?.message || tr("account.google.unavailable", "Google sign-in is unavailable. Please try again later."), "error");
     }
+  }
+  function beginAuthTransition() {
+    const root = document.documentElement;
+    root.classList.add("auth-transition-active", "license-checking", "startup-progress-active");
+    if (root.classList.contains('native-app')) window.WhNativeLoader?.show?.();
+  }
+  function endAuthTransition() {
+    const root = document.documentElement;
+    root.classList.remove("auth-transition-active", "license-checking", "startup-progress-active", "startup-progress-complete");
+    if (root.classList.contains('native-app')) window.WhNativeLoader?.hide?.();
   }
   function setGoogleBusy(value) {
     const button = el("googleSignInButton");
@@ -316,19 +405,22 @@
   }
   function handleGoogleToken(response) {
     if (response?.error) {
+      endAuthTransition();
       if (response.error !== "popup_closed" && response.error !== "access_denied") message(tr("account.google.failed", "تعذر إكمال تسجيل الدخول باستخدام Google. حاول مجددًا."),"error");
       return;
     }
     if (!response?.access_token || busy) {
+      if (!response?.access_token) endAuthTransition();
       if (!response?.access_token) message(tr("account.google.verify", "لم يكتمل التحقق من Google. حاول مجددًا."),"error");
       return;
     }
     busy = true;
+        beginAuthTransition();
     setGoogleBusy(true);
     message(tr("account.google.checking", "جارٍ التحقق من حساب Google…"));
     api("google",{method:"POST",body:{accessToken:response.access_token,deviceId:deviceId()}})
-      .then(profile => enterAccount(profile,{afterLogin:true}))
-      .catch(error => message(error.message,"error"))
+      .then(async profile => { const entered = await enterAccount(profile,{afterLogin:true}); if (!entered) endAuthTransition(); })
+      .catch(error => { endAuthTransition(); message(error.message,"error"); })
       .finally(() => { busy = false; setGoogleBusy(false); });
   }
   function initializeGoogleSignIn() {
@@ -346,6 +438,7 @@
       scope:"openid email",
       callback:handleGoogleToken,
       error_callback:error => {
+        endAuthTransition();
         if (error?.type !== "popup_closed") message(tr("account.google.failed", "تعذر إكمال تسجيل الدخول باستخدام Google. حاول مجددًا."),"error");
       }
     });
@@ -353,8 +446,8 @@
     button.setAttribute("aria-busy","false");
     button.addEventListener("click", () => {
       if (!googleTokenClient || busy) return;
-      try { googleTokenClient.requestAccessToken({prompt:"select_account"}); }
-      catch (_) { message(tr("account.google.popup", "تعذر فتح نافذة Google. تحقق من إعدادات المتصفح ثم حاول مجددًا."),"error"); }
+      try { beginAuthTransition(); googleTokenClient.requestAccessToken({prompt:"select_account"}); }
+      catch (_) { endAuthTransition(); message(tr("account.google.popup", "تعذر فتح نافذة Google. تحقق من إعدادات المتصفح ثم حاول مجددًا."),"error"); }
     });
     return true;
   }
@@ -370,7 +463,6 @@
     }
   },15000);
   document.addEventListener("DOMContentLoaded", async () => {
-    await window.WorkHoursI18n?.ready;
     const emailForm = el("accountLoginForm");
     const codeForm = el("accountCodeForm");
     const transferButton = el("accountTransferButton");
@@ -387,13 +479,13 @@
         if (resendButton) {
           resendButton.disabled = resendSeconds > 0;
           resendButton.textContent = resendSeconds > 0
-            ? tr("account.otp.resendAfter", "إعادة إرسال الرمز بعد ") + minutes + ":" + secondsLeft
+            ? tr("account.otp.resendAfter", "Resend code in ") + minutes + ":" + secondsLeft
             : tr("account.otp.resendNow", "إعادة إرسال الرمز الآن");
         }
         if (resendCountdown) {
           resendCountdown.hidden = resendSeconds <= 0;
           resendCountdown.textContent = resendSeconds > 0
-            ? tr("account.otp.requestAfter", "يمكنك طلب رمز جديد بعد ") + minutes + ":" + secondsLeft
+            ? tr("account.otp.requestAfter", "You can request a new code in ") + minutes + ":" + secondsLeft
             : "";
         }
         if (resendSeconds <= 0 && resendInterval) {
@@ -486,15 +578,20 @@
       if (busy) return;
       busy = true;
       transferButton.disabled = true;
+      beginAuthTransition();
       message(tr("account.transfer.sending", "جارٍ نقل ارتباط الحساب والترخيص إلى هذا الجهاز…"));
       try {
         const transferResult=await api("transfer-device",{method:"POST",body:{deviceId:deviceId()}});
         const profile = await api("me");
         if (profile.deviceStatus !== "bound") throw new Error(tr("account.transfer.failed", "لم يكتمل ربط الجهاز الجديد."));
         await reconcileCloud();
+        window.__workHoursJustLoggedIn = true;
         finishReady();
-        window.setTimeout(()=>window.showToast?.(transferResult.emailSent?tr("account.transfer.notice", "تم نقل الحساب والتراخيص إلى هذا الجهاز وإرسال إشعار إلى بريدك."):tr("account.transfer.success", "تم نقل الحساب والتراخيص إلى هذا الجهاز."), "success"),250);
-      } catch (error) { message(error.message,"error"); }
+        // A transfer completes authentication just like a normal sign-in.
+        endAuthTransition();
+        window.dispatchEvent(new CustomEvent("workhours:login-complete"));
+        window.setTimeout(()=>window.showToast?.(transferResult.emailSent?tr("account.transfer.notice", "The account and licenses were moved to this device. A notice was emailed to you."):tr("account.transfer.success", "The account and licenses were moved to this device."), "success"),250);
+      } catch (error) { endAuthTransition(); message(error.message,"error"); }
       finally { busy = false; transferButton.disabled = false; }
     });
     const logout = el("accountLogoutButton");
@@ -519,3 +616,5 @@
     document.addEventListener("visibilitychange",() => { if(document.visibilityState==="visible") window.WorkHoursAccount?.sync?.(); });
   });
 })();
+
+[executed on device: DESKTOP-IJRTQEB (441f93a3-ed31-4727-8c77-caebf9d60306)]

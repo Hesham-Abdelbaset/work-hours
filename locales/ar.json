@@ -1,3 +1,5 @@
+[Reading 1141 lines from start (total: 1141 lines, 0 remaining)]
+
 {
   "language.title": "اختر لغة التطبيق",
   "language.subtitle": "يمكنك تغيير اللغة لاحقًا من داخل التطبيق",
@@ -696,7 +698,7 @@
   "legal.cookies.meta": "التخزين والتقنيات",
   "legal.cookies.h1": "1. ما المقصود بملفات تعريف الارتباط؟",
   "legal.cookies.h2": "2. ما الذي يستخدمه Work Hours؟",
-  "legal.cookies.local": "التخزين المحلي:",
+  "legal.cookies.local": "التخزين التقني على الجهاز:",
   "legal.cookies.service": "ذاكرة التخزين المؤقت وService Worker:",
   "legal.cookies.license": "خدمات الترخيص والتذكير:",
   "legal.cookies.license.body": "تتبادل بيانات فنية لازمة لتفعيل الترخيص والتحقق منه أو إرسال الإشعارات التي تختار تشغيلها.",
@@ -848,8 +850,8 @@
   "runtime.account.cloudMissing": "لم تصل بيانات الحساب السحابية قبل تشغيل الحاسبة.",
   "runtime.notify.supportCheckFailed": "تعذر التحقق من دعم الإشعارات.",
   "runtime.notify.updateFailed": "تعذر تحديث حالة إشعارات الهاتف.",
-  "runtime.notify.savedNeedsLink": "تم حفظ الإعدادات على هذا الجهاز، لكن يجب ربط الهاتف مرة واحدة عبر قسم إشعارات الهاتف.",
-  "runtime.notify.localNeedsLink": "تم حفظ الإعدادات محليًا، لكن يجب ربط الهاتف مرة واحدة عبر قسم إشعارات الهاتف.",
+  "runtime.notify.savedNeedsLink": "تم حفظ إعدادات التنبيهات، لكن يجب ربط الهاتف مرة واحدة عبر قسم إشعارات الهاتف.",
+  "runtime.notify.localNeedsLink": "تعذر تأكيد حفظ إعدادات التنبيهات. افتح قسم إشعارات الهاتف واربط الهاتف مرة واحدة ثم أعد المحاولة.",
   "runtime.salary.saveFailed": "تعذر حفظ الراتب في السحابة.",
   "runtime.rate.label": "سعر الساعة:",
   "runtime.hour.unit": "ساعات",
@@ -945,9 +947,9 @@
   "welcome.nav.record": "تسجيل ساعات العمل",
   "welcome.nav.pay": "حساب الأجر",
   "welcome.nav.reports": "التقارير",
-  "install.safari.share": "لتثبيت التطبيق: اضغط زر المشاركة في Safari، ثم اختر «إضافة إلى الشاشة الرئيسية».",
-  "install.iphone": "لتثبيت التطبيق على iPhone: افتح الموقع في Safari، واضغط زر المشاركة، ثم اختر «إضافة إلى الشاشة الرئيسية».",
-  "install.browser": "إذا لم يظهر خيار التثبيت، افتح قائمة المتصفح واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».",
+  "install.safari.share": "لتثبيت التطبيق: اضغط زر المشاركة في Safari، ثم اختر «إضافة إلى الشاشة الرئيسية» (Add to Home Screen).",
+  "install.iphone": "لتثبيت التطبيق على iPhone: افتح الموقع في Safari، واضغط زر المشاركة، ثم اختر «إضافة إلى الشاشة الرئيسية» (Add to Home Screen).",
+  "install.browser": "إذا لم يظهر خيار التثبيت، افتح قائمة المتصفح واختر «تثبيت التطبيق» (Install app) أو «إضافة إلى الشاشة الرئيسية» (Add to Home Screen).",
   "language.urdu": "أردو",
   "welcome.documentTitle": "مرحباً بك | تطبيق حساب ساعات العمل",
   "welcome.creator.label": "تصميم وتطوير",
@@ -1131,5 +1133,13 @@
   "app.footer.cookies": "ملفات الارتباط والإعلانات",
   "app.footer.faq": "الأسئلة الشائعة",
   "app.footer.copyright": "حساب ساعات العمل · سجلاتك محفوظة ضمن حسابك وتتم مزامنتها سحابيًا",
-  "history.backToTop": "العودة إلى أعلى الصفحة"
+  "history.backToTop": "العودة إلى أعلى الصفحة",
+  "history.month.dialogTitle": "اختر الشهر",
+  "history.month.dialogMonth": "الشهر",
+  "history.month.dialogYear": "السنة",
+  "history.month.dialogApply": "تطبيق",
+  "history.month.dialogCancel": "إلغاء",
+  "language.loading": "جارٍ تغيير لغة التطبيق…"
 }
+
+[executed on device: DESKTOP-IJRTQEB (441f93a3-ed31-4727-8c77-caebf9d60306)]
