@@ -1,6 +1,4 @@
-[Reading 21 lines from start (total: 21 lines, 0 remaining)]
-
-﻿import { cp, mkdir, rm, stat } from 'node:fs/promises';
+import { cp, mkdir, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -22,4 +20,3 @@ for (const directory of directories) {
 }
 console.log('Prepared Cloudflare Preview assets in preview-dist.');
 
-[executed on device: DESKTOP-IJRTQEB (441f93a3-ed31-4727-8c77-caebf9d60306)]

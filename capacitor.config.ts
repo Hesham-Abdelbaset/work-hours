@@ -1,5 +1,3 @@
-[Reading 19 lines from start (total: 19 lines, 0 remaining)]
-
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
@@ -20,4 +18,3 @@ const config: CapacitorConfig = {
 
 export default config;
 
-[executed on device: DESKTOP-IJRTQEB (441f93a3-ed31-4727-8c77-caebf9d60306)]

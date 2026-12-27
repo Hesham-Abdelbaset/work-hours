@@ -1,5 +1,3 @@
-[Reading 616 lines from start (total: 616 lines, 0 remaining)]
-
 (() => {
   // Capacitor forwards native plugin response payloads to the WebView console.
   // Never log Google identity tokens or other credential-bearing plugin results.
@@ -617,4 +615,3 @@
   });
 })();
 
-[executed on device: DESKTOP-IJRTQEB (441f93a3-ed31-4727-8c77-caebf9d60306)]

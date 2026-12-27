@@ -1,5 +1,3 @@
-[Reading 449 lines from start (total: 449 lines, 0 remaining)]
-
 (() => {
   "use strict";
   const STORAGE_KEY = "work-hours-language-v1";
@@ -450,4 +448,3 @@
   else init();
 })();
 
-[executed on device: DESKTOP-IJRTQEB (441f93a3-ed31-4727-8c77-caebf9d60306)]

@@ -1,5 +1,3 @@
-[Reading 924 lines from start (total: 924 lines, 0 remaining)]
-
 // License client: records/settings remain local and untouched.
 (() => {
   const DEVICE_KEY = "work-hours-license-device-v1";
@@ -924,5 +922,3 @@
     window.addEventListener("online", initialize);
   });
 })();
-
-[executed on device: DESKTOP-IJRTQEB (441f93a3-ed31-4727-8c77-caebf9d60306)]

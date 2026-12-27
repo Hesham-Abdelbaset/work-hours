@@ -1,5 +1,3 @@
-[Reading 69 lines from start (total: 69 lines, 0 remaining)]
-
 import { cp, mkdir, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -70,4 +68,3 @@ await cp(capacitorCore, path.join(output, 'vendor', 'capacitor-core.js'));
 console.log(`Prepared Capacitor web assets in ${path.relative(root, output)}.`);
 console.log('Cloudflare Functions, migrations, Wrangler configs, admin tools, and secrets are not copied.');
 
-[executed on device: DESKTOP-IJRTQEB (441f93a3-ed31-4727-8c77-caebf9d60306)]

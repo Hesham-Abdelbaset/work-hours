@@ -1,6 +1,4 @@
-[Reading 1270 lines from start (total: 1270 lines, 0 remaining)]
-
-﻿const $ = id => document.getElementById(id);
+const $ = id => document.getElementById(id);
 const tr = (key, fallback) => window.WorkHoursI18n?.translate?.(key, fallback) ?? fallback;
 const trFormat = (key, fallback, values) => Object.entries(values).reduce((value,[name,item]) => value.replaceAll('{'+name+'}',String(item)),tr(key,fallback));
 const DEFAULT_SETTINGS = {normalHours:8, overtimeMultiplier:1, rateMode:"monthly", currency:"AED", weeklyRestDays:[], monthlyRates:{}, monthlyOvertimeSettlements:{}};
@@ -1271,4 +1269,3 @@ if (historyBtn) {
   });
 }
 
-[executed on device: DESKTOP-IJRTQEB (441f93a3-ed31-4727-8c77-caebf9d60306)]

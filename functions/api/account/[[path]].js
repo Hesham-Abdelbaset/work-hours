@@ -1,5 +1,3 @@
-[Reading 632 lines from start (total: 632 lines, 0 remaining)]
-
 const SESSION_COOKIE = "wh_account_session";
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const CODE_TTL_MS = 10 * 60 * 1000;
@@ -633,4 +631,3 @@ export async function onRequest(context) {
   }
 }
 
-[executed on device: DESKTOP-IJRTQEB (441f93a3-ed31-4727-8c77-caebf9d60306)]
