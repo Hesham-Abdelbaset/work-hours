@@ -5173,3 +5173,53 @@ html[dir="ltr"] .contact-links .contact-arrow{
     font-size:16px!important;border-radius:14px!important;
   }
 }
+
+/* Clock picker correction: isolate the period controls from the two time wheels. */
+.time-wheel-labels,
+.time-wheel-columns{
+  grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr) 70px!important;
+  gap:7px!important;
+}
+.time-wheel-labels>span:last-child{border:0!important;padding:0!important;margin:0!important}
+.time-wheel-period{
+  width:70px!important;min-width:70px!important;max-width:70px!important;
+  height:220px!important;box-sizing:border-box!important;
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  gap:14px!important;padding:0!important;margin:0!important;
+  border:0!important;overflow:hidden!important;
+}
+.time-wheel-period .time-period-option{
+  flex:0 0 64px!important;width:64px!important;min-width:64px!important;max-width:64px!important;
+  height:64px!important;min-height:64px!important;max-height:64px!important;
+  box-sizing:border-box!important;padding:0 2px!important;
+  border-radius:16px!important;font-size:15px!important;line-height:1.15!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;
+}
+.time-wheel-columns::after{
+  left:82px!important;right:5px!important;z-index:0!important;
+  pointer-events:none!important;
+}
+.time-wheel-column{min-width:0!important}
+@media(max-width:480px){
+  .time-wheel-dialog{width:min(100%,410px)!important;padding:20px 16px 18px!important}
+  .time-wheel-labels,.time-wheel-columns{
+    grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr) 66px!important;
+    gap:5px!important;
+  }
+  .time-wheel-period{width:66px!important;min-width:66px!important;max-width:66px!important;height:204px!important;gap:12px!important}
+  .time-wheel-period .time-period-option{
+    flex-basis:60px!important;width:60px!important;min-width:60px!important;max-width:60px!important;
+    height:60px!important;min-height:60px!important;max-height:60px!important;
+    border-radius:14px!important;font-size:14px!important;
+  }
+  .time-wheel-column{height:204px!important;scroll-padding-block:80px!important}
+  .time-wheel-spacer{height:80px!important}
+  .time-wheel-columns::after{left:76px!important;right:4px!important;height:46px!important}
+}
+@media(max-width:360px){
+  .time-wheel-dialog{padding:17px 12px 15px!important}
+  .time-wheel-labels,.time-wheel-columns{grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr) 60px!important;gap:4px!important}
+  .time-wheel-period{width:60px!important;min-width:60px!important;max-width:60px!important}
+  .time-wheel-period .time-period-option{width:56px!important;min-width:56px!important;max-width:56px!important;height:56px!important;min-height:56px!important;max-height:56px!important;font-size:12px!important}
+  .time-wheel-columns::after{left:68px!important}
