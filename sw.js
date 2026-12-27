@@ -122,6 +122,3 @@ self.addEventListener("fetch", event => {
     }
   })());
 });
-
-
-[executed on device: DESKTOP-IJRTQEB (441f93a3-ed31-4727-8c77-caebf9d60306)]
