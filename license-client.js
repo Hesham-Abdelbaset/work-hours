@@ -601,46 +601,21 @@
     window.WorkHoursBackup?.offerRestore?.();
     return data;
   }
-  function showPurchaseActivationOverlay() {
-    const overlay = document.getElementById("purchaseActivationOverlay");
-    if (!overlay) return;
-    overlay.dataset.state = "loading";
-    const title = document.getElementById("purchaseActivationTitle");
-    const message = document.getElementById("purchaseActivationText");
-    const hint = document.getElementById("purchaseActivationHint");
-    if (title) title.textContent = "جاري تفعيل التطبيق";
-    if (message) message.textContent = "نتحقق من عملية الشراء ونربط الترخيص بجهازك. لن يستغرق الأمر سوى لحظات.";
-    if (hint) hint.textContent = "يرجى إبقاء التطبيق مفتوحًا حتى اكتمال التفعيل";
-    overlay.hidden = false;
-    document.body.classList.add("purchase-activation-open");
-  }
-  function finishPurchaseActivationOverlay(success) {
-    const overlay = document.getElementById("purchaseActivationOverlay");
-    if (!overlay) return;
-    if (!success) {
-      overlay.hidden = true;
-      document.body.classList.remove("purchase-activation-open");
-      return;
+  function showPurchaseActivationStatus() {
+    const message = document.getElementById("licenseMessage");
+    if (message) {
+      message.hidden = false;
+      message.textContent = tr("license.runtime.payment.processing", "Your payment is complete. Activating your purchase…");
     }
-    overlay.dataset.state = "success";
-    const title = document.getElementById("purchaseActivationTitle");
-    const message = document.getElementById("purchaseActivationText");
-    const hint = document.getElementById("purchaseActivationHint");
-    if (title) title.textContent = "تم تفعيل التطبيق بنجاح";
-    if (message) message.textContent = "أصبح ترخيصك مدى الحياة نشطًا على هذا الجهاز.";
-    if (hint) hint.textContent = "يمكنك الآن البدء في استخدام Work Hours";
-    window.setTimeout(() => {
-      overlay.hidden = true;
-      document.body.classList.remove("purchase-activation-open");
-    }, 950);
   }
+  function finishPurchaseActivationStatus() {}
   async function claimPurchase(transactionId, claimToken) {
     purchaseClaimStarted = true;
     const id = String(transactionId || "").trim();
     const token = String(claimToken || "");
     if (!/^txn_[a-z0-9]{26}$/.test(id)) throw new Error("تعذر قراءة مرجع عملية الشراء من Paddle.");
     if (!/^[a-f0-9]{64}$/.test(token)) throw new Error("تعذر استعادة إثبات الشراء الآمن من هذا الجهاز.");
-    showPurchaseActivationOverlay();
+    showPurchaseActivationStatus();
     const pendingKey = "work-hours-pending-paddle-transaction-v1";
     const claimKey = "work-hours-pending-paddle-claim-v1";
     try {
@@ -664,7 +639,7 @@
             pendingPurchaseClaimToken = "";
           } catch (_) {}
           clearRecoveryCode();
-          finishPurchaseActivationOverlay(true);
+          finishPurchaseActivationStatus(true);
           const message = document.getElementById("licenseMessage");
           if (message) { message.textContent = ""; message.hidden = true; }
           const resultBox = document.getElementById("recoveryCodeResult");
@@ -700,7 +675,7 @@
       LICENSE_NOT_ACTIVE: "تم تسجيل الشراء، لكن حالة الترخيص في الخادم ليست نشطة. نحتاج إلى مراجعة الترخيص."
     };
     const message = friendlyErrors[failureCode] || tr("license.runtime.failurePrefix","تعذر إكمال التفعيل التلقائي. رمز المشكلة: ") + failureCode;
-    finishPurchaseActivationOverlay(false);
+    finishPurchaseActivationStatus(false);
     if (purchaseMessage) {
       purchaseMessage.hidden = false;
       purchaseMessage.textContent = message;
@@ -760,7 +735,7 @@
             try { return pendingPurchaseClaimToken || sessionStorage.getItem("work-hours-pending-paddle-claim-v1") || ""; }
             catch (_) { return ""; }
           })();
-          showPurchaseActivationOverlay();
+          showPurchaseActivationStatus();
           if (purchaseMessage) {
             purchaseMessage.hidden = false;
             purchaseMessage.textContent = tr("license.runtime.payment.processing", "Your payment is complete. Activating your purchase?");
@@ -771,7 +746,7 @@
             });
           } else if (purchaseMessage) {
             purchaseMessage.textContent = tr("license.runtime.payment.noReference", "The payment confirmation did not include a transaction reference. Contact support if you were charged.");
-            finishPurchaseActivationOverlay(false);
+            finishPurchaseActivationStatus(false);
           }
         }
         if (event?.name === "checkout.error") {
@@ -888,8 +863,8 @@
       const pendingTransaction = sessionStorage.getItem("work-hours-pending-paddle-transaction-v1");
       const pendingClaimToken = sessionStorage.getItem("work-hours-pending-paddle-claim-v1");
       if (pendingTransaction && pendingClaimToken) {
-        showPurchaseActivationOverlay();
-        claimPurchase(pendingTransaction, pendingClaimToken).catch(() => { finishPurchaseActivationOverlay(false); });
+        showPurchaseActivationStatus();
+        claimPurchase(pendingTransaction, pendingClaimToken).catch(() => { finishPurchaseActivationStatus(false); });
       }
     } catch (_) {}
     // Trial status does not need a network round-trip every 15 seconds.
