@@ -1,6 +1,6 @@
 [Reading 132 lines from start (total: 132 lines, 0 remaining)]
 
-﻿name: Deploy Work Hours Preview
+name: Deploy Work Hours Preview
 
 on:
   push:
