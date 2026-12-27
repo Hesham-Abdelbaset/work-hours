@@ -33,8 +33,8 @@
       });
     }
   </script>
-  <script>document.documentElement.classList.add("license-checking","account-checking","startup-progress-active");</script>
-  <style>html.license-checking body>*:not(#offlineAccessGate):not(#accountGate){visibility:hidden}html.license-checking body{background:#eef4ff}    .account-login-divider{display:flex;align-items:center;gap:13px;margin:16px auto;color:#91a0b2;font-size:11px;font-weight:700;width:100%;max-width:360px}
+  <script>document.documentElement.classList.add("account-checking");</script>
+  <style>    .account-login-divider{display:flex;align-items:center;gap:13px;margin:16px auto;color:#91a0b2;font-size:11px;font-weight:700;width:100%;max-width:360px}
     .account-login-divider:before,.account-login-divider:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#dce5ef)}
     .account-login-divider:after{background:linear-gradient(90deg,#dce5ef,transparent)}
     .google-sign-in-wrap{appearance:none;-webkit-appearance:none;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:54px;margin:0 auto 14px;padding:10px 18px;box-sizing:border-box;border:1px solid #d7e0ea;border-radius:14px;background:linear-gradient(180deg,#fff 0%,#f8fafc 100%);color:#26384b;box-shadow:0 2px 5px rgba(24,48,76,.045),0 1px 1px rgba(24,48,76,.035),inset 0 1px 2px rgba(24,48,76,.045);font-family:inherit;font-size:14px;font-weight:700;line-height:1.3;cursor:pointer;pointer-events:auto;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -109,11 +109,8 @@
   </style>
 
   <script src="i18n.js?v=20261227-fix4"></script>
-  <script>if(window.WhNativeLoader)document.documentElement.classList.add('native-app');</script>
-<style>html.native-app #settingsStartupLoader{display:none!important}#settingsStartupLoader{display:none;position:fixed;inset:0;z-index:2147483646;place-items:center;background:radial-gradient(ellipse at 50% 45%,#ffffff 0%,#f3f7fc 58%,#eaf1f9 100%);pointer-events:none}html.startup-progress-active #settingsStartupLoader{display:grid}.settings-loader-ring{position:absolute;width:88px;height:88px;border:4px solid rgba(40,120,200,.13);border-top-color:#2878c8;border-right-color:#38bde8;border-radius:50%;animation:settings-loader-spin .95s linear infinite;filter:drop-shadow(0 5px 12px rgba(24,103,180,.18))}.settings-loader-mark{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#ffffff;border:1px solid #e5edf6;box-shadow:0 8px 22px rgba(15,38,56,.14),inset 0 1px rgba(255,255,255,.9)}.settings-loader-mark svg{width:40px;height:40px;display:block}@keyframes settings-loader-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.settings-loader-ring{animation-duration:2.5s}}</style>
 </head>
 <body data-language-first-run>
-  <div id="settingsStartupLoader" aria-hidden="true"><span class="settings-loader-ring"></span><span class="settings-loader-mark"><svg viewBox="0 0 76 76" aria-hidden="true" focusable="false"><path d="M7 25 16 53 27 36 38 53 47 25" fill="none" stroke="#0f2638" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M49 25v28M66 25v28M49 39h17" fill="none" stroke="#2878c8" stroke-width="6.2" stroke-linecap="round"/><path d="M12 27A29 18 0 0 1 65 23" fill="none" stroke="#38bde8" stroke-width="3.2" stroke-linecap="round"/><circle cx="38.5" cy="11.5" r="2.8" fill="#38bde8"/></svg></span></div><script>window.addEventListener("workhours:account-ready",()=>{document.documentElement.classList.remove("startup-progress-active");window.WhNativeLoader?.hide?.();},{once:true});</script>
   <section id="accountGate" class="account-gate" hidden aria-label="تسجيل الدخول" data-i18n-aria-label="account.aria" role="dialog" aria-modal="true">
     <div class="account-gate-card">
       <div class="account-gate-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/><path d="M8 3h8"/></svg></div>
@@ -308,8 +305,8 @@
       }
       return;
     }
-    document.documentElement.classList.remove("startup-progress-active");
-    window.WhNativeLoader?.hide?.();
+
+
     window.dispatchEvent(new CustomEvent("workhours:account-ready"));
   };
   // Re-evaluate the cloud route after login/transfer even if the initial ready promise resolved false.
@@ -318,8 +315,8 @@
     routeAfterAccountReady();
   });
   window.WorkHoursAccount.ready.then(routeAfterAccountReady).catch(error => {
-    document.documentElement.classList.remove("startup-progress-active");
-    window.WhNativeLoader?.hide?.();
+
+
     showSetupToast(error.message || "تعذر تحميل إعدادات الحساب. حاول مجددًا.");
   });
   document.addEventListener("workhours:language-selected", () => location.replace("welcome.html"));
@@ -450,4 +447,3 @@
 <script src="license-client.js?v=20261227-fix3"></script>
 </body>
 </html>
-
