@@ -12,7 +12,6 @@
   let dictionary = {};
   const languageCache = new Map();
   let languageChangeInProgress = false;
-  let languageLoaderShownAt = 0;
   let sourceDictionary = {};
   let sourceLookup = new Map();
   let current = "ar";
@@ -95,8 +94,6 @@
     root.querySelectorAll("[data-i18n-aria-label]").forEach(node => {
       node.setAttribute("aria-label", translate(node.dataset.i18nAriaLabel));
     });
-    const loaderNodes = root.matches?.("[data-i18n-loader-message]") ? [root, ...root.querySelectorAll("[data-i18n-loader-message]")] : [...root.querySelectorAll("[data-i18n-loader-message]")];
-    loaderNodes.forEach(node => node.setAttribute("data-loader-message", translate(node.dataset.i18nLoaderMessage)));
     translateTextNodes(root);
     const attributeNodes = root.matches?.("[placeholder],[title],[aria-label]") ? [root, ...root.querySelectorAll("[placeholder],[title],[aria-label]")] : [...root.querySelectorAll("[placeholder],[title],[aria-label]")];
     attributeNodes.forEach(node => ["placeholder","title","aria-label"].forEach(name => {
@@ -119,40 +116,6 @@
       }
     }
   }
-
-  const languageLoadingCopy = {
-    ar: String.fromCodePoint(0x62c,0x627,0x631,0x64d,0x20,0x62a,0x63a,0x64a,0x64a,0x631,0x20,0x644,0x63a,0x629,0x20,0x627,0x644,0x62a,0x637,0x628,0x64a,0x642,0x2026),
-    ur: String.fromCodePoint(0x627,0x6cc,0x67e,0x20,0x6a9,0x6cc,0x20,0x632,0x628,0x627,0x646,0x20,0x62a,0x628,0x62f,0x6cc,0x644,0x20,0x6a9,0x6cc,0x20,0x62c,0x627,0x20,0x631,0x6c1,0x6cc,0x20,0x6c1,0x6d2,0x2026),
-    en: "Changing app language\u2026"
-  };
-
-  function showLanguageLoader(language) {
-    if (!document.body) return;
-    let overlay = document.getElementById("whLanguageLoadingOverlay");
-    if (!overlay) {
-      overlay = document.createElement("div");
-      overlay.id = "whLanguageLoadingOverlay";
-      overlay.className = "wh-language-loading-overlay";
-      overlay.setAttribute("role", "status");
-      overlay.setAttribute("aria-live", "polite");
-      overlay.setAttribute("data-no-auto-i18n", "");
-      overlay.innerHTML = '<div class="wh-language-loading-card"><div class="wh-language-loading-mark" aria-hidden="true"><svg viewBox="0 0 64 64" role="img"><defs><linearGradient id="whLanguageMarkAccent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#65dcff"/><stop offset="1" stop-color="#2878c8"/></linearGradient></defs><path d="M5 16 14 47 24 28 34 47 43 16" fill="none" stroke="#f5fbff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M43 16v31M59 16v31M43 31h16" fill="none" stroke="url(#whLanguageMarkAccent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg><i></i></div><p class="wh-language-loading-text"></p></div>';
-      document.body.appendChild(overlay);
-    }
-    languageLoaderShownAt = performance.now();
-    overlay.lang = language;
-    overlay.dir = language === "en" ? "ltr" : "rtl";
-    overlay.querySelector(".wh-language-loading-text").textContent = languageLoadingCopy[language] || languageLoadingCopy.en;
-    requestAnimationFrame(() => overlay.classList.add("is-visible"));
-  }
-
-  function hideLanguageLoader() {
-    const overlay = document.getElementById("whLanguageLoadingOverlay");
-    if (!overlay) return;
-    overlay.classList.remove("is-visible");
-    window.setTimeout(() => { if (overlay.isConnected && !overlay.classList.contains("is-visible")) overlay.remove(); }, 220);
-  }
-
   async function setLanguage(language, options = {}) {
     if (!SUPPORTED.includes(language)) return false;
     if (languageChangeInProgress) return false;
@@ -175,7 +138,6 @@
       }
     }
     languageChangeInProgress = true;
-    showLanguageLoader(language);
     try {
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const next = await loadLanguage(language);
@@ -197,10 +159,7 @@
       console.error("Work Hours language change failed:", error);
       return false;
     } finally {
-      const remaining = Math.max(0, 420 - (performance.now() - languageLoaderShownAt));
-      if (remaining) await new Promise(resolve => window.setTimeout(resolve, remaining));
       languageChangeInProgress = false;
-      hideLanguageLoader();
     }
   }
 
@@ -447,4 +406,3 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",init,{once:true});
   else init();
 })();
-
