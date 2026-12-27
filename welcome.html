@@ -3,11 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>if(window.WhNativeLoader)document.documentElement.classList.add("native-app");</script>
   <script>
     // Register the offline worker as early as possible on every app entry page.
     // Bypass the browser HTTP cache when checking for a newer worker script.
-    if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !window.WhNativeLoader && !window.Capacitor?.isNativePlatform?.()) {
+    if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !window.Capacitor?.isNativePlatform?.()) {
       navigator.serviceWorker.register(new URL("./sw.js", location.href), {
         updateViaCache: "none"
       }).then(registration => {
@@ -2133,18 +2132,8 @@ html[dir="ltr"] #startAppButton svg{transform:none}
 html[dir="rtl"] #startAppButton:hover svg{transform:scaleX(-1) translateX(3px)}
 html[dir="ltr"] #startAppButton:hover svg{transform:translateX(-3px)}
 </style>
-<style id="instant-start-transition-loader">
-#startTransitionLoader{display:none;position:fixed;inset:0;z-index:2147483647;place-items:center;background:radial-gradient(ellipse at 50% 45%,#fff 0%,#f3f7fc 58%,#eaf1f9 100%);pointer-events:all}
-html.start-transition-active #startTransitionLoader{display:grid}html.native-app #startTransitionLoader{display:none!important}
-#startTransitionLoader .start-loader-ring{position:absolute;width:88px;height:88px;border:4px solid rgba(40,120,200,.13);border-top-color:#2878c8;border-right-color:#38bde8;border-radius:50%;animation:start-loader-spin .95s linear infinite;filter:drop-shadow(0 5px 12px rgba(24,103,180,.18))}
-#startTransitionLoader .start-loader-mark{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#ffffff;border:1px solid #e5edf6;box-shadow:0 8px 22px rgba(15,38,56,.14),inset 0 1px rgba(255,255,255,.9)}
-#startTransitionLoader svg{width:40px;height:40px;display:block}
-@keyframes start-loader-spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){#startTransitionLoader .start-loader-ring{animation-duration:2.5s}}
-</style>
 </head>
 <body data-intro-guest="true" data-language-first-run>
-<div id="startTransitionLoader" aria-hidden="true"><span class="start-loader-ring"></span><span class="start-loader-mark"><svg viewBox="0 0 76 76" aria-hidden="true" focusable="false"><path d="M7 25 16 53 27 36 38 53 47 25" fill="none" stroke="#0f2638" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M49 25v28M66 25v28M49 39h17" fill="none" stroke="#2878c8" stroke-width="6.2" stroke-linecap="round"/><path d="M12 27A29 18 0 0 1 65 23" fill="none" stroke="#38bde8" stroke-width="3.2" stroke-linecap="round"/><circle cx="38.5" cy="11.5" r="2.8" fill="#38bde8"/></svg></span></div>
 
   <div class="app-shell">
     <header class="topbar">
@@ -2326,7 +2315,7 @@ html.start-transition-active #startTransitionLoader{display:grid}html.native-app
       startButton.href = "settings.html";
       startButton.addEventListener("click", async event => {
         event.preventDefault();
-        if(window.WhNativeLoader)window.WhNativeLoader.show(); document.documentElement.classList.add("start-transition-active");
+
         startButton.setAttribute("aria-busy","true");
         startButton.style.pointerEvents = "none";
         try {
@@ -2334,7 +2323,7 @@ html.start-transition-active #startTransitionLoader{display:grid}html.native-app
           await window.WorkHoursAccount.updateOnboarding({introCompletedAt:Date.now()});
           window.location.href = "settings.html";
         } catch (error) {
-          if(window.WhNativeLoader)window.WhNativeLoader.hide(); document.documentElement.classList.remove("start-transition-active");
+
           startButton.removeAttribute("aria-busy");
           startButton.style.pointerEvents = "";
           console.error("Could not save intro completion:",error);
@@ -2386,4 +2375,3 @@ html.start-transition-active #startTransitionLoader{display:grid}html.native-app
   </script>
 </body>
 </html>
-
