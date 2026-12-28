@@ -1,8 +1,8 @@
-const CACHE = "work-hours-cache-v180";
+const CACHE = "work-hours-cache-v181";
 const ASSETS = [
   "./styles.css", "./app.js", "./install.js", "./account-client.js", "./i18n.js", "./vendor/capacitor-core.js", "./vendor/capacitor-google-sign-in.js",
   "./locales/ar.json", "./locales/ur.json", "./locales/en.json",
-  "./license-client.js", "./manifest.webmanifest", "./icon.svg"
+  "./license-client.js", "./manifest.webmanifest", "./icon.svg", "./icons/wh-loader.svg"
 ];
 
 // The creator photo is decorative; its absence must never block app installation.
@@ -83,7 +83,7 @@ self.addEventListener("notificationclick", event => {
 const STATIC_ASSETS = new Set([
   "styles.css", "app.js", "install.js", "account-client.js", "i18n.js", "vendor/capacitor-core.js", "vendor/capacitor-google-sign-in.js",
   "locales/ar.json", "locales/ur.json", "locales/en.json",
-  "license-client.js", "manifest.webmanifest", "icon.svg", "my-photo.jpg"
+  "license-client.js", "manifest.webmanifest", "icon.svg", "icons/wh-loader.svg", "my-photo.jpg"
 ]);
 
 self.addEventListener("fetch", event => {

@@ -17,6 +17,16 @@
     }
   </script>
   <style>
+/* Brand startup screen: shown before onboarding slides while interface files load. */
+#whStartupLoader{
+  position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;
+  padding:24px;box-sizing:border-box;background:
+    radial-gradient(circle at 50% 42%,#173c5b 0%,#0c2034 48%,#071523 100%);
+  opacity:1;visibility:visible;transition:opacity .28s ease,visibility .28s ease;
+}
+#whStartupLoader.is-ready{opacity:0;visibility:hidden;pointer-events:none}
+#whStartupLoader img{display:block;width:min(64vw,260px,42vh);height:auto;aspect-ratio:1;object-fit:contain}
+@media(prefers-reduced-motion:reduce){#whStartupLoader{transition:none}}
 /* Keep the app identity bar physically and visually inside the desktop app frame. */
 @media (min-width:701px) {
   body { box-sizing:border-box; }
@@ -2134,6 +2144,9 @@ html[dir="ltr"] #startAppButton:hover svg{transform:translateX(-3px)}
 </style>
 </head>
 <body data-intro-guest="true" data-language-first-run>
+  <div id="whStartupLoader" role="status" aria-label="Loading Work Hours" aria-live="polite">
+    <img src="icons/wh-loader.svg" alt="Work Hours" width="512" height="512" fetchpriority="high" decoding="sync">
+  </div>
 
   <div class="app-shell">
     <header class="topbar">
@@ -2295,6 +2308,25 @@ html[dir="ltr"] #startAppButton:hover svg{transform:translateX(-3px)}
 
   <script src="i18n.js?v=20261227-fix4"></script>
   <script src="account-client.js?v=20261227-fix2"></script>
+  <script>
+    (() => {
+      const loader = document.getElementById("whStartupLoader");
+      if (!loader) return;
+      const pageAssetsReady = document.readyState === "complete"
+        ? Promise.resolve()
+        : new Promise(resolve => window.addEventListener("load", resolve, { once: true }));
+      const languageAssetsReady = window.WorkHoursI18n?.ready
+        ? Promise.race([window.WorkHoursI18n.ready.catch(() => {}), new Promise(resolve => setTimeout(resolve, 8000))])
+        : Promise.resolve();
+      Promise.all([pageAssetsReady, languageAssetsReady]).then(() => {
+        requestAnimationFrame(() => {
+          loader.classList.add("is-ready");
+          loader.setAttribute("aria-hidden", "true");
+          setTimeout(() => loader.remove(), 350);
+        });
+      });
+    })();
+  </script>
   <script>
     (() => {
       const start = async () => {
