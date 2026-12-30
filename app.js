@@ -418,7 +418,7 @@ document.addEventListener("visibilitychange",()=>{
   if(document.visibilityState==="visible")initializeReminderPush();
 });
 
-const VALID_TABS=new Set(["home","history","settings","contact"]);
+const VALID_TABS=new Set(["home","history","account","settings","contact"]);
 function showTab(tab){
   if(!VALID_TABS.has(tab))tab="home";
   document.querySelectorAll(".tab").forEach(b=>{
