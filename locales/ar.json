@@ -1137,6 +1137,7 @@
   "history.month.dialogYear": "السنة",
   "history.month.dialogApply": "تطبيق",
   "history.month.dialogCancel": "إلغاء",
-  "language.loading": "جارٍ تغيير لغة التطبيق…"
+  "language.loading": "جارٍ تغيير لغة التطبيق…",
+  "nav.account": "الحساب",
+  "account.page.title": "الحساب الشخصي"
 }
-
