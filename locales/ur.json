@@ -1137,5 +1137,7 @@
   "history.month.dialogYear": "سال",
   "history.month.dialogApply": "لاگو کریں",
   "history.month.dialogCancel": "منسوخ کریں",
-  "language.loading": "ایپ کی زبان تبدیل کی جا رہی ہے…"
+  "language.loading": "ایپ کی زبان تبدیل کی جا رہی ہے…",
+  "nav.account": "اکاؤنٹ",
+  "account.page.title": "ذاتی اکاؤنٹ"
 }
