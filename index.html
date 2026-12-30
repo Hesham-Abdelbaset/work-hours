@@ -1120,6 +1120,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 15h2M14 15h2"/></svg>
         <span data-i18n="nav.history">السجلات</span>
       </button>
+      <button class="tab" data-tab="account" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        <span data-i18n="nav.account">الحساب</span>
+      </button>
       <button class="tab" data-tab="settings" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.1h-2.6v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1-1.8-1.8.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H6v-2.6h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1L9 6.6l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.1h2.6v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.8 1.8-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.1V14h-.1a1.7 1.7 0 0 0-1.1 1z"/></svg>
         <span data-i18n="nav.settings">الإعدادات</span>
@@ -1405,9 +1409,9 @@
       </div>
     </section>
 
-    <section id="settings" class="page">
-      <div class="section-heading"><h2>إعدادات الحساب</h2></div>
-      <form id="settingsForm" class="panel settings-page-form">
+    <section id="account" class="page">
+      <div class="section-heading"><h2 data-i18n="account.page.title">الحساب الشخصي</h2></div>
+      <div class="account-page-content">
         <section id="accountProfileCard" class="account-profile-card" aria-labelledby="accountProfileHeading" hidden>
   <div class="account-profile-card-heading">
     <span class="account-profile-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
@@ -1423,6 +1427,12 @@
   </div>
   <button id="accountLogoutButton" type="button" class="account-profile-logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5.8A1.8 1.8 0 0 0 4 5.8v12.4A1.8 1.8 0 0 0 5.8 20H10"/><path d="M14 8l4 4-4 4M8 12h10"/></svg><span>تسجيل الخروج</span></button>
 </section>
+      </div>
+    </section>
+
+    <section id="settings" class="page">
+      <div class="section-heading"><h2>إعدادات الحساب</h2></div>
+      <form id="settingsForm" class="panel settings-page-form">
         <div class="settings-page-intro">يمكنك تعديل ساعات العمل الأساسية ومعامل احتساب أجر الساعات الإضافية في أي وقت.</div>
         <div class="settings-page-fields">
           <label class="setup-field-card">
