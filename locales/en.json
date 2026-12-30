@@ -1137,6 +1137,7 @@
   "history.month.dialogYear": "Year",
   "history.month.dialogApply": "Apply",
   "history.month.dialogCancel": "Cancel",
-  "language.loading": "Changing app language…"
+  "language.loading": "Changing app language…",
+  "nav.account": "Account",
+  "account.page.title": "Personal account"
 }
-
