@@ -1301,3 +1301,11 @@ if (historyBtn) {
   });
 }
 
+
+
+// AdMob belongs to the packaged Android app only; never request it on web or Preview.
+if (window.Capacitor?.getPlatform?.() === "android" && location.origin === "https://localhost") {
+  const nativeAdsScript = document.createElement("script");
+  nativeAdsScript.src = "native-admob.js";
+  document.body.appendChild(nativeAdsScript);
+}

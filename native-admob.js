@@ -1,0 +1,96 @@
+/* Native-only AdMob placement policy and UI adapter. No web ads are requested here. */
+(function (root) {
+  "use strict";
+  function shouldShowBanner(state) {
+    return state.nativeAndroid === true && state.localOrigin === true &&
+      state.authenticated === true && state.history === true &&
+      state.visible === true && !state.loading && !state.modal;
+  }
+  if (typeof module === "object" && module.exports) {
+    module.exports = { shouldShowBanner };
+    return;
+  }
+  if (!root || root.Capacitor?.getPlatform?.() !== "android" ||
+      root.location.origin !== "https://localhost") return;
+  const plugin = root.Capacitor?.Plugins?.WorkHoursAdMob;
+  if (!plugin?.showHistoryBanner || !plugin?.hideBanner) return;
+  let lastWanted = false, scheduled = false;
+  let privacyRequired = false;
+  const doc = root.document;
+  const isVisible = element => Boolean(element && !element.hidden && element.getClientRects().length);
+
+  function updatePrivacyButton() {
+    let button = doc.getElementById("nativeAdPrivacyOptions");
+    const content = doc.querySelector("#account .account-page-content");
+    if (!button && content && privacyRequired) {
+      button = doc.createElement("button");
+      button.type = "button";
+      button.id = "nativeAdPrivacyOptions";
+      button.className = "native-ad-privacy-options";
+      content.appendChild(button);
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        try { await plugin.showPrivacyOptions(); }
+        catch (_) { /* Google UMP may be offline; do not alter the account. */ }
+        finally { button.disabled = false; refreshStatus(); }
+      });
+    }
+    if (button) {
+      const language = root.WorkHoursI18n?.getLanguage?.() || doc.documentElement.lang || "ar";
+      const label = language === "en" ? "Advertising privacy options" :
+        language === "ur" ? "اشتہارات کی رازداری کے اختیارات" : "خيارات خصوصية الإعلانات";
+      if (button.textContent !== label) button.textContent = label;
+      if (button.hidden === privacyRequired) button.hidden = !privacyRequired;
+    }
+  }
+  function acceptStatus(status) {
+    privacyRequired = Boolean(status?.privacyOptionsRequired);
+    updatePrivacyButton();
+  }
+  async function refreshStatus() {
+    try { acceptStatus(await plugin.status()); } catch (_) {}
+  }
+  function state() {
+    const html = doc.documentElement;
+    return {
+      nativeAndroid: true, localOrigin: true,
+      authenticated: Boolean(root.WorkHoursAccount?.getData?.()) &&
+        Boolean(doc.getElementById("accountGate")?.hidden),
+      history: Boolean(doc.getElementById("history")?.classList.contains("active")),
+      visible: doc.visibilityState === "visible",
+      loading: html.classList.contains("wh-activity-active") || html.classList.contains("account-checking"),
+      modal: [...doc.querySelectorAll('[aria-modal="true"], dialog[open]')].some(isVisible)
+    };
+  }
+  function sync(force = false) {
+    const wanted = shouldShowBanner(state());
+    if (force || wanted !== lastWanted) {
+      lastWanted = wanted;
+      try {
+        const result = wanted ? plugin.showHistoryBanner() : plugin.hideBanner();
+        Promise.resolve(result).then(acceptStatus).catch(() => {});
+      } catch (_) {}
+    }
+    updatePrivacyButton();
+  }
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    root.requestAnimationFrame(() => { scheduled = false; sync(); });
+  }
+  // Remove the banner immediately when switching screens, opening dialogs,
+  // signing out, or displaying an activity cover. Do not use any account/license
+  // status to target advertising; paid and trial users follow the same policy.
+  const observer = new MutationObserver(schedule);
+  observer.observe(doc.documentElement, {subtree:true, attributes:true, attributeFilter:["class","hidden","open","aria-hidden"], childList:true});
+  doc.addEventListener("visibilitychange", () => sync(true));
+  root.addEventListener("focus", () => sync(true));
+  root.addEventListener("workhours:route-ready", () => { sync(); refreshStatus(); });
+  root.addEventListener("workhours:account-ready", () => sync());
+  root.addEventListener("workhours:login-complete", () => sync());
+  doc.addEventListener("workhours:language-changed", updatePrivacyButton);
+  root.addEventListener("pagehide", () => { observer.disconnect(); try { Promise.resolve(plugin.hideBanner()).catch(() => {}); } catch (_) {} });
+  try { Promise.resolve(plugin.addListener?.("statusChanged", acceptStatus)).catch(() => {}); } catch (_) {}
+  refreshStatus();
+  sync();
+})(typeof window !== "undefined" ? window : null);

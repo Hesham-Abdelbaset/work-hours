@@ -62,6 +62,10 @@ jobs:
       ANDROID_RELEASE_READY: ${{ vars.ANDROID_RELEASE_READY }}
       PLAY_RELEASE_ENABLED: ${{ vars.PLAY_RELEASE_ENABLED }}
       WEB_PRODUCTION_READY: ${{ vars.WEB_PRODUCTION_READY }}
+      WORK_HOURS_ADMOB_MODE: ${{ vars.WORK_HOURS_ADMOB_MODE }}
+      WORK_HOURS_ADMOB_APP_ID: ${{ vars.WORK_HOURS_ADMOB_APP_ID }}
+      WORK_HOURS_ADMOB_BANNER_ID: ${{ vars.WORK_HOURS_ADMOB_BANNER_ID }}
+      WORK_HOURS_ADMOB_READY: ${{ vars.WORK_HOURS_ADMOB_READY }}
       PRODUCTION_ORIGIN: ${{ vars.PRODUCTION_ORIGIN }}
       PRODUCTION_R2_BUCKET: ${{ vars.PRODUCTION_R2_BUCKET }}
     steps:
@@ -82,6 +86,8 @@ jobs:
           if [ "$RELEASE_MODE" != "web-only" ]; then
             test "$PLAY_RELEASE_ENABLED" = true
             node scripts/production-release-guard.cjs android
+            test "$WORK_HOURS_ADMOB_MODE" = live
+            test "$WORK_HOURS_ADMOB_READY" = true
           fi
       - name: Install dependencies and test exact release source
         run: |

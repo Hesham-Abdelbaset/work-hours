@@ -5190,3 +5190,9 @@ main.container{padding-bottom:calc(var(--wh-dock-reserve) + var(--wh-dock-safe))
 #account .account-delete-confirm{border-radius:13px;box-shadow:0 5px 14px rgba(180,35,50,.16)}
 @media(max-width:390px){#account .account-action-buttons{grid-template-columns:minmax(0,1fr);gap:9px}#account .account-profile-delete,#account .account-profile-logout{grid-column:1;min-height:48px}#account .account-profile-logout{grid-row:1}#account .account-profile-delete{grid-row:2}#account .account-delete-panel{grid-row:3}}
 @media(prefers-reduced-motion:reduce){#account .account-profile-delete,#account .account-profile-logout{transition:none}}
+
+
+/* Account privacy options are rendered only by native AdMob, when required by UMP. */
+.native-ad-privacy-options { display: block; width: 100%; margin-block-start: 12px; padding: 12px 14px; border: 1px solid rgba(105, 139, 172, .45); border-radius: 14px; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.native-ad-privacy-options[hidden] { display: none !important; }
+.native-ad-privacy-options:focus-visible { outline: 2px solid #1487d3; outline-offset: 3px; }

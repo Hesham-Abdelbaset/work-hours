@@ -15,6 +15,7 @@ const files = [
   'legal.css',
   'legal.js',
   'app.js',
+  'native-admob.js',
   'account-client.js',
   'i18n.js',
   'license-client.js',

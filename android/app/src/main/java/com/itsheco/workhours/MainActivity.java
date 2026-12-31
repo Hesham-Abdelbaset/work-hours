@@ -32,6 +32,7 @@ public class MainActivity extends BridgeActivity {
 
         registerPlugin(WorkHoursBillingPlugin.class);
         registerPlugin(WorkHoursNotificationsPlugin.class);
+        registerPlugin(WorkHoursAdMobPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         android.view.View decorView = getWindow().getDecorView();

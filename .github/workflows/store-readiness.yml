@@ -21,7 +21,7 @@ jobs:
           node-version: '24'
       - name: Verify payment eligibility and release guards
         run: |
-          node --test tests/google-play-purchase-policy.test.mjs tests/production-release.test.cjs
+          node --test tests/google-play-purchase-policy.test.mjs tests/production-release.test.cjs tests/admob-placement.test.cjs
           python3 scripts/test-production-web.py
   assemble:
     needs: contracts
@@ -140,6 +140,8 @@ jobs:
           test -f "$sdk_root/platforms/$platform/android.jar"
 
       - name: Package local assets for unsigned compile-only QA
+        env:
+          WORK_HOURS_ADMOB_MODE: test
         run: |
           set -euo pipefail
           python3 - <<'PY'
