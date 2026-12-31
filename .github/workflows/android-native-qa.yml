@@ -1,0 +1,223 @@
+name: Work Hours Android emulator QA (no deployment)
+on:
+  push:
+    branches: [qa/android-native]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: work-hours-native-qa
+  cancel-in-progress: true
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      NATIVE_QA_REPORT: ${{ runner.temp }}/work-hours-native-report
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Test source and QA scripts
+        run: |
+          npm ci
+          npm run check:syntax
+          npm test
+          node --check scripts/android-native-fixture.cjs
+          node --check scripts/review-native-android.cjs
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Prepare Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$RUNNER_TEMP/android-sdk}}"
+          if [ -d "$sdk_root" ] && [ ! -w "$sdk_root" ]; then
+            sdk_root="$RUNNER_TEMP/android-sdk"
+          fi
+          mkdir -p "$sdk_root"
+          manager="$(command -v sdkmanager || true)"
+          if [ -z "$manager" ] && [ -d "$sdk_root/cmdline-tools" ]; then
+            manager="$(find "$sdk_root/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -1)"
+          fi
+          if [ -z "$manager" ]; then
+            echo 'Android command-line tools not on runner; installing from the official Google SDK repository.'
+            download="$RUNNER_TEMP/android-command-line-tools.zip"
+            python3 - "$download" <<'PY'
+          import hashlib, pathlib, sys, urllib.request, urllib.parse, xml.etree.ElementTree as ET
+          base = 'https://dl.google.com/android/repository/'
+          with urllib.request.urlopen(base + 'repository2-1.xml', timeout=60) as response:
+              root = ET.fromstring(response.read())
+          def local(node): return node.tag.rsplit('}', 1)[-1]
+          def child(node, tag): return next((x for x in node if local(x) == tag), None)
+          tool = next((x for x in root.iter() if local(x) == 'remotePackage' and x.get('path') == 'cmdline-tools;latest'), None)
+          assert tool is not None, 'Official Android tools not found in SDK repository'
+          archive = next((x for x in tool.iter() if local(x) == 'archive' and child(x, 'host-os') is not None and child(x, 'host-os').text == 'linux'), None)
+          assert archive is not None, 'Linux command-line tools archive missing'
+          complete = child(archive, 'complete')
+          url = urllib.parse.urljoin(base, child(complete, 'url').text)
+          assert urllib.parse.urlparse(url).scheme == 'https' and urllib.parse.urlparse(url).hostname == 'dl.google.com'
+          checksum = child(complete, 'checksum').text.strip().lower()
+          digest = hashlib.new({40:'sha1', 64:'sha256'}[len(checksum)])
+          with urllib.request.urlopen(url, timeout=120) as response, open(sys.argv[1], 'wb') as out:
+              while chunk := response.read(1024 * 1024):
+                  digest.update(chunk)
+                  out.write(chunk)
+          assert digest.hexdigest() == checksum, 'Official SDK archive checksum mismatch'
+          print('Official Linux Android command-line tools archive verified.')
+          PY
+            bootstrap="$RUNNER_TEMP/android-cmdline"
+            mkdir -p "$bootstrap"
+            unzip -q "$download" -d "$bootstrap"
+            mkdir -p "$sdk_root/cmdline-tools"
+            test ! -e "$sdk_root/cmdline-tools/work-hours"
+            mv "$bootstrap/cmdline-tools" "$sdk_root/cmdline-tools/work-hours"
+            manager="$sdk_root/cmdline-tools/work-hours/bin/sdkmanager"
+            chmod +x "$manager"
+          fi
+          test -x "$manager"
+          echo "Using Android SDK manager: $manager"
+          compile_sdk="$(python3 - <<'PY'
+          import pathlib, re
+          for name in ('android/variables.gradle', 'android/build.gradle', 'android/app/build.gradle', 'android/app/build.gradle.kts'):
+              path = pathlib.Path(name)
+              if path.exists():
+                  match = re.search(r'\bcompileSdk(?:Version)?\s*(?:=\s*|\(\s*)?(\d+)\b', path.read_text())
+                  if match:
+                      print(match.group(1))
+                      break
+          PY
+          )"
+          test -n "$compile_sdk"
+          export ANDROID_HOME="$sdk_root"
+          export ANDROID_SDK_ROOT="$sdk_root"
+          echo "ANDROID_HOME=$sdk_root" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$sdk_root" >> "$GITHUB_ENV"
+          dirname "$manager" >> "$GITHUB_PATH"
+          echo "$sdk_root/platform-tools" >> "$GITHUB_PATH"
+          # sdkmanager closes stdin after accepting the SDK licenses.
+          set +o pipefail
+          yes | "$manager" --sdk_root="$sdk_root" --licenses
+          set -o pipefail
+          # API 37 is published as Android SDK Platform 17 (37.0).
+          # Discover the exact package ID rather than assuming the legacy integer naming.
+          listing="$RUNNER_TEMP/work-hours-sdk-packages.txt"
+          "$manager" --sdk_root="$sdk_root" --list > "$listing"
+          platform=""
+          for candidate in "android-$compile_sdk.0" "android-$compile_sdk"; do
+            if [ -f "$sdk_root/platforms/$candidate/android.jar" ] || awk -F '|' -v id="platforms;$candidate" '{gsub(/^[ \t]+|[ \t]+$/, "", $1); if ($1 == id) found=1} END { exit !found }' "$listing"; then
+              platform="$candidate"
+              break
+            fi
+          done
+          if [ -z "$platform" ]; then
+            echo "No compatible SDK platform found for compile SDK $compile_sdk."
+            grep -E 'platforms;android-[0-9]+' "$listing" | tail -30 || true
+            exit 1
+          fi
+          echo "Installing SDK package: platforms;$platform"
+          "$manager" --sdk_root="$sdk_root" "platforms;$platform" "platform-tools" "build-tools;36.0.0"
+          test -f "$sdk_root/platforms/$platform/android.jar"
+
+      - name: Install and boot isolated Android emulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$NATIVE_QA_REPORT"
+          test -c /dev/kvm || { echo "Runner does not expose /dev/kvm; native execution cannot be verified."; exit 1; }
+          sudo chmod a+rw /dev/kvm
+          sdkmanager --sdk_root="$ANDROID_HOME" --list > "$RUNNER_TEMP/qa-sdk-packages.txt"
+          image=""
+          for candidate in 'system-images;android-36;google_apis;x86_64' 'system-images;android-36.0;google_apis;x86_64' 'system-images;android-35;google_apis;x86_64'; do
+            if awk -F '|' -v id="$candidate" '{gsub(/^[ \t]+|[ \t]+$/, "", $1); if ($1 == id) found=1} END { exit !found }' "$RUNNER_TEMP/qa-sdk-packages.txt"; then image="$candidate"; break; fi
+          done
+          test -n "$image" || { echo "No suitable official Google APIs emulator image"; exit 1; }
+          echo "Using $image"
+          sdkmanager --sdk_root="$ANDROID_HOME" emulator "$image"
+          echo no | avdmanager create avd -n work-hours-qa -k "$image" --device "pixel_6" --force
+          "$ANDROID_HOME/emulator/emulator" -avd work-hours-qa -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > "$NATIVE_QA_REPORT/emulator.log" 2>&1 &
+          echo "Emulator started"
+          timeout 360 bash -c 'adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = "1" ]; do sleep 4; done'
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb shell input keyevent 82
+          adb shell getprop ro.build.version.release
+          adb shell dumpsys webviewupdate | head -15
+          adb shell wm size
+          adb shell wm density
+
+      - name: Build actual Preview APK from this commit
+        run: |
+          set -euo pipefail
+          npm run android:sync
+          chmod +x android/gradlew
+          (cd android && ./gradlew --no-daemon assembleDebug)
+          adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+          adb shell pm clear com.itsheco.workhours
+          adb shell am start -n com.itsheco.workhours/.MainActivity
+
+      - name: Check actual Preview launch on Android (guest; no account changes)
+        id: live
+        continue-on-error: true
+        run: node scripts/review-native-android.cjs --live
+
+      - name: Build temporary loopback-only Android QA variant
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('capacitor.config.ts')
+          s=p.read_text()
+          assert 'https://work-hours-preview.itsheco3.workers.dev/welcome.html' in s
+          p.write_text(s.replace('https://work-hours-preview.itsheco3.workers.dev/welcome.html','http://localhost:8765/welcome.html').replace('cleartext: false','cleartext: true'))
+          p=Path('android/app/src/main/AndroidManifest.xml')
+          s=p.read_text()
+          assert '<application' in s and 'android:usesCleartextTraffic' not in s
+          p.write_text(s.replace('<application','<application android:usesCleartextTraffic="true"',1))
+          PY
+          npm run android:sync
+          (cd android && ./gradlew --no-daemon assembleDebug)
+          adb shell am force-stop com.itsheco.workhours
+          adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+          adb shell pm clear com.itsheco.workhours
+          # Restore tracked source immediately; the temporary variant is never uploaded or published.
+          git restore capacitor.config.ts android/app/src/main/AndroidManifest.xml
+
+      - name: Exercise Android WebView with isolated account and license fixture
+        id: fixture
+        continue-on-error: true
+        run: node scripts/review-native-android.cjs
+
+      - name: Capture Android logs
+        if: always()
+        run: |
+          mkdir -p "$NATIVE_QA_REPORT"
+          adb logcat -d -s AndroidRuntime chromium Capacitor WorkHours > "$NATIVE_QA_REPORT/android-log.txt" || true
+          adb exec-out screencap -p > "$NATIVE_QA_REPORT/last-screen.png" || true
+          adb emu kill || true
+
+      - name: Save QA results and emulator screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Work-Hours-Android-QA-${{ github.sha }}
+          path: ${{ runner.temp }}/work-hours-native-report/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Require both native smoke and functional checks
+        if: always()
+        env:
+          LIVE: ${{ steps.live.outcome }}
+          FIXTURE: ${{ steps.fixture.outcome }}
+        run: |
+          echo "Live Preview: $LIVE ; isolated Android functions: $FIXTURE"
+          test "$LIVE" = success && test "$FIXTURE" = success
