@@ -72,5 +72,51 @@ const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read(
     await page.emulateMedia({media:'print'});
     assert.equal(await page.locator('.app-tabs').evaluate(el=>getComputedStyle(el).display),'none');
     console.log('PASS '+checks+' layouts (3 languages x 7 sizes x 2 themes), all 5 destinations, print visibility.');
+
+    // Review the real History card, with sample values only. Keep the localized
+    // heading, calendar icon, amount, progress and caption in one compact group.
+    const panel=index.match(/<div class="panel history-summary-panel history-reference-panel">[\s\S]*?(?=\s*<div class="panel">)/)?.[0];
+    const layout=index.match(/<style id="work-hours-final-layout-overrides">[\s\S]*?<\/style>/)?.[0];
+    assert(panel&&layout,'History reference markup/styles not found');
+    const embedded=panel.replace(/src="(icons\/[^"]+\.png)"/g,(_,p)=>'src="data:image/png;base64,'+fs.readFileSync(path.join(root,p)).toString('base64')+'"');
+    const history=await browser.newPage({deviceScaleFactor:1});
+    await history.route('**/*',route=>route.abort());
+    await history.emulateMedia({reducedMotion:'reduce'});
+    let historyChecks=0;
+    for(const width of [320,360,390,430,600,789,1024])for(const lang of languages)for(const theme of ['original','premium']){
+      const context='History '+theme+' '+lang+' '+width+'px';
+      await history.setViewportSize({width,height:640});
+      await history.setContent('<!doctype html><html lang="'+lang+'" dir="'+(lang==='en'?'ltr':'rtl')+'" data-app-theme="'+theme+'"><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>'+css+'</style>'+layout+'</head><body><main class="container" style="margin-top:12px"><section class="page active" id="history">'+embedded+'</section></main></body></html>');
+      await history.evaluate(t=>{
+        document.querySelectorAll('[data-i18n]').forEach(e=>{e.textContent=t[e.dataset.i18n]??e.textContent;});
+        const put=(id,v)=>{document.getElementById(id).textContent=v;};
+        put('totalDays','31');put('historyPeriodDays','31');put('totalPay','2,572.26');
+        put('totalHours','340:00');put('historyRegularHours','248:00');put('historyOvertimeHours','92:00');
+        put('historyHoursBreakdown',t['history.summary.breakdown'].replace('{regular}','248:00').replace('{overtime}','92:00'));
+        put('historyDaysCaption',t['history.summary.monthCaption'].replace('{done}','31').replace('{total}','31'));
+        const fill=document.getElementById('historyDaysProgressFill');fill.style.width='100%';fill.parentElement.setAttribute('aria-valuenow','100');
+      },translations[lang]);
+      const card=history.locator('.hr-days'),header=card.locator('.hr-days-header');
+      assert.equal(await card.locator('[data-i18n="history.summary.completed"]').count(),1,context+': duplicated title');
+      assert.equal(await card.locator('img').count(),1,context+': duplicated icon');
+      assert.equal(await header.locator('#totalDays').textContent(),'31',context);
+      assert.equal(await header.locator('#historyPeriodDays').textContent(),'31',context);
+      const g=await card.evaluate(el=>{
+        const d=e=>{const r=e.getBoundingClientRect();return {x:r.x,right:r.right,y:r.y,bottom:r.bottom,w:r.width,scroll:e.scrollWidth,client:e.clientWidth};};
+        return {card:d(el),header:d(el.querySelector('.hr-days-header')),label:d(el.querySelector('.hr-days-label')),count:d(el.querySelector('.hr-days-count')),track:d(el.querySelector('.history-days-progress')),fill:d(el.querySelector('#historyDaysProgressFill')),caption:d(el.querySelector('.hr-days-caption')),iconLoaded:el.querySelector('img').complete&&el.querySelector('img').naturalWidth>0};
+      });
+      assert(g.iconLoaded,context+': missing calendar icon');
+      assert(g.header.x>=g.card.x&&g.header.right<=g.card.right+1,context+': header outside card');
+      assert(g.label.scroll<=g.label.client+1&&g.count.scroll<=g.count.client+1,context+': row overflow '+JSON.stringify(g));
+      assert(lang==='en'?g.label.right<=g.count.x+1:g.count.right<=g.label.x+1,context+': overlapping title and count');
+      assert(g.header.bottom<=g.track.y&&g.track.bottom<=g.caption.y,context+': progress/caption overlap');
+      assert(Math.abs(g.track.w-g.fill.w)<1,context+': progress not full');
+      if((lang==='ar'&&[320,390,789].includes(width))||(lang==='en'&&width===320&&theme==='original')){
+        await history.locator('.history-reference-panel').screenshot({path:path.join(report,'history-'+lang+'-'+theme+'-'+width+'.png')});
+      }
+      historyChecks++;
+    }
+    console.log('PASS '+historyChecks+' History layouts: one heading and icon, count, progress, caption, no overlap.');
+    await history.close();
   }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

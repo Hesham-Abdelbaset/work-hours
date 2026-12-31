@@ -60,7 +60,7 @@
 </script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=20261231-floating-dock-v227">
+  <link rel="stylesheet" href="styles.css?v=20261231-history-days-v228">
   <link rel="stylesheet" href="activity-overlay.css?v=20261231-fresh">
   <script src="install.js" defer></script>
   <style>
@@ -989,11 +989,10 @@
 #history .hr-pay .hr-icon img{width:70%;height:70%}
 #history .hr-card{border:1px solid var(--hs-line);border-radius:12px;background:var(--hs-days)}
 #history .hr-days{padding:9px 12px 10px}
-#history .hr-days-header{display:flex;align-items:center;gap:8px;font-size:clamp(13px,3.4vw,17px);font-weight:800;line-height:1.35;padding-bottom:7px;border-bottom:1px solid var(--hs-line)}
-#history .hr-days-line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;column-gap:7px;row-gap:3px;margin:9px 0 7px;line-height:1.35}
-#history .hr-days-label{display:flex;align-items:center;gap:6px;font-size:clamp(12px,3.2vw,16px);font-weight:700}
-#history .hr-days-label img{width:17px;height:17px;object-fit:contain}
-#history .hr-days-count{display:flex;align-items:baseline;gap:4px;font-size:clamp(13px,3.6vw,18px);font-weight:800;white-space:nowrap}
+#history .hr-days-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;line-height:1.35}
+#history .hr-days-label{display:flex;align-items:center;gap:7px;flex:1;min-width:0;font-size:clamp(13px,3.4vw,17px);font-weight:800}
+#history .hr-days-label>span:last-child{min-width:0;overflow-wrap:anywhere}
+#history .hr-days-count{display:flex;align-items:baseline;gap:4px;flex:none;font-size:clamp(13px,3.6vw,18px);font-weight:800;white-space:nowrap}
 #history .hr-days-count b{font:inherit}
 #history .history-days-progress{display:block;width:100%;height:9px;overflow:hidden;border-radius:99px;background:var(--hs-track);direction:ltr}
 #history .history-days-progress>span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#2469e8,#08b995);transition:width .45s ease}
@@ -1385,9 +1384,8 @@
             </div>
           </div>
           <div class="hr-card hr-days hr-full">
-            <div class="hr-days-header"><span class="hr-icon"><img src="icons/calendar.png" alt="" aria-hidden="true"></span><span data-i18n="history.summary.completed">أيام العمل المنجزة</span></div>
-            <div class="hr-days-line">
-              <span class="hr-days-label"><img src="icons/calendar.png" alt="" aria-hidden="true"><span data-i18n="history.summary.completed">أيام العمل المنجزة</span></span>
+            <div class="hr-days-header">
+              <span class="hr-days-label"><span class="hr-icon"><img src="icons/calendar.png" alt="" aria-hidden="true"></span><span data-i18n="history.summary.completed">أيام العمل المنجزة</span></span>
               <span class="hr-days-count"><bdi><b id="totalDays">0</b></bdi><span data-i18n="history.summary.dayUnit">يوم</span><span aria-hidden="true">/</span><bdi id="historyPeriodDays">0</bdi><span data-i18n="history.summary.dayUnit">يوم</span></span>
             </div>
             <div class="history-days-progress" role="progressbar" aria-label="أيام العمل المنجزة" data-i18n-aria-label="history.summary.completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="historyDaysProgressFill"></span></div>
