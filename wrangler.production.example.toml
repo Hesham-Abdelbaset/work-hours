@@ -1,0 +1,46 @@
+# Template ONLY. Do not deploy; copy after provisioning and verifying all bindings.
+# The release guard requires actual configuration plus explicit approval.
+name = "work-hours"
+main = "worker.js"
+compatibility_date = "2026-12-04"
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "workhours.itsheco.com", custom_domain = true }]
+
+[vars]
+PADDLE_ENVIRONMENT = "production"
+PADDLE_CLIENT_TOKEN = "REPLACE_WITH_LIVE_CLIENT_TOKEN"
+PADDLE_PRICE_ID = "REPLACE_WITH_LIVE_PRICE_ID"
+PADDLE_API_BASE_URL = "https://api.paddle.com"
+VAPID_PUBLIC_KEY = "REPLACE_WITH_PRODUCTION_PUBLIC_KEY"
+VAPID_SUBJECT = "mailto:REPLACE_WITH_CONTACT_EMAIL"
+# Checkout is not implemented or enabled yet.
+PLAY_BILLING_ENABLED = "false"
+GOOGLE_PLAY_PACKAGE_NAME = "com.itsheco.workhours"
+GOOGLE_PLAY_PRODUCT_ID = "work_hours_lifetime"
+
+[assets]
+directory = "./production-dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "work-hours-licenses"
+database_id = "5c6d2120-8e94-439c-ac0c-6d2d61763f03"
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["* * * * *"]
+
+[[r2_buckets]]
+binding = "BACKUPS"
+bucket_name = "REPLACE_WITH_PRODUCTION_BUCKET"
+
+[[durable_objects.bindings]]
+name = "LICENSE_EVENTS"
+class_name = "LicenseEventsHub"
+
+[[migrations]]
+tag = "v1-license-events"
+new_sqlite_classes = ["LicenseEventsHub"]
