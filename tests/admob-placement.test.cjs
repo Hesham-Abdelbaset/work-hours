@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { shouldShowBanner, shouldPrepareInterstitial } = require("../native-admob.js");
+const { shouldShowBanner, shouldPrepareInterstitial, isQualifyingFormAction } = require("../native-admob.js");
 const fs = require("node:fs");
 
 const ready = { nativeAndroid:true, localOrigin:true, authenticated:true, history:true, visible:true, loading:false, modal:false };
@@ -47,15 +47,16 @@ test("interstitial preparation is limited to the authenticated calculator screen
   }
   for (const key of ["loading","modal"]) assert.equal(shouldPrepareInterstitial({...home, [key]:true}), false, key);
 });
-test("new-record save event follows successful persistence, not the failure branch", () => {
+test("every confirmed save, new or edited, emits an event after persistence, not on failure", () => {
   const src = fs.readFileSync("app.js", "utf8");
   const start = src.indexOf('$("workForm").addEventListener("submit"');
   const end = src.indexOf("function resetForm()", start);
   const handler = src.slice(start, end);
   assert.ok(handler.includes("try{await persist({silent:true});}catch(error){"));
   assert.ok(handler.indexOf("records=previousRecords;") < handler.indexOf("return;\n  }\n  await keepSaveIndicatorVisible();"));
-  assert.ok(handler.indexOf("resetForm();renderMiniSummary();") < handler.indexOf('if (oldIndex < 0) window.dispatchEvent(new CustomEvent("workhours:record-saved"));'));
+  assert.ok(handler.indexOf("resetForm();renderMiniSummary();") < handler.indexOf('window.dispatchEvent(new CustomEvent("workhours:record-saved"));'));
   assert.equal((handler.match(/workhours:record-saved/g)||[]).length, 1);
+  assert.ok(!handler.includes('if (oldIndex < 0) window.dispatchEvent'));
 });
 test("interstitial uses its own test unit and cannot display from load callback", () => {
   const native = fs.readFileSync("android/app/src/main/java/com/itsheco/workhours/WorkHoursAdMobPlugin.java","utf8");
@@ -63,7 +64,28 @@ test("interstitial uses its own test unit and cannot display from load callback"
   assert.ok(gradle.includes('demoPublisher + "/1033173712"'));
   assert.ok(gradle.includes("admobInterstitialId == admobBannerId"));
   assert.ok(gradle.includes("WORK_HOURS_ADMOB_INTERSTITIAL_ID"));
-  assert.match(native, /InterstitialFrequencyPolicy\.canShow\(count, lastShow, now\)/);
+  assert.match(native, /InterstitialFrequencyPolicy\.canShow\(count\)/);
   assert.equal((native.match(/ad\.show\(getActivity\(\)\)/g)||[]).length, 1);
-  assert.ok(native.indexOf("ad.show(getActivity())") > native.indexOf("public void onNewRecordSaved"));
+  assert.ok(native.indexOf("ad.show(getActivity())") > native.indexOf("public void onRecordSaved"));
+});
+
+
+test("qualifying actions are trusted and exclude save clicks, hidden or disabled controls", () => {
+  const action = (type, node, isTrusted=true) => ({type,isTrusted,target:{closest:()=>node}});
+  assert.equal(isQualifyingFormAction(action("click",{id:"calculateBtn",type:"button",disabled:false})), true);
+  assert.equal(isQualifyingFormAction(action("change",{id:"monthlySalary",type:"number",disabled:false})), true);
+  assert.equal(isQualifyingFormAction(action("click",{id:"saveBtn",type:"submit"})), false);
+  assert.equal(isQualifyingFormAction(action("click",{type:"button",disabled:true})), false);
+  assert.equal(isQualifyingFormAction(action("change",{type:"hidden"})), false);
+  assert.equal(isQualifyingFormAction(action("change",{type:"text",disabled:true})), false);
+  assert.equal(isQualifyingFormAction(action("click",{id:"calculateBtn",type:"button"},false)), false);
+});
+test("registered interstitial is distinct, protected, and absent from QA generated configuration", () => {
+  const gradle = fs.readFileSync("android/app/build.gradle","utf8");
+  assert.ok(gradle.includes('def registeredInterstitialId = "ca-app-pub-9574674842807392/6311911724"'));
+  assert.ok(gradle.includes('System.getenv("WORK_HOURS_ADMOB_INTERSTITIAL_ID") ?: registeredInterstitialId'));
+  assert.ok(gradle.includes("admobInterstitialId != registeredInterstitialId"));
+  const workflow = fs.readFileSync(".github/workflows/store-readiness.yml","utf8");
+  assert.ok(workflow.includes('live_interstitial = "ca-app-pub-9574674842807392/6311911724"'));
+  assert.ok(workflow.includes("live_interstitial not in c"));
 });

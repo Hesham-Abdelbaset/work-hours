@@ -194,31 +194,54 @@ public class WorkHoursAdMobPlugin extends Plugin {
         }
     }
 
+    private static final String PACING_ACTIONS = "eligible_user_actions";
+
+    private boolean canCountFormAction() {
+        return saveScreenActive && allowedOrigin() && !BuildConfig.ADMOB_INTERSTITIAL_ID.isEmpty()
+            && !formShowing && !interstitialShowing && getActivity().hasWindowFocus()
+            && !getActivity().isFinishing() && !getActivity().isDestroyed();
+    }
+
     @PluginMethod
-    public void onNewRecordSaved(PluginCall call) {
+    public void onWorkFormAction(PluginCall call) {
         getActivity().runOnUiThread(() -> {
-            // This bridge is invoked after the application's successful new-record cloud save.
+            // JS only calls this for trusted gestures on actual form controls.
+            // A gesture alone never shows an interstitial.
+            if (canCountFormAction()) {
+                try {
+                    SharedPreferences pacing = getContext().getSharedPreferences(AD_PACING_PREFS, Context.MODE_PRIVATE);
+                    int count = InterstitialFrequencyPolicy.nextCount(pacing.getInt(PACING_ACTIONS, 0));
+                    pacing.edit().putInt(PACING_ACTIONS, count).apply();
+                } catch (RuntimeException ignored) { /* no ad dependency for the form */ }
+            }
+            call.resolve(state());
+        });
+    }
+
+    @PluginMethod
+    public void onRecordSaved(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            // This bridge is invoked after the application's confirmed cloud save (new or edit).
             // It does not receive, transmit, change or store any work record information.
-            if (!saveScreenActive || !allowedOrigin() || BuildConfig.ADMOB_INTERSTITIAL_ID.isEmpty()
-                || !getActivity().hasWindowFocus() || getActivity().isFinishing() || getActivity().isDestroyed()) {
+            if (!canCountFormAction()) {
                 call.resolve(state()); return;
             }
             try {
-                // Store only two device-wide pacing numbers, never account or record data.
+                // The successful save itself is one meaningful action. Previous form actions
+                // (e.g. calculate) count toward spacing. No timing or second-save requirement.
+                // Persist only a capped integer, never account or work-record information.
                 SharedPreferences pacing = getContext().getSharedPreferences(AD_PACING_PREFS, Context.MODE_PRIVATE);
-                int count = InterstitialFrequencyPolicy.nextCount(pacing.getInt("successful_saves", 0));
-                long now = System.currentTimeMillis();
-                long lastShow = pacing.getLong("last_show", 0L);
-                pacing.edit().putInt("successful_saves", count).apply();
+                int count = InterstitialFrequencyPolicy.nextCount(pacing.getInt(PACING_ACTIONS, 0));
+                pacing.edit().putInt(PACING_ACTIONS, count).remove("successful_saves").remove("last_show").apply();
                 if (canPrepareInterstitial() && consentComplete && consent != null &&
                     consent.canRequestAds() && !formShowing && isInterstitialFresh() &&
-                    InterstitialFrequencyPolicy.canShow(count, lastShow, now)) {
+                    InterstitialFrequencyPolicy.canShow(count)) {
                     InterstitialAd ad = readyInterstitial;
                     clearInterstitial();
                     clearAd();
                     interstitialShowing = true;
-                    // Set the cooldown before attempting to show. Failures cannot cause repeated attempts.
-                    pacing.edit().putInt("successful_saves", 0).putLong("last_show", now).apply();
+                    // Reset before attempting to show so an SDK failure cannot trigger repeated attempts.
+                    pacing.edit().putInt(PACING_ACTIONS, 0).apply();
                     ad.setAdEventCallback(new InterstitialAdEventCallback() {
                         @Override public void onAdDismissedFullScreenContent() {
                             getActivity().runOnUiThread(() -> finishInterstitial());

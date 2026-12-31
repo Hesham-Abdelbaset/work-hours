@@ -11,8 +11,22 @@
       state.authenticated === true && state.home === true &&
       state.visible === true && !state.loading && !state.modal;
   }
+  // Count only real gestures on meaningful form controls, not synthetic
+  // input/change events, generic taps, or submission attempts.
+  function isQualifyingFormAction(event) {
+    if (!event?.isTrusted || !event.target?.closest) return false;
+    if (event.type === "click") {
+      const button = event.target.closest("button");
+      return Boolean(button && button.id !== "saveBtn" && button.type === "button" && !button.disabled);
+    }
+    if (event.type === "change") {
+      const field = event.target.closest("input, select, textarea");
+      return Boolean(field && field.type !== "hidden" && !field.disabled);
+    }
+    return false;
+  }
   if (typeof module === "object" && module.exports) {
-    module.exports = { shouldShowBanner, shouldPrepareInterstitial };
+    module.exports = { shouldShowBanner, shouldPrepareInterstitial, isQualifyingFormAction };
     return;
   }
   if (!root || root.Capacitor?.getPlatform?.() !== "android" ||
@@ -102,11 +116,19 @@
   root.addEventListener("workhours:route-ready", () => { sync(); refreshStatus(); });
   root.addEventListener("workhours:account-ready", () => sync());
   root.addEventListener("workhours:login-complete", () => sync());
+  const workForm = doc.getElementById("workForm");
+  function recordFormAction(event) {
+    if (!shouldPrepareInterstitial(state()) || !isQualifyingFormAction(event)) return;
+    // No input values, record IDs, or account details are sent to the native ad bridge.
+    try { Promise.resolve(plugin.onWorkFormAction?.()).catch(() => {}); } catch (_) {}
+  }
+  workForm?.addEventListener("click", recordFormAction);
+  workForm?.addEventListener("change", recordFormAction);
   // This event is emitted only after the actual cloud save succeeds and the form
   // has been reset. Never await ads, show late ads, or send any record data.
   root.addEventListener("workhours:record-saved", () => {
     if (!shouldPrepareInterstitial(state())) return;
-    try { Promise.resolve(plugin.onNewRecordSaved?.()).catch(() => {}); } catch (_) {}
+    try { Promise.resolve(plugin.onRecordSaved?.()).catch(() => {}); } catch (_) {}
   });
   doc.addEventListener("workhours:language-changed", updatePrivacyButton);
   root.addEventListener("pagehide", () => { observer.disconnect(); try { Promise.resolve(plugin.hideBanner()).catch(() => {}); Promise.resolve(plugin.stopSaveInterstitial?.()).catch(() => {}); } catch (_) {} });

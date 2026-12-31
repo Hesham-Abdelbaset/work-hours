@@ -170,8 +170,9 @@ jobs:
           test_banner = "ca-app-pub-3940256099942544/9214589741"
           test_interstitial = "ca-app-pub-3940256099942544/1033173712"
           live_banner = "ca-app-pub-9574674842807392/5531457728"
+          live_interstitial = "ca-app-pub-9574674842807392/6311911724"
           configs = [p.read_text() for p in (root / "generated").rglob("BuildConfig.java")]
-          assert any('ADMOB_MODE = "test"' in c and expected_app in c and test_banner in c and test_interstitial in c and live_banner not in c for c in configs), "Unsafe or incorrect generated AdMob configuration"
+          assert any('ADMOB_MODE = "test"' in c and expected_app in c and test_banner in c and test_interstitial in c and live_banner not in c and live_interstitial not in c for c in configs), "Unsafe or incorrect generated AdMob configuration"
           ns = "{http://schemas.android.com/apk/res/android}"
           matched = False
           for manifest in (root / "intermediates").rglob("AndroidManifest.xml"):

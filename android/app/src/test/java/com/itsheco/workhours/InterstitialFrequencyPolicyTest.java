@@ -1,23 +1,23 @@
 package com.itsheco.workhours;
 
-/** JVM-only executable test; Android's current Gradle setup has no unit-test task. */
+/** JVM-only executable policy tests. */
 public final class InterstitialFrequencyPolicyTest {
     private static void check(boolean condition, String message) {
         if (!condition) throw new AssertionError(message);
     }
 
     public static void main(String[] args) {
-        int first = InterstitialFrequencyPolicy.nextCount(0);
-        check(!InterstitialFrequencyPolicy.canShow(first, 0, 1000), "first save excluded");
-        int second = InterstitialFrequencyPolicy.nextCount(first);
-        check(InterstitialFrequencyPolicy.canShow(second, 0, 1000), "second save eligible");
-        check(second == InterstitialFrequencyPolicy.nextCount(second), "count capped");
-        long previous = 10_000L;
-        long interval = InterstitialFrequencyPolicy.MIN_INTERVAL_MS;
-        check(!InterstitialFrequencyPolicy.canShow(2, previous, previous + interval - 1), "cooldown enforced");
-        check(InterstitialFrequencyPolicy.canShow(2, previous, previous + interval), "cooldown completed");
-        check(!InterstitialFrequencyPolicy.canShow(1, previous, previous + interval), "count enforced");
-        check(!InterstitialFrequencyPolicy.canShow(2, previous, previous - 1), "clock rollback fails closed");
-        System.out.println("All 7 native interstitial frequency checks passed.");
+        check(!InterstitialFrequencyPolicy.canShow(0), "no actions");
+        int onlySave = InterstitialFrequencyPolicy.nextCount(0);
+        check(!InterstitialFrequencyPolicy.canShow(onlySave), "one isolated save does not show an ad");
+        int calculationThenSave = InterstitialFrequencyPolicy.nextCount(InterstitialFrequencyPolicy.nextCount(0));
+        check(InterstitialFrequencyPolicy.canShow(calculationThenSave), "genuine calculation + confirmed save eligible");
+        // After an ad attempt the count is reset: another calculate + confirmed save is
+        // eligible immediately, with no five-minute or two-record requirement.
+        check(InterstitialFrequencyPolicy.canShow(InterstitialFrequencyPolicy.nextCount(InterstitialFrequencyPolicy.nextCount(0))), "next completed form eligible");
+        check(InterstitialFrequencyPolicy.nextCount(calculationThenSave) == 2, "counter is capped");
+        check(InterstitialFrequencyPolicy.nextCount(-3) == 1, "invalid negative counter clamped");
+        check(!InterstitialFrequencyPolicy.canShow(InterstitialFrequencyPolicy.nextCount(0)), "ad does not repeat on a lone next save");
+        System.out.println("All 7 native interstitial action-spacing checks passed.");
     }
 }

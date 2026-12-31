@@ -8,11 +8,12 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 // AdMob is disabled by default. Identifiers are public app configuration, not credentials.
-// QA uses the registered Work Hours App ID with Google's demo banner unit only.
+// QA uses the registered Work Hours App ID with Google's demo banner and interstitial units only.
 def admobMode = System.getenv("WORK_HOURS_ADMOB_MODE") ?: "disabled"
 def demoPublisher = "ca-app-pub-3940256099942544"
 def registeredAppId = "ca-app-pub-9574674842807392~6004644178"
 def registeredBannerId = "ca-app-pub-9574674842807392/5531457728"
+def registeredInterstitialId = "ca-app-pub-9574674842807392/6311911724"
 def admobAppId = registeredAppId
 def admobBannerId = demoPublisher + "/9214589741"
 def admobInterstitialId = admobMode == "test" ? demoPublisher + "/1033173712" : ""
@@ -22,7 +23,7 @@ if (!(admobMode in ["disabled", "test", "live"])) {
 if (admobMode == "live") {
     admobAppId = System.getenv("WORK_HOURS_ADMOB_APP_ID") ?: registeredAppId
     admobBannerId = System.getenv("WORK_HOURS_ADMOB_BANNER_ID") ?: registeredBannerId
-    admobInterstitialId = System.getenv("WORK_HOURS_ADMOB_INTERSTITIAL_ID") ?: ""
+    admobInterstitialId = System.getenv("WORK_HOURS_ADMOB_INTERSTITIAL_ID") ?: registeredInterstitialId
     if (System.getenv("WORK_HOURS_ADMOB_READY") != "true" ||
         !(admobAppId ==~ /ca-app-pub-\d{16}~\d{10}/) ||
         !(admobBannerId ==~ /ca-app-pub-\d{16}\/\d{10}/) ||
@@ -30,7 +31,7 @@ if (admobMode == "live") {
         admobInterstitialId.startsWith(demoPublisher) || admobInterstitialId == admobBannerId ||
         admobInterstitialId.split("/")[0] != registeredAppId.split("~")[0] ||
         admobAppId.startsWith(demoPublisher) || admobBannerId.startsWith(demoPublisher) ||
-        admobAppId != registeredAppId || admobBannerId != registeredBannerId ||
+        admobAppId != registeredAppId || admobBannerId != registeredBannerId || admobInterstitialId != registeredInterstitialId ||
         admobAppId.split("~")[0] != admobBannerId.split("/")[0]) {
         throw new GradleException("Live AdMob requires verified non-demo IDs from one publisher and explicit readiness")
     }
