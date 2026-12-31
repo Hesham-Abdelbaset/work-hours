@@ -25,3 +25,15 @@ test("native SDK does not initialize before consent and has no production fallba
   assert.match(gradle, /admobAppId\.startsWith\(demoPublisher\)/);
   assert.match(gradle, /WORK_HOURS_ADMOB_READY/);
 });
+
+
+test("registered app ID is bound to Work Hours and the QA banner remains Google's demo", () => {
+  const gradle = fs.readFileSync("android/app/build.gradle","utf8");
+  assert.match(gradle, /registeredAppId = "ca-app-pub-9574674842807392~6004644178"/);
+  assert.match(gradle, /registeredBannerId = "ca-app-pub-9574674842807392\/5531457728"/);
+  assert.match(gradle, /def admobAppId = registeredAppId/);
+  assert.match(gradle, /def admobBannerId = demoPublisher \+ "\/9214589741"/);
+  assert.match(gradle, /admobAppId != registeredAppId \|\| admobBannerId != registeredBannerId/);
+  const workflow = fs.readFileSync(".github/workflows/store-readiness.yml", "utf8");
+  assert.match(workflow, /WORK_HOURS_ADMOB_MODE: test/);
+});

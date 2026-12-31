@@ -7,21 +7,25 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
-// AdMob is disabled by default. The isolated QA workflow opts in to Google's demo IDs.
+// AdMob is disabled by default. Identifiers are public app configuration, not credentials.
+// QA uses the registered Work Hours App ID with Google's demo banner unit only.
 def admobMode = System.getenv("WORK_HOURS_ADMOB_MODE") ?: "disabled"
 def demoPublisher = "ca-app-pub-3940256099942544"
-def admobAppId = demoPublisher + "~3347511713"
+def registeredAppId = "ca-app-pub-9574674842807392~6004644178"
+def registeredBannerId = "ca-app-pub-9574674842807392/5531457728"
+def admobAppId = registeredAppId
 def admobBannerId = demoPublisher + "/9214589741"
 if (!(admobMode in ["disabled", "test", "live"])) {
     throw new GradleException("Invalid WORK_HOURS_ADMOB_MODE")
 }
 if (admobMode == "live") {
-    admobAppId = System.getenv("WORK_HOURS_ADMOB_APP_ID") ?: ""
-    admobBannerId = System.getenv("WORK_HOURS_ADMOB_BANNER_ID") ?: ""
+    admobAppId = System.getenv("WORK_HOURS_ADMOB_APP_ID") ?: registeredAppId
+    admobBannerId = System.getenv("WORK_HOURS_ADMOB_BANNER_ID") ?: registeredBannerId
     if (System.getenv("WORK_HOURS_ADMOB_READY") != "true" ||
         !(admobAppId ==~ /ca-app-pub-\d{16}~\d{10}/) ||
         !(admobBannerId ==~ /ca-app-pub-\d{16}\/\d{10}/) ||
         admobAppId.startsWith(demoPublisher) || admobBannerId.startsWith(demoPublisher) ||
+        admobAppId != registeredAppId || admobBannerId != registeredBannerId ||
         admobAppId.split("~")[0] != admobBannerId.split("/")[0]) {
         throw new GradleException("Live AdMob requires verified non-demo IDs from one publisher and explicit readiness")
     }
