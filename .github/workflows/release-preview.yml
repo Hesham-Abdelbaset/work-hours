@@ -16,7 +16,7 @@ jobs:
   preview:
     # Never run a deployment from the setup branch, main, or a feature branch.
     if: github.ref == 'refs/heads/preview'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     environment: preview
     env:
@@ -89,8 +89,53 @@ jobs:
       - name: Prepare Android SDK
         shell: bash
         run: |
-          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
-          test -n "$sdk_root" && test -d "$sdk_root"
+          set -euo pipefail
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$RUNNER_TEMP/android-sdk}}"
+          if [ -d "$sdk_root" ] && [ ! -w "$sdk_root" ]; then
+            sdk_root="$RUNNER_TEMP/android-sdk"
+          fi
+          mkdir -p "$sdk_root"
+          manager="$(command -v sdkmanager || true)"
+          if [ -z "$manager" ] && [ -d "$sdk_root/cmdline-tools" ]; then
+            manager="$(find "$sdk_root/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -1)"
+          fi
+          if [ -z "$manager" ]; then
+            echo 'Android command-line tools not on runner; installing from the official Google SDK repository.'
+            download="$RUNNER_TEMP/android-command-line-tools.zip"
+            python3 - "$download" <<'PY'
+          import hashlib, pathlib, sys, urllib.request, urllib.parse, xml.etree.ElementTree as ET
+          base = 'https://dl.google.com/android/repository/'
+          with urllib.request.urlopen(base + 'repository2-1.xml', timeout=60) as response:
+              root = ET.fromstring(response.read())
+          def local(node): return node.tag.rsplit('}', 1)[-1]
+          def child(node, tag): return next((x for x in node if local(x) == tag), None)
+          tool = next((x for x in root.iter() if local(x) == 'remotePackage' and x.get('path') == 'cmdline-tools;latest'), None)
+          assert tool is not None, 'Official Android tools not found in SDK repository'
+          archive = next((x for x in tool.iter() if local(x) == 'archive' and child(x, 'host-os') is not None and child(x, 'host-os').text == 'linux'), None)
+          assert archive is not None, 'Linux command-line tools archive missing'
+          complete = child(archive, 'complete')
+          url = urllib.parse.urljoin(base, child(complete, 'url').text)
+          assert urllib.parse.urlparse(url).scheme == 'https' and urllib.parse.urlparse(url).hostname == 'dl.google.com'
+          checksum = child(complete, 'checksum').text.strip().lower()
+          digest = hashlib.new({40:'sha1', 64:'sha256'}[len(checksum)])
+          with urllib.request.urlopen(url, timeout=120) as response, open(sys.argv[1], 'wb') as out:
+              while chunk := response.read(1024 * 1024):
+                  digest.update(chunk)
+                  out.write(chunk)
+          assert digest.hexdigest() == checksum, 'Official SDK archive checksum mismatch'
+          print('Official Linux Android command-line tools archive verified.')
+          PY
+            bootstrap="$RUNNER_TEMP/android-cmdline"
+            mkdir -p "$bootstrap"
+            unzip -q "$download" -d "$bootstrap"
+            mkdir -p "$sdk_root/cmdline-tools"
+            test ! -e "$sdk_root/cmdline-tools/work-hours"
+            mv "$bootstrap/cmdline-tools" "$sdk_root/cmdline-tools/work-hours"
+            manager="$sdk_root/cmdline-tools/work-hours/bin/sdkmanager"
+            chmod +x "$manager"
+          fi
+          test -x "$manager"
+          echo "Using Android SDK manager: $manager"
           compile_sdk="$(python3 - <<'PY'
           import pathlib, re
           for name in ('android/variables.gradle', 'android/build.gradle', 'android/app/build.gradle', 'android/app/build.gradle.kts'):
@@ -102,9 +147,19 @@ jobs:
                       break
           PY
           )"
-          if [ -n "$compile_sdk" ]; then
-            sdkmanager "platforms;android-$compile_sdk" "platform-tools"
-          fi
+          test -n "$compile_sdk"
+          export ANDROID_HOME="$sdk_root"
+          export ANDROID_SDK_ROOT="$sdk_root"
+          echo "ANDROID_HOME=$sdk_root" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$sdk_root" >> "$GITHUB_ENV"
+          dirname "$manager" >> "$GITHUB_PATH"
+          echo "$sdk_root/platform-tools" >> "$GITHUB_PATH"
+          # sdkmanager closes stdin after accepting the SDK licenses.
+          set +o pipefail
+          yes | "$manager" --sdk_root="$sdk_root" --licenses
+          set -o pipefail
+          "$manager" --sdk_root="$sdk_root" "platforms;android-$compile_sdk" "platform-tools"
+          test -f "$sdk_root/platforms/android-$compile_sdk/android.jar"
 
       - name: Sync and compare the Android interface
         run: |
