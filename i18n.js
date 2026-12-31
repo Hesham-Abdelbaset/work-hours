@@ -14,7 +14,9 @@
   let languageChangeInProgress = false;
   let sourceDictionary = {};
   let sourceLookup = new Map();
-  let current = "ar";
+  // Restore the last selected language synchronously so the loader can use it on its first frame.
+  // The cloud preference remains authoritative after the account snapshot is ready.
+  let current = getCachedLanguage() || "ar";
   let initialized = false;
   let languageChangeEventDispatching = false;
   let resolveReady;
@@ -306,30 +308,50 @@
     }
     const trigger = wrap.querySelector("#whLanguageTrigger");
     const menu = wrap.querySelector("#whLanguageMenu");
+    function closeLanguageMenu() {
+      menu.classList.remove("is-open", "is-portaled");
+      menu.removeAttribute("style");
+      if (menu.parentElement !== wrap) wrap.appendChild(menu);
+      trigger.setAttribute("aria-expanded", "false");
+    }
+    function openLanguageMenu() {
+      const rect = trigger.getBoundingClientRect();
+      const width = Math.min(205, window.innerWidth - 16);
+      const left = Math.max(8, Math.min(window.innerWidth - width - 8, rect.right - width));
+      menu.classList.add("is-portaled");
+      document.body.appendChild(menu);
+      menu.style.left = left + "px";
+      menu.style.right = "auto";
+      menu.style.top = Math.min(window.innerHeight - 8, rect.bottom + 8) + "px";
+      menu.style.width = width + "px";
+      menu.style.position = "fixed";
+      menu.style.zIndex = "2147482000";
+      menu.style.maxHeight = "calc(100dvh - 24px)";
+      menu.style.overflowY = "auto";
+      menu.style.overscrollBehavior = "contain";
+      menu.classList.add("is-open");
+      trigger.setAttribute("aria-expanded", "true");
+    }
     trigger.addEventListener("click", () => {
-      const open = !menu.classList.contains("is-open");
-      menu.classList.toggle("is-open",open);
-      trigger.setAttribute("aria-expanded",String(open));
+      if (menu.classList.contains("is-open")) closeLanguageMenu();
+      else openLanguageMenu();
     });
     menu.querySelectorAll("[data-language]").forEach(button => button.addEventListener("click", async () => {
       const ok = await setLanguage(button.dataset.language);
       if (ok) {
-        menu.classList.remove("is-open");
-        trigger.setAttribute("aria-expanded","false");
+        closeLanguageMenu();
       }
     }));
     document.addEventListener("click", event => {
-      if (!wrap.contains(event.target)) {
-        menu.classList.remove("is-open");
-        trigger.setAttribute("aria-expanded","false");
-      }
+      if (!wrap.contains(event.target) && !menu.contains(event.target)) closeLanguageMenu();
     });
     updateLanguageTrigger();
   }
 
   async function init() {
     injectStyles();
-    current = "ar";
+    // Keep the synchronous cached language while the cloud preference is being restored.
+    current = getCachedLanguage() || "ar";
     if (window.WorkHoursAccount?.ready) {
       try {
         await window.WorkHoursAccount.ready;

@@ -60,7 +60,8 @@
 </script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261231-history-reference-v4">
+  <link rel="stylesheet" href="activity-overlay.css?v=20261231-fresh">
   <script src="install.js" defer></script>
   <style>
     .app-tabs .tab {
@@ -968,10 +969,114 @@
     :root[data-app-theme="premium"] #accountGate .google-sign-in-wrap:active{transform:translateY(1px);box-shadow:0 2px 5px rgba(0,0,0,.22)}
 </style>
 
-  <script src="i18n.js?v=20261227-fix4"></script>
+  <script src="i18n.js?v=20261230-language-first-paint1"></script>
+<style id="activity-overlay-critical">html,body{background:linear-gradient(160deg,#f7faff,#e8f1fb)!important;color:#173b59}:root[data-app-theme="premium"]{background:#0d1d2b!important;color:#e8f0f8!important}:root[data-app-theme="premium"] body{background:linear-gradient(160deg,#0d1d2b,#142d40)!important;color:#e8f0f8!important}</style>
+<style id="work-hours-final-layout-overrides">
+
+/* History reference card — independent of the legacy .summary-grid rules. */
+#history .history-reference-heading{margin:15px 0 17px;gap:12px}
+#history .history-reference-heading h2{font-size:clamp(20px,5.5vw,26px);font-weight:800;line-height:1.4}
+#history .history-return-button{display:grid;place-items:center;width:40px;height:40px;flex:none;padding:8px;border:0;border-radius:10px;color:inherit;background:transparent;box-shadow:none}
+#history .history-return-button svg{width:22px;height:22px}
+#history .history-return-button:focus-visible{outline:2px solid #1264e8;outline-offset:2px}
+@media print{#history .history-return-button{display:none!important}}
+#history .history-summary-panel.history-reference-panel{
+  --hs-ink:#202b38;--hs-muted:#66717c;--hs-line:#d5dbe0;--hs-paper:#fff;
+  --hs-days:#f3f7fa;--hs-hours:#edf2fc;--hs-hours-line:#bdc9e1;
+  --hs-base:#eef7fd;--hs-base-line:#a8c1d3;--hs-extra:#f3f6f8;
+  --hs-green:#20aa8d;--hs-track:#dce3eb;--hs-icon:#d5e8f8;
+  display:block;margin:0 0 14px;padding:clamp(12px,4vw,22px);
+  border:1px solid var(--hs-line);border-radius:clamp(17px,4vw,24px);
+  color:var(--hs-ink);background:var(--hs-paper);
+  box-shadow:0 6px 18px rgba(30,58,78,.10);text-align:start;
+}
+#history .history-reference-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2.6vw,15px);
+}
+#history .history-reference-grid > *{min-width:0;margin:0;box-sizing:border-box}
+#history .hr-full{grid-column:1/-1}
+#history .hr-pay{display:flex;align-items:center;gap:clamp(12px,4vw,24px);padding:2px 0 15px;border-bottom:1px solid var(--hs-line)}
+#history .hr-pay-copy{flex:1;min-width:0;text-align:start;display:flex;align-items:flex-start;flex-direction:column;gap:6px;padding-inline-start:clamp(4px,5.5vw,24px)}
+#history .hr-pay-label{font-size:clamp(15px,4vw,22px);font-weight:800;line-height:1.4}
+#history .hr-pay-value{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:flex-start;column-gap:5px;color:var(--hs-green);font-size:clamp(22px,6.2vw,35px);font-weight:800;line-height:1.3;font-variant-numeric:tabular-nums}
+#history .hr-pay-value b{font:inherit;overflow-wrap:anywhere}
+#history .hr-pay-value .money-currency{display:inline!important;margin:0!important;color:inherit!important;font-size:.8em!important;font-weight:800!important;line-height:inherit}
+#history .hr-icon{display:grid;place-items:center;flex:none;width:29px;height:29px;border-radius:7px;background:var(--hs-icon)}
+#history .hr-icon img{display:block;width:74%;height:74%;object-fit:contain}
+#history .hr-pay .hr-icon{width:clamp(54px,15vw,78px);height:clamp(54px,15vw,78px);border:1px solid #e5d7a0;border-radius:16px;background:#fffae6}
+#history .hr-pay .hr-icon img{width:70%;height:70%}
+#history .hr-card{border:1px solid var(--hs-line);border-radius:12px;background:var(--hs-days)}
+#history .hr-days{padding:9px 12px 10px}
+#history .hr-days-header{display:flex;align-items:center;gap:8px;font-size:clamp(13px,3.4vw,17px);font-weight:800;line-height:1.35;padding-bottom:7px;border-bottom:1px solid var(--hs-line)}
+#history .hr-days-line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;column-gap:7px;row-gap:3px;margin:9px 0 7px;line-height:1.35}
+#history .hr-days-label{display:flex;align-items:center;gap:6px;font-size:clamp(12px,3.2vw,16px);font-weight:700}
+#history .hr-days-label img{width:17px;height:17px;object-fit:contain}
+#history .hr-days-count{display:flex;align-items:baseline;gap:4px;font-size:clamp(13px,3.6vw,18px);font-weight:800;white-space:nowrap}
+#history .hr-days-count b{font:inherit}
+#history .history-days-progress{display:block;width:100%;height:9px;overflow:hidden;border-radius:99px;background:var(--hs-track);direction:ltr}
+#history .history-days-progress>span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#2469e8,#08b995);transition:width .45s ease}
+#history .hr-days-caption{margin:6px 0 0;color:var(--hs-muted);font-size:clamp(10px,2.8vw,13px);font-weight:400;line-height:1.4;text-align:start}
+#history .hr-hours{display:flex;align-items:center;justify-content:space-between;gap:9px;background:var(--hs-hours);border-color:var(--hs-hours-line);padding:13px 12px}
+#history .hr-hours .hr-icon{background:#d9e3f6}
+#history .hr-hours-copy{display:flex;align-items:center;gap:7px;min-width:0;flex:1}
+#history .hr-hours-label{display:block;font-size:clamp(12px,3.3vw,17px);font-weight:800;line-height:1.45}
+#history .hr-hours-breakdown{display:block;margin-top:3px;color:var(--hs-muted);font-size:clamp(9px,2.5vw,12px);line-height:1.4}
+#history .hr-hours-value{display:flex;align-items:baseline;gap:4px;flex:none;font-size:clamp(16px,4.2vw,23px);font-weight:800;white-space:nowrap;line-height:1.3}
+#history .hr-hours-value b,#history .hr-mini-value b{font:inherit}
+#history .hr-mini{display:flex;align-items:center;gap:7px;padding:11px 9px;min-height:57px}
+#history .hr-mini-copy{flex:1;min-width:0}
+#history .hr-mini-label{display:block;font-size:clamp(10px,2.9vw,14px);font-weight:600;line-height:1.4}
+#history .hr-mini-value{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px;margin-top:3px;font-size:clamp(12px,3.4vw,17px);font-weight:800;line-height:1.35}
+#history .hr-mini-value b,#history .hr-hours-value b{font-variant-numeric:tabular-nums}
+#history .hr-regular{background:var(--hs-base);border-color:var(--hs-base-line)}
+#history .hr-overtime{background:var(--hs-extra)}
+#history .hr-overtime .hr-icon{background:#ffe8c9}
+#history .hr-regular .hr-icon{background:var(--hs-icon)}
+:root[data-app-theme="premium"] #history .history-summary-panel.history-reference-panel{
+  --hs-ink:#e8f2f9;--hs-muted:#a9bfd0;--hs-line:#3d586a;--hs-paper:#152b3e;
+  --hs-days:#1d384d;--hs-hours:#21374f;--hs-hours-line:#526685;
+  --hs-base:#193c53;--hs-base-line:#527e9c;--hs-extra:#243a49;
+  --hs-green:#74e2bc;--hs-track:#35536a;--hs-icon:#315875
+}
+:root[data-app-theme="premium"] #history .hr-pay .hr-icon{background:#5a4926;border-color:#846d40}
+:root[data-app-theme="premium"] #history .hr-hours .hr-icon{background:#3e516c}
+:root[data-app-theme="premium"] #history .hr-overtime .hr-icon{background:#614b34}
+@media(min-width:550px){
+  #history .hr-icon{width:36px;height:36px;border-radius:9px}
+  #history .hr-card{border-radius:15px}
+  #history .hr-days{padding:12px 16px 15px}
+  #history .hr-hours,#history .hr-mini{padding:15px 16px}
+  #history .hr-mini{min-height:72px}
+}
+@media(max-width:360px){
+  #history .history-summary-panel.history-reference-panel{padding:11px}
+  #history .hr-mini{padding:9px 6px;gap:5px}
+  #history .hr-mini .hr-icon{width:24px;height:24px}
+  #history .hr-hours{padding:11px 8px;gap:5px}
+  #history .hr-hours-value{font-size:15px}
+  #history .hr-days{padding-inline:8px}
+}
+@media(prefers-reduced-motion:reduce){#history .history-days-progress>span{transition:none}}
+@media print{#history .history-reference-panel{box-shadow:none;break-inside:avoid;print-color-adjust:exact}}
+
+#account .account-action-buttons{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:start!important;margin-top:18px!important}
+#account .account-action-buttons .account-delete-area{display:contents!important}
+#account .account-action-buttons .account-profile-delete,#account .account-action-buttons .account-profile-logout{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;width:100%!important;min-width:0!important;min-height:50px!important;margin:0!important;padding:12px 14px!important;border-radius:15px!important;font-family:inherit!important;font-size:13px!important;font-weight:850!important;line-height:1.35!important;white-space:normal!important;cursor:pointer!important}
+#account .account-action-buttons .account-profile-delete{grid-column:2!important;grid-row:1!important;border:1px solid #e6b8bd!important;background:linear-gradient(145deg,#fff8f8,#fff)!important;color:#a92e3b!important;box-shadow:0 3px 10px rgba(169,46,59,.08)!important}
+#account .account-action-buttons .account-profile-logout{grid-column:1!important;grid-row:1!important;border:1px solid #cbd9e8!important;background:linear-gradient(145deg,#f4f8fd,#eaf1f9)!important;color:#183b5b!important;box-shadow:0 3px 10px rgba(15,38,56,.07)!important}
+#account .account-action-buttons .account-profile-delete svg,#account .account-action-buttons .account-profile-logout svg{display:block!important;flex:0 0 19px!important;width:19px!important;height:19px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#account .account-action-buttons .account-delete-panel{grid-column:1/-1!important;grid-row:2!important;width:100%!important;box-sizing:border-box!important}
+#account .account-action-buttons .account-delete-panel[hidden]{display:none!important}
+#account .account-action-buttons .account-delete-confirm{width:100%!important;min-height:46px!important;border:0!important;border-radius:13px!important;background:#b42332!important;color:#fff!important;font:inherit!important;font-weight:850!important}
+:root[data-app-theme="premium"] #account .account-action-buttons .account-profile-delete{border-color:#704653!important;background:linear-gradient(145deg,#4c2b3a,#3b2431)!important;color:#ffb7c0!important}
+:root[data-app-theme="premium"] #account .account-action-buttons .account-profile-logout{border-color:#34536b!important;background:linear-gradient(145deg,#1b3b54,#142f43)!important;color:#d7e8f7!important}
+@media(max-width:390px){#account .account-action-buttons{grid-template-columns:minmax(0,1fr)!important;gap:9px!important}#account .account-action-buttons .account-profile-logout{grid-column:1!important;grid-row:1!important}#account .account-action-buttons .account-profile-delete{grid-column:1!important;grid-row:2!important}#account .account-action-buttons .account-delete-panel{grid-row:3!important}}
+@media(prefers-reduced-motion:reduce){#account .account-action-buttons button{transition:none!important}}
+</style>
 </head>
 <body>
-  <section id="accountGate" class="account-gate" aria-label="تسجيل الدخول" data-i18n-aria-label="account.aria" role="dialog" aria-modal="true" hidden>
+  <div id="workHoursActivity" role="presentation" aria-hidden="false"><div class="activity-field" aria-hidden="true"><span class="activity-orbit"><i class="activity-particle"></i></span><span class="activity-orbit"><i class="activity-particle"></i></span><span class="activity-core"></span></div></div>
+<section id="accountGate" class="account-gate" aria-label="تسجيل الدخول" data-i18n-aria-label="account.aria" role="dialog" aria-modal="true" hidden>
     <div class="account-gate-card">
       <div class="account-gate-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/><path d="M8 3h8"/></svg></div>
       <h2 data-i18n="account.title">مرحبًا بك في Work Hours</h2>
@@ -1036,7 +1141,6 @@
   <main class="container">
 
   <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
-    <div id="licensePanelHomeSlot" hidden></div>
     <section id="licensePanel" class="panel" aria-label="حالة الترخيص" data-i18n-aria-label="license.aria">
       <div class="license-status-summary">
         <span class="license-toggle-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span data-i18n="license.title">حالة الترخيص</span></span>
@@ -1050,7 +1154,7 @@
       <div id="licenseDetails" hidden>
       <p id="licenseStatus" role="status" aria-live="polite" data-i18n="license.pending">جارٍ التحقق من الترخيص…</p>
        <section id="trialDaysCard" class="trial-days-card" hidden aria-label="الأيام المتبقية من التجربة المجانية" data-i18n-aria-label="license.trial.balance">
-         <div class="trial-days-head"><span class="trial-days-icon" aria-hidden="true">⌛</span><span class="trial-days-copy"><strong data-i18n="license.trial.balance">رصيد التجربة المجانية</strong><small id="trialDaysCaption">متبقي من الفترة المجانية</small></span><span class="trial-days-count"><strong id="trialDaysRemaining">7</strong><small data-i18n="license.days">أيام</small></span></div>
+         <div class="trial-days-head"><span class="trial-days-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 3h10M7 21h10M8 4c0 4 2 5 4 8-2 3-4 4-4 8m8-16c0 4-2 5-4 8 2 3 4 4 4 8"/></svg></span><span class="trial-days-copy"><strong data-i18n="license.trial.balance">رصيد التجربة المجانية</strong><small id="trialDaysCaption">متبقي من الفترة المجانية</small></span><span class="trial-days-count"><strong id="trialDaysRemaining">7</strong><small data-i18n="license.days">أيام</small></span></div>
          <div class="trial-progress-track" role="progressbar" aria-label="الوقت المتبقي من التجربة المجانية" data-i18n-aria-label="license.progress" aria-valuemin="0" aria-valuemax="7" aria-valuenow="7" id="trialProgressTrack"><span id="trialProgressFill"></span></div>
          <div class="trial-days-foot"><span id="trialDaysElapsed">التجربة مستمرة</span><span id="trialDaysPercent">100%</span></div>
        </section>
@@ -1086,7 +1190,7 @@
             <small data-i18n="license.transfer.help">يمكنك نقل التفعيل إلى هذا الجهاز باستخدام رمز نقل التفعيل إلى جهاز آخر.</small>
           </div>
           <button type="button" id="recoveryCodeToggle" class="recovery-code-toggle" aria-expanded="false" aria-controls="recoveryCodeField">
-            <span data-i18n="license.transfer">نقل الترخيص إلى هذا الجهاز</span><span class="license-transfer-arrow" aria-hidden="true">←</span>
+            <span data-i18n="license.transfer">نقل الترخيص إلى هذا الجهاز</span><svg class="license-transfer-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4 4-4-4 4-4"/></svg>
           </button>
           <div id="recoveryCodeField" hidden>
             <label for="recoveryCode" class="license-field-label recovery-key-label"><span class="license-field-icon recovery-key-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5"/><path d="M19 12a7.5 7.5 0 1 1-2.1-5.2L20 9"/></svg></span><span data-i18n="license.recovery">رمز نقل التفعيل إلى جهاز آخر</span></label>
@@ -1113,23 +1217,23 @@
     </section>
     <nav class="tabs app-tabs" aria-label="التنقل" data-i18n-aria-label="app.nav.label">
       <button class="tab active" data-tab="home" type="button" aria-current="page">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg>
+        <svg class="nav-icon nav-icon-home" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.6 12 3.8l8.5 6.8"/><path d="M5.5 9.7V20h13V9.7"/><path d="M9.3 20v-6.2h5.4V20"/><path d="M16.5 5.8V3.9h2.2v3.7"/></svg>
         <span data-i18n="nav.home">الرئيسية</span>
       </button>
       <button class="tab" data-tab="history" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 15h2M14 15h2"/></svg>
+        <svg class="nav-icon nav-icon-history" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16" rx="2.2"/><path d="M9 4.5V3h6v1.5M8.5 9h7M8.5 13h2.2M13 13h2.5M8.5 16.5h7"/></svg>
         <span data-i18n="nav.history">السجلات</span>
       </button>
       <button class="tab" data-tab="account" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        <svg class="nav-icon nav-icon-account" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.4"/><path d="M3.8 20a6.2 6.2 0 0 1 12.4 0"/><path d="m17 11.5 1.5 1.5 2.8-3"/><path d="M17.2 5.2a3.3 3.3 0 0 1 3.1 2.2"/></svg>
         <span data-i18n="nav.account">الحساب</span>
       </button>
       <button class="tab" data-tab="settings" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.1h-2.6v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1-1.8-1.8.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H6v-2.6h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1L9 6.6l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.1h2.6v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.8 1.8-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.1V14h-.1a1.7 1.7 0 0 0-1.1 1z"/></svg>
+        <svg class="nav-icon nav-icon-settings" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2.1"/><circle cx="15" cy="12" r="2.1"/><circle cx="8" cy="18" r="2.1"/></svg>
         <span data-i18n="nav.settings">الإعدادات</span>
       </button>
       <button class="tab" data-tab="contact" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg>
+        <svg class="nav-icon nav-icon-contact" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 11.3a7.7 7.7 0 0 1-8 7.7 8.2 8.2 0 0 1-3.6-.8L4 19.5l1.3-4.1a7.4 7.4 0 0 1-1-4.1 7.8 7.8 0 0 1 8-7.4 7.8 7.8 0 0 1 7.9 7.4Z"/><path d="M8.2 11.5h.1M12 11.5h.1M15.8 11.5h.1" stroke-width="2.6"/></svg>
         <span data-i18n="nav.contact">تواصل معي</span>
       </button>
     </nav>
@@ -1161,7 +1265,7 @@
               <div class="month-days-field">
                 <span class="month-days-label" data-i18n="calc.salary.days">عدد أيام الشهر</span>
                 <div class="input-with-unit month-days-value">
-                  <strong id="salaryMonthDays">—</strong>
+                  <strong id="salaryMonthDays">â€”</strong>
                   <small data-i18n="calc.day">يوم</small>
                 </div>
               </div>
@@ -1171,10 +1275,10 @@
                 <div class="input-with-unit"><input id="monthlySalary" type="number" min="0" step="0.01" inputmode="decimal" placeholder="مثال:1000" data-i18n-placeholder="calc.salary.example"><span data-currency-code>AED</span></div>
               </label>
               <label for="calculatedRate"><span data-i18n="calc.salary.calculated">سعر الساعة المحسوب</span>
-                <div class="input-with-unit calculated-rate"><input id="calculatedRate" type="text" readonly value="—"></div>
+                <div class="input-with-unit calculated-rate"><input id="calculatedRate" type="text" readonly value="â€”"></div>
               </label>
             </div>
-            <small class="field-help"><span aria-hidden="true">ⓘ</span> <span data-i18n="calc.salary.help">يُحسب سعر الساعة بقسمة الراتب الشهري على عدد أيام الشهر مضروبًا في ساعات العمل اليومية.</span></small>
+            <small class="field-help"><span aria-hidden="true">â“˜</span> <span data-i18n="calc.salary.help">يُحسب سعر الساعة بقسمة الراتب الشهري على عدد أيام الشهر مضروبًا في ساعات العمل اليومية.</span></small>
           </div>
         </section>
 
@@ -1231,23 +1335,23 @@
 </button>
         <div id="validation" class="validation" role="alert" aria-live="assertive"></div>
         <div id="result" class="result hidden" aria-live="polite">
-          <div class="result-title"><span>✓</span> <span data-i18n="calc.result">نتيجة اليوم</span></div>
+          <div class="result-title"><span class="result-check-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m5 12 4.5 4.5L19 7"/></svg></span> <span data-i18n="calc.result">نتيجة اليوم</span></div>
           <div class="result-grid">
            <div>
               <small data-i18n="calc.net">ساعات العمل الصافية</small>
               <span class="label-with-icon center"><img src="icons/clock.png" alt=""> </span>
-              <strong id="netHours">—</strong>
+              <strong id="netHours">â€”</strong>
             </div>
             <div>
               <small data-i18n="calc.pay">الأجر المستحق</small>
                 <span class="label-with-icon center"><img src="icons/coins.png" alt=""> </span>
-              <span class="money-inline"><strong id="dailyPay">—</strong><small class="money-currency" data-currency-code>AED</small></span>
+              <span class="money-inline"><strong id="dailyPay">â€”</strong><small class="money-currency" data-currency-code>AED</small></span>
             </div>
           </div>
           <div class="result-extra">
-            <span><span data-i18n="calc.regular">الساعات العادية:</span> <b id="regularHours">—</b></span>
-            <span><span data-i18n="calc.overtime.total">إجمالي الساعات الإضافية:</span> <b id="overtimeHours">—</b></span>
-            <span><span data-i18n="calc.overtime.pay">أجر الإضافي المصروف:</span> <span class="money-inline"><b id="overtimePay">—</b><small class="money-currency" data-currency-code>AED</small></span></span>
+            <span><span data-i18n="calc.regular">الساعات العادية:</span> <b id="regularHours">â€”</b></span>
+            <span><span data-i18n="calc.overtime.total">إجمالي الساعات الإضافية:</span> <b id="overtimeHours">â€”</b></span>
+            <span><span data-i18n="calc.overtime.pay">أجر الإضافي المصروف:</span> <span class="money-inline"><b id="overtimePay">â€”</b><small class="money-currency" data-currency-code>AED</small></span></span>
           </div>
           <div class="daily-overtime-settlement">
             <div class="daily-settlement-heading"><strong data-i18n="calc.settlement.title">تسوية الأوفر تايم لهذا اليوم</strong><small data-i18n="calc.settlement.help">حدد الساعات التي تريد ترحيلها، وسيُحسب الباقي تلقائيًا للصرف.</small></div>
@@ -1285,9 +1389,46 @@
     </section>
 
     <section id="history" class="page">
-      <div class="section-heading"><h2 data-i18n="history.title">السجل والتقارير</h2></div>
+      <div class="section-heading history-reference-heading"><h2 data-i18n="history.title">السجل والتقارير</h2><button type="button" id="historyReturnButton" class="history-return-button" aria-label="الرئيسية" data-i18n-aria-label="nav.home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button></div>
 
       <div id="printWorkerHeader" class="print-worker-header" aria-hidden="true"></div>
+
+      <div class="panel history-summary-panel history-reference-panel">
+        <div class="history-reference-grid">
+          <div class="hr-pay hr-full">
+            <span class="hr-icon"><img src="icons/coins.png" alt="" aria-hidden="true"></span>
+            <div class="hr-pay-copy">
+              <span class="hr-pay-label" data-i18n="history.pay">إجمالي الأجر المستحق</span>
+              <span class="hr-pay-value"><bdi><b id="totalPay">0.00</b></bdi><small class="money-currency" data-currency-code>AED</small></span>
+            </div>
+          </div>
+          <div class="hr-card hr-days hr-full">
+            <div class="hr-days-header"><span class="hr-icon"><img src="icons/calendar.png" alt="" aria-hidden="true"></span><span data-i18n="history.summary.completed">أيام العمل المنجزة</span></div>
+            <div class="hr-days-line">
+              <span class="hr-days-label"><img src="icons/calendar.png" alt="" aria-hidden="true"><span data-i18n="history.summary.completed">أيام العمل المنجزة</span></span>
+              <span class="hr-days-count"><bdi><b id="totalDays">0</b></bdi><span data-i18n="history.summary.dayUnit">يوم</span><span aria-hidden="true">/</span><bdi id="historyPeriodDays">0</bdi><span data-i18n="history.summary.dayUnit">يوم</span></span>
+            </div>
+            <div class="history-days-progress" role="progressbar" aria-label="أيام العمل المنجزة" data-i18n-aria-label="history.summary.completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="historyDaysProgressFill"></span></div>
+            <p class="hr-days-caption" id="historyDaysCaption"></p>
+          </div>
+          <div class="hr-card hr-hours hr-full">
+            <div class="hr-hours-copy">
+              <span class="hr-icon"><img src="icons/clock.png" alt="" aria-hidden="true"></span>
+              <div><span class="hr-hours-label" data-i18n="history.summary.totalHours">إجمالي ساعات العمل</span><span class="hr-hours-breakdown" id="historyHoursBreakdown"></span></div>
+            </div>
+            <div class="hr-hours-value"><bdi dir="ltr"><b id="totalHours">0:00</b></bdi><span data-i18n="history.summary.hourUnit">ساعة</span></div>
+          </div>
+          <div class="hr-card hr-mini hr-regular">
+            <span class="hr-icon"><img src="icons/clock.png" alt="" aria-hidden="true"></span>
+            <div class="hr-mini-copy"><span class="hr-mini-label" data-i18n="runtime.history.baseHours">الساعات الأساسية</span><span class="hr-mini-value"><bdi dir="ltr"><b id="historyRegularHours">0:00</b></bdi><span data-i18n="history.summary.hourUnit">ساعة</span></span></div>
+          </div>
+          <div class="hr-card hr-mini hr-overtime">
+            <span class="hr-icon"><img src="icons/report.png" alt="" aria-hidden="true"></span>
+            <div class="hr-mini-copy"><span class="hr-mini-label" data-i18n="runtime.history.overtimeHours">الساعات الإضافية</span><span class="hr-mini-value"><bdi dir="ltr"><b id="historyOvertimeHours">0:00</b></bdi><span data-i18n="history.summary.hourUnit">ساعة</span></span></div>
+          </div>
+        </div>
+      </div>
+
       <div class="panel">
         <div class="history-period-heading">
           <label id="historyPeriodLabel" for="historyFilterMode" data-i18n="history.period.mode">طريقة تحديد الفترة</label>
@@ -1349,20 +1490,6 @@
           <small class="field-help" data-i18n="history.range.note">سيتم عرض سجلات يوم البداية ويوم النهاية أيضًا.</small>
         </div>
         <p id="historyFilterError" class="settlement-error hidden" role="alert"></p>
-        <div class="summary-grid">
-          <div class="summary-item">
-            <img class="summary-item-icon" src="icons/calendar.png" alt="" aria-hidden="true">
-            <div class="summary-item-copy"><small data-i18n="history.days">أيام العمل</small><b id="totalDays">0</b></div>
-          </div>
-          <div class="summary-item">
-            <img class="summary-item-icon" src="icons/clock.png" alt="" aria-hidden="true">
-            <div class="summary-item-copy"><small data-i18n="history.hours">إجمالي الساعات</small><b id="totalHours">0:00</b></div>
-          </div>
-          <div class="summary-item">
-            <img class="summary-item-icon" src="icons/coins.png" alt="" aria-hidden="true">
-            <div class="summary-item-copy"><small data-i18n="history.pay">إجمالي الأجر المستحق</small><b id="totalPay">0.00</b><small class="money-currency" data-currency-code>AED</small></div>
-          </div>
-        </div>
       </div>
       <details class="carry-settlement-panel weekly-foldout" id="carrySettlementPanel">
         <summary class="carry-settlement-toggle weekly-foldout-summary">
@@ -1425,7 +1552,8 @@
     <span class="account-profile-license-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
     <span class="account-profile-license-copy"><small>حالة الترخيص</small><strong id="accountProfileLicenseStatus" data-state="pending">جارٍ التحقق</strong></span>
   </div>
-  <button id="accountLogoutButton" type="button" class="account-profile-logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5.8A1.8 1.8 0 0 0 4 5.8v12.4A1.8 1.8 0 0 0 5.8 20H10"/><path d="M14 8l4 4-4 4M8 12h10"/></svg><span>تسجيل الخروج</span></button>
+  <div id="accountProfileLicenseSlot" class="account-profile-license-slot" aria-label="إدارة الترخيص" data-i18n-aria-label="app.license.settings"></div>
+  <div class="account-action-buttons"><div class="account-delete-area"><button id="accountDeleteButton" type="button" class="account-profile-delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg><span data-i18n="account.delete.button">Delete account</span></button><div id="accountDeletePanel" class="account-delete-panel" hidden><p class="account-delete-warning" data-i18n="account.delete.warning">Deleting your account permanently removes your account profile, linked devices, and encrypted cloud backup. Your purchase and license entitlement are retained and can be linked again using this verified email.</p><label for="accountDeleteCode" data-i18n="account.delete.codeLabel">Confirmation code</label><input id="accountDeleteCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr"/><p id="accountDeleteMessage" class="account-delete-message" role="status" aria-live="polite"></p><button id="accountDeleteConfirm" type="button" class="account-delete-confirm" data-i18n="account.delete.confirm">Confirm permanent account deletion</button></div></div><button id="accountLogoutButton" type="button" class="account-profile-logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5.8A1.8 1.8 0 0 0 4 5.8v12.4A1.8 1.8 0 0 0 5.8 20H10"/><path d="M14 8l4 4-4 4M8 12h10"/></svg><span>تسجيل الخروج</span></button></div>
 </section>
       </div>
     </section>
@@ -1551,11 +1679,11 @@
           <div class="appearance-options" role="group" aria-label="اختيار مظهر التطبيق">
             <button type="button" class="appearance-option" data-app-theme-choice="classic" aria-pressed="true">
               <span class="appearance-preview appearance-preview-classic" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="appearance-option-copy"><strong>التصميم الأصلي</strong><small>الأزرق والأبيض</small></span><span class="appearance-check" aria-hidden="true">✓</span>
+              <span class="appearance-option-copy"><strong>التصميم الأصلي</strong><small>الأزرق والأبيض</small></span><span class="appearance-check" aria-hidden="true">âœ“</span>
             </button>
             <button type="button" class="appearance-option" data-app-theme-choice="premium" aria-pressed="false">
               <span class="appearance-preview appearance-preview-premium" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="appearance-option-copy"><strong>المالي الفاخر</strong><small>كحلي وأخضر أنيق</small></span><span class="appearance-check" aria-hidden="true">✓</span>
+              <span class="appearance-option-copy"><strong>المالي الفاخر</strong><small>كحلي وأخضر أنيق</small></span><span class="appearance-check" aria-hidden="true">âœ“</span>
             </button>
           </div>
           <button type="button" id="restoreOriginalTheme" class="secondary-btn appearance-restore">استعادة التصميم الأصلي</button>
@@ -1686,7 +1814,6 @@
           </div>
         </div>
       </details>
-      <div id="licenseSettingsSlot" class="license-settings-slot" aria-label="إدارة الترخيص" data-i18n-aria-label="app.license.settings" hidden></div>
     </section>
 
     <section id="contact" class="page">
@@ -1758,45 +1885,48 @@
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="vendor/capacitor-core.js"></script>
   <script>
-    // Native Android always loads the current Preview/Production web app from the server.
-    // Remove any old PWA worker and its cached interface assets left by previous builds.
+    // Native Android uses the live server app. Remove legacy PWA workers/caches
+    // without forcing a second document reload during the user's current reload.
     (() => {
       if (!window.Capacitor?.isNativePlatform?.() || !("serviceWorker" in navigator)) return;
-      const resetKey = "work-hours-native-sw-reset-v1";
-      try {
-        if (sessionStorage.getItem(resetKey) === "done") {
-          sessionStorage.removeItem(resetKey);
-          return;
-        }
-      } catch (_) {}
       (async () => {
         const registrations = await navigator.serviceWorker.getRegistrations();
-        const hadController = !!navigator.serviceWorker.controller;
         await Promise.all(registrations.map(registration => registration.unregister()));
         if ("caches" in window) {
           const keys = await caches.keys();
           await Promise.all(keys.filter(key => key.startsWith("work-hours-cache-")).map(key => caches.delete(key)));
         }
-        if (hadController || registrations.length) {
-          try { sessionStorage.setItem(resetKey, "done"); } catch (_) {}
-          location.reload();
-        }
       })().catch(error => console.warn("Work Hours native cache cleanup:", error));
     })();
   </script>
   <script src="vendor/capacitor-google-sign-in.js"></script>
-  <script src="account-client.js?v=20261227-fix2"></script>
+  <script src="activity-overlay.js?v=20261231-fresh"></script>
+  <script src="account-client.js?v=20261230-silent-save1"></script>
   <script src="license-client.js?v=20261227-fix3"></script>
   <script>
-    // Wait for both the cloud snapshot and the selected locale before app code runs.
-    window.WorkHoursAccount.ready.then(async () => {
+    // Load app code only after a valid cloud snapshot exists. A signed-out page
+    // resolves the initial ready promise with false; a later successful login
+    // must bootstrap app.js without requiring a full document reload.
+    let workHoursAppBootStarted = false;
+    async function bootWorkHoursApp() {
+      if (workHoursAppBootStarted) return;
+      const accountSnapshot = window.WorkHoursAccount?.getData?.();
+      if (!accountSnapshot) return;
+      // The cloud snapshot belongs to the currently authenticated account. Apply
+      // its theme while the startup cover is still visible, before app.js or any
+      // account-specific UI can paint. Never reuse the previous account's theme.
+      const accountTheme = accountSnapshot.settings?.appearanceTheme === "premium" ? "premium" : "classic";
+      document.documentElement.dataset.appTheme = accountTheme;
+      workHoursAppBootStarted = true;
       if (window.WorkHoursI18n?.ready) await window.WorkHoursI18n.ready;
       const appScript = document.createElement("script");
-      appScript.src = "app.js";
+      appScript.src = "app.js?v=20261231-history-reference-v5";
       appScript.onerror = () => {
+        workHoursAppBootStarted = false;
         const gate = document.getElementById("accountGate");
         const message = document.getElementById("accountMessage");
         if (gate) gate.hidden = false;
+        window.WorkHoursActivity?.finishBoot?.();
         if (message) {
           message.hidden = false;
           message.dataset.kind = "error";
@@ -1804,7 +1934,11 @@
         }
       };
       document.body.appendChild(appScript);
+    }
+    window.WorkHoursAccount.ready.then(isReady => {
+      if (isReady) bootWorkHoursApp();
     });
+    window.addEventListener("workhours:login-complete", bootWorkHoursApp);
   </script>
   <script>
   // Quick multiplier presets for the internal settings page.

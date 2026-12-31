@@ -7,6 +7,7 @@ if (!cloudBootstrap) throw new Error("لم تصل بيانات الحساب ال
 let records = Array.isArray(cloudBootstrap.records) ? cloudBootstrap.records : [];
 const savedSettings = cloudBootstrap.settings && typeof cloudBootstrap.settings === "object" ? cloudBootstrap.settings : {};
 let settings = {...DEFAULT_SETTINGS, ...savedSettings};
+window.WorkHoursActivity?.setStage?.("calculator");
 // Replace the former untouched default (1.5) with 1, while preserving custom values.
 if (savedSettings.overtimeMultiplier === undefined || savedSettings.overtimeMultiplier === 1.5) settings.overtimeMultiplier = 1;
 // New calculations use monthly salary; existing records retain their saved hourly rate.
@@ -78,7 +79,7 @@ function requireWriteAccess(){
   $("validation").style.color = "#b45309";
   return false;
 }
-function persist(){ return window.WorkHoursAccount.saveData({records,settings}); }
+function persist(options={}){ return window.WorkHoursAccount.saveData({records,settings},options); }
 function saveSettings(){ return window.WorkHoursAccount.saveData({records,settings}); }
 window.WorkHoursBackup = {
   // Account snapshots are saved immediately through WorkHoursAccount.saveData.
@@ -446,8 +447,10 @@ function showTab(tab){
   }
   if(tab==="history")renderHistory();
   if(tab==="settings")fillSettings();
-  // Reveal the app only after the saved destination has been activated and prepared.
-  window.dispatchEvent(new CustomEvent("workhours:route-ready"));
+  // Wait for two paint frames after the destination and its content are ready.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    window.dispatchEvent(new CustomEvent("workhours:route-ready"));
+  }));
 }
 function updateHistoryBackToTop(){
   const button=$("historyBackToTop");
@@ -458,6 +461,7 @@ function updateHistoryBackToTop(){
 window.addEventListener("scroll",updateHistoryBackToTop,{passive:true});
 window.addEventListener("resize",updateHistoryBackToTop);
 $("historyBackToTop")?.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
+$("historyReturnButton")?.addEventListener("click",()=>showTab("home"));
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",event=>{if(event.data?.type==="OPEN_WORK_HOURS_HOME")showTab("home");});
 // A fresh successful sign-in always starts at the calculator; reload restoration keeps its saved tab.
 window.addEventListener("workhours:login-complete",()=>showTab("home"));
@@ -508,7 +512,7 @@ async function storeMonthlySalary(){
   if(!key || raw==="" || !Number.isFinite(Number(raw)) || Number(raw)<0)return;
   const rate=updateCalculatedRate();
   settings.monthlyRates[key]={salary:Number(raw),days:daysInMonth(key),dailyHours:Number(settings.normalHours),hourlyRate:rate};
-  try{await saveSettings();}catch(error){showToast(error?.message||"تعذر حفظ الراتب في السحابة.","error");}
+  try{await window.WorkHoursAccount.saveData({records,settings},{silent:true});}catch(error){showToast(error?.message||"تعذر حفظ الراتب في السحابة.","error");}
 }
 function syncSalaryMonthToWorkDate(){
   const key=monthKey($("workDate").value || todayISO());
@@ -520,9 +524,9 @@ function syncSalaryMonthToWorkDate(){
   updateSalaryMonthInfo();
 }
 function getEffectiveRate(){
-  const rate=updateCalculatedRate();
-  if(Number.isFinite(rate) && $("monthlySalary").value!=="")storeMonthlySalary();
-  return rate;
+  // Keep calculation pure. Persisting the monthly rate here opened the global
+  // sync cover on every Calculate click; the change handler owns persistence.
+  return updateCalculatedRate();
 }
 $("salaryMonth").addEventListener("change",()=>{
   $("monthlySalary").dataset.dirty="";
@@ -577,13 +581,15 @@ updateRateSettingsSummary();
 // Restore the requested page only after all report filters have valid values.
 const launchParams = new URLSearchParams(location.search);
 const launchRoute = launchParams.has("weekly-review") ? "history" : launchParams.get("from-intro") === "1" || window.__workHoursJustLoggedIn === true ? "home" : null;
-if (launchRoute) showTab(launchRoute);
-else if (window.WorkHoursAccount?.ready) {
-  window.WorkHoursAccount.ready.then(() => {
-    const cloudRoute = window.WorkHoursAccount.getOnboarding?.().lastRoute;
-    showTab(VALID_TABS.has(cloudRoute) ? cloudRoute : "home");
-  }).catch(() => showTab("home"));
-} else showTab("home");
+queueMicrotask(() => {
+  if (launchRoute) showTab(launchRoute);
+  else if (window.WorkHoursAccount?.ready) {
+    window.WorkHoursAccount.ready.then(() => {
+      const cloudRoute = window.WorkHoursAccount.getOnboarding?.().lastRoute;
+      showTab(VALID_TABS.has(cloudRoute) ? cloudRoute : "home");
+    }).catch(() => showTab("home"));
+  } else showTab("home");
+});
 
 function populateCarryOvertimeOptions(maxMinutes){
   const select=$("carryOvertimeHours");
@@ -829,7 +835,16 @@ function calculate(){
   $("payableOvertimeDisplay").textContent=minutesToTime(result.payableOvertimeMinutes);
   $("result").classList.remove("hidden");return currentCalc;
 }
-$("calculateBtn").addEventListener("click",()=>{if(calculate()) $("result").scrollIntoView({behavior:"smooth",block:"center"});});
+$("calculateBtn").addEventListener("click",event=>{
+  const button=event.currentTarget;
+  if(button.disabled)return;
+  button.disabled=true;button.setAttribute("aria-busy","true");
+  const startedAt=Date.now();
+  requestAnimationFrame(()=>{
+    try{if(calculate()) $("result").scrollIntoView({behavior:"smooth",block:"center"});}
+    finally{setTimeout(()=>{button.disabled=false;button.removeAttribute("aria-busy");},Math.max(0,650-(Date.now()-startedAt)));}
+  });
+});
 $("carryOvertimeHours").addEventListener("change",()=>{
   if($("result").classList.contains("hidden"))return;
   calculate();
@@ -860,17 +875,17 @@ $("workForm").addEventListener("submit",async e=>{
   const saveButton=$("saveBtn");
   saveButton.disabled=true;
   saveButton.setAttribute("aria-busy","true");
-  saveButton.textContent="جارٍ الحفظ في السجل...";
-  // Allow the browser to paint the waiting state before starting the network request.
+  const saveStartedAt=Date.now();
+  const keepSaveIndicatorVisible=()=>new Promise(resolve=>setTimeout(resolve,Math.max(0,650-(Date.now()-saveStartedAt))));  // Allow the browser to paint the waiting state before starting the network request.
   await new Promise(resolve=>requestAnimationFrame(resolve));
-  try{await persist();}catch(error){
+  try{await persist({silent:true});}catch(error){
     records=previousRecords;
+    await keepSaveIndicatorVisible();
     saveButton.disabled=false;
-    saveButton.removeAttribute("aria-busy");
-    saveButton.textContent=isEditingRecord?"حفظ التعديلات":"حفظ سجل اليوم";
-    showToast(error?.message||"تعذر حفظ السجل في السحابة. لم يتم اعتماد التعديل.","error");
+    saveButton.removeAttribute("aria-busy");    showToast(error?.message||"تعذر حفظ السجل في السحابة. لم يتم اعتماد التعديل.","error");
     return;
   }
+  await keepSaveIndicatorVisible();
   resetForm();renderMiniSummary();
   $("validation").textContent="تم حفظ سجل اليوم بنجاح.";
 $("validation").style.color="#16834b";
@@ -1021,7 +1036,12 @@ function renderHistory(){
     ?"تاريخ البداية يجب أن يكون قبل تاريخ النهاية أو مساويًا له.":"";
   $("historyFilterError").classList.toggle("hidden",!$("historyFilterError").textContent);
   $("emptyState").textContent=isRange?"لا توجد سجلات ضمن الفترة المحددة.":"لا توجد سجلات لهذا الشهر بعد.";
-  $("totalHours").textContent=minutesToTime(mins);$("recordsCount").textContent=trFormat("runtime.history.recordCount","{records} records ، {holidays} holidays",{records:list.length,holidays:weeklyRest.days});
+  $("totalHours").textContent=minutesToTime(mins);
+  const regularMinutes=list.reduce((sum,record)=>sum+Math.max(0,Number(record.regularMinutes)||0),0)+weeklyRest.minutes;
+  const overtimeMinutes=list.reduce((sum,record)=>sum+Math.max(0,Number(record.overtimeMinutes)||0),0);
+  $("historyRegularHours").textContent=minutesToTime(regularMinutes);
+  $("historyHoursBreakdown").textContent=trFormat("history.summary.breakdown","({regular} regular + {overtime} overtime)",{regular:minutesToTime(regularMinutes),overtime:minutesToTime(overtimeMinutes)});
+  $("historyOvertimeHours").textContent=minutesToTime(overtimeMinutes);$("recordsCount").textContent=trFormat("runtime.history.recordCount","{records} records ، {holidays} holidays",{records:list.length,holidays:weeklyRest.days});
   const recordsPay=list.reduce((sum,r)=>sum+Number(r.pay||0),0)+weeklyRest.amount;
   const carryIn=isRange
     ? {sourceKey:"",entries:list.map(record=>({date:normalizeRecordDate(record.date),minutes:Math.max(0,Number(record.carryOvertimeMinutes)||0),amount:Math.max(0,Number(record.carryOvertimeMinutes)||0)/60*(Number(record.rate)||0)*recordOvertimeMultiplier(record)})).filter(entry=>entry.minutes>0),minutes:0,amount:0}
@@ -1057,6 +1077,13 @@ function renderHistory(){
   });
   const allDates=[...new Set([...list.map(record=>normalizeRecordDate(record.date)),...restDates])].filter(Boolean).sort((a,b)=>b.localeCompare(a));
   $("totalDays").textContent=allDates.length;
+  const progressStart=restRange[0],progressEnd=restRange[1];
+  const progressDays=progressStart&&progressEnd&&progressStart<=progressEnd?Math.max(1,Math.round((Date.parse(progressEnd+"T00:00:00Z")-Date.parse(progressStart+"T00:00:00Z"))/86400000)+1):0;
+  const daysProgress=progressDays?Math.min(100,Math.round(allDates.length/progressDays*100)):0;
+  $("historyPeriodDays").textContent=progressDays;
+  $("historyDaysCaption").textContent=trFormat(isRange?"history.summary.daysCaption":"history.summary.monthCaption","{done} of {total} days completed",{done:allDates.length,total:progressDays});
+  const daysProgressTrack=$("historyDaysProgressFill")?.parentElement;
+  if(daysProgressTrack){$("historyDaysProgressFill").style.width=daysProgress+"%";daysProgressTrack.setAttribute("aria-valuenow",String(daysProgress));daysProgressTrack.setAttribute("aria-valuetext",allDates.length+" / "+progressDays);}
   $("recordsList").innerHTML=allDates.map(date=>{
     const dayRecords=recordsByDate.get(date)||[];
     const weekday=new Intl.DateTimeFormat(window.WorkHoursI18n?.getLanguage?.() || "ar",{weekday:"long"}).format(new Date(date+"T12:00:00"));
@@ -1217,6 +1244,7 @@ $("clearData").addEventListener("click",async()=>{
   records=[];
   try{
     await window.WorkHoursAccount.saveData({records,settings});
+    window.WorkHoursActivity?.begin("reload");
     window.location.reload();
   }catch(error){
     records=previousRecords;
@@ -1245,7 +1273,11 @@ const savedAppTheme=settings.appearanceTheme||"classic";
 applyAppTheme(savedAppTheme,false);
 document.querySelectorAll("[data-app-theme-choice]").forEach(button=>button.addEventListener("click",()=>applyAppTheme(button.dataset.appThemeChoice,true)));
 $("restoreOriginalTheme")?.addEventListener("click",()=>applyAppTheme("classic",true));
-renderMiniSummary();fillSettings();
+renderHistory();
+window.WorkHoursActivity?.setStage?.("history");
+renderMiniSummary();
+fillSettings();
+window.WorkHoursActivity?.setStage?.("settings");
 
 if("serviceWorker" in navigator && location.protocol.startsWith("http") && !window.Capacitor?.isNativePlatform?.())window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 // Expand/collapse the license panel without occupying the app toolbar.

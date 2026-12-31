@@ -1,0 +1,12 @@
+﻿#workHoursActivity{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,rgba(42,133,213,.16),transparent 34%),linear-gradient(145deg,#f7faff,#e8f1fb);opacity:1;visibility:visible;transition:opacity .18s ease,visibility .18s ease}
+#workHoursActivity[hidden]{display:none!important;opacity:0;visibility:hidden;pointer-events:none}
+#workHoursActivity .activity-field{position:relative;width:156px;height:156px;display:grid;place-items:center;filter:drop-shadow(0 12px 30px rgba(28,100,170,.12))}
+#workHoursActivity .activity-orbit{position:absolute;inset:12px;border:1px solid rgba(40,120,200,.16);border-radius:50%;animation:activity-orbit 3.8s linear infinite}
+#workHoursActivity .activity-orbit:nth-child(2){inset:28px;border-color:rgba(40,120,200,.25);animation-duration:2.8s;animation-direction:reverse}
+#workHoursActivity .activity-core{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a6f4ff 0,#54c8f2 30%,#2878c8 72%,#17518e 100%);box-shadow:0 0 24px rgba(40,120,200,.36),0 0 55px rgba(83,208,239,.18);animation:activity-breathe 1.7s ease-in-out infinite}
+#workHoursActivity .activity-particle{position:absolute;top:0;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#39b8e8;box-shadow:0 0 16px rgba(57,184,232,.75)}
+#workHoursActivity .activity-orbit:nth-child(2) .activity-particle{top:auto;bottom:0;width:6px;height:6px;margin-left:-3px;background:#2878c8}
+@keyframes activity-orbit{to{transform:rotate(360deg)}}@keyframes activity-breathe{0%,100%{transform:scale(.82);opacity:.8}50%{transform:scale(1.12);opacity:1}}
+:root[data-app-theme="premium"] #workHoursActivity{background:radial-gradient(ellipse at 50% 48%,rgba(40,120,200,.2),transparent 35%),linear-gradient(145deg,#0b1c2a,#132e43)}
+:root[data-app-theme="premium"] #workHoursActivity .activity-orbit{border-color:rgba(103,185,235,.2)}
+@media(prefers-reduced-motion:reduce){#workHoursActivity .activity-orbit,#workHoursActivity .activity-core{animation:none}}

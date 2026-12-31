@@ -124,12 +124,12 @@ async function sendCode(env, email, code) {
   if (!response.ok) throw new Error("ACCOUNT_EMAIL_DELIVERY_FAILED");
 }
 
-async function requestCode(request, env) {
+async function requestCode(request, env, purpose = "login", authenticatedEmail = "") {
   let stage = "read_request";
   try {
     let data;
     try { data = await readJsonLimited(request, 8192); } catch (error) { return json({ error: error?.status === 413 ? "حجم الطلب أكبر من الحد المسموح." : "أدخل بريدًا إلكترونيًا صحيحًا." }, error?.status || 400); }
-    const email = normalizeEmail(data.email);
+    const email = authenticatedEmail || normalizeEmail(data.email);
     if (!validEmail(email)) return json({ error: "تحقق من صحة البريد الإلكتروني." }, 400);
 
     stage = "security_configuration";
@@ -157,13 +157,13 @@ async function requestCode(request, env) {
     const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
     const codeHash = await digest(secret(env) + ":account-otp:" + challengeId + ":" + email + ":" + code);
     const created = await env.DB.prepare(
-      "INSERT INTO account_email_challenges (challenge_id,email,code_hash,attempts,max_attempts,created_at,expires_at,request_ip_hash,last_sent_at) " +
-      "SELECT ?,?,?,0,5,?,?,?,? WHERE " +
+      "INSERT INTO account_email_challenges (challenge_id,email,code_hash,purpose,attempts,max_attempts,created_at,expires_at,request_ip_hash,last_sent_at) " +
+      "SELECT ?,?,?,?,0,5,?,?,?,? WHERE " +
       "(SELECT COUNT(*) FROM account_email_challenges WHERE email = ? AND created_at > ?) < ? AND " +
       "(SELECT COUNT(*) FROM account_email_challenges WHERE request_ip_hash = ? AND created_at > ?) < ? AND " +
       "NOT EXISTS (SELECT 1 FROM account_email_challenges WHERE email = ? AND created_at > ?)"
     ).bind(
-      challengeId, email, codeHash, now, now + CODE_TTL_MS, ipHash, now,
+      challengeId, email, codeHash, purpose, now, now + CODE_TTL_MS, ipHash, now,
       email, now - 60 * 60 * 1000, EMAIL_HOURLY_LIMIT,
       ipHash, now - 60 * 60 * 1000, IP_HOURLY_LIMIT,
       email, now - RESEND_COOLDOWN_MS
@@ -210,7 +210,7 @@ async function verifyCode(request, env) {
 
   const now = Date.now();
   const challenge = await env.DB.prepare(
-    "SELECT code_hash, attempts, max_attempts, expires_at, consumed_at FROM account_email_challenges WHERE challenge_id = ? AND email = ?"
+    "SELECT code_hash, attempts, max_attempts, expires_at, consumed_at FROM account_email_challenges WHERE challenge_id = ? AND email = ? AND purpose = 'login'"
   ).bind(challengeId, email).first();
   if (!challenge || challenge.consumed_at || Number(challenge.expires_at) <= now || Number(challenge.attempts) >= Number(challenge.max_attempts)) {
     return json({ error: "انتهت صلاحية رمز التحقق. اطلب رمزًا جديدًا." }, 400);
@@ -232,6 +232,8 @@ async function verifyCode(request, env) {
   return completeVerifiedLogin(env, request, email, data.deviceId, now);
 }
  
+async function requestAccountDeletionCode(request,env){const s=await currentSession(request,env);if(!s)return json({authenticated:false},401);return requestCode(request,env,'account_deletion',s.email);}
+async function deleteAccount(request,env){const s=await currentSession(request,env);if(!s)return json({authenticated:false},401);let d;try{d=await readJsonLimited(request,8192)}catch(e){return json({error:'INVALID_JSON'},e?.status||400)}const id=typeof d.challengeId==='string'?d.challengeId:'';const code=typeof d.code==='string'?d.code.trim():'';if(!/^[a-f0-9-]{36}$/i.test(id)||!/^[0-9]{6}$/.test(code))return json({error:'INVALID_DELETE_CONFIRMATION'},400);const now=Date.now();const ch=await env.DB.prepare("SELECT code_hash,attempts,max_attempts,expires_at,consumed_at FROM account_email_challenges WHERE challenge_id=? AND email=? AND purpose='account_deletion'").bind(id,s.email).first();if(!ch||ch.consumed_at||Number(ch.expires_at)<=now||Number(ch.attempts)>=Number(ch.max_attempts))return json({error:'DELETE_CODE_EXPIRED'},400);const candidate=await digest(secret(env)+':account-otp:'+id+':'+s.email+':'+code);if(candidate!==ch.code_hash){await env.DB.prepare("UPDATE account_email_challenges SET attempts=attempts+1 WHERE challenge_id=? AND email=? AND purpose='account_deletion' AND consumed_at IS NULL AND expires_at>? AND attempts<max_attempts").bind(id,s.email,now).run();return json({error:'INVALID_DELETE_CODE'},400)}const used=await env.DB.prepare("UPDATE account_email_challenges SET consumed_at=? WHERE challenge_id=? AND email=? AND purpose='account_deletion' AND consumed_at IS NULL AND expires_at>? AND attempts<max_attempts AND code_hash=?").bind(now,id,s.email,now,ch.code_hash).run();if(Number(used.meta?.changes||0)!==1)return json({error:'DELETE_CONFIRMATION_ALREADY_USED'},409);if(!env.BACKUPS)return json({error:'ACCOUNT_BACKUP_NOT_CONFIGURED'},503);await env.BACKUPS.delete('accounts/'+s.userId+'/latest.enc');await env.DB.batch([env.DB.prepare('DELETE FROM account_sessions WHERE user_id=?').bind(s.userId),env.DB.prepare('DELETE FROM account_devices WHERE user_id=?').bind(s.userId),env.DB.prepare('DELETE FROM account_device_transfers WHERE user_id=?').bind(s.userId),env.DB.prepare('DELETE FROM account_licenses WHERE user_id=?').bind(s.userId),env.DB.prepare('DELETE FROM account_email_challenges WHERE email=?').bind(s.email),env.DB.prepare('DELETE FROM account_audit_events WHERE user_id=?').bind(s.userId),env.DB.prepare('DELETE FROM account_users WHERE user_id=?').bind(s.userId)]);return json({deleted:true},200,{'set-cookie':cookie('',0,new URL(request.url).protocol==='https:')});}
 async function completeVerifiedLogin(env, request, email, rawDeviceId, now = Date.now()) {
   const userId = crypto.randomUUID();
   await env.DB.prepare(
@@ -247,9 +249,10 @@ async function completeVerifiedLogin(env, request, email, rawDeviceId, now = Dat
   const deviceStatus = await bindLoginDevice(env,user.user_id,deviceHash,request,now);
   if (deviceStatus === "account_conflict") return json({error:"هذا الجهاز مرتبط بحساب آخر. سجّل الخروج من الحساب السابق أو تواصل مع الدعم."},409);
   if (!user.trial_started_at) {
-    const previousTrial = await env.DB.prepare("SELECT started_at,expires_at FROM trials WHERE device_hash=?").bind(deviceHash).first();
-    const startedAt = Number(previousTrial?.started_at || now);
-    const expiresAtTrial = Number(previousTrial?.expires_at || (now + 7*24*60*60*1000));
+    // A free trial belongs to the verified account. Do not inherit an expired
+    // legacy device-only trial when a genuinely new account signs in here.
+    const startedAt = now;
+    const expiresAtTrial = now + 7 * 24 * 60 * 60 * 1000;
     await env.DB.prepare("UPDATE account_users SET trial_started_at=?,trial_expires_at=?,updated_at=? WHERE user_id=? AND trial_started_at IS NULL")
       .bind(startedAt,expiresAtTrial,now,user.user_id).run();
   }
@@ -545,6 +548,8 @@ async function handle(request, env) {
   const path = new URL(request.url).pathname.split("/").filter(Boolean).pop();
 
   if (path === "request-code" && request.method === "POST") return requestCode(request, env);
+  if (path === "request-delete-code" && request.method === "POST") return requestAccountDeletionCode(request, env);
+  if (path === "delete-account" && request.method === "POST") return deleteAccount(request, env);
   if (path === "verify-code" && request.method === "POST") return verifyCode(request, env);
   if (path === "google" && request.method === "POST") return googleLogin(request, env);
 

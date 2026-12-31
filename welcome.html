@@ -2318,7 +2318,10 @@ html[dir="ltr"] #startAppButton:hover svg{transform:translateX(-3px)}
       const languageAssetsReady = window.WorkHoursI18n?.ready
         ? Promise.race([window.WorkHoursI18n.ready.catch(() => {}), new Promise(resolve => setTimeout(resolve, 8000))])
         : Promise.resolve();
-      Promise.all([pageAssetsReady, languageAssetsReady]).then(() => {
+      const accountDataReady = window.WorkHoursAccount?.ready
+        ? Promise.race([window.WorkHoursAccount.ready.catch(() => false), new Promise(resolve => setTimeout(resolve, 20000))])
+        : Promise.resolve();
+      Promise.all([pageAssetsReady, languageAssetsReady, accountDataReady]).then(() => {
         requestAnimationFrame(() => {
           loader.classList.add("is-ready");
           loader.setAttribute("aria-hidden", "true");

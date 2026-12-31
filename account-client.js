@@ -9,6 +9,8 @@
   let challengeId = "";
   let email = "";
   let busy = false;
+  let authProgressRelease = null;
+  let authTransitionAwaitingRoute = false;
   let syncTimer = null;
   let cloudData = null;
   let cloudUpdatedAt = 0;
@@ -155,15 +157,20 @@
     syncQueue = pending.catch(() => false);
     return pending;
   }
-  async function saveData(data) {
-    if (!readyDone) throw new Error(tr("account.cloud.notReady", "لم يكتمل تحميل بيانات الحساب السحابية بعد."));
-    if (!navigator.onLine) throw new Error(tr("account.cloud.onlineRequired", "الاتصال بالإنترنت مطلوب لحفظ بياناتك."));
+  async function saveData(data, options = {}) {
+    if (!readyDone) throw new Error(tr("account.cloud.notReady", "Ù„Ù… ÙŠÙƒØªÙ…Ù„ ØªØ­Ù…ÙŠÙ„ Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„Ø­Ø³Ø§Ø¨ Ø§Ù„Ø³Ø­Ø§Ø¨ÙŠØ© Ø¨Ø¹Ø¯."));
+    if (!navigator.onLine) throw new Error(tr("account.cloud.onlineRequired", "Ø§Ù„Ø§ØªØµØ§Ù„ Ø¨Ø§Ù„Ø¥Ù†ØªØ±Ù†Øª Ù…Ø·Ù„ÙˆØ¨ Ù„Ø­ÙØ¸ Ø¨ÙŠØ§Ù†Ø§ØªÙƒ."));
     const snapshot = cloneData(data);
-    const saved = await syncNow(false,snapshot);
-    if (!saved) throw new Error(tr("account.cloud.notConfirmed", "لم يؤكد الخادم حفظ بيانات الحساب."));
-    // Promote the snapshot to the in-memory source of truth only after the server confirms it.
-    cloudData = snapshot;
-    return true;
+    const releaseProgress = options.silent === true ? null : window.WorkHoursActivity?.begin("sync");
+    try {
+      const saved = await syncNow(false,snapshot);
+      if (!saved) throw new Error(tr("account.cloud.notConfirmed", "Ù„Ù… ÙŠØ¤ÙƒØ¯ Ø§Ù„Ø®Ø§Ø¯Ù… Ø­ÙØ¸ Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„Ø­Ø³Ø§Ø¨."));
+      // Promote the snapshot to the in-memory source of truth only after the server confirms it.
+      cloudData = snapshot;
+      return true;
+    } finally {
+      releaseProgress?.();
+    }
   }
   function isValidCloudSnapshot(result) {
     return !!result?.exists && Array.isArray(result.backup?.records) && !!result.backup?.settings &&
@@ -223,6 +230,11 @@
     applyBackup(result.backup,result.updatedAt);
     await migrateLegacyOnboarding();
   }
+  async function reconcileCloudWithProgress() {
+      const releaseProgress = window.WorkHoursActivity?.begin("sync",{skipDuringBoot:true});
+    try { return await reconcileCloud(); }
+    finally { releaseProgress?.(); }
+  }
   async function enterAccount(data, options = {}) {
     const profile = data || await api("me");
     if (profile.deviceStatus === "transfer_required" || profile.deviceStatus === "transferred" || profile.deviceStatus === "revoked") {
@@ -243,7 +255,7 @@
     const signedEmail = el("accountSignedEmail");
     if (signedEmail) signedEmail.textContent = profile.user?.email || email;
     try {
-      await reconcileCloud();
+      await reconcileCloudWithProgress();
     } catch (error) {
       gate(true);
       message((error?.message||tr("account.cloud.loadFailed", "Could not load account data from the cloud."))+tr("account.reload", " Reload the page to try again."),"error");
@@ -254,6 +266,7 @@
     finishReady();
     if (options.afterLogin === true) {
       window.dispatchEvent(new CustomEvent("workhours:login-complete"));
+      endAuthTransition(true);
     }
     return true;
   }
@@ -313,16 +326,19 @@
       const current = normalizeOnboarding(cloudData.onboarding);
       const next = normalizeOnboarding({...current,...(patch && typeof patch === "object" ? patch : {})});
       if (JSON.stringify(current) === JSON.stringify(next)) return next;
-      await saveData({...cloudData,onboarding:next});
+      await saveData({...cloudData,onboarding:next},{silent:Object.keys(patch||{}).length===1 && Object.prototype.hasOwnProperty.call(patch,"lastRoute")});
       return next;
     },
-    async saveData(data) { return saveData(data); },
+    async saveData(data, options = {}) { return saveData(data, options); },
     async syncNow() { if (!readyDone || !navigator.onLine) return false; return syncNow(false); },
     // No background upload from browser storage: the server is authoritative.
     async sync() { return false; },
     getUser() { return el("accountSignedEmail")?.textContent || ""; },
     async logout() {
+      const releaseProgress = window.WorkHoursActivity?.begin("sync");
       try { await api("logout",{method:"POST",body:{}}); } catch (_) {}
+      releaseProgress?.();
+      window.WorkHoursActivity?.begin("reload");
       location.reload();
     }
   };
@@ -385,8 +401,25 @@
       message(error?.message || tr("account.google.unavailable", "Google sign-in is unavailable. Please try again later."), "error");
     }
   }
-  function beginAuthTransition() {}
-  function endAuthTransition() {}
+  function beginAuthTransition() {
+    if (authProgressRelease) return;
+      authProgressRelease = window.WorkHoursActivity?.begin("boot") || null;
+    }
+  function endAuthTransition(success = false) {
+    if (success) {
+      authTransitionAwaitingRoute = true;
+      return;
+    }
+    authTransitionAwaitingRoute = false;
+    authProgressRelease?.();
+    authProgressRelease = null;
+  }
+  window.addEventListener("workhours:route-ready", () => {
+    if (!authTransitionAwaitingRoute) return;
+    authTransitionAwaitingRoute = false;
+    authProgressRelease?.();
+    authProgressRelease = null;
+  });
   function setGoogleBusy(value) {
     const button = el("googleSignInButton");
     if (!button) return;
@@ -518,13 +551,15 @@
       event.preventDefault();
       if (busy) return;
       busy = true;
+      beginAuthTransition();
       const button = codeForm.querySelector("button[type=submit]");
       if (button) button.disabled = true;
       message(tr("account.otp.checking", "جارٍ التحقق من الرمز…"));
       try {
         const result = await api("verify-code",{method:"POST",body:{email,challengeId,code:el("accountOtp")?.value||"",deviceId:deviceId()}});
-        await enterAccount(result,{afterLogin:true});
-      } catch (error) { message(error.message,"error"); }
+        const entered = await enterAccount(result,{afterLogin:true});
+        if (!entered) endAuthTransition();
+      } catch (error) { endAuthTransition(); message(error.message,"error"); }
       finally { busy = false; if (button) button.disabled = false; }
     });
     if (resendButton) resendButton.addEventListener("click",async () => {
@@ -574,16 +609,20 @@
         const transferResult=await api("transfer-device",{method:"POST",body:{deviceId:deviceId()}});
         const profile = await api("me");
         if (profile.deviceStatus !== "bound") throw new Error(tr("account.transfer.failed", "لم يكتمل ربط الجهاز الجديد."));
-        await reconcileCloud();
+        await reconcileCloudWithProgress();
         window.__workHoursJustLoggedIn = true;
         finishReady();
-        // A transfer completes authentication just like a normal sign-in.
-        endAuthTransition();
+        // Keep the transition cover until the app reports that its route is interactive.
         window.dispatchEvent(new CustomEvent("workhours:login-complete"));
+        endAuthTransition(true);
         window.setTimeout(()=>window.showToast?.(transferResult.emailSent?tr("account.transfer.notice", "The account and licenses were moved to this device. A notice was emailed to you."):tr("account.transfer.success", "The account and licenses were moved to this device."), "success"),250);
       } catch (error) { endAuthTransition(); message(error.message,"error"); }
       finally { busy = false; transferButton.disabled = false; }
     });
+    const deleteButton=el('accountDeleteButton'),deletePanel=el('accountDeletePanel'),deleteCode=el('accountDeleteCode'),deleteConfirm=el('accountDeleteConfirm'),deleteMessage=el('accountDeleteMessage');
+    const deleteStatus=(v,e=false)=>{if(deleteMessage){deleteMessage.textContent=v;deleteMessage.dataset.state=e?'error':'success'}};
+    if(deleteButton)deleteButton.addEventListener('click',async()=>{if(busy)return;busy=true;deleteButton.disabled=true;deleteStatus(tr('account.delete.sending','Sending a confirmation code…'));try{const r=await api('request-delete-code',{method:'POST',body:{}});window.__accountDeleteChallengeId=r.challengeId;if(deletePanel)deletePanel.hidden=false;deleteStatus(tr('account.delete.sent','A one-time code was sent to your account email.'));deleteCode?.focus()}catch(e){deleteStatus(e.message||tr('account.delete.failed','Could not send the confirmation code.'),true)}finally{busy=false;deleteButton.disabled=false}});
+    if(deleteConfirm)deleteConfirm.addEventListener('click',async()=>{if(busy)return;const code=deleteCode?.value?.trim()||'';if(!/^[0-9]{6}$/.test(code)){deleteStatus(tr('account.delete.invalidCode','Enter the six-digit code.'),true);deleteCode?.focus();return}busy=true;deleteConfirm.disabled=true;deleteButton&&(deleteButton.disabled=true);deleteStatus(tr('account.delete.deleting','Deleting account data…'));try{await api('delete-account',{method:'POST',body:{challengeId:window.__accountDeleteChallengeId||'',code}});window.WorkHoursActivity?.begin('reload');location.reload()}catch(e){deleteStatus(e.message||tr('account.delete.failed','Account deletion failed. Please try again.'),true);deleteConfirm.disabled=false;deleteButton&&(deleteButton.disabled=false)}finally{busy=false}});
     const logout = el("accountLogoutButton");
     const transferLogout = el("accountTransferLogoutButton");
     const updateProfileName = () => {

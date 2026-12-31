@@ -10,6 +10,8 @@ const files = [
   'welcome.html',
   'settings.html',
   'styles.css',
+  'activity-overlay.css',
+  'activity-overlay.js',
   'legal.css',
   'legal.js',
   'app.js',
@@ -67,4 +69,5 @@ await cp(capacitorCore, path.join(output, 'vendor', 'capacitor-core.js'));
 
 console.log(`Prepared Capacitor web assets in ${path.relative(root, output)}.`);
 console.log('Cloudflare Functions, migrations, Wrangler configs, admin tools, and secrets are not copied.');
+
 

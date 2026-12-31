@@ -252,18 +252,13 @@
     const purchaseMessage = document.getElementById("licensePurchaseMessage");
     const isActivated = state === "licensed" || state === "creator";
     const isLifetimeLicensed = state === "licensed";
-    // Keep the same live license panel and its event handlers; only relocate it in the DOM.
+    // Keep all license controls inside the signed-in personal profile.
+    // Move the existing nodes instead of cloning them so their handlers and state remain intact.
     const licensePanel = document.getElementById("licensePanel");
-    const homeSlot = document.getElementById("licensePanelHomeSlot");
-    const settingsSlot = document.getElementById("licenseSettingsSlot");
-    if (licensePanel && homeSlot && settingsSlot) {
-      if (isActivated) {
-        settingsSlot.hidden = false;
-        if (licensePanel.parentElement !== settingsSlot) settingsSlot.appendChild(licensePanel);
-      } else {
-        if (licensePanel.parentElement !== homeSlot.parentElement) homeSlot.after(licensePanel);
-        settingsSlot.hidden = true;
-      }
+    const profileSlot = document.getElementById("accountProfileLicenseSlot");
+    if (profileSlot) {
+      if (licensePanel && licensePanel.parentElement !== profileSlot) profileSlot.appendChild(licensePanel);
+      if (expiredNotice && expiredNotice.parentElement !== profileSlot) profileSlot.appendChild(expiredNotice);
     }
     const licenseChoiceBlock = document.getElementById("licenseChoiceBlock");
     const trialDaysCard = document.getElementById("trialDaysCard");
@@ -355,6 +350,7 @@
   }
   async function initialize() {
     if (initializePromise) return initializePromise;
+    const releaseProgress = window.WorkHoursActivity?.begin("update",{skipDuringBoot:true});
     initializePromise = (async () => {
       let cached = null;
       cachedEntitlementExpired = false;
@@ -466,7 +462,7 @@
         connectLicenseEvents();
       }
     })();
-    try { await initializePromise; } finally { lastInitializeAt = Date.now(); initializePromise = null; }
+    try { await initializePromise; } finally { lastInitializeAt = Date.now(); initializePromise = null; releaseProgress?.(); }
   }
   let licenseEventsSocket = null;
   let licenseEventsReconnectTimer = null;
@@ -683,18 +679,23 @@
     throw new Error(message);
   }
   async function backupRequest(action, backup, baseUpdatedAt) {
-    if (state !== "licensed" || !detail?.licenseHash) throw new Error("لا يوجد ترخيص نشط للمزامنة.");
-    const payload = {action, backup, licenseHash: detail.licenseHash, deviceId: deviceId()};
-    if (action === "save") payload.baseUpdatedAt = baseUpdatedAt;
-    const response = await fetch("/api/backup", {
-      method: "POST",
-      headers: {"content-type":"application/json"},
-      cache: "no-store",
-      body: JSON.stringify(payload)
-    });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "Backup request failed");
-    return data;
+    if (state !== "licensed" || !detail?.licenseHash) throw new Error("Ù„Ø§ ÙŠÙˆØ¬Ø¯ ØªØ±Ø®ÙŠØµ Ù†Ø´Ø· Ù„Ù„Ù…Ø²Ø§Ù…Ù†Ø©.");
+    const releaseProgress = window.WorkHoursActivity?.begin("sync");
+    try {
+      const payload = {action, backup, licenseHash: detail.licenseHash, deviceId: deviceId()};
+      if (action === "save") payload.baseUpdatedAt = baseUpdatedAt;
+      const response = await fetch("/api/backup", {
+        method: "POST",
+        headers: {"content-type":"application/json"},
+        cache: "no-store",
+        body: JSON.stringify(payload)
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Backup request failed");
+      return data;
+    } finally {
+      releaseProgress?.();
+    }
   }
   window.WorkHoursLicense = {
     canWrite: () => state === "trial" || state === "licensed" || state === "creator",
