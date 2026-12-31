@@ -10,8 +10,7 @@
     "android:assets": "node scripts/prepare-capacitor.mjs",
     "android:add": "npm run android:assets && cap add android",
     "android:sync": "npm run android:assets && cap sync android",
-    "prepare:preview": "node scripts/prepare-preview.mjs",
-    "release:preview": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/release-preview.ps1"
+    "prepare:preview": "node scripts/prepare-preview.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^9.0.0",

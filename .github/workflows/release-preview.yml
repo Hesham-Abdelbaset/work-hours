@@ -1,0 +1,265 @@
+name: Release Work Hours Preview (Web and Android)
+
+on:
+  push:
+    branches:
+      - preview
+
+permissions:
+  contents: read
+
+concurrency:
+  group: work-hours-unified-preview
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    # Never run a deployment from the setup branch, main, or a feature branch.
+    if: github.ref == 'refs/heads/preview'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: preview
+    env:
+      PREVIEW_URL: https://work-hours-preview.itsheco3.workers.dev
+    steps:
+      - name: Check out the release commit
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Verify Preview-only target and release freshness
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, tomllib
+
+          config = tomllib.loads(pathlib.Path('wrangler.preview.toml').read_text())
+          assert config.get('name') == 'work-hours-preview', 'Wrong Worker target'
+          assert config.get('main') == 'worker.js', 'Wrong Worker entry'
+          assert config.get('workers_dev') is True, 'Preview Workers.dev must remain enabled'
+          assert config.get('assets', {}).get('directory') in ('./preview-dist', 'preview-dist'), 'Wrong asset folder'
+          assert config.get('assets', {}).get('binding') == 'ASSETS', 'Wrong asset binding'
+          assert not config.get('routes') and not config.get('route') and not config.get('env'), 'Unexpected routes or environment overrides'
+          dbs = config.get('d1_databases', [])
+          assert len(dbs) == 1 and dbs[0].get('binding') == 'DB' and dbs[0].get('database_name') == 'work-hours-licenses-preview', 'Wrong D1 binding'
+          assert dbs[0].get('database_id') == 'f8fbb851-7f12-4e56-a6f2-ae76af8594b8', 'Wrong Preview D1 database ID'
+          buckets = config.get('r2_buckets', [])
+          assert len(buckets) == 1 and buckets[0].get('binding') == 'BACKUPS' and buckets[0].get('bucket_name') == 'work-hours-backups-preview', 'Wrong R2 binding'
+          local = pathlib.Path('sw.js').read_text()
+          match = re.search(r'work-hours-cache-v(\d+)', local)
+          assert match and int(match.group(1)) >= 226, 'The latest v226+ source has not been synchronized'
+          if int(match.group(1)) == 226:
+              assert 'history-reference-grid' in pathlib.Path('index.html').read_text(), 'Missing new History card'
+          print('Preview target and local release verified')
+          PY
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Validate syntax and all locales
+        run: npm run check:syntax
+
+      - name: Run automated tests
+        run: npm test
+
+      - name: Prepare Preview assets
+        run: npm run prepare:preview
+
+      - name: Require the checked-in Android project
+        shell: bash
+        run: |
+          test -f android/gradlew
+          test -f android/gradle/wrapper/gradle-wrapper.jar
+          test -f android/gradle/wrapper/gradle-wrapper.properties
+          test -f android/app/build.gradle || test -f android/app/build.gradle.kts
+          echo "Native project present; it will not be recreated."
+
+      - name: Set up Java 21 for Android
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Prepare Android SDK
+        shell: bash
+        run: |
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          test -n "$sdk_root" && test -d "$sdk_root"
+          compile_sdk="$(python3 - <<'PY'
+          import pathlib, re
+          for name in ('android/variables.gradle', 'android/build.gradle', 'android/app/build.gradle', 'android/app/build.gradle.kts'):
+              path = pathlib.Path(name)
+              if path.exists():
+                  match = re.search(r'\bcompileSdk(?:Version)?\s*(?:=\s*|\(\s*)?(\d+)\b', path.read_text())
+                  if match:
+                      print(match.group(1))
+                      break
+          PY
+          )"
+          if [ -n "$compile_sdk" ]; then
+            sdkmanager "platforms;android-$compile_sdk" "platform-tools"
+          fi
+
+      - name: Sync and compare the Android interface
+        run: |
+          npm run android:sync
+          python3 - <<'PY'
+          import json, pathlib
+          from urllib.parse import urlparse
+          native = pathlib.Path('android/app/src/main/assets')
+          android_assets = native / 'public'
+          web_assets = pathlib.Path('preview-dist')
+          for name in ('index.html','welcome.html','settings.html','app.js','styles.css','sw.js','locales/ar.json','locales/en.json','locales/ur.json','activity-overlay.css','activity-overlay.js'):
+              web = web_assets / name
+              app = android_assets / name
+              if name.startswith('activity-overlay.') and not web.exists() and not app.exists():
+                  continue
+              assert web.is_file() and app.is_file(), f'Missing shared asset: {name}'
+              assert web.read_bytes() == app.read_bytes(), f'Web/Android mismatch: {name}'
+              print('MATCH: ' + name)
+          config = json.loads((native / 'capacitor.config.json').read_text())
+          assert config.get('appId') == 'com.itsheco.workhours', 'Wrong Android app ID'
+          remote_url = config.get('server', {}).get('url')
+          if remote_url:
+              remote = urlparse(remote_url)
+              assert remote.scheme == 'https' and remote.netloc == 'work-hours-preview.itsheco3.workers.dev', 'Android is not pointing to Preview'
+              print('Android uses the shared Preview interface')
+          else:
+              print('Android uses the verified bundled interface; installation of the new APK is required.')
+          PY
+
+      - name: Refuse a rollback or accidental activation
+        id: safety
+        env:
+          PREVIEW_DEPLOY_ENABLED: ${{ vars.PREVIEW_DEPLOY_ENABLED }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, re, time, urllib.request
+
+          if os.environ.get('PREVIEW_DEPLOY_ENABLED') != 'true':
+              raise SystemExit('Deployment disabled: activate only after the full source baseline is synchronized and reviewed.')
+          def version(content):
+              match = re.search(rb'work-hours-cache-v(\d+)', content)
+              if not match:
+                  raise SystemExit('Unable to verify the cache version; deployment blocked.')
+              return int(match.group(1))
+          url = os.environ['PREVIEW_URL'] + '/sw.js?release-check=' + str(time.time_ns())
+          request = urllib.request.Request(url, headers={'Cache-Control': 'no-cache'})
+          with urllib.request.urlopen(request, timeout=30) as response:
+              remote = version(response.read())
+          local = version(pathlib.Path('sw.js').read_bytes())
+          if local < remote:
+              raise SystemExit(f'Refusing rollback: local v{local}, live v{remote}.')
+          if local == remote:
+              # A rerun is safe ONLY when the live interface already matches the built files.
+              for name in ('index.html','app.js','styles.css','sw.js','locales/ar.json','locales/en.json','locales/ur.json'):
+                  url = os.environ['PREVIEW_URL'] + '/' + name + '?release-check=' + str(time.time_ns())
+                  request = urllib.request.Request(url, headers={'Cache-Control':'no-cache'})
+                  with urllib.request.urlopen(request, timeout=30) as response:
+                      served = response.read()
+                  if served != (pathlib.Path('preview-dist') / name).read_bytes():
+                      raise SystemExit(f'Live v{remote} differs from source at {name}; bump the cache version and review before deploying.')
+          print(f'Version check passed: live v{remote}, candidate v{local}.')
+          PY
+
+      - name: Build Android from the exact release commit
+        shell: bash
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew --no-daemon assembleDebug
+          test -s app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Sign Android Preview with the stable release key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_SIGNING_CERT_SHA256: ${{ vars.PREVIEW_ANDROID_CERT_SHA256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD ANDROID_SIGNING_CERT_SHA256; do
+            if [ -z "${!name:-}" ]; then
+              echo "Missing Android Preview signing configuration: $name"
+              exit 1
+            fi
+          done
+          keyfile="$(mktemp "$RUNNER_TEMP/work-hours-signing.XXXXXX")"
+          trap 'rm -f "$keyfile"' EXIT
+          chmod 600 "$keyfile"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keyfile"
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          signer="$(find "$sdk_root/build-tools" -type f -name apksigner | sort -V | tail -1)"
+          test -n "$signer" && test -x "$signer"
+          version="$(grep -oE 'work-hours-cache-v[0-9]+' sw.js | head -1 | sed 's/work-hours-cache-//')"
+          short_sha="${GITHUB_SHA:0:12}"
+          mkdir -p release
+          apk="release/Work-Hours-preview-$version-$short_sha.apk"
+          "$signer" sign --ks "$keyfile" --ks-key-alias "$ANDROID_KEY_ALIAS" --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD --out "$apk" android/app/build/outputs/apk/debug/app-debug.apk
+          actual="$("$signer" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | tr -d '[:space:]:' | tr '[:upper:]' '[:lower:]')"
+          expected="$(printf '%s' "$ANDROID_SIGNING_CERT_SHA256" | tr -d '[:space:]:' | tr '[:upper:]' '[:lower:]')"
+          if ! [[ "$expected" =~ ^[a-f0-9]{64}$ ]] || [ "$actual" != "$expected" ]; then
+            echo "Android signer mismatch; refusing to publish the web or APK."
+            exit 1
+          fi
+          echo "Android APK signing certificate verified."
+          printf 'Commit: %s\nVersion: %s\nPreview: %s\n' "$GITHUB_SHA" "$version" "$PREVIEW_URL" > release/RELEASE.txt
+          (cd release && sha256sum *.apk > SHA256SUMS.txt)
+          echo "WORK_HOURS_RELEASE_VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Deploy only to the Preview Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID" || {
+            echo "Preview environment credentials are not configured."
+            exit 1
+          }
+          npx --no-install wrangler deploy --config wrangler.preview.toml
+
+      - name: Verify deployed interface bytes
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, time, urllib.request
+          for name in ('index.html','app.js','styles.css','sw.js','locales/ar.json','locales/en.json','locales/ur.json'):
+              expected = (pathlib.Path('preview-dist') / name).read_bytes()
+              for attempt in range(5):
+                  try:
+                      url = os.environ['PREVIEW_URL'] + '/' + name + '?verify=' + str(time.time_ns())
+                      request = urllib.request.Request(url, headers={'Cache-Control':'no-cache'})
+                      with urllib.request.urlopen(request, timeout=30) as response:
+                          if response.read() == expected:
+                              print('VERIFIED: ' + name)
+                              break
+                  except OSError:
+                      pass
+                  time.sleep(3)
+              else:
+                  raise SystemExit('Deployed asset does not match the release: ' + name)
+          PY
+
+      - name: Smoke-test Preview
+        run: node scripts/smoke-preview.mjs
+
+      - name: Publish the matching APK after the web is verified
+        uses: actions/upload-artifact@v4
+        with:
+          name: Work-Hours-Preview-${{ env.WORK_HOURS_RELEASE_VERSION }}-${{ github.sha }}
+          path: |
+            release/*.apk
+            release/RELEASE.txt
+            release/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
