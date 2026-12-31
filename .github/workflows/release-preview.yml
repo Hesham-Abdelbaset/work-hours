@@ -158,8 +158,25 @@ jobs:
           set +o pipefail
           yes | "$manager" --sdk_root="$sdk_root" --licenses
           set -o pipefail
-          "$manager" --sdk_root="$sdk_root" "platforms;android-$compile_sdk" "platform-tools"
-          test -f "$sdk_root/platforms/android-$compile_sdk/android.jar"
+          # API 37 is published as Android SDK Platform 17 (37.0).
+          # Discover the exact package ID rather than assuming the legacy integer naming.
+          listing="$RUNNER_TEMP/work-hours-sdk-packages.txt"
+          "$manager" --sdk_root="$sdk_root" --list > "$listing"
+          platform=""
+          for candidate in "android-$compile_sdk.0" "android-$compile_sdk"; do
+            if [ -f "$sdk_root/platforms/$candidate/android.jar" ] || awk -F '|' -v id="platforms;$candidate" '{gsub(/^[ \t]+|[ \t]+$/, "", $1); if ($1 == id) found=1} END { exit !found }' "$listing"; then
+              platform="$candidate"
+              break
+            fi
+          done
+          if [ -z "$platform" ]; then
+            echo "No compatible SDK platform found for compile SDK $compile_sdk."
+            grep -E 'platforms;android-[0-9]+' "$listing" | tail -30 || true
+            exit 1
+          fi
+          echo "Installing SDK package: platforms;$platform"
+          "$manager" --sdk_root="$sdk_root" "platforms;$platform" "platform-tools" "build-tools;36.0.0"
+          test -f "$sdk_root/platforms/$platform/android.jar"
 
       - name: Sync and compare the Android interface
         run: |
