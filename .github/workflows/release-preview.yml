@@ -212,34 +212,43 @@ jobs:
           PREVIEW_DEPLOY_ENABLED: ${{ vars.PREVIEW_DEPLOY_ENABLED }}
         shell: bash
         run: |
-          python3 - <<'PY'
-          import os, pathlib, re, time, urllib.request
-
-          if os.environ.get('PREVIEW_DEPLOY_ENABLED') != 'true':
-              raise SystemExit('Deployment disabled: activate only after the full source baseline is synchronized and reviewed.')
-          def version(content):
-              match = re.search(rb'work-hours-cache-v(\d+)', content)
-              if not match:
-                  raise SystemExit('Unable to verify the cache version; deployment blocked.')
-              return int(match.group(1))
-          url = os.environ['PREVIEW_URL'] + '/sw.js?release-check=' + str(time.time_ns())
-          request = urllib.request.Request(url, headers={'Cache-Control': 'no-cache'})
-          with urllib.request.urlopen(request, timeout=30) as response:
-              remote = version(response.read())
-          local = version(pathlib.Path('sw.js').read_bytes())
-          if local < remote:
-              raise SystemExit(f'Refusing rollback: local v{local}, live v{remote}.')
-          if local == remote:
-              # A rerun is safe ONLY when the live interface already matches the built files.
-              for name in ('index.html','app.js','styles.css','sw.js','locales/ar.json','locales/en.json','locales/ur.json'):
-                  url = os.environ['PREVIEW_URL'] + '/' + name + '?release-check=' + str(time.time_ns())
-                  request = urllib.request.Request(url, headers={'Cache-Control':'no-cache'})
-                  with urllib.request.urlopen(request, timeout=30) as response:
-                      served = response.read()
-                  if served != (pathlib.Path('preview-dist') / name).read_bytes():
-                      raise SystemExit(f'Live v{remote} differs from source at {name}; bump the cache version and review before deploying.')
-          print(f'Version check passed: live v{remote}, candidate v{local}.')
-          PY
+          node --input-type=module <<'JS'
+          import {readFile} from 'node:fs/promises';
+          if (process.env.PREVIEW_DEPLOY_ENABLED !== 'true') {
+            throw new Error('Deployment disabled: activate only after full source review.');
+          }
+          const origin = process.env.PREVIEW_URL;
+          const names = ['index.html','app.js','styles.css','sw.js','locales/ar.json','locales/en.json','locales/ur.json'];
+          async function readLive(name) {
+            const url = new URL('/'+name, origin);
+            url.searchParams.set('release-check', String(Date.now()));
+            const response = await fetch(url, {
+              headers:{'Cache-Control':'no-cache','User-Agent':'Work-Hours-GitHub-Actions/1.0'},
+              signal:AbortSignal.timeout(30000), redirect:'error'
+            });
+            if (!response.ok) {
+              const body=(await response.text()).replace(/\s+/g,' ').slice(0,180);
+              throw new Error('Preview verification returned HTTP '+response.status+' for '+name+' (server: '+(response.headers.get('server')||'unknown')+', CF-Ray: '+(response.headers.get('cf-ray')||'none')+'): '+body);
+            }
+            return Buffer.from(await response.arrayBuffer());
+          }
+          function version(content) {
+            const match = /work-hours-cache-v(\d+)/.exec(content.toString());
+            if (!match) throw new Error('Unable to verify cache version; deployment blocked.');
+            return Number(match[1]);
+          }
+          const remote = version(await readLive('sw.js'));
+          const local = version(await readFile('sw.js'));
+          if (local < remote) throw new Error('Refusing rollback: local v'+local+', live v'+remote+'.');
+          if (local === remote) {
+            for (const name of names) {
+              if (!(await readLive(name)).equals(await readFile('preview-dist/'+name))) {
+                throw new Error('Live v'+remote+' differs from source at '+name+'; bump version and review before deploying.');
+              }
+            }
+          }
+          console.log('Version check passed: live v'+remote+', candidate v'+local+'.');
+          JS
 
       - name: Build Android from the exact release commit
         shell: bash
@@ -303,24 +312,23 @@ jobs:
       - name: Verify deployed interface bytes
         shell: bash
         run: |
-          python3 - <<'PY'
-          import os, pathlib, time, urllib.request
-          for name in ('index.html','app.js','styles.css','sw.js','locales/ar.json','locales/en.json','locales/ur.json'):
-              expected = (pathlib.Path('preview-dist') / name).read_bytes()
-              for attempt in range(5):
-                  try:
-                      url = os.environ['PREVIEW_URL'] + '/' + name + '?verify=' + str(time.time_ns())
-                      request = urllib.request.Request(url, headers={'Cache-Control':'no-cache'})
-                      with urllib.request.urlopen(request, timeout=30) as response:
-                          if response.read() == expected:
-                              print('VERIFIED: ' + name)
-                              break
-                  except OSError:
-                      pass
-                  time.sleep(3)
-              else:
-                  raise SystemExit('Deployed asset does not match the release: ' + name)
-          PY
+          node --input-type=module <<'JS'
+          import {readFile} from 'node:fs/promises';
+          import {setTimeout as delay} from 'node:timers/promises';
+          for (const name of ['index.html','app.js','styles.css','sw.js','locales/ar.json','locales/en.json','locales/ur.json']) {
+            const expected=await readFile('preview-dist/'+name);
+            let verified=false;
+            for (let attempt=0;attempt<5;attempt++) {
+              const url=new URL('/'+name,process.env.PREVIEW_URL);
+              url.searchParams.set('verify',String(Date.now()));
+              const response=await fetch(url,{headers:{'Cache-Control':'no-cache','User-Agent':'Work-Hours-GitHub-Actions/1.0'},signal:AbortSignal.timeout(30000),redirect:'error'});
+              if (response.status===401 || response.status===403) throw new Error('Preview access denied: HTTP '+response.status+' for '+name);
+              if (response.ok && Buffer.from(await response.arrayBuffer()).equals(expected)) {console.log('VERIFIED: '+name);verified=true;break;}
+              await delay(3000);
+            }
+            if (!verified) throw new Error('Deployed asset does not match the release: '+name);
+          }
+          JS
 
       - name: Smoke-test Preview
         run: node scripts/smoke-preview.mjs
