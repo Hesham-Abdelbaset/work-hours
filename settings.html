@@ -110,11 +110,17 @@
   </style>
 
   <script src="i18n.js?v=20261227-fix4"></script>
-  <link rel="stylesheet" href="activity-overlay.css?v=20261231-fresh">
+  <link rel="stylesheet" href="activity-overlay.css?v=20261231-gradient-ring-v229">
 <style id="activity-overlay-critical">html,body{background:linear-gradient(160deg,#f7faff,#e8f1fb)!important;color:#173b59}:root[data-app-theme="premium"]{background:#0d1d2b!important;color:#e8f0f8!important}:root[data-app-theme="premium"] body{background:linear-gradient(160deg,#0d1d2b,#142d40)!important;color:#e8f0f8!important}</style>
 </head>
 <body data-language-first-run>
-  <div id="workHoursActivity" role="presentation" aria-hidden="false"><div class="activity-field" aria-hidden="true"><span class="activity-orbit"><i class="activity-particle"></i></span><span class="activity-orbit"><i class="activity-particle"></i></span><span class="activity-core"></span></div></div>
+  <div id="workHoursActivity" role="presentation" aria-hidden="false">
+    <div class="activity-field" aria-hidden="true">
+      <span class="activity-track"></span>
+      <span class="activity-rotor"><span class="activity-arc"></span><i class="activity-glint"></i><i class="activity-glint activity-glint-small"></i></span>
+      <span class="activity-core"><i class="activity-check"></i></span>
+    </div>
+  </div>
 <section id="accountGate" class="account-gate" hidden aria-label="تسجيل الدخول" data-i18n-aria-label="account.aria" role="dialog" aria-modal="true">
     <div class="account-gate-card">
       <div class="account-gate-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/><path d="M8 3h8"/></svg></div>

@@ -16,12 +16,18 @@ test("fresh activity overlay replaces all legacy loader markup and assets",()=>{
   assert.equal(fs.existsSync(path.join(root,"progress-loader.css")),false);
 });
 test("new activity visual contains no text, brand image, or legacy progress bar",()=>{
-  const html=read("index.html");
-  const start=html.indexOf('id="workHoursActivity"');
-  const end=html.indexOf("</div></div>",start)+12;
-  const visual=html.slice(start,end);
-  assert.doesNotMatch(visual,/<(img|svg|progress|button|p|strong)\b/i);
-  assert.doesNotMatch(visual,/wh-loader|work hours|loading|progress/i);
+  const visuals=["index.html","settings.html"].map(file=>{
+    const visual=read(file).match(/<div id="workHoursActivity"[^>]*>[\s\S]*?<\/div>\s*<\/div>/)?.[0];
+    assert.ok(visual,file+" must contain a complete activity overlay");
+    assert.doesNotMatch(visual,/<(img|svg|progress|button|p|strong)\b/i);
+    assert.doesNotMatch(visual,/wh-loader|work hours|loading|progress/i);
+    assert.equal(visual.replace(/<[^>]*>/g,"").trim(),"");
+    assert.equal((visual.match(/class="activity-check"/g)||[]).length,1);
+    assert.equal((visual.match(/class="activity-arc"/g)||[]).length,1);
+    assert.match(read(file),/activity-overlay\.css\?v=20261231-gradient-ring-v229/);
+    return visual.replace(/\s+/g," ");
+  });
+  assert.equal(visuals[0],visuals[1],"App and first-run settings must use the same loader");
 });
 test("new activity runtime preserves account, license, route, and reload lifecycle hooks",()=>{
   const js=read("activity-overlay.js");
