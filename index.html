@@ -60,26 +60,10 @@
 </script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=20261231-history-reference-v4">
+  <link rel="stylesheet" href="styles.css?v=20261231-floating-dock-v227">
   <link rel="stylesheet" href="activity-overlay.css?v=20261231-fresh">
   <script src="install.js" defer></script>
   <style>
-    .app-tabs .tab {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-    }
-    .app-tabs .tab svg {
-      width: 18px;
-      height: 18px;
-      flex: 0 0 18px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.8;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
     .contact-profile {
       text-align: center;
       padding: 24px 20px;
@@ -211,8 +195,6 @@
     .contact-thanks strong { font-size: 13px; }
     .contact-thanks small { color: #7185a5; font-size: 11px; }
     @media (max-width: 520px) {
-      .app-tabs .tab { gap: 4px; font-size: 11px; }
-      .app-tabs .tab svg { width: 16px; height: 16px; flex-basis: 16px; }
     }
   </style>
 
@@ -1217,19 +1199,19 @@
     </section>
     <nav class="tabs app-tabs" aria-label="التنقل" data-i18n-aria-label="app.nav.label">
       <button class="tab active" data-tab="home" type="button" aria-current="page">
-        <svg class="nav-icon nav-icon-home" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.6 12 3.8l8.5 6.8"/><path d="M5.5 9.7V20h13V9.7"/><path d="M9.3 20v-6.2h5.4V20"/><path d="M16.5 5.8V3.9h2.2v3.7"/></svg>
+        <svg class="nav-icon nav-icon-home" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3l8.5 7.5v9a1 1 0 0 1-1 1H4.5a1 1 0 0 1-1-1z"/><path d="M9 20.5v-7h6v7"/></svg>
         <span data-i18n="nav.home">الرئيسية</span>
       </button>
       <button class="tab" data-tab="history" type="button">
-        <svg class="nav-icon nav-icon-history" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16" rx="2.2"/><path d="M9 4.5V3h6v1.5M8.5 9h7M8.5 13h2.2M13 13h2.5M8.5 16.5h7"/></svg>
+        <svg class="nav-icon nav-icon-history" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16.5" rx="2.2"/><rect x="9" y="2.8" width="6" height="3.4" rx="1.2"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h5"/></svg>
         <span data-i18n="nav.history">السجلات</span>
       </button>
       <button class="tab" data-tab="account" type="button">
-        <svg class="nav-icon nav-icon-account" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.4"/><path d="M3.8 20a6.2 6.2 0 0 1 12.4 0"/><path d="m17 11.5 1.5 1.5 2.8-3"/><path d="M17.2 5.2a3.3 3.3 0 0 1 3.1 2.2"/></svg>
+        <svg class="nav-icon nav-icon-account" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 21v-2.8a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5V21"/></svg>
         <span data-i18n="nav.account">الحساب</span>
       </button>
       <button class="tab" data-tab="settings" type="button">
-        <svg class="nav-icon nav-icon-settings" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2.1"/><circle cx="15" cy="12" r="2.1"/><circle cx="8" cy="18" r="2.1"/></svg>
+        <svg class="nav-icon nav-icon-settings" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h3m4 0h11"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>
         <span data-i18n="nav.settings">الإعدادات</span>
       </button>
       <button class="tab" data-tab="contact" type="button">

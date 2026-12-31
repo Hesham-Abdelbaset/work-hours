@@ -2280,48 +2280,6 @@ input[type="date"]::-webkit-clear-button{
   }
 }
 
-/* Improve touch targets for the main navigation on mobile and desktop. */
-.tabs.app-tabs{
-  align-items:stretch;
-  isolation:isolate;
-}
-.tabs.app-tabs .tab{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  min-width:0;
-  min-height:52px;
-  padding:12px 7px;
-  line-height:1.45;
-  touch-action:manipulation;
-  -webkit-tap-highlight-color:transparent;
-  position:relative;
-  z-index:1;
-}
-
-/* Clear, softly separated navigation buttons in both app themes. */
-.tabs.app-tabs .tab{
-  background:#f2f6fc;
-  border:1px solid #e3eaf5;
-  white-space:nowrap;
-}
-.tabs.app-tabs .tab.active{
-  background:#e5efff;
-  border-color:#c8dcff;
-  color:var(--blue);
-}
-:root[data-app-theme="premium"] .tabs.app-tabs .tab:not(.active){
-  background:#203d55!important;
-  border:1px solid #34546d!important;
-  color:#c5d7e6!important;
-}
-:root[data-app-theme="premium"] .tabs.app-tabs .tab.active{
-  background:linear-gradient(135deg,#285879,#244762)!important;
-  border-color:#47718e!important;
-  color:#e5f3ff!important;
-}
-
-
 :root[data-app-theme="premium"] #licensePanel .license-top-status{
   background:#eaf3fb!important;
   border-color:#dce9f5!important;
@@ -4285,193 +4243,6 @@ body:has(.time-wheel-overlay:not([hidden])){overscroll-behavior:none;}
 }
 
 
-/* Fixed app-style bottom navigation */
-main.container{
-  padding-bottom:calc(112px + env(safe-area-inset-bottom, 0px));
-}
-.tabs.app-tabs{
-  position:fixed!important;
-  z-index:999!important;
-  left:50%!important;
-  right:auto!important;
-  bottom:calc(10px + env(safe-area-inset-bottom, 0px))!important;
-  transform:translateX(-50%)!important;
-  width:min(520px, calc(100vw - 24px))!important;
-  max-width:520px!important;
-  min-height:68px;
-  display:grid!important;
-  grid-template-columns:repeat(5,minmax(0,1fr))!important;
-  align-items:stretch;
-  gap:5px!important;
-  margin:0!important;
-  padding:7px!important;
-  border:1px solid rgba(148,163,184,.24)!important;
-  border-radius:22px!important;
-  background:rgba(250,252,255,.94)!important;
-  box-shadow:0 10px 34px rgba(13,35,63,.22),0 2px 8px rgba(13,35,63,.08)!important;
-  -webkit-backdrop-filter:blur(18px) saturate(1.35);
-  backdrop-filter:blur(18px) saturate(1.35);
-}
-.tabs.app-tabs .tab{
-  position:relative;
-  display:flex!important;
-  flex-direction:column!important;
-  align-items:center!important;
-  justify-content:center!important;
-  gap:4px!important;
-  min-width:0!important;
-  min-height:52px!important;
-  padding:5px 2px!important;
-  border:1px solid transparent!important;
-  border-radius:15px!important;
-  background:transparent!important;
-  color:#75849a!important;
-  font-size:10px!important;
-  font-weight:800!important;
-  line-height:1.2!important;
-  white-space:nowrap;
-  box-shadow:none!important;
-  touch-action:manipulation;
-  -webkit-tap-highlight-color:transparent;
-}
-.tabs.app-tabs .tab svg{
-  display:block;
-  width:21px!important;
-  height:21px!important;
-  flex:0 0 21px!important;
-  fill:none;
-  stroke:currentColor;
-  stroke-width:1.8;
-  stroke-linecap:round;
-  stroke-linejoin:round;
-  transition:transform .18s ease;
-}
-.tabs.app-tabs .tab.active{
-  color:#1768bd!important;
-  border-color:#d8e9fb!important;
-  background:linear-gradient(180deg,#edf6ff,#e3f0ff)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 7px rgba(28,103,176,.09)!important;
-}
-.tabs.app-tabs .tab.active svg{transform:translateY(-1px);stroke-width:2.1}
-.tabs.app-tabs .tab:active{transform:scale(.96)}
-:root[data-app-theme="premium"] .tabs.app-tabs{
-  background:rgba(17,39,56,.96)!important;
-  border-color:#3a5b73!important;
-  box-shadow:0 12px 36px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.04)!important;
-}
-:root[data-app-theme="premium"] .tabs.app-tabs .tab{
-  color:#a9bdce!important;
-  background:transparent!important;
-  border-color:transparent!important;
-}
-:root[data-app-theme="premium"] .tabs.app-tabs .tab.active{
-  color:#a9d8ff!important;
-  background:linear-gradient(180deg,#244d69,#1d4059)!important;
-  border-color:#3b6886!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 9px rgba(0,0,0,.18)!important;
-}
-@media(max-width:360px){
-  .tabs.app-tabs{width:calc(100vw - 16px)!important;gap:2px!important;padding:6px!important}
-  .tabs.app-tabs .tab{font-size:9px!important}
-  .tabs.app-tabs .tab svg{width:19px!important;height:19px!important;flex-basis:19px!important}
-}
-@media(min-width:900px){
-  .tabs.app-tabs{bottom:18px!important}
-  main.container{padding-bottom:120px}
-}
-@media print{
-  main.container{padding-bottom:0!important}
-  .tabs.app-tabs{display:none!important}
-}
-
-
-
-
-/* Distinctive, colorful app navigation icons and clear tab-change motion. */
-.tabs.app-tabs .tab{
-  isolation:isolate;
-  overflow:visible;
-  transition:color .22s ease,background .22s ease,border-color .22s ease,transform .22s ease;
-}
-.tabs.app-tabs .tab svg{
-  box-sizing:content-box;
-  width:22px!important;
-  height:22px!important;
-  flex-basis:22px!important;
-  padding:5px;
-  border-radius:11px;
-  stroke-width:2;
-  transition:transform .28s cubic-bezier(.2,.8,.2,1),background .22s ease,color .22s ease,filter .22s ease;
-}
-/* Give every destination its own recognizable accent. */
-.tabs.app-tabs .tab[data-tab="home"] svg{
-  color:#087fbd;
-  background:linear-gradient(145deg,#e0f5ff,#c8eaff);
-}
-.tabs.app-tabs .tab[data-tab="history"] svg{
-  color:#7555c7;
-  background:linear-gradient(145deg,#f0eaff,#e2d8ff);
-}
-.tabs.app-tabs .tab[data-tab="settings"] svg{
-  color:#bd790b;
-  background:linear-gradient(145deg,#fff3d7,#ffe4ad);
-}
-.tabs.app-tabs .tab[data-tab="contact"] svg{
-  color:#15956e;
-  background:linear-gradient(145deg,#dcf8ed,#c2f0dd);
-}
-.tabs.app-tabs .tab.active{
-  border-color:#b8d3ec!important;
-  background:linear-gradient(180deg,#d6e8f8,#c4dcf2)!important;
-  box-shadow:inset 0 2px 5px rgba(24,72,112,.10),inset 0 -1px 0 rgba(255,255,255,.42),0 4px 12px rgba(28,103,176,.18)!important;
-  animation:navTabReveal .34s cubic-bezier(.2,.8,.2,1) both;
-}
-.tabs.app-tabs .tab.active svg{
-  color:#fff!important;
-  stroke:#fff!important;
-  transform:translateY(-3px) scale(1.08);
-  filter:drop-shadow(0 3px 5px rgba(20,65,110,.2));
-  animation:navIconPop .48s cubic-bezier(.2,.8,.2,1) both;
-}
-.tabs.app-tabs .tab[data-tab="home"].active svg{background:linear-gradient(145deg,#24a9e8,#0873b7)}
-.tabs.app-tabs .tab[data-tab="history"].active svg{background:linear-gradient(145deg,#a58aef,#7051c5)}
-.tabs.app-tabs .tab[data-tab="settings"].active svg{background:linear-gradient(145deg,#f3b94f,#c27b0a)}
-.tabs.app-tabs .tab[data-tab="contact"].active svg{background:linear-gradient(145deg,#42c99b,#11835f)}
-.tabs.app-tabs .tab.active span{
-  color:inherit;
-  text-shadow:0 1px 0 rgba(255,255,255,.45);
-}
-:root[data-app-theme="premium"] .tabs.app-tabs .tab.active{
-  background:linear-gradient(180deg,#1d3a50,#142d40)!important;
-  border-color:#4a7897!important;
-  box-shadow:inset 0 2px 6px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.07),0 5px 15px rgba(0,0,0,.30),0 0 0 1px rgba(87,158,204,.10)!important;
-}
-:root[data-app-theme="premium"] .tabs.app-tabs .tab.active span{
-  color:#e4f3ff;
-  text-shadow:none;
-}
-:root[data-app-theme="premium"] .tabs.app-tabs .tab[data-tab="home"] svg{color:#59c5f4;background:linear-gradient(145deg,#173f59,#205c7c)}
-:root[data-app-theme="premium"] .tabs.app-tabs .tab[data-tab="history"] svg{color:#c1a9ff;background:linear-gradient(145deg,#392e5e,#4b3a78)}
-:root[data-app-theme="premium"] .tabs.app-tabs .tab[data-tab="settings"] svg{color:#ffd27a;background:linear-gradient(145deg,#59421f,#75501b)}
-:root[data-app-theme="premium"] .tabs.app-tabs .tab[data-tab="contact"] svg{color:#6be0b4;background:linear-gradient(145deg,#164b3d,#1d6650)}
-:root[data-app-theme="premium"] .tabs.app-tabs .tab.active svg{
-  color:#fff!important;
-  stroke:#fff!important;
-}
-.tabs.app-tabs .tab:focus-visible{
-  outline:3px solid rgba(44,145,224,.5);
-  outline-offset:2px;
-}
-@keyframes navTabReveal{
-  0%{transform:scale(.94);opacity:.78}
-  65%{transform:scale(1.035)}
-  100%{transform:scale(1);opacity:1}
-}
-@keyframes navIconPop{
-  0%{transform:translateY(2px) scale(.78) rotate(-8deg)}
-  65%{transform:translateY(-4px) scale(1.15) rotate(3deg)}
-  100%{transform:translateY(-3px) scale(1.08) rotate(0)}
-}
 .page.page-entering{
   animation:appPageEnter .32s cubic-bezier(.2,.7,.25,1) both;
 }
@@ -4480,7 +4251,6 @@ main.container{
   to{opacity:1;transform:translateY(0)}
 }
 @media(prefers-reduced-motion:reduce){
-  .tabs.app-tabs .tab,.tabs.app-tabs .tab svg{transition:none!important;animation:none!important}
   .page.page-entering{animation:none!important}
 }
 
@@ -4793,26 +4563,6 @@ main.container{
 #recordsList .weekly-rest-work-entry .record-actions .small-btn.delete{
   grid-column:1/-1;
   width:100%;
-}
-
-/* Desktop navigation spans the full viewport width. */
-@media (min-width: 769px){
-  .tabs.app-tabs{
-    left:0!important;
-    right:0!important;
-    bottom:0!important;
-    transform:none!important;
-    width:100vw!important;
-    max-width:none!important;
-    min-height:76px!important;
-    box-sizing:border-box!important;
-    padding:9px clamp(24px,4vw,72px) calc(9px + env(safe-area-inset-bottom, 0px))!important;
-    gap:10px!important;
-    border-radius:20px 20px 0 0!important;
-  }
-  .tabs.app-tabs .tab{
-    min-height:56px!important;
-  }
 }
 
 /* English layout: keep RTL-specific visual details mirrored without changing the Arabic/Urdu layouts. */
@@ -5185,77 +4935,229 @@ html[dir="ltr"] .contact-links .contact-arrow{
   .time-wheel-period{width:60px!important;min-width:60px!important;max-width:60px!important}
   .time-wheel-period .time-period-option{width:56px!important;min-width:56px!important;max-width:56px!important;height:56px!important;min-height:56px!important;max-height:56px!important;font-size:12px!important}
   .time-wheel-columns::after{left:68px!important}
+}
 
 /* Personal account destination and balanced five-item navigation. */
 .account-page-content{display:grid;gap:14px;max-width:100%}
 #account .account-profile-card{margin:0;width:100%}
-.tabs.app-tabs{gap:5px}
-.tabs.app-tabs .tab{flex:1 1 0;min-width:0;min-height:60px;padding:8px 3px;display:flex;flex-direction:column;gap:5px;font-size:11px;line-height:1.3}
-.tabs.app-tabs .tab svg{width:19px;height:19px;flex:0 0 19px;transition:width .2s ease,height .2s ease,transform .2s ease}
-.tabs.app-tabs .tab.active svg{width:25px;height:25px;flex-basis:25px;transform:translateY(-1px)}
-.tabs.app-tabs .tab.active{font-weight:800}
-@media(max-width:380px){.tabs.app-tabs{gap:3px;padding:4px}.tabs.app-tabs .tab{font-size:10px;min-height:56px;padding:7px 1px}.tabs.app-tabs .tab svg{width:17px;height:17px;flex-basis:17px}.tabs.app-tabs .tab.active svg{width:22px;height:22px;flex-basis:22px}}
-@media(prefers-reduced-motion:reduce){.tabs.app-tabs .tab svg{transition:none}}
-
-
-/* Signature navigation dock v2 - custom iconography and clear active destination. */
-.tabs.app-tabs{
- position:fixed!important;z-index:999!important;left:50%!important;right:auto!important;
- bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;transform:translateX(-50%)!important;
- display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:center!important;
- width:min(540px,calc(100vw - 24px))!important;max-width:540px!important;height:82px!important;min-height:82px!important;
- gap:6px!important;margin:0!important;padding:9px 10px!important;border-radius:27px!important;
- background:linear-gradient(155deg,rgba(255,255,255,.98),rgba(239,246,253,.96))!important;
- border:1px solid rgba(185,204,224,.7)!important;
- box-shadow:0 18px 44px rgba(15,38,56,.20),0 4px 12px rgba(15,38,56,.08),inset 0 1px 0 #fff!important;
- -webkit-backdrop-filter:blur(24px) saturate(1.45)!important;backdrop-filter:blur(24px) saturate(1.45)!important;
+/* Work Hours floating navigation dock — same component for Web and Android. */
+:root .tabs.app-tabs{
+  --dock-surface:#fff;
+  --dock-border:#e9eef2;
+  --dock-ink:#5c6874;
+  --dock-active:#0b6589;
+  --dock-gradient:linear-gradient(142deg,#168ed0 3%,#08b190 100%);
+  --dock-height:72px;
+  --dock-disc:52px;
+  --dock-glyph:25px;
+  --dock-lift:21px;
+  --dock-radius:19px;
+  --dock-label:11.5px;
+  position:fixed;
+  z-index:999;
+  left:50%;
+  right:auto;
+  bottom:calc(12px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);
+  direction:inherit;
+  box-sizing:border-box;
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  align-items:stretch;
+  width:min(584px,calc(100vw - 24px));
+  max-width:584px;
+  height:var(--dock-height);
+  min-height:var(--dock-height);
+  margin:0;
+  padding:5px 3px 4px;
+  gap:0;
+  border:1px solid var(--dock-border);
+  border-radius:var(--dock-radius);
+  background:var(--dock-surface);
+  box-shadow:0 12px 28px rgba(31,49,62,.16),0 3px 8px rgba(31,49,62,.05);
+  overflow:visible;
+  isolation:isolate;
 }
-.tabs.app-tabs .tab{
- position:relative!important;isolation:isolate!important;display:flex!important;flex-direction:column!important;
- align-items:center!important;justify-content:center!important;gap:5px!important;
- min-width:0!important;width:100%!important;height:62px!important;min-height:62px!important;
- padding:5px 2px!important;margin:0!important;border:1px solid transparent!important;border-radius:19px!important;
- background:transparent!important;color:#71849a!important;font-size:10px!important;font-weight:750!important;
- line-height:1.2!important;white-space:nowrap!important;box-shadow:none!important;transform:none!important;
- touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;
- transition:color .22s ease,background .22s ease,border-color .22s ease,transform .22s ease,box-shadow .22s ease!important;
+:root .tabs.app-tabs .tab{
+  position:relative;
+  isolation:isolate;
+  display:block;
+  width:100%;
+  min-width:0;
+  height:100%;
+  min-height:0;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:12px;
+  background:transparent;
+  color:var(--dock-ink);
+  box-shadow:none;
+  line-height:1.2;
+  overflow:visible;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+  transition:color .2s ease;
 }
-.tabs.app-tabs .tab::before{
- content:"";position:absolute;z-index:-1;inset:2px 5px;border-radius:15px;background:transparent;
- transform:scale(.88);opacity:0;transition:transform .22s ease,opacity .22s ease,background .22s ease;
+:root .tabs.app-tabs .tab .nav-icon{
+  position:absolute;
+  z-index:2;
+  display:block;
+  top:10px;
+  left:50%;
+  transform:translateX(-50%);
+  width:var(--dock-glyph);
+  height:var(--dock-glyph);
+  box-sizing:border-box;
+  padding:0;
+  margin:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  filter:none;
+  color:inherit;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  overflow:visible;
+  pointer-events:none;
+  transition:top .25s cubic-bezier(.2,.8,.2,1),width .25s ease,height .25s ease,padding .25s ease,background .2s ease,box-shadow .25s ease,color .2s ease;
 }
-.tabs.app-tabs .tab svg.nav-icon{
- display:block!important;width:25px!important;height:25px!important;min-width:25px!important;flex:0 0 25px!important;
- fill:none!important;stroke:currentColor!important;stroke-width:1.75!important;stroke-linecap:round!important;
- stroke-linejoin:round!important;overflow:visible!important;transition:transform .22s ease,stroke-width .22s ease!important;
+:root .tabs.app-tabs .tab > span{
+  display:block;
+  position:absolute;
+  z-index:2;
+  left:0;
+  right:0;
+  bottom:6px;
+  padding:0 1px;
+  font-family:inherit;
+  font-size:var(--dock-label);
+  font-weight:650;
+  line-height:1.25;
+  text-align:center;
+  color:inherit;
+  white-space:nowrap;
+  letter-spacing:normal;
+  text-shadow:none;
+  pointer-events:none;
 }
-.tabs.app-tabs .tab span{display:block!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;color:inherit!important;text-shadow:none!important;letter-spacing:0!important}
-.tabs.app-tabs .tab.active{
- color:#fff!important;background:linear-gradient(150deg,#287fc9 0%,#15558e 100%)!important;
- border-color:rgba(255,255,255,.25)!important;box-shadow:0 7px 17px rgba(21,85,142,.30),inset 0 1px 0 rgba(255,255,255,.28)!important;
- transform:translateY(-3px)!important;
+/* The selected destination rises from the dock on a rounded surface cradle. */
+:root .tabs.app-tabs .tab.active{
+  color:var(--dock-active);
+  background:transparent;
+  box-shadow:none;
+  transform:none;
+  z-index:3;
 }
-.tabs.app-tabs .tab.active::before{background:rgba(255,255,255,.08);transform:scale(1);opacity:1}
-.tabs.app-tabs .tab.active svg.nav-icon{color:#fff!important;stroke:#fff!important;transform:translateY(-1px) scale(1.04)!important;stroke-width:1.9!important}
-.tabs.app-tabs .tab:active{transform:scale(.96)!important}
-.tabs.app-tabs .tab:focus-visible{outline:2px solid #3989df!important;outline-offset:2px!important}
+:root .tabs.app-tabs .tab.active::before,
+:root .tabs.app-tabs .tab.active::after{
+  content:"";
+  position:absolute;
+  z-index:0;
+  left:50%;
+  transform:translateX(-50%);
+  background:var(--dock-surface);
+  pointer-events:none;
+}
+:root .tabs.app-tabs .tab.active::before{
+  top:calc(-1 * var(--dock-lift) - 5px);
+  width:calc(var(--dock-disc) + 10px);
+  height:calc(var(--dock-disc) + 10px);
+  border-radius:50%;
+  box-shadow:0 -2px 8px rgba(31,49,62,.035);
+}
+:root .tabs.app-tabs .tab.active::after{
+  top:-9px;
+  width:calc(var(--dock-disc) + 27px);
+  height:23px;
+  border-radius:50% 50% 0 0 / 100% 100% 0 0;
+}
+:root .tabs.app-tabs .tab.active .nav-icon{
+  top:calc(-1 * var(--dock-lift));
+  width:var(--dock-disc);
+  height:var(--dock-disc);
+  padding:calc((var(--dock-disc) - var(--dock-glyph)) / 2 - 1px);
+  border-radius:50%;
+  background:var(--dock-gradient);
+  color:#fff;
+  stroke:#fff;
+  stroke-width:1.8;
+  box-shadow:0 5px 13px rgba(9,127,153,.25);
+  pointer-events:auto;
+}
+:root .tabs.app-tabs .tab.active > span{font-weight:800}
+:root .tabs.app-tabs .tab:focus-visible{outline:2px solid var(--dock-active);outline-offset:-2px}
+:root .tabs.app-tabs .tab:active .nav-icon{transform:translateX(-50%) scale(.94)}
+/* Preserve the premium dark theme while keeping the same raised geometry. */
 :root[data-app-theme="premium"] .tabs.app-tabs{
- background:linear-gradient(155deg,rgba(19,43,62,.98),rgba(10,28,43,.98))!important;
- border-color:rgba(120,159,188,.34)!important;box-shadow:0 18px 44px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.08)!important;
+  --dock-surface:#172e40;
+  --dock-border:#365165;
+  --dock-ink:#c2d2df;
+  --dock-active:#7fddcf;
+  --dock-gradient:linear-gradient(142deg,#188dce 3%,#0cb998 100%);
+  background:var(--dock-surface)!important;
+  border-color:var(--dock-border)!important;
+  box-shadow:0 12px 28px rgba(0,0,0,.32),0 2px 7px rgba(0,0,0,.12)!important;
 }
-:root[data-app-theme="premium"] .tabs.app-tabs .tab{color:#a9bfd0!important}
+:root[data-app-theme="premium"] .tabs.app-tabs .tab{
+  color:var(--dock-ink)!important;
+  background:transparent!important;
+  border:0;
+  box-shadow:none;
+  transform:none;
+}
 :root[data-app-theme="premium"] .tabs.app-tabs .tab.active{
- color:#fff!important;background:linear-gradient(150deg,#3194df 0%,#1764a7 100%)!important;
- border-color:rgba(255,255,255,.17)!important;box-shadow:0 7px 18px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.22)!important;
+  color:var(--dock-active)!important;
+  background:transparent!important;
+  box-shadow:none;
+  transform:none;
 }
-:root[data-app-theme="premium"] .tabs.app-tabs .tab.active svg.nav-icon{color:#fff!important;stroke:#fff!important}
-@media(max-width:390px){
- .tabs.app-tabs{width:calc(100vw - 16px)!important;height:76px!important;min-height:76px!important;padding:7px!important;gap:2px!important;border-radius:24px!important}
- .tabs.app-tabs .tab{height:60px!important;min-height:60px!important;gap:4px!important;font-size:9px!important;padding:4px 0!important;border-radius:16px!important}
- .tabs.app-tabs .tab svg.nav-icon{width:23px!important;height:23px!important;min-width:23px!important;flex-basis:23px!important}
+main.container{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))}
+.app-legal-footer{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))!important}
+@media(max-width:360px){
+  :root .tabs.app-tabs{
+    --dock-height:67px;
+    --dock-disc:46px;
+    --dock-glyph:23px;
+    --dock-lift:18px;
+    --dock-radius:17px;
+    --dock-label:10.5px;
+    width:calc(100vw - 16px);
+    padding-inline:2px;
+  }
+  :root .tabs.app-tabs .tab .nav-icon{top:9px}
+  :root .tabs.app-tabs .tab > span{bottom:5px}
 }
-@media(max-width:340px){.tabs.app-tabs .tab{font-size:8px!important}.tabs.app-tabs .tab svg.nav-icon{width:21px!important;height:21px!important;min-width:21px!important;flex-basis:21px!important}}
-@media(prefers-reduced-motion:reduce){.tabs.app-tabs .tab,.tabs.app-tabs .tab::before,.tabs.app-tabs .tab svg.nav-icon{transition:none!important}}
+@media(max-width:340px){:root .tabs.app-tabs{--dock-label:10px}}
+@media(min-width:600px){
+  :root .tabs.app-tabs{
+    --dock-height:84px;
+    --dock-disc:64px;
+    --dock-glyph:30px;
+    --dock-lift:25px;
+    --dock-radius:23px;
+    --dock-label:13px;
+    bottom:calc(18px + env(safe-area-inset-bottom,0px));
+    padding:6px 7px 5px;
+  }
+  :root .tabs.app-tabs .tab .nav-icon{top:11px}
+  :root .tabs.app-tabs .tab > span{bottom:7px}
+  #historyBackToTop{bottom:calc(116px + env(safe-area-inset-bottom,0px))}
+  main.container{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+  .app-legal-footer{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}
+}
+@media(prefers-reduced-motion:reduce){
+  :root .tabs.app-tabs .tab,.tabs.app-tabs .tab .nav-icon{transition:none}
+}
+@media print{
+  :root .tabs.app-tabs{display:none!important}
+  main.container,.app-legal-footer{padding-bottom:0!important}
+}
+
 #licensePanel .trial-days-icon svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
 .account-delete-area{display:grid;gap:12px;margin-top:12px}.account-profile-delete{width:100%;min-height:44px;border:1px solid rgba(190,55,65,.25);border-radius:14px;background:rgba(190,55,65,.06);color:#b42332;font:inherit;font-weight:750;padding:11px 16px}.account-delete-panel{display:grid;gap:10px;padding:15px;border:1px solid rgba(190,55,65,.2);border-radius:16px;background:rgba(190,55,65,.035)}.account-delete-panel[hidden]{display:none}.account-delete-warning{margin:0;color:var(--muted,#66788a);font-size:13px;line-height:1.7}.account-delete-panel label{font-size:13px;font-weight:750}.account-delete-panel input{width:100%;min-height:48px;border:1px solid var(--border,#d7e0e9);border-radius:12px;padding:10px 14px;font:inherit;font-size:20px;letter-spacing:.25em;text-align:center}.account-delete-message{min-height:20px;margin:0;font-size:12px;color:var(--muted,#66788a)}.account-delete-message[data-state=error]{color:#b42332}.account-delete-message[data-state=success]{color:#16815d}.account-delete-confirm{width:100%;min-height:46px;border:0;border-radius:13px;background:#b42332;color:#fff;font:inherit;font-weight:800;padding:11px 14px}.account-profile-delete:disabled,.account-delete-confirm:disabled{opacity:.55;cursor:wait}
