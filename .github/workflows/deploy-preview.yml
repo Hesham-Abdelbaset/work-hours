@@ -3,137 +3,143 @@ name: Deploy Work Hours Preview
 on:
   push:
     branches:
-      - feature/android-capacitor
+      - preview
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: work-hours-preview-deploy
+  group: work-hours-preview
   cancel-in-progress: false
 
 jobs:
-  deploy-preview:
-    name: Deploy to Cloudflare Preview Worker
+  preview:
+    # Never run a deployment from the setup branch, main, or a feature branch.
+    if: github.ref == 'refs/heads/preview'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: preview
+    env:
+      PREVIEW_URL: https://work-hours-preview.itsheco3.workers.dev
     steps:
-      - name: Checkout preview branch
+      - name: Check out the release commit
         uses: actions/checkout@v4
         with:
-          ref: feature/android-capacitor
+          persist-credentials: false
 
-      - name: Set up Node.js for tests
+      - name: Verify Preview-only target and release freshness
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, tomllib
+
+          config = tomllib.loads(pathlib.Path('wrangler.preview.toml').read_text())
+          assert config.get('name') == 'work-hours-preview', 'Wrong Worker target'
+          assert config.get('main') == 'worker.js', 'Wrong Worker entry'
+          assert config.get('workers_dev') is True, 'Preview Workers.dev must remain enabled'
+          assert config.get('assets', {}).get('directory') in ('./preview-dist', 'preview-dist'), 'Wrong asset folder'
+          assert config.get('assets', {}).get('binding') == 'ASSETS', 'Wrong asset binding'
+          assert not config.get('routes') and not config.get('route') and not config.get('env'), 'Unexpected routes or environment overrides'
+          dbs = config.get('d1_databases', [])
+          assert len(dbs) == 1 and dbs[0].get('binding') == 'DB' and dbs[0].get('database_name') == 'work-hours-licenses-preview', 'Wrong D1 binding'
+          assert dbs[0].get('database_id') == 'f8fbb851-7f12-4e56-a6f2-ae76af8594b8', 'Wrong Preview D1 database ID'
+          buckets = config.get('r2_buckets', [])
+          assert len(buckets) == 1 and buckets[0].get('binding') == 'BACKUPS' and buckets[0].get('bucket_name') == 'work-hours-backups-preview', 'Wrong R2 binding'
+          local = pathlib.Path('sw.js').read_text()
+          match = re.search(r'work-hours-cache-v(\d+)', local)
+          assert match and int(match.group(1)) >= 226, 'The latest v226+ source has not been synchronized'
+          if int(match.group(1)) == 226:
+              assert 'history-reference-grid' in pathlib.Path('index.html').read_text(), 'Missing new History card'
+          print('Preview target and local release verified')
+          PY
+
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: '24'
+          cache: npm
+
       - name: Install locked dependencies
         run: npm ci
-      - name: Prepare Preview static assets
-        run: npm run prepare:preview
-      - name: Verify Preview assets were generated
-        shell: bash
-        run: |
-          test -s preview-dist/index.html
-          test -s preview-dist/welcome.html
-          test -s preview-dist/_headers
-      - name: Run financial calculation tests
-        run: npm test
-      - name: Check locale completeness
-        run: npm run check:locales
-      - name: Check application and API syntax
+
+      - name: Validate syntax and all locales
         run: npm run check:syntax
-      - name: Verify deployment target is isolated Preview
+
+      - name: Run automated tests
+        run: npm test
+
+      - name: Prepare Preview assets
+        run: npm run prepare:preview
+
+      - name: Refuse a rollback or accidental activation
+        id: safety
+        env:
+          PREVIEW_DEPLOY_ENABLED: ${{ vars.PREVIEW_DEPLOY_ENABLED }}
         shell: bash
         run: |
-          node --input-type=module <<'NODE'
-          import { readFileSync } from "node:fs";
-          const config = readFileSync("wrangler.preview.toml", "utf8");
-          const required = [
-            /^name\s*=\s*"work-hours-preview"\s*$/m,
-            /^database_name\s*=\s*"work-hours-licenses-preview"\s*$/m,
-            /^database_id\s*=\s*"f8fbb851-7f12-4e56-a6f2-ae76af8594b8"\s*$/m,
-            /^bucket_name\s*=\s*"work-hours-backups-preview"\s*$/m
-          ];
-          if (required.some(pattern => !pattern.test(config))) {
-            throw new Error("Preview config is missing an expected isolated resource.");
-          }
-          const forbidden = [
-            /name\s*=\s*"work-hours"\s*(?:#.*)?$/m,
-            /database_name\s*=\s*"work-hours-licenses"\s*(?:#.*)?$/m,
-            /database_id\s*=\s*"5c6d2120-8e94-439c-ac0c-6d2d61763f03"/,
-            /bucket_name\s*=\s*"work-hours-backups"(?:["\s]|$)/
-          ];
-          if (forbidden.some(pattern => pattern.test(config))) {
-            throw new Error("Production resource detected in Preview config; deployment blocked.");
-          }
-          console.log("PASS: Wrangler config targets Preview Worker, D1, and R2 only.");
-          NODE
-      - name: Apply Preview D1 migrations
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          wranglerVersion: "4.173.1"
-          command: d1 migrations apply work-hours-licenses-preview --remote --config wrangler.preview.toml
-      - name: Deploy preview only
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          wranglerVersion: "4.173.1"
-          command: deploy --config wrangler.preview.toml
-      - name: Smoke test deployed Preview APIs and streaming limits
+          python3 - <<'PY'
+          import os, pathlib, re, time, urllib.request
+
+          if os.environ.get('PREVIEW_DEPLOY_ENABLED') != 'true':
+              raise SystemExit('Deployment disabled: activate only after the full source baseline is synchronized and reviewed.')
+          def version(content):
+              match = re.search(rb'work-hours-cache-v(\d+)', content)
+              if not match:
+                  raise SystemExit('Unable to verify the cache version; deployment blocked.')
+              return int(match.group(1))
+          url = os.environ['PREVIEW_URL'] + '/sw.js?release-check=' + str(time.time_ns())
+          request = urllib.request.Request(url, headers={'Cache-Control': 'no-cache'})
+          with urllib.request.urlopen(request, timeout=30) as response:
+              remote = version(response.read())
+          local = version(pathlib.Path('sw.js').read_bytes())
+          if local < remote:
+              raise SystemExit(f'Refusing rollback: local v{local}, live v{remote}.')
+          if local == remote:
+              # A rerun is safe ONLY when the live interface already matches the built files.
+              for name in ('index.html','app.js','styles.css','sw.js','locales/ar.json','locales/en.json','locales/ur.json'):
+                  url = os.environ['PREVIEW_URL'] + '/' + name + '?release-check=' + str(time.time_ns())
+                  request = urllib.request.Request(url, headers={'Cache-Control':'no-cache'})
+                  with urllib.request.urlopen(request, timeout=30) as response:
+                      served = response.read()
+                  if served != (pathlib.Path('preview-dist') / name).read_bytes():
+                      raise SystemExit(f'Live v{remote} differs from source at {name}; bump the cache version and review before deploying.')
+          print(f'Version check passed: live v{remote}, candidate v{local}.')
+          PY
+
+      - name: Deploy only to the Preview Worker
         env:
-          PREVIEW_URL: https://work-hours-preview.itsheco3.workers.dev
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
         run: |
-          node --input-type=module <<'NODE'
-          const base = process.env.PREVIEW_URL;
-          async function check(path, expected, init = {}) {
-            const response = await fetch(new URL(path, base), { ...init, signal: AbortSignal.timeout(30000) });
-            await response.arrayBuffer();
-            if (response.status !== expected) {
-              throw new Error(`${path}: expected HTTP ${expected}, received ${response.status}`);
-            }
-            console.log(`PASS ${path} -> HTTP ${response.status}`);
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID" || {
+            echo "Preview environment credentials are not configured."
+            exit 1
           }
-          function unknownLengthBody(size) {
-            let sent = 0;
-            return new ReadableStream({
-              pull(controller) {
-                if (sent >= size) return controller.close();
-                const count = Math.min(8192, size - sent);
-                controller.enqueue(new Uint8Array(count).fill(65));
-                sent += count;
-              }
-            });
-          }
-          const oversizedBuffered = (size, headers = {}) => ({
-  method: 'POST',
-  headers: { 'content-type': 'application/json', ...headers },
-  body: Buffer.alloc(size, 65)
-});
+          npx --no-install wrangler deploy --config wrangler.preview.toml
 
-const oversized = (size, headers = {}) => ({
-            method: "POST",
-            headers: { "content-type": "application/json", ...headers },
-            body: unknownLengthBody(size),
-            duplex: "half"
-          });
-          await check("/", 200);
-          await check("/api/account/me", 401);
-          await check("/api/reminders/config", 200);
-          await check("/api/license/status?deviceId=preview-smoke-device-identifier-123", 401);
-          await check("/api/account/logout", 403, { method: "POST", headers: { origin: "https://attacker.invalid", "content-type": "application/json" }, body: "{}" });
-          await check("/api/admin/verify-code", 403, { method: "POST", headers: { origin: "https://attacker.invalid", "content-type": "application/json" }, body: "{}" });
-          await check("/api/license/activate", 403, { method: "POST", headers: { origin: "https://attacker.invalid", "content-type": "application/json" }, body: "{}" });
-          await check("/api/backup", 403, { method: "POST", headers: { origin: "https://attacker.invalid", "content-type": "application/json" }, body: "{}" });
-          await check("/api/paddle/claim", 403, { method: "POST", headers: { origin: "https://attacker.invalid", "content-type": "application/json" }, body: "{}" });
-          await check("/api/account/request-code", 413, oversized(8193));
-          await check("/api/reminders/subscribe", 413, oversized(16 * 1024 + 1));
-          await check("/api/license/activate", 413, oversized(64 * 1024 + 1));
-          await check("/api/admin/verify-code", 413, oversized(128 * 1024 + 1, { origin: base }));
-          NODE
+      - name: Verify deployed interface bytes
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, time, urllib.request
+          for name in ('index.html','app.js','styles.css','sw.js','locales/ar.json','locales/en.json','locales/ur.json'):
+              expected = (pathlib.Path('preview-dist') / name).read_bytes()
+              for attempt in range(5):
+                  try:
+                      url = os.environ['PREVIEW_URL'] + '/' + name + '?verify=' + str(time.time_ns())
+                      request = urllib.request.Request(url, headers={'Cache-Control':'no-cache'})
+                      with urllib.request.urlopen(request, timeout=30) as response:
+                          if response.read() == expected:
+                              print('VERIFIED: ' + name)
+                              break
+                  except OSError:
+                      pass
+                  time.sleep(3)
+              else:
+                  raise SystemExit('Deployed asset does not match the release: ' + name)
+          PY
 
-
-
+      - name: Smoke-test Preview
+        run: node scripts/smoke-preview.mjs
