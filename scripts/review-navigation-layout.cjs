@@ -118,5 +118,60 @@ const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read(
     }
     console.log('PASS '+historyChecks+' History layouts: one heading and icon, count, progress, caption, no overlap.');
     await history.close();
+
+    // Exercise the real activity overlay without any account or network access.
+    const loaderMarkup=index.match(/<div id="workHoursActivity"[^>]*>[\s\S]*?(?=\s*<section id="accountGate")/)?.[0];
+    const loaderCSS=read('activity-overlay.css'),loaderJS=read('activity-overlay.js');
+    assert(loaderMarkup,'Activity overlay markup not found');
+    let loaderChecks=0;
+    for(const width of [320,390,789])for(const theme of ['original','premium']){
+      const context='Activity '+theme+' '+width+'px';
+      const loading=await browser.newPage({viewport:{width,height:640},deviceScaleFactor:1});
+      await loading.route('**/*',route=>route.abort());
+      await loading.emulateMedia({reducedMotion:'reduce'});
+      await loading.setContent('<!doctype html><html lang="ar" dir="rtl" class="license-status-pending" data-app-theme="'+theme+'"><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>'+css+'\n'+loaderCSS+'</style></head><body>'+loaderMarkup+'<script>window.WorkHoursAccount={ready:Promise.resolve(true)};</script><script>'+loaderJS+'</script></body></html>');
+      const overlay=loading.locator('#workHoursActivity');
+      assert.equal(await overlay.count(),1,context);
+      assert(await overlay.isVisible(),context+': not visible while starting');
+      assert.equal((await overlay.textContent()).trim(),'',context+': unexpected visible text');
+      assert.equal(await overlay.locator('.activity-check').count(),1,context);
+      const g=await overlay.evaluate(el=>{
+        const field=el.querySelector('.activity-field'),track=el.querySelector('.activity-track'),arc=el.querySelector('.activity-arc'),core=el.querySelector('.activity-core'),rotor=el.querySelector('.activity-rotor');
+        const d=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height};};
+        return {overlay:d(el),field:d(field),core:d(core),arc:getComputedStyle(arc).backgroundImage,mask:getComputedStyle(arc).maskImage,track:getComputedStyle(track).borderTopColor,animation:getComputedStyle(rotor).animationName,position:getComputedStyle(el).position};
+      });
+      assert.equal(g.position,'fixed',context);
+      assert.equal(g.overlay.w,width,context);assert.equal(g.overlay.h,640,context);
+      assert(Math.abs(g.field.w-g.field.h)<1,context+': not round');
+      assert(Math.abs(g.field.x+g.field.w/2-width/2)<1&&Math.abs(g.field.y+g.field.h/2-320)<1,context+': ring not centered');
+      assert(Math.abs(g.core.x+g.core.w/2-width/2)<1&&Math.abs(g.core.y+g.core.h/2-320)<1,context+': check not centered');
+      assert(g.arc.includes('conic-gradient')&&g.mask.includes('radial-gradient'),context+': missing gradient ring');
+      assert.equal(g.track,theme==='premium'?'rgb(40, 75, 88)':'rgb(203, 232, 229)',context);
+      assert.equal(g.animation,'none',context+': reduced motion ignored');
+      if(width===390)await loading.screenshot({path:path.join(report,'loader-'+theme+'-'+width+'.png')});
+      if(width===390&&theme==='original'){
+        await loading.emulateMedia({reducedMotion:'no-preference'});
+        const rotor=overlay.locator('.activity-rotor'),core=overlay.locator('.activity-core');
+        const r1=await rotor.evaluate(e=>getComputedStyle(e).transform),c1=await core.evaluate(e=>getComputedStyle(e).transform);
+        await loading.waitForTimeout(340);
+        assert.notEqual(await rotor.evaluate(e=>getComputedStyle(e).transform),r1,context+': ring does not rotate');
+        assert.equal(await core.evaluate(e=>getComputedStyle(e).transform),c1,context+': center should stay still');
+        await loading.evaluate(()=>{window.dispatchEvent(new Event('workhours:route-ready'));window.dispatchEvent(new Event('workhours:license-ready'));});
+        await overlay.waitFor({state:'hidden'});
+        assert.equal(await overlay.getAttribute('aria-hidden'),'true');
+        await loading.evaluate(()=>{window.releaseFirst=window.WorkHoursActivity.begin('sync');window.releaseSecond=window.WorkHoursActivity.begin('sync');});
+        await overlay.waitFor({state:'visible'});
+        assert.equal(await overlay.getAttribute('aria-hidden'),'false');
+        await loading.evaluate(()=>window.releaseFirst());
+        await loading.waitForTimeout(250);
+        assert(await overlay.isVisible(),context+': hides before overlapping task ends');
+        await loading.evaluate(()=>window.releaseSecond());
+        await overlay.waitFor({state:'hidden'});
+        assert.equal(await loading.locator('body').evaluate(e=>e.classList.contains('wh-activity-locked')),false);
+      }
+      loaderChecks++;
+      await loading.close();
+    }
+    console.log('PASS '+loaderChecks+' loader layouts, rotating ring, fixed center, reduced motion, boot and concurrent sync lifecycle.');
   }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});
