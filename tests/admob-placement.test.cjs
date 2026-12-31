@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { shouldShowBanner } = require("../native-admob.js");
+const { shouldShowBanner, shouldPrepareInterstitial } = require("../native-admob.js");
 const fs = require("node:fs");
 
 const ready = { nativeAndroid:true, localOrigin:true, authenticated:true, history:true, visible:true, loading:false, modal:false };
@@ -36,4 +36,34 @@ test("registered app ID is bound to Work Hours and the QA banner remains Google'
   assert.match(gradle, /admobAppId != registeredAppId \|\| admobBannerId != registeredBannerId/);
   const workflow = fs.readFileSync(".github/workflows/store-readiness.yml", "utf8");
   assert.match(workflow, /WORK_HOURS_ADMOB_MODE: test/);
+});
+
+
+test("interstitial preparation is limited to the authenticated calculator screen", () => {
+  const home = {...ready, history:false, home:true};
+  assert.equal(shouldPrepareInterstitial(home), true);
+  for (const key of ["nativeAndroid","localOrigin","authenticated","home","visible"]) {
+    assert.equal(shouldPrepareInterstitial({...home, [key]:false}), false, key);
+  }
+  for (const key of ["loading","modal"]) assert.equal(shouldPrepareInterstitial({...home, [key]:true}), false, key);
+});
+test("new-record save event follows successful persistence, not the failure branch", () => {
+  const src = fs.readFileSync("app.js", "utf8");
+  const start = src.indexOf('$("workForm").addEventListener("submit"');
+  const end = src.indexOf("function resetForm()", start);
+  const handler = src.slice(start, end);
+  assert.ok(handler.includes("try{await persist({silent:true});}catch(error){"));
+  assert.ok(handler.indexOf("records=previousRecords;") < handler.indexOf("return;\n  }\n  await keepSaveIndicatorVisible();"));
+  assert.ok(handler.indexOf("resetForm();renderMiniSummary();") < handler.indexOf('if (oldIndex < 0) window.dispatchEvent(new CustomEvent("workhours:record-saved"));'));
+  assert.equal((handler.match(/workhours:record-saved/g)||[]).length, 1);
+});
+test("interstitial uses its own test unit and cannot display from load callback", () => {
+  const native = fs.readFileSync("android/app/src/main/java/com/itsheco/workhours/WorkHoursAdMobPlugin.java","utf8");
+  const gradle = fs.readFileSync("android/app/build.gradle","utf8");
+  assert.ok(gradle.includes('demoPublisher + "/1033173712"'));
+  assert.ok(gradle.includes("admobInterstitialId == admobBannerId"));
+  assert.ok(gradle.includes("WORK_HOURS_ADMOB_INTERSTITIAL_ID"));
+  assert.match(native, /InterstitialFrequencyPolicy\.canShow\(count, lastShow, now\)/);
+  assert.equal((native.match(/ad\.show\(getActivity\(\)\)/g)||[]).length, 1);
+  assert.ok(native.indexOf("ad.show(getActivity())") > native.indexOf("public void onNewRecordSaved"));
 });

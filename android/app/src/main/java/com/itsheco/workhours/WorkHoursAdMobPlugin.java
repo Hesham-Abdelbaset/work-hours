@@ -1,6 +1,9 @@
 package com.itsheco.workhours;
 
 import android.net.Uri;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -19,13 +22,17 @@ import com.google.android.libraries.ads.mobile.sdk.banner.AdView;
 import com.google.android.libraries.ads.mobile.sdk.banner.BannerAd;
 import com.google.android.libraries.ads.mobile.sdk.banner.BannerAdRequest;
 import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback;
+import com.google.android.libraries.ads.mobile.sdk.common.AdRequest;
+import com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError;
+import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAd;
+import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAdEventCallback;
 import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError;
 import com.google.android.libraries.ads.mobile.sdk.initialization.InitializationConfig;
 import com.google.android.ump.ConsentInformation;
 import com.google.android.ump.ConsentRequestParameters;
 import com.google.android.ump.UserMessagingPlatform;
 
-/** Native anchored banner. No ads on web, remote preview, or before UMP consent. */
+/** Native anchored banner and save-completion interstitial. No web, Preview, or pre-consent ads. */
 @CapacitorPlugin(name = "WorkHoursAdMob")
 public class WorkHoursAdMobPlugin extends Plugin {
     private ConsentInformation consent;
@@ -35,6 +42,12 @@ public class WorkHoursAdMobPlugin extends Plugin {
     private boolean wanted, consentUpdating, consentUpdated, formShowing, consentComplete;
     private boolean initializing, sdkReady, destroyed;
     private int generation;
+    private boolean saveScreenActive, interstitialLoading, interstitialShowing;
+    private InterstitialAd readyInterstitial;
+    private int interstitialGeneration;
+    private long interstitialLoadedAt;
+    private static final long MAX_AD_AGE_MS = 45 * 60 * 1000L;
+    private static final String AD_PACING_PREFS = "work_hours_ad_pacing";
     private int requestWidth;
     private final View.OnLayoutChangeListener resizeListener = (v, l, t, r, b, ol, ot, or, ob) -> {
         if (wanted && r - l != or - ol && r - l > 0) {
@@ -69,6 +82,8 @@ public class WorkHoursAdMobPlugin extends Plugin {
         result.put("testMode", "test".equals(BuildConfig.ADMOB_MODE));
         result.put("privacyOptionsRequired", privacyRequired());
         result.put("bannerVisible", slot != null && slot.getVisibility() == View.VISIBLE && adView != null);
+        result.put("interstitialConfigured", !BuildConfig.ADMOB_INTERSTITIAL_ID.isEmpty());
+        result.put("interstitialReady", readyInterstitial != null);
         return result;
     }
 
@@ -104,8 +119,141 @@ public class WorkHoursAdMobPlugin extends Plugin {
         });
     }
 
+    private boolean advertisingScreenActive() {
+        return wanted || saveScreenActive;
+    }
+
+    private boolean canPrepareInterstitial() {
+        return saveScreenActive && allowedOrigin() && !BuildConfig.ADMOB_INTERSTITIAL_ID.isEmpty()
+            && !interstitialShowing;
+    }
+
+    @PluginMethod
+    public void prepareSaveInterstitial(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            if (!allowedOrigin() || BuildConfig.ADMOB_INTERSTITIAL_ID.isEmpty()) {
+                call.resolve(state()); return;
+            }
+            saveScreenActive = true;
+            requestConsent();
+            call.resolve(state());
+        });
+    }
+
+    @PluginMethod
+    public void stopSaveInterstitial(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            saveScreenActive = false;
+            clearInterstitial();
+            call.resolve(state());
+        });
+    }
+
+    private void clearInterstitial() {
+        interstitialGeneration++;
+        readyInterstitial = null;
+        interstitialLoading = false;
+        interstitialLoadedAt = 0L;
+    }
+
+    private boolean isInterstitialFresh() {
+        return readyInterstitial != null &&
+            SystemClock.elapsedRealtime() - interstitialLoadedAt < MAX_AD_AGE_MS;
+    }
+
+    private void maybeLoadInterstitial() {
+        if (!canPrepareInterstitial() || !sdkReady || !consentComplete ||
+            consent == null || !consent.canRequestAds() || formShowing || interstitialLoading) return;
+        if (isInterstitialFresh()) return;
+        clearInterstitial();
+        interstitialLoading = true;
+        final int attempt = interstitialGeneration;
+        try {
+            InterstitialAd.load(new AdRequest.Builder(BuildConfig.ADMOB_INTERSTITIAL_ID).build(),
+                new AdLoadCallback<InterstitialAd>() {
+                    @Override public void onAdLoaded(@NonNull InterstitialAd ad) {
+                        getActivity().runOnUiThread(() -> {
+                            if (attempt != interstitialGeneration || destroyed) return;
+                            interstitialLoading = false;
+                            if (!canPrepareInterstitial() || !consent.canRequestAds()) return;
+                            readyInterstitial = ad;
+                            interstitialLoadedAt = SystemClock.elapsedRealtime();
+                            // Never show here: only an actual new-record save can show an ad.
+                            report();
+                        });
+                    }
+                    @Override public void onAdFailedToLoad(@NonNull LoadAdError error) {
+                        getActivity().runOnUiThread(() -> {
+                            if (attempt != interstitialGeneration) return;
+                            clearInterstitial(); report();
+                        });
+                    }
+                });
+        } catch (RuntimeException error) {
+            clearInterstitial();
+        }
+    }
+
+    @PluginMethod
+    public void onNewRecordSaved(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            // This bridge is invoked after the application's successful new-record cloud save.
+            // It does not receive, transmit, change or store any work record information.
+            if (!saveScreenActive || !allowedOrigin() || BuildConfig.ADMOB_INTERSTITIAL_ID.isEmpty()
+                || !getActivity().hasWindowFocus() || getActivity().isFinishing() || getActivity().isDestroyed()) {
+                call.resolve(state()); return;
+            }
+            try {
+                // Store only two device-wide pacing numbers, never account or record data.
+                SharedPreferences pacing = getContext().getSharedPreferences(AD_PACING_PREFS, Context.MODE_PRIVATE);
+                int count = InterstitialFrequencyPolicy.nextCount(pacing.getInt("successful_saves", 0));
+                long now = System.currentTimeMillis();
+                long lastShow = pacing.getLong("last_show", 0L);
+                pacing.edit().putInt("successful_saves", count).apply();
+                if (canPrepareInterstitial() && consentComplete && consent != null &&
+                    consent.canRequestAds() && !formShowing && isInterstitialFresh() &&
+                    InterstitialFrequencyPolicy.canShow(count, lastShow, now)) {
+                    InterstitialAd ad = readyInterstitial;
+                    clearInterstitial();
+                    clearAd();
+                    interstitialShowing = true;
+                    // Set the cooldown before attempting to show. Failures cannot cause repeated attempts.
+                    pacing.edit().putInt("successful_saves", 0).putLong("last_show", now).apply();
+                    ad.setAdEventCallback(new InterstitialAdEventCallback() {
+                        @Override public void onAdDismissedFullScreenContent() {
+                            getActivity().runOnUiThread(() -> finishInterstitial());
+                        }
+                        @Override public void onAdFailedToShowFullScreenContent(@NonNull FullScreenContentError error) {
+                            getActivity().runOnUiThread(() -> finishInterstitial());
+                        }
+                    });
+                    ad.show(getActivity());
+                } else {
+                    // Skip if the ad isn't ready, or frequency/consent limits aren't met.
+                    // The save result and navigation are already available; an ad can't pop up later.
+                    requestConsent();
+                    maybeLoadInterstitial();
+                }
+            } catch (RuntimeException error) {
+                finishInterstitial();
+            }
+            call.resolve(state());
+        });
+    }
+
+    private void finishInterstitial() {
+        interstitialShowing = false;
+        report();
+        if (!destroyed && getActivity().hasWindowFocus()) maybeLoadInterstitial();
+    }
+
+    private void loadReadyFormats() {
+        maybeLoad();
+        maybeLoadInterstitial();
+    }
+
     private void requestConsent() {
-        if (!wanted || !allowedOrigin() || consentUpdating || formShowing) return;
+        if (!advertisingScreenActive() || !allowedOrigin() || consentUpdating || formShowing || interstitialShowing) return;
         if (consent == null) consent = UserMessagingPlatform.getConsentInformation(getContext());
         if (consentUpdated) { presentConsentIfNeeded(); return; }
         consentUpdating = true;
@@ -123,12 +271,13 @@ public class WorkHoursAdMobPlugin extends Plugin {
                 consentUpdated = false;
                 consentComplete = false;
                 clearAd();
+                clearInterstitial();
                 report();
             }));
     }
 
     private void presentConsentIfNeeded() {
-        if (!wanted || !allowedOrigin() || formShowing) return;
+        if (!advertisingScreenActive() || !allowedOrigin() || formShowing || interstitialShowing) return;
         if (consentComplete) { initializeOrLoad(); return; }
         formShowing = true;
         UserMessagingPlatform.loadAndShowConsentFormIfRequired(getActivity(), error ->
@@ -148,6 +297,7 @@ public class WorkHoursAdMobPlugin extends Plugin {
                 call.resolve(state()); return;
             }
             clearAd();
+            clearInterstitial();
             formShowing = true;
             UserMessagingPlatform.showPrivacyOptionsForm(getActivity(), error ->
                 getActivity().runOnUiThread(() -> {
@@ -163,8 +313,8 @@ public class WorkHoursAdMobPlugin extends Plugin {
     }
 
     private void initializeOrLoad() {
-        if (!wanted || !allowedOrigin() || !consentComplete || !consent.canRequestAds()) return;
-        if (sdkReady) { maybeLoad(); return; }
+        if (!advertisingScreenActive() || !allowedOrigin() || !consentComplete || consent == null || !consent.canRequestAds()) return;
+        if (sdkReady) { loadReadyFormats(); return; }
         if (initializing) return;
         initializing = true;
         // The SDK may preload during initialization: never initialize before consent.
@@ -175,7 +325,7 @@ public class WorkHoursAdMobPlugin extends Plugin {
                         initializing = false;
                         if (destroyed) return;
                         sdkReady = true;
-                        maybeLoad();
+                        loadReadyFormats();
                     }));
             } catch (RuntimeException ex) {
                 getActivity().runOnUiThread(() -> { initializing = false; report(); });
@@ -212,7 +362,7 @@ public class WorkHoursAdMobPlugin extends Plugin {
 
     private void maybeLoad() {
         if (!wanted || !allowedOrigin() || !sdkReady || !consentComplete || !consent.canRequestAds()
-            || formShowing || adView != null || webView == null) return;
+            || formShowing || interstitialShowing || adView != null || webView == null) return;
         int width = (int)(webView.getWidth() / getContext().getResources().getDisplayMetrics().density) - 16;
         if (width < 320 || !ensureSlot()) return;
         requestWidth = width;
@@ -257,14 +407,18 @@ public class WorkHoursAdMobPlugin extends Plugin {
         // Consent form and ad clicks may pause the activity; do not destroy the form.
         // A route/page visibility update will request a new banner after return.
         wanted = false;
+        saveScreenActive = false;
         clearAd();
+        clearInterstitial();
         super.handleOnPause();
     }
 
     @Override protected void handleOnDestroy() {
         destroyed = true;
         wanted = false;
+        saveScreenActive = false;
         clearAd();
+        clearInterstitial();
         if (webView != null) webView.removeOnLayoutChangeListener(resizeListener);
         super.handleOnDestroy();
     }

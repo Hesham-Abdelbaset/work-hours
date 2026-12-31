@@ -6,15 +6,20 @@
       state.authenticated === true && state.history === true &&
       state.visible === true && !state.loading && !state.modal;
   }
+  function shouldPrepareInterstitial(state) {
+    return state.nativeAndroid === true && state.localOrigin === true &&
+      state.authenticated === true && state.home === true &&
+      state.visible === true && !state.loading && !state.modal;
+  }
   if (typeof module === "object" && module.exports) {
-    module.exports = { shouldShowBanner };
+    module.exports = { shouldShowBanner, shouldPrepareInterstitial };
     return;
   }
   if (!root || root.Capacitor?.getPlatform?.() !== "android" ||
       root.location.origin !== "https://localhost") return;
   const plugin = root.Capacitor?.Plugins?.WorkHoursAdMob;
   if (!plugin?.showHistoryBanner || !plugin?.hideBanner) return;
-  let lastWanted = false, scheduled = false;
+  let lastWanted = false, lastSaveScreen = false, scheduled = false;
   let privacyRequired = false;
   const doc = root.document;
   const isVisible = element => Boolean(element && !element.hidden && element.getClientRects().length);
@@ -57,6 +62,7 @@
       authenticated: Boolean(root.WorkHoursAccount?.getData?.()) &&
         Boolean(doc.getElementById("accountGate")?.hidden),
       history: Boolean(doc.getElementById("history")?.classList.contains("active")),
+      home: Boolean(doc.getElementById("home")?.classList.contains("active")),
       visible: doc.visibilityState === "visible",
       loading: html.classList.contains("wh-activity-active") || html.classList.contains("account-checking"),
       modal: [...doc.querySelectorAll('[aria-modal="true"], dialog[open]')].some(isVisible)
@@ -69,6 +75,14 @@
       try {
         const result = wanted ? plugin.showHistoryBanner() : plugin.hideBanner();
         Promise.resolve(result).then(acceptStatus).catch(() => {});
+      } catch (_) {}
+    }
+    const saveScreen = shouldPrepareInterstitial(state());
+    if (force || saveScreen !== lastSaveScreen) {
+      lastSaveScreen = saveScreen;
+      try {
+        const result = saveScreen ? plugin.prepareSaveInterstitial?.() : plugin.stopSaveInterstitial?.();
+        Promise.resolve(result).catch(() => {});
       } catch (_) {}
     }
     updatePrivacyButton();
@@ -88,8 +102,14 @@
   root.addEventListener("workhours:route-ready", () => { sync(); refreshStatus(); });
   root.addEventListener("workhours:account-ready", () => sync());
   root.addEventListener("workhours:login-complete", () => sync());
+  // This event is emitted only after the actual cloud save succeeds and the form
+  // has been reset. Never await ads, show late ads, or send any record data.
+  root.addEventListener("workhours:record-saved", () => {
+    if (!shouldPrepareInterstitial(state())) return;
+    try { Promise.resolve(plugin.onNewRecordSaved?.()).catch(() => {}); } catch (_) {}
+  });
   doc.addEventListener("workhours:language-changed", updatePrivacyButton);
-  root.addEventListener("pagehide", () => { observer.disconnect(); try { Promise.resolve(plugin.hideBanner()).catch(() => {}); } catch (_) {} });
+  root.addEventListener("pagehide", () => { observer.disconnect(); try { Promise.resolve(plugin.hideBanner()).catch(() => {}); Promise.resolve(plugin.stopSaveInterstitial?.()).catch(() => {}); } catch (_) {} });
   try { Promise.resolve(plugin.addListener?.("statusChanged", acceptStatus)).catch(() => {}); } catch (_) {}
   refreshStatus();
   sync();

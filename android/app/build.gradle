@@ -15,15 +15,20 @@ def registeredAppId = "ca-app-pub-9574674842807392~6004644178"
 def registeredBannerId = "ca-app-pub-9574674842807392/5531457728"
 def admobAppId = registeredAppId
 def admobBannerId = demoPublisher + "/9214589741"
+def admobInterstitialId = admobMode == "test" ? demoPublisher + "/1033173712" : ""
 if (!(admobMode in ["disabled", "test", "live"])) {
     throw new GradleException("Invalid WORK_HOURS_ADMOB_MODE")
 }
 if (admobMode == "live") {
     admobAppId = System.getenv("WORK_HOURS_ADMOB_APP_ID") ?: registeredAppId
     admobBannerId = System.getenv("WORK_HOURS_ADMOB_BANNER_ID") ?: registeredBannerId
+    admobInterstitialId = System.getenv("WORK_HOURS_ADMOB_INTERSTITIAL_ID") ?: ""
     if (System.getenv("WORK_HOURS_ADMOB_READY") != "true" ||
         !(admobAppId ==~ /ca-app-pub-\d{16}~\d{10}/) ||
         !(admobBannerId ==~ /ca-app-pub-\d{16}\/\d{10}/) ||
+        !(admobInterstitialId ==~ /ca-app-pub-\d{16}\/\d{10}/) ||
+        admobInterstitialId.startsWith(demoPublisher) || admobInterstitialId == admobBannerId ||
+        admobInterstitialId.split("/")[0] != registeredAppId.split("~")[0] ||
         admobAppId.startsWith(demoPublisher) || admobBannerId.startsWith(demoPublisher) ||
         admobAppId != registeredAppId || admobBannerId != registeredBannerId ||
         admobAppId.split("~")[0] != admobBannerId.split("/")[0]) {
@@ -43,6 +48,7 @@ android {
         buildConfigField "String", "ADMOB_MODE", "\"${admobMode}\""
         buildConfigField "String", "ADMOB_APP_ID", "\"${admobAppId}\""
         buildConfigField "String", "ADMOB_BANNER_ID", "\"${admobBannerId}\""
+        buildConfigField "String", "ADMOB_INTERSTITIAL_ID", "\"${admobInterstitialId}\""
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 26
         versionName "1.2.14"

@@ -894,6 +894,9 @@ const historyBtn = document.getElementById("showHistoryBtn");
 if (historyBtn) {
   historyBtn.style.display = "block";
 }
+// Advertising must never delay, control, or roll back a saved work record.
+// Only successful creation of a new record is an eligible natural break.
+if (oldIndex < 0) window.dispatchEvent(new CustomEvent("workhours:record-saved"));
 });
 function resetForm(){
   isEditingRecord=false;editingOriginalRate=null;editingOriginalMultiplier=null;$("recordId").value="";$("notes").value="";$("settlementNotes").value="";$("workDate").value=todayISO();updateWorkDateDisplay();
