@@ -69,6 +69,34 @@ const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read(
       }
       checks++;
     }
+    // Native Android reserves the OS system bars outside the WebView. Test the
+    // real early platform detection and the dock with additional reported CSS
+    // insets, without misclassifying an Android browser or PWA as native.
+    const platformScript=index.match(/<script id="native-android-layout">[\s\S]*?<\/script>/)?.[0];
+    assert(platformScript,'Native Android layout detection missing');
+    let insetChecks=0;
+    for(const width of [320,360,390,430,789])for(const theme of ['original','premium'])for(const native of [false,true]){
+      const context=(native?'Native Android':'Android web/PWA')+' '+theme+' '+width+'px';
+      const mobile=await browser.newPage({viewport:{width,height:640},deviceScaleFactor:1,userAgent:'Mozilla/5.0 (Linux; Android 15; Mobile) AppleWebKit/537.36 Chrome/145.0.0.0 Mobile Safari/537.36'});
+      await mobile.route('**/*',route=>route.abort());
+      await mobile.emulateMedia({reducedMotion:'reduce'});
+      await mobile.setContent('<!doctype html><html lang="ar" dir="rtl" data-app-theme="'+theme+'" style="--wh-system-bottom:24px"><head><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'+(native?'<script>window.androidBridge={};</script>':'')+platformScript+'<style>'+css+'</style></head><body><main class="container">'+nav+'<section class="page active" id="home"><button id="lastControl" style="display:block;margin-top:950px;height:44px">Last control</button></section></main><footer class="app-legal-footer"></footer><button id="historyBackToTop"></button></body></html>');
+      const g=await mobile.evaluate(()=>{
+        const dock=document.querySelector('.app-tabs'),rect=dock.getBoundingClientRect(),container=document.querySelector('main.container'),footer=document.querySelector('.app-legal-footer'),back=document.querySelector('#historyBackToTop');
+        return{native:document.documentElement.dataset.whNativeAndroid,bottom:innerHeight-rect.bottom,top:rect.top,height:rect.height,padding:parseFloat(getComputedStyle(container).paddingBottom),footerPadding:parseFloat(getComputedStyle(footer).paddingBottom),backBottom:parseFloat(getComputedStyle(back).bottom)};
+      });
+      assert.equal(g.native,native?'true':undefined,context+': wrong platform');
+      const gap=native?(width>=600?8:5):(width>=600?42:36);
+      assert(Math.abs(g.bottom-gap)<1,context+': incorrect bottom gap '+JSON.stringify(g));
+      assert(g.padding>=g.height+g.bottom+18&&g.footerPadding>=g.height+g.bottom+18,context+': bottom content could be obscured '+JSON.stringify(g));
+      if(native)assert(g.backBottom>=g.bottom+g.height+8,context+': return-to-top overlaps dock');
+      if(width===390){
+        await mobile.screenshot({path:path.join(report,'dock-inset-'+(native?'native':'web')+'-'+theme+'.png'),clip:{x:0,y:460,width,height:180}});
+      }
+      insetChecks++;
+      await mobile.close();
+    }
+    console.log('PASS '+insetChecks+' Android native/web inset layouts, bottom content clearance and platform detection.');
     await page.emulateMedia({media:'print'});
     assert.equal(await page.locator('.app-tabs').evaluate(el=>getComputedStyle(el).display),'none');
     console.log('PASS '+checks+' layouts (3 languages x 7 sizes x 2 themes), all 5 destinations, print visibility.');

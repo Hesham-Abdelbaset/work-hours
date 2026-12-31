@@ -4941,6 +4941,19 @@ html[dir="ltr"] .contact-links .contact-arrow{
 .account-page-content{display:grid;gap:14px;max-width:100%}
 #account .account-profile-card{margin:0;width:100%}
 /* Work Hours floating navigation dock — same component for Web and Android. */
+/* MainActivity already pads the Android WebView for system bars and display cutouts.
+   Do not reserve the bottom gesture inset twice. Browser/PWA still uses its own inset. */
+:root{
+  --wh-system-bottom:env(safe-area-inset-bottom,0px);
+  --wh-dock-safe:var(--wh-system-bottom);
+  --wh-dock-gap:12px;
+  --wh-dock-reserve:124px;
+}
+:root[data-wh-native-android="true"]{
+  --wh-dock-safe:0px;
+  --wh-dock-gap:5px;
+  --wh-dock-reserve:112px;
+}
 :root .tabs.app-tabs{
   --dock-surface:#fff;
   --dock-border:#e9eef2;
@@ -4957,7 +4970,7 @@ html[dir="ltr"] .contact-links .contact-arrow{
   z-index:999;
   left:50%;
   right:auto;
-  bottom:calc(12px + env(safe-area-inset-bottom,0px));
+  bottom:calc(var(--wh-dock-gap) + var(--wh-dock-safe));
   transform:translateX(-50%);
   direction:inherit;
   box-sizing:border-box;
@@ -5116,8 +5129,9 @@ html[dir="ltr"] .contact-links .contact-arrow{
   box-shadow:none;
   transform:none;
 }
-main.container{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))}
-.app-legal-footer{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))!important}
+main.container{padding-bottom:calc(var(--wh-dock-reserve) + var(--wh-dock-safe))}
+.app-legal-footer{padding-bottom:calc(var(--wh-dock-reserve) + var(--wh-dock-safe))!important}
+:root[data-wh-native-android="true"] #historyBackToTop{bottom:92px}
 @media(max-width:360px){
   :root .tabs.app-tabs{
     --dock-height:67px;
@@ -5134,6 +5148,8 @@ main.container{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))}
 }
 @media(max-width:340px){:root .tabs.app-tabs{--dock-label:10px}}
 @media(min-width:600px){
+  :root{--wh-dock-gap:18px;--wh-dock-reserve:150px}
+  :root[data-wh-native-android="true"]{--wh-dock-gap:8px;--wh-dock-reserve:140px}
   :root .tabs.app-tabs{
     --dock-height:84px;
     --dock-disc:64px;
@@ -5141,14 +5157,12 @@ main.container{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))}
     --dock-raised-top:-25px;
     --dock-radius:23px;
     --dock-label:13px;
-    bottom:calc(18px + env(safe-area-inset-bottom,0px));
     padding:6px 7px 5px;
   }
   :root .tabs.app-tabs .tab .nav-icon{top:11px}
   :root .tabs.app-tabs .tab > span{bottom:7px}
   #historyBackToTop{bottom:calc(116px + env(safe-area-inset-bottom,0px))}
-  main.container{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
-  .app-legal-footer{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}
+  :root[data-wh-native-android="true"] #historyBackToTop{bottom:106px}
 }
 @media(prefers-reduced-motion:reduce){
   :root .tabs.app-tabs .tab,.tabs.app-tabs .tab .nav-icon{transition:none}

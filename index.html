@@ -14,6 +14,13 @@
     } catch (_) {}
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script id="native-android-layout">
+    // Detect Capacitor Android, not the Android browser/PWA. Its native window
+    // already applies system bar insets before the WebView paints.
+    if (window.androidBridge || window.Capacitor?.getPlatform?.() === "android") {
+      document.documentElement.dataset.whNativeAndroid = "true";
+    }
+  </script>
   <script>document.documentElement.classList.add('license-status-pending');</script>
   <style>
     html.license-status-pending #licensePanel{display:none!important;}
@@ -60,7 +67,7 @@
 </script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=20261231-history-days-v228">
+  <link rel="stylesheet" href="styles.css?v=20261231-android-dock-v230">
   <link rel="stylesheet" href="activity-overlay.css?v=20261231-gradient-ring-v229">
   <script src="install.js" defer></script>
   <style>
@@ -1874,6 +1881,7 @@
     // Native Android uses the live server app. Remove legacy PWA workers/caches
     // without forcing a second document reload during the user's current reload.
     (() => {
+      if (window.Capacitor?.getPlatform?.() === "android") document.documentElement.dataset.whNativeAndroid = "true";
       if (!window.Capacitor?.isNativePlatform?.() || !("serviceWorker" in navigator)) return;
       (async () => {
         const registrations = await navigator.serviceWorker.getRegistrations();
