@@ -1,0 +1,182 @@
+// Browser review of the checked-in application, not the live service.
+// Every request is intercepted; cloud, license and identity state are synthetic.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const root = path.resolve(__dirname, '..');
+const report = process.env.NAV_REVIEW_DIR || path.join(root, 'navigation-review');
+const origin = 'https://work-hours-review.invalid';
+const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.woff':'font/woff','.webmanifest':'application/manifest+json'};
+const tabs = ['home','history','account','settings','contact'];
+const languages = ['ar','en','ur'];
+const themes = ['classic','premium'];
+const glyphError = /â[€“”€™œ]|ðŸ|(?:Ø|Ù|Û|Ú)[\u0080-\u00bf\u2010-\u203a]|\ufffd/;
+fs.mkdirSync(report,{recursive:true});
+let count = 0;
+
+async function makePage(browser, language, theme, width, native, sample = true) {
+  const context = await browser.newContext({viewport:{width,height:844},deviceScaleFactor:1,serviceWorkers:'block',reducedMotion:'reduce',timezoneId:'Asia/Dubai'});
+  const page = await context.newPage();
+  page.setDefaultTimeout(10000);
+  const errors = [];
+  page.on('pageerror',error=>errors.push(error.message));
+  await context.addInitScript(({language,theme,native,sample})=>{
+    const date = new Date();
+    const month = date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0');
+    const day = month+'-'+String(date.getDate()).padStart(2,'0');
+    const days = new Date(date.getFullYear(),date.getMonth()+1,0).getDate();
+    const salary = days * 8 * 20;
+    const onboarding = {preferredLanguage:language,lastRoute:'home',initialSettingsComplete:true};
+    let data = {settings:{workerName:'Review User',normalHours:8,overtimeMultiplier:2,currency:'AED',weeklyRestDays:[],rateMode:'monthly',monthlyRates:{[month]:{salary,days,dailyHours:8,hourlyRate:20}},monthlyOvertimeSettlements:{},appearanceTheme:theme},records:sample?[{id:'review-sample',date:day,start:'08:00',end:'18:00',breakMinutes:60,netMinutes:540,regularMinutes:480,overtimeMinutes:60,overtimePay:40,rate:20,pay:200,overtimeMultiplier:2,carryOvertimeMinutes:0,payableOvertimeMinutes:60,rateMode:'monthly',rateMonth:month,monthlySalary:salary,notes:''}]:[]};
+    window.__reviewSnapshot=()=>structuredClone(data);
+    window.WorkHoursAccount={
+      ready:Promise.resolve(true),
+      getData:()=>structuredClone(data),
+      getOnboarding:()=>structuredClone(onboarding),
+      updateOnboarding:async patch=>Object.assign(onboarding,patch),
+      saveData:async next=>{data=structuredClone(next); return true;}
+    };
+    window.WorkHoursLicense={canWrite:()=>true,getState:()=>'licensed'};
+    window.Capacitor={isNativePlatform:()=>native,getPlatform:()=>native?'android':'web'};
+  },{language,theme,native,sample});
+  await context.route('**/*',async route=>{
+    const u = new URL(route.request().url());
+    if(u.origin!==origin || route.request().method()!=='GET')return route.abort();
+    const rel=decodeURIComponent(u.pathname).replace(/^\/+/,'')||'index.html';
+    if(!/^(?:(?:icons|locales|fonts|images|assets)\/[\w./-]+|[\w.-]+\.(?:html|css|js|svg|png|jpg|jpeg|webp|json|webmanifest))$/.test(rel))return route.abort();
+    const file=path.resolve(root,rel),ext=path.extname(file);
+    if(!file.startsWith(root+path.sep)||!types[ext]||!fs.existsSync(file)||!fs.statSync(file).isFile())return route.abort();
+    let body=fs.readFileSync(file);
+    // Keep the original HTML, CSS and assets, but never run the real auth,
+    // license, native bridge, install or backend scripts in this fixture.
+    if(ext==='.html')body=body.toString('utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
+    await route.fulfill({contentType:types[ext],body});
+  });
+  async function open(file) {
+    await page.goto(origin+'/'+file,{waitUntil:'domcontentloaded'});
+    await page.evaluate(({native,theme})=>{
+      const html=document.documentElement;
+      html.dataset.appTheme=theme;
+      if(native)html.dataset.whNativeAndroid='true';
+      html.classList.remove('account-checking','license-status-pending','language-choice-pending');
+      document.getElementById('workHoursActivity')?.remove();
+      document.getElementById('whStartupLoader')?.remove();
+    },{native,theme});
+    await page.addScriptTag({url:origin+'/i18n.js'});
+    await page.evaluate(()=>window.WorkHoursI18n.ready);
+    assert.equal(await page.evaluate(()=>window.WorkHoursI18n.getLanguage()),language);
+    assert.equal(await page.locator('html').getAttribute('dir'),language==='en'?'ltr':'rtl');
+    await page.evaluate(()=>document.fonts.ready);
+  }
+  return {context,page,errors,open};
+}
+
+async function settle(page){await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));}
+async function verify(page, selector, label, errors, screenshot) {
+  await settle(page);
+  assert.equal(await page.locator(selector).isVisible(),true,label+' not visible');
+  const detail=await page.locator(selector).evaluate(el=>({
+    text:el.innerText, docWidth:document.documentElement.scrollWidth,
+    viewport:innerWidth, box:el.getBoundingClientRect().toJSON()
+  }));
+  assert.ok(detail.text.trim(),label+' has no visible text');
+  assert.ok(!glyphError.test(detail.text),label+' contains corrupt text');
+  assert.ok(detail.docWidth<=detail.viewport+2,label+' horizontally overflows: '+detail.docWidth+' > '+detail.viewport);
+  assert.ok(detail.box.x>=-2 && detail.box.right<=detail.viewport+2,label+' outside viewport');
+  assert.deepEqual(errors,[],label+' page errors');
+  if(screenshot)await page.screenshot({path:path.join(report,'full-'+label+'.png'),animations:'disabled',fullPage:true,timeout:15000});
+  count++;
+  console.log('PASS full interface: '+label);
+}
+
+async function main() {
+  const browser=await chromium.launch({headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{}),args:['--no-sandbox']});
+  try {
+    for(const language of languages)for(const theme of themes)for(const width of [320,390,768]){
+      const native=width!==768;
+      const {context,page,errors,open}=await makePage(browser,language,theme,width,native);
+      try{
+        await open('index.html');
+        await page.evaluate(()=>{
+          const gate=document.getElementById('accountGate');gate.hidden=true;
+          document.getElementById('accountProfileCard').hidden=false;
+          document.getElementById('accountProfileName').textContent='Review User';
+          document.getElementById('accountProfileEmail').textContent='review@example.invalid';
+          document.getElementById('accountProfileLicenseStatus').textContent='Active';
+          document.getElementById('accountProfileLicenseSlot').append(document.getElementById('licensePanel'));
+        });
+        await page.addScriptTag({url:origin+'/work-hours-core.js'});
+        await page.addScriptTag({url:origin+'/app.js'});
+        for(const tab of tabs){
+          await page.locator('.tab[data-tab="'+tab+'"]').click();
+          await page.evaluate(()=>window.scrollTo(0,0));
+          assert.equal(await page.locator('.tab[aria-current="page"]').count(),1);
+          assert.equal(await page.locator('.tab[aria-current="page"]').getAttribute('data-tab'),tab);
+          assert.equal(await page.locator('.page.active').getAttribute('id'),tab);
+          assert.equal(await page.locator('html').getAttribute('data-app-theme'),theme);
+          if(tab==='history'){
+            assert.equal(await page.locator('#totalPay').innerText(),'200.00');
+            assert.equal(await page.locator('#totalHours').innerText(),'9:00');
+            assert.equal(await page.locator('#totalDays').innerText(),'1');
+            assert.equal(await page.locator('#history [data-i18n="history.summary.completed"]').count(),1);
+          }
+          if(tab==='account'){
+            assert.equal(await page.locator('#accountDeleteButton').isVisible(),true);
+          }
+          await verify(page,'#'+tab,language+'-'+theme+'-'+width+'-'+tab,errors,width===390);
+        }
+      } finally {await context.close();}
+    }
+
+    // Real calculation and save handlers, with the same core as the APK.
+    const calc=await makePage(browser,'ar','classic',390,true,false);
+    try{
+      await calc.open('index.html');
+      await calc.page.evaluate(()=>{document.getElementById('accountGate').hidden=true;});
+      await calc.page.addScriptTag({url:origin+'/work-hours-core.js'});
+      await calc.page.addScriptTag({url:origin+'/app.js'});
+      await calc.page.evaluate(()=>{
+        const set=(id,value)=>{const el=document.getElementById(id); if(id==='breakMinutes'&&!Array.from(el.options).some(o=>o.value===value))el.add(new Option(value,value)); el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));};
+        set('startTime','08:00');set('endTime','18:00');set('breakMinutes','60');
+      });
+      await calc.page.locator('#calculateBtn').click();
+      await calc.page.locator('#result').waitFor({state:'visible'});
+      for(const [id,value] of Object.entries({netHours:'9:00',regularHours:'8:00',overtimeHours:'1:00',dailyPay:'200.00'}))assert.equal(await calc.page.locator('#'+id).innerText(),value,id);
+      await verify(calc.page,'#home','ar-classic-390-calculated',calc.errors,true);
+      await calc.page.locator('#saveBtn').click();
+      await calc.page.waitForFunction(()=>window.__reviewSnapshot().records.length===1);
+      const saved=await calc.page.evaluate(()=>window.__reviewSnapshot().records[0]);
+      assert.equal(saved.netMinutes,540);assert.equal(saved.regularMinutes,480);assert.equal(saved.overtimeMinutes,60);assert.equal(saved.pay,200);
+      await calc.page.waitForFunction(()=>!document.getElementById('saveBtn').disabled);
+      await calc.page.locator('.tab[data-tab="history"]').click();
+      assert.equal(await calc.page.locator('#totalPay').innerText(),'200.00');
+      await verify(calc.page,'#history','ar-classic-390-saved-history',calc.errors,true);
+    }finally{await calc.context.close();}
+
+    // Actual sign-in/OTP presentation and first-run screens; never send codes.
+    for(const language of languages){
+      const {context,page,errors,open}=await makePage(browser,language,'classic',390,true,false);
+      try{
+        await open('index.html');
+        await page.evaluate(()=>{document.getElementById('accountGate').hidden=false;});
+        await verify(page,'#accountGate',language+'-login',errors,true);
+        await page.evaluate(()=>{
+          document.getElementById('accountLoginForm').hidden=true;
+          document.getElementById('accountCodeForm').hidden=false;
+          document.getElementById('accountCodeEmail').textContent='review@example.invalid';
+        });
+        await verify(page,'#accountGate',language+'-otp',errors,true);
+        await open('settings.html');
+        await verify(page,'#firstSettingsForm',language+'-initial-settings',errors,true);
+        await open('welcome.html');
+        for(let n=0;n<5;n++){
+          await page.evaluate(n=>document.querySelectorAll('[data-slide]').forEach(el=>el.classList.toggle('active',Number(el.dataset.slide)===n)),n);
+          await verify(page,'.slide[data-slide="'+n+'"]',language+'-welcome-'+n,errors,true);
+        }
+      }finally{await context.close();}
+    }
+    console.log('Full interface review passed: '+count+' views; calculation and mocked save passed.');
+  }finally{await browser.close();}
+}
+main().catch(error=>{console.error(error);process.exitCode=1;});

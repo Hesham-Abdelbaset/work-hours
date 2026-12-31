@@ -80,6 +80,7 @@ jobs:
             "$review/node_modules/.bin/playwright" install chromium
           fi
           PLAYWRIGHT_MODULE="$review/node_modules/playwright" BROWSER_EXECUTABLE="$chrome" NAV_REVIEW_DIR="$RUNNER_TEMP/work-hours-navigation-report" node scripts/review-navigation-layout.cjs
+          PLAYWRIGHT_MODULE="$review/node_modules/playwright" BROWSER_EXECUTABLE="$chrome" NAV_REVIEW_DIR="$RUNNER_TEMP/work-hours-navigation-report" node scripts/review-full-interface.cjs
 
       - name: Save navigation visual review
         if: always()
