@@ -1,54 +1,94 @@
-# Work Hours: Cloudflare Preview deployment
+# Work Hours — GitHub-only unified Preview release
 
-## Current state
+**Source of truth:** GitHub.
+**Release branch:** `preview`.
+**Release workflow:** `.github/workflows/release-preview.yml`.
+**Destination:** https://work-hours-preview.itsheco3.workers.dev.
 
-This setup branch contains a prepared deployment workflow, **not** the latest
-application source. Its source baseline predates the verified Preview release.
-Do not deploy this branch. The `preview` release branch must be created from
-the complete, reviewed v226-or-newer source snapshot.
+The setup branch holds the prepared workflow; the latest application and native
+Android sources have not yet been synchronized. Do not deploy the setup branch.
 
-## Safe one-time activation
+## One-time migration
 
-1. Recover the current project at `D:\WorkHoursRelease`. Confirm the working
-   source and the published Preview version. Preserve the last verified
-   deployment and local backup before changing anything.
-2. Review and commit the complete current source, including newly required
-   interface files, localization files, migrations, tests and build scripts.
-   Do not include `.env`, API tokens, Wrangler credentials, private keys,
-   local backups, `node_modules`, or generated Android/Preview build folders.
-   This GitHub repository is public: review the exact staged changes for
-   credentials, real user records, and unrelated personal files before pushing.
-3. Integrate the guarded workflow in
-   `.github/workflows/deploy-preview.yml` into that reviewed snapshot, and
-   create/push branch `preview` from the reviewed snapshot only. Do not push a
-   stale copy to `feature/android-capacitor`, whose historical workflow
-   targets Preview.
-4. In GitHub Settings → Environments, configure `preview`. Restrict its
-   deployment branch to `preview`. Use the existing authorized deployment
-   credentials if available; otherwise store the minimum-scope Cloudflare
-   deployment credentials as GitHub Actions secrets named
-   `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
-   Never put credential values in a commit, a workflow, or chat.
-5. Only after the current source is safely synchronized and reviewed, create the
-   repository Actions variable `PREVIEW_DEPLOY_ENABLED` with value `true`.
-   Keep it unset or false while recovering the baseline.
-6. Push a reviewed release commit to `preview`, then inspect GitHub Actions.
-   A successful deployment must pass the local checks, anti-rollback guard,
-   Cloudflare deployment, served-file comparison, and Preview smoke tests.
+1. Recover and verify the complete v226+ source and native Android project at
+   `D:\WorkHoursRelease`. Compare it with the last verified Preview deployment.
+   Preserve the existing backup and any uncommitted changes until the imported
+   GitHub snapshot is checked file-for-file.
+2. Review and import the complete current app source to the canonical GitHub
+   repository. Include the **real** Android Gradle wrapper, app configuration,
+   native source, resources, and plugin wiring. Do not regenerate the Android
+   project from scratch. Do not upload credentials, real user records, private
+   keys, private backups, dependencies, or generated web/Android build output.
+   The repository is public, so review staged paths and secret-scan them.
+3. Integrate the new release workflow and the source-control ignore rules from
+   the setup branch into that verified snapshot. Keep the local deployment
+   script retired and remove the `release:preview` npm command from the
+   migrated package file without discarding newer package changes.
+4. In GitHub Settings → Environments, configure an environment called
+   `preview`, restricted to deployments from the `preview` branch.
+   Configure the existing authorized Cloudflare credentials as **environment**
+   secrets:
+   - `CLOUDFLARE_API_TOKEN`
+   - `CLOUDFLARE_ACCOUNT_ID`
 
-## Future releases
+   Configure the existing stable Android Preview signing key as environment
+   secrets (never put the key or its passwords in chat or the repository):
+   - `ANDROID_KEYSTORE_BASE64`
+   - `ANDROID_KEYSTORE_PASSWORD`
+   - `ANDROID_KEY_ALIAS`
+   - `ANDROID_KEY_PASSWORD`
 
-- Work on a feature branch; review changes before integrating into `preview`.
-- Bump the service worker cache version when publishing changed interface files.
-- Each push to `preview` triggers the worker's guarded deployment workflow.
-- If the live service worker is newer than the candidate, deployment fails.
-- A same-version release can proceed only if the served interface matches the
-  candidate; a conflicting release must be reviewed and versioned again.
-- The workflow never targets the production Worker or production D1/R2 resources.
-  Database migrations are **not automatically applied** by this workflow:
-  review and apply any required migration to the isolated Preview D1 separately.
-- Do not treat an Actions run as a verified release until all workflow checks
-  complete successfully. Do not install/send an Android APK until Preview
-  compatibility is verified.
+   Record the matching public certificate SHA-256 digest in the repository
+   Actions variable `PREVIEW_ANDROID_CERT_SHA256`. Reuse the key that signed
+   the installed Preview APK where available; a different signing key does not
+   permit an in-place update of that installed app.
+5. Disable the **old** `deploy-preview.yml` workflow in GitHub Actions and
+   disconnect any obsolete Cloudflare Workers Builds branch mapping that could
+   publish stale source. Once environment credentials are verified, retire old
+   repository-level deployment credentials if they were only for the obsolete
+   workflow. Do not change the production Worker or production credentials.
+   Do not push changes to historical branches simply to disable their workflows:
+   they may have external automatic build hooks.
+6. Create `preview` from the reviewed current snapshot. Only after the
+   baseline and environment are safe, set the repository Actions variable
+   `PREVIEW_DEPLOY_ENABLED` to `true` and push a reviewed release commit to
+   `preview`. Inspect the resulting run and verify all stages.
+7. After successful cloud release and recovery validation, redundant local
+   working copies may be removed with the owner's approval. Keep the verified
+   Git history and recovery points. Never delete unsynchronized source or
+   application/account data as part of cleanup.
 
-Preview: https://work-hours-preview.itsheco3.workers.dev
+## Every release
+
+A push to `preview` is the only authorized release trigger. GitHub's
+temporary runner checks out the exact commit, validates the isolated Preview
+configuration and version, installs locked dependencies, checks i18n and the
+application/API syntax, runs tests, prepares web assets, syncs the real Android
+project, compares shared assets, builds the APK with JDK 21, signs it with the
+stable Preview key, and validates the signing certificate. It then publishes
+the Preview Worker, verifies the bytes served by the Worker, runs the exact
+Preview smoke tests, and makes the matching signed APK and SHA-256 manifest
+available in the same successful GitHub Actions run.
+
+The workflow refuses older releases, wrong Worker/D1/R2 targets, missing native
+project files, mismatched web/Android files, missing signing configuration,
+incorrect signing certificates, and unactivated deployment configuration.
+There is no separate local deployment command in the canonical release branch.
+
+Update the service-worker cache version when changing interface assets. Database
+migrations are reviewed and applied to the isolated Preview D1 separately;
+they are not automatically applied to any database by this workflow.
+
+### Android delivery
+
+A Preview build whose Capacitor configuration uses the shared **Preview**
+URL receives web-interface changes on restart/reload. A bundled build needs
+the matching APK installed. Native changes always require installing the
+properly signed new APK or using an authorized Android distribution channel.
+An Actions artifact does **not** silently install an APK on a phone; automatic
+store distribution is a separate future integration. Do not deliver or install
+an APK until its matching Preview deployment is verified.
+
+This rule concerns project source storage and release infrastructure. It does
+not disable local application data, offline calculation, or cloud
+synchronization features.
