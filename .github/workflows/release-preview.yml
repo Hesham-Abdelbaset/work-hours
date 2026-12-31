@@ -220,7 +220,8 @@ jobs:
           const origin = process.env.PREVIEW_URL;
           const names = ['index.html','app.js','styles.css','sw.js','locales/ar.json','locales/en.json','locales/ur.json'];
           async function readLive(name) {
-            const url = new URL('/'+name, origin);
+            // Cloudflare canonicalizes index.html to the site root.
+            const url = new URL(name === 'index.html' ? '/' : '/'+name, origin);
             url.searchParams.set('release-check', String(Date.now()));
             const response = await fetch(url, {
               headers:{'Cache-Control':'no-cache','User-Agent':'Work-Hours-GitHub-Actions/1.0'},
@@ -343,7 +344,7 @@ jobs:
             const expected=await readFile('preview-dist/'+name);
             let verified=false;
             for (let attempt=0;attempt<5;attempt++) {
-              const url=new URL('/'+name,process.env.PREVIEW_URL);
+              const url=new URL(name === 'index.html' ? '/' : '/'+name,process.env.PREVIEW_URL);
               url.searchParams.set('verify',String(Date.now()));
               const response=await fetch(url,{headers:{'Cache-Control':'no-cache','User-Agent':'Work-Hours-GitHub-Actions/1.0'},signal:AbortSignal.timeout(30000),redirect:'error'});
               if (response.status===401 || response.status===403) throw new Error('Preview access denied: HTTP '+response.status+' for '+name);
