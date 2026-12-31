@@ -21,3 +21,22 @@ keystore.properties
 # OS/editor files
 .DS_Store
 Thumbs.db
+
+# GitHub Actions generates these from the source for each release.
+preview-dist/
+release/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+
+# Never put local credentials, machine caches, or private backups in GitHub.
+.wrangler/
+_parity-backups/
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+*.p12
+*.pfx
+*.key
