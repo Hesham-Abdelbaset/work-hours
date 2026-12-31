@@ -82,11 +82,12 @@ jobs:
           PLAYWRIGHT_MODULE="$review/node_modules/playwright" BROWSER_EXECUTABLE="$chrome" NAV_REVIEW_DIR="$RUNNER_TEMP/work-hours-navigation-report" node scripts/review-navigation-layout.cjs
 
       - name: Save navigation visual review
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: Work-Hours-Navigation-Review-${{ github.sha }}
           path: ${{ runner.temp }}/work-hours-navigation-report/*.png
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7
 
       - name: Prepare Preview assets

@@ -28,9 +28,10 @@ const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read(
       await page.setContent('<!doctype html><html lang="'+lang+'" dir="'+(lang==='en'?'ltr':'rtl')+'" data-app-theme="'+theme+'"><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>'+css+'</style></head><body><main class="container">'+nav+sections+'</main><script>function renderHistory(){} function fillSettings(){} '+route+'\n'+listener+'</script></body></html>');
       await page.evaluate(translation=>document.querySelectorAll('[data-i18n]').forEach(e=>{e.textContent=translation[e.dataset.i18n]??e.textContent;}),translations[lang]);
       await page.locator('[data-tab=history]').click();
+      await page.waitForTimeout(280);
       const g=await page.evaluate(()=>{
         const bar=document.querySelector('.app-tabs'),tabs=[...bar.querySelectorAll('.tab')];
-        const d=el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return{x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom,bg:s.backgroundColor,bgi:s.backgroundImage,position:s.position,color:s.color,scroll:el.scrollWidth,client:el.clientWidth}};
+        const d=el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return{x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom,bg:s.backgroundColor,bgi:s.backgroundImage,position:s.position,top:s.top,raisedTop:s.getPropertyValue('--dock-raised-top'),color:s.color,scroll:el.scrollWidth,client:el.clientWidth}};
         return{bar:d(bar),tabs:tabs.map(b=>({id:b.dataset.tab,active:b.classList.contains('active'),button:d(b),icon:d(b.querySelector('svg')),label:d(b.querySelector('span')),aria:b.getAttribute('aria-current')})),width:document.documentElement.scrollWidth};
       });
       assert.equal(g.bar.position,'fixed',context);
@@ -40,6 +41,10 @@ const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read(
       assert.equal(g.tabs.filter(t=>t.active).length,1);
       const s=g.tabs[1];
       assert.equal(s.aria,'page',context);
+      if(!(s.icon.y<g.bar.y)){
+        console.error('RAISE GEOMETRY',context,JSON.stringify({bar:g.bar,button:s.button,icon:s.icon}));
+        await page.screenshot({path:path.join(report,'failure-'+lang+'-'+theme+'-'+width+'.png'),clip:{x:0,y:480,width,height:160}});
+      }
       assert(s.icon.y<g.bar.y,context+': selected icon not raised');
       assert(Math.abs(s.icon.h-s.icon.w)<1,context+': selected icon not round');
       assert(s.icon.bgi.includes('linear-gradient'),context+': missing gradient');
@@ -59,7 +64,7 @@ const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read(
         await page.locator('[data-tab='+id+']').click();
         assert.equal(await page.locator('.tab.active').getAttribute('data-tab'),id,context);
         assert.equal(await page.locator('.page.active').getAttribute('id'),id,context);
-        assert(await page.locator('.tab.active svg').evaluate(e=>e.getBoundingClientRect().top<document.querySelector('.app-tabs').getBoundingClientRect().top),context+': active geometry '+id);
+        await page.waitForFunction(()=>document.querySelector('.tab.active svg').getBoundingClientRect().top<document.querySelector('.app-tabs').getBoundingClientRect().top,{},{timeout:2500});
       }
       checks++;
     }

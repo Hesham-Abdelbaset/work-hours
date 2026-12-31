@@ -4950,7 +4950,7 @@ html[dir="ltr"] .contact-links .contact-arrow{
   --dock-height:72px;
   --dock-disc:52px;
   --dock-glyph:25px;
-  --dock-lift:21px;
+  --dock-raised-top:-21px;
   --dock-radius:19px;
   --dock-label:11.5px;
   position:fixed;
@@ -5064,7 +5064,7 @@ html[dir="ltr"] .contact-links .contact-arrow{
   pointer-events:none;
 }
 :root .tabs.app-tabs .tab.active::before{
-  top:calc(-1 * var(--dock-lift) - 5px);
+  top:calc(var(--dock-raised-top) - 5px);
   width:calc(var(--dock-disc) + 10px);
   height:calc(var(--dock-disc) + 10px);
   border-radius:50%;
@@ -5077,7 +5077,7 @@ html[dir="ltr"] .contact-links .contact-arrow{
   border-radius:50% 50% 0 0 / 100% 100% 0 0;
 }
 :root .tabs.app-tabs .tab.active .nav-icon{
-  top:calc(-1 * var(--dock-lift));
+  top:var(--dock-raised-top)!important;
   width:var(--dock-disc);
   height:var(--dock-disc);
   padding:calc((var(--dock-disc) - var(--dock-glyph)) / 2 - 1px);
@@ -5123,7 +5123,7 @@ main.container{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))}
     --dock-height:67px;
     --dock-disc:46px;
     --dock-glyph:23px;
-    --dock-lift:18px;
+    --dock-raised-top:-18px;
     --dock-radius:17px;
     --dock-label:10.5px;
     width:calc(100vw - 16px);
@@ -5138,7 +5138,7 @@ main.container{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))}
     --dock-height:84px;
     --dock-disc:64px;
     --dock-glyph:30px;
-    --dock-lift:25px;
+    --dock-raised-top:-25px;
     --dock-radius:23px;
     --dock-label:13px;
     bottom:calc(18px + env(safe-area-inset-bottom,0px));
