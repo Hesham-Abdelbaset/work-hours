@@ -126,6 +126,7 @@ jobs:
           test -f "$sdk_root/platforms/$platform/android.jar"
 
       - name: Install and boot isolated Android emulator
+        timeout-minutes: 10
         shell: bash
         run: |
           set -euo pipefail
@@ -134,16 +135,23 @@ jobs:
           sudo chmod a+rw /dev/kvm
           sdkmanager --sdk_root="$ANDROID_HOME" --list > "$RUNNER_TEMP/qa-sdk-packages.txt"
           image=""
-          for candidate in 'system-images;android-36;google_apis;x86_64' 'system-images;android-36.0;google_apis;x86_64' 'system-images;android-35;google_apis;x86_64'; do
+          for candidate in 'system-images;android-35;google_apis;x86_64' 'system-images;android-36;google_apis;x86_64' 'system-images;android-36.0;google_apis;x86_64'; do
             if awk -F '|' -v id="$candidate" '{gsub(/^[ \t]+|[ \t]+$/, "", $1); if ($1 == id) found=1} END { exit !found }' "$RUNNER_TEMP/qa-sdk-packages.txt"; then image="$candidate"; break; fi
           done
           test -n "$image" || { echo "No suitable official Google APIs emulator image"; exit 1; }
           echo "Using $image"
-          sdkmanager --sdk_root="$ANDROID_HOME" emulator "$image"
+          timeout 240 sdkmanager --sdk_root="$ANDROID_HOME" emulator "$image"
+          "$ANDROID_HOME/emulator/emulator" -accel-check
           echo no | avdmanager create avd -n work-hours-qa -k "$image" --device "pixel_6" --force
-          "$ANDROID_HOME/emulator/emulator" -avd work-hours-qa -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > "$NATIVE_QA_REPORT/emulator.log" 2>&1 &
-          echo "Emulator started"
-          timeout 360 bash -c 'adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = "1" ]; do sleep 4; done'
+          nohup "$ANDROID_HOME/emulator/emulator" -avd work-hours-qa -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 -cores 2 -accel on -no-metrics > "$NATIVE_QA_REPORT/emulator.log" 2>&1 &
+          emulator_pid=$!
+          echo "Emulator process: $emulator_pid"
+          for n in $(seq 1 45); do
+            if ! kill -0 "$emulator_pid" 2>/dev/null; then tail -100 "$NATIVE_QA_REPORT/emulator.log"; exit 1; fi
+            if [ "$(timeout 4 adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r" || true)" = 1 ]; then break; fi
+            if [ "$n" = 45 ]; then echo "Android boot timeout"; tail -100 "$NATIVE_QA_REPORT/emulator.log"; exit 1; fi
+            sleep 4
+          done
           adb shell settings put global window_animation_scale 0
           adb shell settings put global transition_animation_scale 0
           adb shell settings put global animator_duration_scale 0
@@ -199,9 +207,10 @@ jobs:
         if: always()
         run: |
           mkdir -p "$NATIVE_QA_REPORT"
-          adb logcat -d -s AndroidRuntime chromium Capacitor WorkHours > "$NATIVE_QA_REPORT/android-log.txt" || true
-          adb exec-out screencap -p > "$NATIVE_QA_REPORT/last-screen.png" || true
-          adb emu kill || true
+          timeout 15 adb logcat -d -s AndroidRuntime chromium Capacitor WorkHours > "$NATIVE_QA_REPORT/android-log.txt" || true
+          timeout 15 adb exec-out screencap -p > "$NATIVE_QA_REPORT/last-screen.png" || true
+          timeout 10 adb emu kill || true
+          if [ -f "$NATIVE_QA_REPORT/emulator.log" ]; then tail -100 "$NATIVE_QA_REPORT/emulator.log"; fi
 
       - name: Save QA results and emulator screenshots
         if: always()
