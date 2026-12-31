@@ -24,6 +24,8 @@ Thumbs.db
 
 # GitHub Actions generates these from the source for each release.
 preview-dist/
+production-dist/
+__pycache__/
 release/
 android/app/src/main/assets/public/
 android/app/src/main/assets/capacitor.config.json

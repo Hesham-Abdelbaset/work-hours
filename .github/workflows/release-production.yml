@@ -1,0 +1,331 @@
+name: Official Work Hours release (protected)
+
+on:
+  push:
+    branches: [preview]
+    paths:
+      - '.github/workflows/release-production.yml'
+      - 'scripts/production-release-guard.cjs'
+      - 'scripts/upload-play-release.cjs'
+      - 'scripts/check-production-web.py'
+      - 'scripts/test-production-web.py'
+      - 'tests/production-release.test.cjs'
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        description: "Verify, publish web, upload to internal testing, or publish web and stage Android"
+        options: [verify-only, web-only, play-internal, web-and-play]
+        default: verify-only
+        required: true
+      approved_sha:
+        description: "Exact reviewed 40-character SHA on release branch (required for publishing)"
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: work-hours-production
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test release safeguards without credentials
+        run: |
+          node --check scripts/upload-play-release.cjs
+          node --test tests/production-release.test.cjs
+          python3 scripts/test-production-web.py
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode != 'verify-only'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: ${{ inputs.mode == 'play-internal' && 'play-internal' || 'production' }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      RELEASE_MODE: ${{ inputs.mode }}
+      APPROVED_SHA: ${{ inputs.approved_sha }}
+      PRODUCTION_RELEASE_ENABLED: ${{ vars.PRODUCTION_RELEASE_ENABLED }}
+      ANDROID_RELEASE_READY: ${{ vars.ANDROID_RELEASE_READY }}
+      PLAY_RELEASE_ENABLED: ${{ vars.PLAY_RELEASE_ENABLED }}
+      WEB_PRODUCTION_READY: ${{ vars.WEB_PRODUCTION_READY }}
+      PRODUCTION_ORIGIN: ${{ vars.PRODUCTION_ORIGIN }}
+      PRODUCTION_R2_BUCKET: ${{ vars.PRODUCTION_R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Refuse unapproved SHA, Preview or incomplete production setup
+        run: |
+          set -euo pipefail
+          node scripts/production-release-guard.cjs request
+          if [ "$RELEASE_MODE" != "play-internal" ]; then
+            python3 scripts/check-production-web.py
+          fi
+          if [ "$RELEASE_MODE" != "web-only" ]; then
+            test "$PLAY_RELEASE_ENABLED" = true
+            node scripts/production-release-guard.cjs android
+          fi
+      - name: Install dependencies and test exact release source
+        run: |
+          npm ci
+          npm run check:syntax
+          npm test
+
+      - name: Review navigation layout in Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          review="$RUNNER_TEMP/work-hours-navigation-test"
+          npm install --prefix "$review" --no-save --no-package-lock --ignore-scripts playwright@1.62.1
+          chrome="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
+          if [ -n "$chrome" ] && ! "$chrome" --version; then chrome=""; fi
+          if [ -z "$chrome" ]; then
+            "$review/node_modules/.bin/playwright" install chromium
+          fi
+          PLAYWRIGHT_MODULE="$review/node_modules/playwright" BROWSER_EXECUTABLE="$chrome" NAV_REVIEW_DIR="$RUNNER_TEMP/work-hours-navigation-report" node scripts/review-navigation-layout.cjs
+          PLAYWRIGHT_MODULE="$review/node_modules/playwright" BROWSER_EXECUTABLE="$chrome" NAV_REVIEW_DIR="$RUNNER_TEMP/work-hours-navigation-report" node scripts/review-full-interface.cjs
+
+      - name: Save navigation visual review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Work-Hours-Navigation-Review-${{ github.sha }}
+          path: ${{ runner.temp }}/work-hours-navigation-report/*.png
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Prepare shared web assets
+        run: |
+          npm run prepare:preview
+          mv preview-dist production-dist
+
+      - name: Set up Java 21
+        if: inputs.mode != 'web-only'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Prepare Android SDK
+        if: inputs.mode != 'web-only'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$RUNNER_TEMP/android-sdk}}"
+          if [ -d "$sdk_root" ] && [ ! -w "$sdk_root" ]; then
+            sdk_root="$RUNNER_TEMP/android-sdk"
+          fi
+          mkdir -p "$sdk_root"
+          manager="$(command -v sdkmanager || true)"
+          if [ -z "$manager" ] && [ -d "$sdk_root/cmdline-tools" ]; then
+            manager="$(find "$sdk_root/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -1)"
+          fi
+          if [ -z "$manager" ]; then
+            echo 'Android command-line tools not on runner; installing from the official Google SDK repository.'
+            download="$RUNNER_TEMP/android-command-line-tools.zip"
+            python3 - "$download" <<'PY'
+          import hashlib, pathlib, sys, urllib.request, urllib.parse, xml.etree.ElementTree as ET
+          base = 'https://dl.google.com/android/repository/'
+          with urllib.request.urlopen(base + 'repository2-1.xml', timeout=60) as response:
+              root = ET.fromstring(response.read())
+          def local(node): return node.tag.rsplit('}', 1)[-1]
+          def child(node, tag): return next((x for x in node if local(x) == tag), None)
+          tool = next((x for x in root.iter() if local(x) == 'remotePackage' and x.get('path') == 'cmdline-tools;latest'), None)
+          assert tool is not None, 'Official Android tools not found in SDK repository'
+          archive = next((x for x in tool.iter() if local(x) == 'archive' and child(x, 'host-os') is not None and child(x, 'host-os').text == 'linux'), None)
+          assert archive is not None, 'Linux command-line tools archive missing'
+          complete = child(archive, 'complete')
+          url = urllib.parse.urljoin(base, child(complete, 'url').text)
+          assert urllib.parse.urlparse(url).scheme == 'https' and urllib.parse.urlparse(url).hostname == 'dl.google.com'
+          checksum = child(complete, 'checksum').text.strip().lower()
+          digest = hashlib.new({40:'sha1', 64:'sha256'}[len(checksum)])
+          with urllib.request.urlopen(url, timeout=120) as response, open(sys.argv[1], 'wb') as out:
+              while chunk := response.read(1024 * 1024):
+                  digest.update(chunk)
+                  out.write(chunk)
+          assert digest.hexdigest() == checksum, 'Official SDK archive checksum mismatch'
+          print('Official Linux Android command-line tools archive verified.')
+          PY
+            bootstrap="$RUNNER_TEMP/android-cmdline"
+            mkdir -p "$bootstrap"
+            unzip -q "$download" -d "$bootstrap"
+            mkdir -p "$sdk_root/cmdline-tools"
+            test ! -e "$sdk_root/cmdline-tools/work-hours"
+            mv "$bootstrap/cmdline-tools" "$sdk_root/cmdline-tools/work-hours"
+            manager="$sdk_root/cmdline-tools/work-hours/bin/sdkmanager"
+            chmod +x "$manager"
+          fi
+          test -x "$manager"
+          echo "Using Android SDK manager: $manager"
+          compile_sdk="$(python3 - <<'PY'
+          import pathlib, re
+          for name in ('android/variables.gradle', 'android/build.gradle', 'android/app/build.gradle', 'android/app/build.gradle.kts'):
+              path = pathlib.Path(name)
+              if path.exists():
+                  match = re.search(r'\bcompileSdk(?:Version)?\s*(?:=\s*|\(\s*)?(\d+)\b', path.read_text())
+                  if match:
+                      print(match.group(1))
+                      break
+          PY
+          )"
+          test -n "$compile_sdk"
+          export ANDROID_HOME="$sdk_root"
+          export ANDROID_SDK_ROOT="$sdk_root"
+          echo "ANDROID_HOME=$sdk_root" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$sdk_root" >> "$GITHUB_ENV"
+          dirname "$manager" >> "$GITHUB_PATH"
+          echo "$sdk_root/platform-tools" >> "$GITHUB_PATH"
+          # sdkmanager closes stdin after accepting the SDK licenses.
+          set +o pipefail
+          yes | "$manager" --sdk_root="$sdk_root" --licenses
+          set -o pipefail
+          # API 37 is published as Android SDK Platform 17 (37.0).
+          # Discover the exact package ID rather than assuming the legacy integer naming.
+          listing="$RUNNER_TEMP/work-hours-sdk-packages.txt"
+          "$manager" --sdk_root="$sdk_root" --list > "$listing"
+          platform=""
+          for candidate in "android-$compile_sdk.0" "android-$compile_sdk"; do
+            if [ -f "$sdk_root/platforms/$candidate/android.jar" ] || awk -F '|' -v id="platforms;$candidate" '{gsub(/^[ \t]+|[ \t]+$/, "", $1); if ($1 == id) found=1} END { exit !found }' "$listing"; then
+              platform="$candidate"
+              break
+            fi
+          done
+          if [ -z "$platform" ]; then
+            echo "No compatible SDK platform found for compile SDK $compile_sdk."
+            grep -E 'platforms;android-[0-9]+' "$listing" | tail -30 || true
+            exit 1
+          fi
+          echo "Installing SDK package: platforms;$platform"
+          "$manager" --sdk_root="$sdk_root" "platforms;$platform" "platform-tools" "build-tools;36.0.0"
+          test -f "$sdk_root/platforms/$platform/android.jar"
+
+      - name: Generate local Android assets and build official bundle
+        if: inputs.mode != 'web-only'
+        run: |
+          set -euo pipefail
+          npm run android:sync
+          node scripts/production-release-guard.cjs generated
+          for asset in index.html welcome.html settings.html app.js styles.css activity-overlay.js activity-overlay.css locales/ar.json locales/en.json locales/ur.json; do
+            cmp "production-dist/$asset" "android/app/src/main/assets/public/$asset"
+          done
+          chmod +x android/gradlew
+          (cd android && ./gradlew --no-daemon bundleRelease)
+          test -s android/app/build/outputs/bundle/release/app-release.aab
+
+      - name: Sign AAB with official Play upload key (not Preview)
+        if: inputs.mode != 'web-only'
+        env:
+          PLAY_UPLOAD_KEYSTORE_BASE64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_BASE64 }}
+          PLAY_UPLOAD_STORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_STORE_PASSWORD }}
+          PLAY_UPLOAD_KEY_ALIAS: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
+          PLAY_UPLOAD_KEY_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD }}
+          PLAY_UPLOAD_CERT_SHA256: ${{ vars.PLAY_UPLOAD_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          for name in PLAY_UPLOAD_KEYSTORE_BASE64 PLAY_UPLOAD_STORE_PASSWORD PLAY_UPLOAD_KEY_ALIAS PLAY_UPLOAD_KEY_PASSWORD PLAY_UPLOAD_CERT_SHA256; do
+            test -n "${!name:-}" || { echo "Missing $name"; exit 1; }
+          done
+          keyfile="$(mktemp "$RUNNER_TEMP/work-hours-play.XXXXXX")"
+          trap 'rm -f "$keyfile"' EXIT
+          chmod 600 "$keyfile"
+          printf '%s' "$PLAY_UPLOAD_KEYSTORE_BASE64" | base64 --decode > "$keyfile"
+          expected="$(printf '%s' "$PLAY_UPLOAD_CERT_SHA256" | tr -d '[:space:]:' | tr '[:upper:]' '[:lower:]')"
+          [[ "$expected" =~ ^[a-f0-9]{64}$ ]]
+          actual="$(keytool -exportcert -keystore "$keyfile" -storepass:env PLAY_UPLOAD_STORE_PASSWORD -alias "$PLAY_UPLOAD_KEY_ALIAS" | sha256sum | awk '{print $1}')"
+          test "$actual" = "$expected"
+          mkdir -p release
+          jarsigner -keystore "$keyfile" -storepass:env PLAY_UPLOAD_STORE_PASSWORD -keypass:env PLAY_UPLOAD_KEY_PASSWORD -signedjar release/Work-Hours-release.aab android/app/build/outputs/bundle/release/app-release.aab "$PLAY_UPLOAD_KEY_ALIAS"
+          jarsigner -verify release/Work-Hours-release.aab | tee "$RUNNER_TEMP/aab-signing.txt"
+          grep -q 'jar verified' "$RUNNER_TEMP/aab-signing.txt"
+          (cd release && sha256sum Work-Hours-release.aab > SHA256SUMS.txt)
+          printf 'Commit: %s\nVersion code: %s\nVersion: %s\n' "$GITHUB_SHA" "$PLAY_VERSION_CODE" "$PLAY_VERSION_NAME" > release/RELEASE.txt
+
+      - name: Preserve signed AAB and checksum
+        if: inputs.mode != 'web-only'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Work-Hours-Official-${{ github.sha }}
+          path: release/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Authorize Google Play with short-lived credentials
+        if: inputs.mode != 'web-only'
+        id: play-auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.PLAY_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.PLAY_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          access_token_lifetime: 900s
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Deploy verified production web and verify exact live assets
+        if: inputs.mode != 'play-internal'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          python3 scripts/check-production-web.py
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFile} from 'node:fs/promises';
+          const local=await readFile('production-dist/sw.js','utf8');
+          const version=x=>Number(/work-hours-cache-v(\d+)/.exec(x)?.[1]||0);
+          const url=new URL('/sw.js',process.env.PRODUCTION_ORIGIN);
+          url.searchParams.set('release-check',String(Date.now()));
+          const res=await fetch(url,{headers:{'Cache-Control':'no-cache'},redirect:'error',signal:AbortSignal.timeout(30000)});
+          assert.ok(res.ok,'Production baseline not verified; first site activation requires separate review');
+          const remote=await res.text();
+          assert.ok(version(local)>0&&version(remote)>0&&version(local)>=version(remote),'Refusing production rollback');
+          if(version(local)===version(remote)){
+            for(const file of ['index.html','app.js','styles.css','sw.js','locales/ar.json','locales/en.json','locales/ur.json']){
+              const u=new URL(file==='index.html'?'/':'/'+file,process.env.PRODUCTION_ORIGIN);
+              u.searchParams.set('release-check',String(Date.now()));
+              const r=await fetch(u,{headers:{'Cache-Control':'no-cache'},redirect:'error',signal:AbortSignal.timeout(30000)});
+              assert.ok(r.ok);
+              assert.deepEqual(Buffer.from(await r.arrayBuffer()),await readFile('production-dist/'+file),'Bump cache version for changed production assets');
+            }
+          }
+          JS
+          npx --no-install wrangler deploy --config wrangler.production.toml --dry-run
+          npx --no-install wrangler deploy --config wrangler.production.toml
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFile} from 'node:fs/promises';
+          for(const file of ['index.html','app.js','styles.css','sw.js','locales/ar.json','locales/en.json','locales/ur.json']){
+            const url=new URL(file==='index.html'?'/':'/'+file,process.env.PRODUCTION_ORIGIN);
+            url.searchParams.set('release-check',String(Date.now()));
+            const res=await fetch(url,{headers:{'Cache-Control':'no-cache'},redirect:'error',signal:AbortSignal.timeout(30000)});
+            assert.ok(res.ok,'Live asset HTTP '+res.status);
+            assert.deepEqual(Buffer.from(await res.arrayBuffer()),await readFile('production-dist/'+file),'Mismatch: '+file);
+            console.log('Production asset verified:',file);
+          }
+          JS
+
+      - name: Submit exact signed version to Google Play
+        if: inputs.mode != 'web-only'
+        env:
+          PLAY_ACCESS_TOKEN: ${{ steps.play-auth.outputs.access_token }}
+        run: node scripts/upload-play-release.cjs
