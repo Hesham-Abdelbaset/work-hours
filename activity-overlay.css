@@ -8,7 +8,7 @@
 }
 #workHoursActivity[hidden]{display:none!important;opacity:0;visibility:hidden;pointer-events:none}
 #workHoursActivity .activity-field{
-  --ring-size:clamp(116px,41vw,156px);--ring-stroke:clamp(13px,4.5vw,17px);
+  --ring-size:clamp(116px,41vw,156px);--ring-stroke:clamp(10px,3.4vw,13px);
   position:relative;width:var(--ring-size);height:var(--ring-size);display:grid;place-items:center;
   border-radius:50%;filter:drop-shadow(0 6px 17px var(--activity-halo))
 }
@@ -31,10 +31,10 @@
 #workHoursActivity .activity-rotor::before{top:0;left:50%;transform:translateX(-50%);background:#1699b3}
 #workHoursActivity .activity-rotor::after{left:0;top:50%;transform:translateY(-50%);background:#16bc86}
 #workHoursActivity .activity-glint{
-  position:absolute;left:80.9%;top:81.2%;width:4px;height:4px;border-radius:50%;
+  position:absolute;left:82%;top:82.3%;width:3.5px;height:3.5px;border-radius:50%;
   background:rgba(220,255,250,.8);box-shadow:0 0 4px rgba(200,255,248,.6);transform:translate(-50%,-50%)
 }
-#workHoursActivity .activity-glint-small{left:75.4%;top:86.3%;width:2.5px;height:2.5px;opacity:.65}
+#workHoursActivity .activity-glint-small{left:76.5%;top:87.4%;width:2px;height:2px;opacity:.65}
 #workHoursActivity .activity-core{
   position:relative;display:grid;place-items:center;width:clamp(36px,11vw,44px);height:clamp(36px,11vw,44px);
   border-radius:50%;border:1px solid rgba(255,255,255,.9);
@@ -43,7 +43,14 @@
 }
 #workHoursActivity .activity-check{
   display:block;width:10px;height:19px;border:solid var(--activity-check);border-width:0 3px 3px 0;
-  border-radius:1px;transform:translateY(-2px) rotate(45deg)
+  border-radius:1px;opacity:0;transform:translateY(-2px) rotate(45deg) scale(.65)
+}
+/* Show the check only after the activity runtime signals completion. A new task
+   removes the state immediately, so a success mark never persists into loading. */
+#workHoursActivity[data-activity-state="complete"] .activity-rotor{animation-play-state:paused}
+#workHoursActivity[data-activity-state="complete"] .activity-check{
+  opacity:1;transform:translateY(-2px) rotate(45deg) scale(1);
+  transition:opacity .14s ease-out,transform .18s cubic-bezier(.2,.8,.3,1)
 }
 @keyframes activity-turn{to{transform:rotate(360deg)}}
 :root[data-app-theme="premium"] #workHoursActivity{
@@ -52,4 +59,4 @@
   background:radial-gradient(ellipse at 50% 50%,rgba(29,156,174,.15),transparent 35%),linear-gradient(145deg,#0b1c2a,#132e43)
 }
 :root[data-app-theme="premium"] #workHoursActivity .activity-core{border-color:#4e8290}
-@media(prefers-reduced-motion:reduce){#workHoursActivity .activity-rotor{animation:none}#workHoursActivity{transition:none}}
+@media(prefers-reduced-motion:reduce){#workHoursActivity .activity-rotor{animation:none}#workHoursActivity,#workHoursActivity[data-activity-state="complete"] .activity-check{transition:none}}

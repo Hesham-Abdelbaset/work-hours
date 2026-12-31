@@ -68,7 +68,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css?v=20261231-android-dock-v230">
-  <link rel="stylesheet" href="activity-overlay.css?v=20261231-gradient-ring-v229">
+  <link rel="stylesheet" href="activity-overlay.css?v=20270101-thin-ring-v231">
   <script src="install.js" defer></script>
   <style>
     .contact-profile {
@@ -1894,7 +1894,7 @@
     })();
   </script>
   <script src="vendor/capacitor-google-sign-in.js"></script>
-  <script src="activity-overlay.js?v=20261231-fresh"></script>
+  <script src="activity-overlay.js?v=20270101-completion-v231"></script>
   <script src="account-client.js?v=20261230-silent-save1"></script>
   <script src="license-client.js?v=20261227-fix3"></script>
   <script>
@@ -1920,7 +1920,7 @@
         const gate = document.getElementById("accountGate");
         const message = document.getElementById("accountMessage");
         if (gate) gate.hidden = false;
-        window.WorkHoursActivity?.finishBoot?.();
+        window.WorkHoursActivity?.finishBoot?.(false);
         if (message) {
           message.hidden = false;
           message.dataset.kind = "error";

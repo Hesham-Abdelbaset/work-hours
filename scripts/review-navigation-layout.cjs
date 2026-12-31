@@ -164,9 +164,9 @@ const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read(
       assert.equal((await overlay.textContent()).trim(),'',context+': unexpected visible text');
       assert.equal(await overlay.locator('.activity-check').count(),1,context);
       const g=await overlay.evaluate(el=>{
-        const field=el.querySelector('.activity-field'),track=el.querySelector('.activity-track'),arc=el.querySelector('.activity-arc'),core=el.querySelector('.activity-core'),rotor=el.querySelector('.activity-rotor');
+        const field=el.querySelector('.activity-field'),track=el.querySelector('.activity-track'),arc=el.querySelector('.activity-arc'),core=el.querySelector('.activity-core'),rotor=el.querySelector('.activity-rotor'),check=el.querySelector('.activity-check');
         const d=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height};};
-        return {overlay:d(el),field:d(field),core:d(core),arc:getComputedStyle(arc).backgroundImage,mask:getComputedStyle(arc).maskImage,track:getComputedStyle(track).borderTopColor,animation:getComputedStyle(rotor).animationName,position:getComputedStyle(el).position};
+        return {overlay:d(el),field:d(field),core:d(core),arc:getComputedStyle(arc).backgroundImage,mask:getComputedStyle(arc).maskImage,track:getComputedStyle(track).borderTopColor,thickness:parseFloat(getComputedStyle(track).borderTopWidth),checkOpacity:getComputedStyle(check).opacity,animation:getComputedStyle(rotor).animationName,position:getComputedStyle(el).position};
       });
       assert.equal(g.position,'fixed',context);
       assert.equal(g.overlay.w,width,context);assert.equal(g.overlay.h,640,context);
@@ -176,6 +176,8 @@ const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read(
       assert(g.arc.includes('conic-gradient')&&g.mask.includes('radial-gradient'),context+': missing gradient ring');
       assert.equal(g.track,theme==='premium'?'rgb(40, 75, 88)':'rgb(203, 232, 229)',context);
       assert.equal(g.animation,'none',context+': reduced motion ignored');
+      assert(g.thickness>=10&&g.thickness<=13,context+': ring is not thinner '+g.thickness);
+      assert.equal(g.checkOpacity,'0',context+': check visible before completion');
       if(width===390)await loading.screenshot({path:path.join(report,'loader-'+theme+'-'+width+'.png')});
       if(width===390&&theme==='original'){
         await loading.emulateMedia({reducedMotion:'no-preference'});
@@ -184,22 +186,50 @@ const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read(
         await loading.waitForTimeout(340);
         assert.notEqual(await rotor.evaluate(e=>getComputedStyle(e).transform),r1,context+': ring does not rotate');
         assert.equal(await core.evaluate(e=>getComputedStyle(e).transform),c1,context+': center should stay still');
-        await loading.evaluate(()=>{window.dispatchEvent(new Event('workhours:route-ready'));window.dispatchEvent(new Event('workhours:license-ready'));});
-        await overlay.waitFor({state:'hidden'});
-        assert.equal(await overlay.getAttribute('aria-hidden'),'true');
+        await loading.emulateMedia({reducedMotion:'reduce'});
+      }
+      const completion=await loading.evaluate(()=>{
+        window.dispatchEvent(new Event('workhours:route-ready'));window.dispatchEvent(new Event('workhours:license-ready'));
+        const el=document.getElementById('workHoursActivity');
+        return {state:el.dataset.activityState,hidden:el.hidden,opacity:getComputedStyle(el.querySelector('.activity-check')).opacity};
+      });
+      assert.deepEqual(completion,{state:'complete',hidden:false,opacity:'1'},context+': check must appear before dismissal');
+      if(width===390)await loading.screenshot({path:path.join(report,'loader-complete-'+theme+'-'+width+'.png')});
+      await overlay.waitFor({state:'hidden'});
+      assert.equal(await overlay.getAttribute('aria-hidden'),'true');
+      if(width===390&&theme==='original'){
         await loading.evaluate(()=>{window.releaseFirst=window.WorkHoursActivity.begin('sync');window.releaseSecond=window.WorkHoursActivity.begin('sync');});
         await overlay.waitFor({state:'visible'});
         assert.equal(await overlay.getAttribute('aria-hidden'),'false');
+        assert.equal(await overlay.locator('.activity-check').evaluate(e=>getComputedStyle(e).opacity),'0');
         await loading.evaluate(()=>window.releaseFirst());
         await loading.waitForTimeout(250);
         assert(await overlay.isVisible(),context+': hides before overlapping task ends');
-        await loading.evaluate(()=>window.releaseSecond());
+        assert.equal(await overlay.getAttribute('data-activity-state'),'loading');
+        const restart=await loading.evaluate(()=>{
+          const el=document.getElementById('workHoursActivity');
+          window.releaseSecond();
+          const complete=el.dataset.activityState;
+          window.releaseThird=window.WorkHoursActivity.begin('sync');
+          return {complete,state:el.dataset.activityState,hidden:el.hidden,opacity:getComputedStyle(el.querySelector('.activity-check')).opacity};
+        });
+        assert.deepEqual(restart,{complete:'complete',state:'loading',hidden:false,opacity:'0'},context+': new work retained stale completion');
+        await loading.waitForTimeout(470);
+        assert(await overlay.isVisible(),context+': cancelled timer hid a new task');
+        await loading.evaluate(()=>window.releaseThird());
         await overlay.waitFor({state:'hidden'});
         assert.equal(await loading.locator('body').evaluate(e=>e.classList.contains('wh-activity-locked')),false);
+        const failure=await loading.evaluate(async()=>{
+          try{await window.WorkHoursActivity.run(()=>Promise.reject(new Error('test-only failure')));}catch(_){}
+          const el=document.getElementById('workHoursActivity');
+          return {state:el.dataset.activityState,opacity:getComputedStyle(el.querySelector('.activity-check')).opacity};
+        });
+        assert.deepEqual(failure,{state:'loading',opacity:'0'},context+': failure showed a completion check');
+        await overlay.waitFor({state:'hidden'});
       }
       loaderChecks++;
       await loading.close();
     }
-    console.log('PASS '+loaderChecks+' loader layouts, rotating ring, fixed center, reduced motion, boot and concurrent sync lifecycle.');
+    console.log('PASS '+loaderChecks+' loader layouts: thinner ring, hidden initial check, completion hold, reduced motion, overlapping tasks, restart and failure.');
   }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

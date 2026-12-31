@@ -24,10 +24,15 @@ test("new activity visual contains no text, brand image, or legacy progress bar"
     assert.equal(visual.replace(/<[^>]*>/g,"").trim(),"");
     assert.equal((visual.match(/class="activity-check"/g)||[]).length,1);
     assert.equal((visual.match(/class="activity-arc"/g)||[]).length,1);
-    assert.match(read(file),/activity-overlay\.css\?v=20261231-gradient-ring-v229/);
+    assert.match(read(file),/activity-overlay\.css\?v=[^"]+/);
+    assert.match(read(file),/activity-overlay\.js\?v=[^"]+/);
     return visual.replace(/\s+/g," ");
   });
   assert.equal(visuals[0],visuals[1],"App and first-run settings must use the same loader");
+  for(const asset of ["activity-overlay.css","activity-overlay.js"]){
+    const assetURL=file=>read(file).split(asset+'?v=')[1]?.split('"')[0];
+    assert.equal(assetURL("index.html"),assetURL("settings.html"),asset+" versions must match");
+  }
 });
 test("new activity runtime preserves account, license, route, and reload lifecycle hooks",()=>{
   const js=read("activity-overlay.js");
@@ -50,4 +55,13 @@ test("welcome startup retains its original branded loader before intro slides",(
   const sw=read("sw.js");
   assert.match(sw,/icons\/wh-loader\.svg/);
   assert.match(sw,/activity-overlay\.js/);
+});
+
+test("completion check remains hidden during loading and is revealed only for the completed cycle",()=>{
+  const css=read("activity-overlay.css"),js=read("activity-overlay.js");
+  assert.match(css,/\.activity-check\{[^}]*opacity:0/);
+  assert.match(css,/\[data-activity-state="complete"\] \.activity-check\{[^}]*opacity:1/);
+  assert.match(js,/overlay\.dataset\.activityState="loading"/);
+  assert.match(js,/overlay\.dataset\.activityState=cycleFailed\?"loading":"complete"/);
+  assert.match(js,/COMPLETION_HOLD_MS=420/);
 });
