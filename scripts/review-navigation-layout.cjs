@@ -25,7 +25,7 @@ const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read(
       const context=theme+' '+lang+' '+width+'px';
       await page.setViewportSize({width,height:640});
       const sections=destinations.map(k=>'<section class="page'+(k==='home'?' active':'')+'" id="'+k+'"></section>').join('');
-      await page.setContent('<!doctype html><html lang="'+lang+'" dir="'+(lang==='en'?'ltr':'rtl')+'" data-app-theme="'+theme+'"><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>'+css+'</style></head><body><main class="container">'+nav+sections+'</main><script>function renderHistory(){} function fillSettings(){} '+route+'\n'+listener+'</script></body></html>');
+      await page.setContent('<!doctype html><html lang="'+lang+'" dir="'+(lang==='en'?'ltr':'rtl')+'" data-app-theme="'+theme+'"><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>'+css+'</style></head><body><main class="container">'+nav+sections+'</main><script>(()=>{function renderHistory(){} function fillSettings(){} '+route+'\n'+listener+'\n})();</script></body></html>');
       await page.evaluate(translation=>document.querySelectorAll('[data-i18n]').forEach(e=>{e.textContent=translation[e.dataset.i18n]??e.textContent;}),translations[lang]);
       await page.locator('[data-tab=history]').click();
       await page.waitForTimeout(280);
@@ -40,6 +40,7 @@ const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read(
       assert.deepEqual(g.tabs.map(t=>t.id),destinations);
       assert.equal(g.tabs.filter(t=>t.active).length,1);
       const s=g.tabs[1];
+      if(s.aria!=='page'){console.error('ROUTE GEOMETRY',context,JSON.stringify(g));await page.screenshot({path:path.join(report,'failure-route-'+lang+'-'+theme+'-'+width+'.png'),clip:{x:0,y:480,width,height:160}});}
       assert.equal(s.aria,'page',context);
       if(!(s.icon.y<g.bar.y)){
         console.error('RAISE GEOMETRY',context,JSON.stringify({bar:g.bar,button:s.button,icon:s.icon}));
