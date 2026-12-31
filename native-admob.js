@@ -122,8 +122,9 @@
     // No input values, record IDs, or account details are sent to the native ad bridge.
     try { Promise.resolve(plugin.onWorkFormAction?.()).catch(() => {}); } catch (_) {}
   }
-  workForm?.addEventListener("click", recordFormAction);
-  workForm?.addEventListener("change", recordFormAction);
+  // Capture before the calculate button marks itself disabled for its own short progress state.
+  workForm?.addEventListener("click", recordFormAction, true);
+  workForm?.addEventListener("change", recordFormAction, true);
   // This event is emitted only after the actual cloud save succeeds and the form
   // has been reset. Never await ads, show late ads, or send any record data.
   root.addEventListener("workhours:record-saved", () => {

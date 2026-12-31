@@ -89,3 +89,8 @@ test("registered interstitial is distinct, protected, and absent from QA generat
   assert.ok(workflow.includes('live_interstitial = "ca-app-pub-9574674842807392/6311911724"'));
   assert.ok(workflow.includes("live_interstitial not in c"));
 });
+
+test("form gestures are counted before the calculate handler disables its button", () => {
+  const adapter = fs.readFileSync("native-admob.js","utf8");
+  assert.ok(adapter.includes('workForm?.addEventListener("click", recordFormAction, true)'));
+});
