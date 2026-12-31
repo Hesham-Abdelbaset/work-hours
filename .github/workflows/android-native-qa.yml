@@ -12,8 +12,6 @@ jobs:
   native:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    env:
-      NATIVE_QA_REPORT: ${{ runner.temp }}/work-hours-native-report
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,6 +22,7 @@ jobs:
           cache: npm
       - name: Test source and QA scripts
         run: |
+          echo "NATIVE_QA_REPORT=$RUNNER_TEMP/work-hours-native-report" >> "$GITHUB_ENV"
           npm ci
           npm run check:syntax
           npm test
