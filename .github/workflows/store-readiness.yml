@@ -21,7 +21,7 @@ jobs:
           node-version: '24'
       - name: Verify payment eligibility and release guards
         run: |
-          node --test tests/google-play-purchase-policy.test.mjs tests/production-release.test.cjs tests/admob-placement.test.cjs tests/native-api.test.cjs
+          node --test tests/google-play-purchase-policy.test.mjs tests/production-release.test.cjs tests/admob-placement.test.cjs tests/native-api.test.cjs tests/onboarding-after-deletion.test.cjs
           python3 scripts/test-production-web.py
   preview-connectivity:
     needs: contracts

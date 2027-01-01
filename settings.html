@@ -109,11 +109,11 @@
     @media(max-width:420px){.account-gate-card{padding:24px 18px;border-radius:21px}.account-gate-card h2{font-size:21px}}
   </style>
 
-  <script src="i18n.js?v=20261227-fix4"></script>
+  <script src="i18n.js?v=20270101-onboarding1"></script>
   <link rel="stylesheet" href="activity-overlay.css?v=20270101-thin-ring-v231">
 <style id="activity-overlay-critical">html,body{background:linear-gradient(160deg,#f7faff,#e8f1fb)!important;color:#173b59}:root[data-app-theme="premium"]{background:#0d1d2b!important;color:#e8f0f8!important}:root[data-app-theme="premium"] body{background:linear-gradient(160deg,#0d1d2b,#142d40)!important;color:#e8f0f8!important}</style>
 </head>
-<body data-language-first-run>
+<body data-language-first-run data-workhours-page="settings.html">
   <div id="workHoursActivity" role="presentation" aria-hidden="false">
     <div class="activity-field" aria-hidden="true">
       <span class="activity-track"></span>
@@ -299,41 +299,24 @@
       }
     }
     document.addEventListener("DOMContentLoaded", () => {
-  let justLoggedIn = false;
-  const routeAfterAccountReady = () => {
-    const data = window.WorkHoursAccount.getData();
-    // Keep first-run setup hidden until the cloud account snapshot is known.
-    if (!data) return;
-    const onboarding = window.WorkHoursAccount.getOnboarding?.() || {};
-    applySavedSetup(data.settings || {});
-    if (onboarding.preferredLanguage && !onboarding.introCompletedAt) { location.replace("welcome.html"); return; }
-    if (onboarding.preferredLanguage && onboarding.introCompletedAt && onboarding.initialSetupCompletedAt) {
-      if (justLoggedIn) {
-        try { sessionStorage.setItem("work-hours-intro-navigation-v1", "allowed"); } catch (_) {}
-        location.replace("index.html?from-intro=1");
-      } else {
-        try { sessionStorage.setItem("work-hours-app-session-v1", "allowed"); } catch (_) {}
-        location.replace("index.html");
-      }
-      return;
-    }
-
-
-    document.documentElement.classList.remove("setup-route-pending");
-    window.dispatchEvent(new CustomEvent("workhours:account-ready"));
-  };
-  // Re-evaluate the cloud route after login/transfer even if the initial ready promise resolved false.
-  window.addEventListener("workhours:login-complete", () => {
-    justLoggedIn = true;
-    routeAfterAccountReady();
-  });
-  window.WorkHoursAccount.ready.then(routeAfterAccountReady).catch(error => {
-
-
-    showSetupToast(error.message || "تعذر تحميل إعدادات الحساب. حاول مجددًا.");
-  });
-  document.addEventListener("workhours:language-selected", () => location.replace("welcome.html"));
-});
+      const routeAfterAccountReady = () => {
+        const data = window.WorkHoursAccount?.getData?.();
+        if (!data) return;
+        const next = window.WorkHoursOnboarding.step(data);
+        if (next === "intro" || next === "ready") {
+          location.replace(next === "ready" ? "index.html?from-intro=1" : "welcome.html");
+          return;
+        }
+        if (next !== "setup") return; // Keep the form covered while language is chosen.
+        applySavedSetup(data.settings || {});
+        document.documentElement.classList.remove("setup-route-pending");
+        window.dispatchEvent(new CustomEvent("workhours:route-ready"));
+      };
+      window.WorkHoursAccount.ready.then(routeAfterAccountReady).catch(error => {
+        showSetupToast(error.message || "تعذر تحميل إعدادات الحساب. حاول مجددًا.");
+      });
+      document.addEventListener("workhours:language-selected", routeAfterAccountReady);
+    });
 
     function showSetupToast(message) {
       const region = document.getElementById("toastRegion");
@@ -387,7 +370,9 @@
       input.addEventListener("change", () => clearSetupFieldError(document.getElementById("setupRestDays")));
     });
 
+    let setupSaving = false;
     async function saveAndStart() {
+      if (setupSaving) return;
       const normalHoursInput = document.getElementById("setupNormalHours");
       const overtimeInput = document.getElementById("setupOvertimeMultiplier");
       const normalHours = Number(normalHoursInput.value);
@@ -406,15 +391,19 @@
         return;
       }
 
+      setupSaving = true;
+      document.getElementById("saveAndStart").disabled = true;
       try {
         // دمج القيم الجديدة مع الإعدادات الموجودة للحفاظ على الرواتب الشهرية والتسويات وباقي البيانات.
         await window.WorkHoursAccount.ready;
-        const cloud = window.WorkHoursAccount.getData() || {records:[],settings:{}};
+        const cloud = window.WorkHoursAccount.getData();
+        if (window.WorkHoursOnboarding.step(cloud) !== "setup") { location.replace(window.WorkHoursOnboarding.target(cloud)); return; }
         const saved = cloud.settings || {};
         const workerName = document.getElementById("setupWorkerName").value.trim();
         const weeklyRestDays = [...document.querySelectorAll("[data-setup-rest-day]:checked")].map(input => Number(input.value));
         const updated = { ...saved, workerName, weeklyRestDays, normalHours, overtimeMultiplier, currency };
         const onboarding = window.WorkHoursAccount.getOnboarding?.() || {};
+        if (!window.WorkHoursOnboarding.validRequiredSettings(updated)) throw new Error("يرجى إكمال الإعدادات المطلوبة.");
         const savedToCloud = await window.WorkHoursAccount.saveData({
           records:cloud.records,
           settings:updated,
@@ -422,13 +411,12 @@
         });
         if (!savedToCloud) throw new Error("لم يؤكد الخادم حفظ الإعدادات السحابية.");
 
-        // Authorize the immediate move from first-time setup to the calculator.
-        // The calculator consumes this one-time session flag before opening.
-        sessionStorage.setItem("work-hours-intro-navigation-v1", "allowed");
-        window.location.href = "index.html?from-intro=1";
+        // Only a confirmed complete cloud snapshot authorizes entry to the calculator.
+        if (window.WorkHoursOnboarding.step(window.WorkHoursAccount.getData()) !== "ready") throw new Error("لم تكتمل الإعدادات السحابية.");
+        location.replace("index.html?from-intro=1");
       } catch (e) {
         error.textContent = e?.message || "تعذر حفظ الإعدادات في السحابة. تحقق من الاتصال بالإنترنت ثم حاول مرة أخرى.";
-      }
+      } finally { setupSaving = false; document.getElementById("saveAndStart").disabled = false; }
     }
 
     document.querySelectorAll("[data-multiplier]").forEach(button => {
@@ -465,7 +453,8 @@
       document.head.appendChild(google);
     }
   </script>
-  <script src="account-client.js?v=20270101-api1"></script>
+  <script src="onboarding-policy.js?v=20270101-onboarding1"></script>
+  <script src="account-client.js?v=20270101-onboarding1"></script>
 </body>
 </html>
 

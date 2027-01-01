@@ -16,6 +16,8 @@
   let cloudUpdatedAt = 0;
   let resolveReady;
   let readyDone = false;
+  let accountClosing = false;
+  let accountRouteRedirecting = false;
   let readyResolved = false;
   const ready = new Promise(resolve => { resolveReady = resolve; });
 
@@ -145,16 +147,7 @@
       onboarding:normalizeOnboarding(data?.onboarding ?? cloudData?.onboarding)
     }));
   }
-  function normalizeOnboarding(value) {
-    const source = value && typeof value === "object" && !Array.isArray(value) ? value : {};
-    const timestamp = input => Number.isFinite(Number(input)) && Number(input) > 0 ? Number(input) : null;
-    return {
-      preferredLanguage: ["ar","ur","en"].includes(source.preferredLanguage) ? source.preferredLanguage : null,
-      introCompletedAt: timestamp(source.introCompletedAt),
-      initialSetupCompletedAt: timestamp(source.initialSetupCompletedAt),
-      lastRoute: ["home","history","settings","contact"].includes(source.lastRoute) ? source.lastRoute : null
-    };
-  }
+  function normalizeOnboarding(value) { return window.WorkHoursOnboarding.normalize(value); }
   function applyBackup(backup, updatedAt) {
     cloudData = cloneData(backup);
     cloudUpdatedAt = Number(updatedAt)||0;
@@ -165,6 +158,7 @@
   function syncNow(force = false, suppliedData = null) {
     const snapshot = cloneData(suppliedData || cloudData || {records:[],settings:{}});
     const run = async () => {
+      if (accountClosing) throw new Error(tr("account.cloud.notReady", "Account session is closing."));
       if (!navigator.onLine) throw new Error(tr("account.cloud.saveRequired", "يلزم الاتصال بالإنترنت لحفظ بياناتك."));
       const result = await api("sync",{method:"POST",body:{backup:snapshot,baseUpdatedAt:cloudUpdatedAt,force}});
       if (result.saved) {
@@ -177,7 +171,7 @@
     return pending;
   }
   async function saveData(data, options = {}) {
-    if (!readyDone) throw new Error(tr("account.cloud.notReady", "Ù„Ù… ÙŠÙƒØªÙ…Ù„ ØªØ­Ù…ÙŠÙ„ Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„Ø­Ø³Ø§Ø¨ Ø§Ù„Ø³Ø­Ø§Ø¨ÙŠØ© Ø¨Ø¹Ø¯."));
+    if (!readyDone || accountClosing) throw new Error(tr("account.cloud.notReady", "لم يكتمل تحميل بيانات الحساب السحابية بعد."));
     if (!navigator.onLine) throw new Error(tr("account.cloud.onlineRequired", "Ø§Ù„Ø§ØªØµØ§Ù„ Ø¨Ø§Ù„Ø¥Ù†ØªØ±Ù†Øª Ù…Ø·Ù„ÙˆØ¨ Ù„Ø­ÙØ¸ Ø¨ÙŠØ§Ù†Ø§ØªÙƒ."));
     const snapshot = cloneData(data);
     const releaseProgress = options.silent === true ? null : window.WorkHoursActivity?.begin("sync");
@@ -196,28 +190,19 @@
       typeof result.backup.settings === "object" && (result.backup.onboarding === undefined ||
       (!!result.backup.onboarding && typeof result.backup.onboarding === "object" && !Array.isArray(result.backup.onboarding)));
   }
-  async function migrateLegacyOnboarding() {
-    if (!cloudData) return;
-    const hasExistingUsage = cloudData.records.length > 0 || Object.keys(cloudData.settings || {}).length > 0;
-    if (!hasExistingUsage) return;
-    let legacyLanguage = "ar", legacyRoute = null;
-    try { const value = localStorage.getItem("work-hours-language-v1"); if (["ar","ur","en"].includes(value)) legacyLanguage = value; } catch (_) {}
-    try { const value = localStorage.getItem("work-hours-active-tab-v1"); if (["home","history","settings","contact"].includes(value)) legacyRoute = value; } catch (_) {}
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const current = normalizeOnboarding(cloudData.onboarding);
-      if (current.introCompletedAt && current.initialSetupCompletedAt && current.preferredLanguage) return;
-      const now = Date.now();
-      const next = normalizeOnboarding({...current,preferredLanguage:current.preferredLanguage || legacyLanguage,introCompletedAt:current.introCompletedAt || now,initialSetupCompletedAt:current.initialSetupCompletedAt || now,lastRoute:current.lastRoute || legacyRoute});
-      const migrated = cloneData({...cloudData,onboarding:next});
-      try {
-        const saved = await syncNow(false,migrated);
-        if (saved) { cloudData = migrated; return; }
-      } catch (error) {
-        if (error?.status !== 409 || attempt === 1) { console.warn("Legacy onboarding migration deferred:",error); return; }
-        const latest = await api("sync");
-        if (!isValidCloudSnapshot(latest)) return;
-        applyBackup(latest.backup,latest.updatedAt);
-      }
+  async function migrateLegacyOnboarding(rawBackup) {
+    // Only a legacy account with all real required settings and no onboarding state
+    // qualifies. Never infer completion from records, partial defaults or local storage.
+    const next = window.WorkHoursOnboarding.legacyUpgrade(rawBackup, Date.now());
+    if (!next || !cloudData) return;
+    const migrated = cloneData({...cloudData,onboarding:next});
+    try {
+      if (await syncNow(false,migrated)) cloudData = migrated;
+    } catch (error) {
+      if (error?.status !== 409) { console.warn("Legacy onboarding migration deferred:",error); return; }
+      const latest = await api("sync");
+      if (!isValidCloudSnapshot(latest)) throw error;
+      applyBackup(latest.backup,latest.updatedAt);
     }
   }
   async function reconcileCloud() {
@@ -247,7 +232,7 @@
       throw new Error(tr("account.cloud.invalid", "النسخة السحابية غير مكتملة أو غير صالحة. لم نفتح التطبيق حفاظًا على بياناتك."));
     }
     applyBackup(result.backup,result.updatedAt);
-    await migrateLegacyOnboarding();
+    await migrateLegacyOnboarding(result.backup);
   }
   async function reconcileCloudWithProgress() {
       const releaseProgress = window.WorkHoursActivity?.begin("sync",{skipDuringBoot:true});
@@ -257,6 +242,7 @@
   async function enterAccount(data, options = {}) {
     const profile = data || await api("me");
     if (profile.deviceStatus === "transfer_required" || profile.deviceStatus === "transferred" || profile.deviceStatus === "revoked") {
+      if (!el("accountGate")) { accountRouteRedirecting = true; location.replace("settings.html"); return true; }
       // accountGate starts hidden to prevent a login flash; explicitly show it
       // when this session requires the user to transfer the account to this device.
       gate(true);
@@ -279,14 +265,20 @@
       gate(true);
       message((error?.message||tr("account.cloud.loadFailed", "Could not load account data from the cloud."))+tr("account.reload", " Reload the page to try again."),"error");
       console.warn("Initial cloud bootstrap failed:",error);
+      if (!el("accountGate")) { accountRouteRedirecting = true; location.replace("settings.html"); return true; }
       return false;
     }
-    if (options.afterLogin === true) window.__workHoursJustLoggedIn = true;
-    finishReady();
-    if (options.afterLogin === true) {
-      window.dispatchEvent(new CustomEvent("workhours:login-complete"));
-      endAuthTransition(true);
+    const destination = window.WorkHoursOnboarding.entryDestination(
+      cloudData, document.body?.dataset?.workhoursPage, options.afterLogin === true
+    );
+    if (destination) {
+      // Navigation always follows this authenticated account's cloud snapshot.
+      // Do not resolve account-ready or expose calculator UI during a redirect.
+      accountRouteRedirecting = true;
+      location.replace(destination);
+      return true;
     }
+    finishReady();
     return true;
   }
   async function restoreSession() {
@@ -295,8 +287,8 @@
       await enterAccount(profile);
     } catch (error) {
       if (document.body?.dataset?.introGuest === "true") {
-        if (error.status !== 401) console.warn("Intro continues without an account session:", error);
-        finishReady();
+        accountRouteRedirecting = true;
+        location.replace("settings.html");
         return;
       }
       if (error.status === 401) {
@@ -323,7 +315,7 @@
       // Always release the reload cover once session restoration has resolved.
       // A signed-out or transfer-required account must show its account gate,
       // while a successfully restored account is revealed by app.js showTab().
-      if (!readyDone) {
+      if (!readyDone && !accountRouteRedirecting) {
         // Resolve bootstrap for a visible login/transfer gate without hiding it.
         const accountGate = el("accountGate");
         if (accountGate && !accountGate.hidden && !readyResolved) {
@@ -334,6 +326,20 @@
 
       }
     }
+  }
+
+  function clearAccountSessionView() {
+    accountClosing = true;
+    cloudData = null; cloudUpdatedAt = 0; readyDone = false;
+    for (const key of ["work-hours-intro-navigation-v1","work-hours-app-session-v1","work-hours-pending-paddle-transaction-v1","work-hours-pending-paddle-claim-v1"]) {
+      try { sessionStorage.removeItem(key); } catch (_) {}
+    }
+    for (const key of ["work-hours-language-v1","work-hours-active-tab-v1","work-hours-license-entitlement-v1","work-hours-license-recovery-code-v1","work-hours-creator-access-key-v1",LEGACY_SYNC_KEY]) {
+      try { localStorage.removeItem(key); } catch (_) {}
+    }
+    // Preserve the device identifier, not previous-account navigation, language or entitlement.
+    document.documentElement.classList.add("onboarding-route-pending");
+    gate(true);
   }
 
   window.WorkHoursAccount = {
@@ -354,12 +360,15 @@
     async sync() { return false; },
     getUser() { return el("accountSignedEmail")?.textContent || ""; },
     async logout() {
+      if (accountClosing) return;
+      accountClosing = true;
       const releaseProgress = window.WorkHoursActivity?.begin("sync");
       try { await api("logout",{method:"POST",body:{}}); }
-      catch (error) { message(error.message || tr("account.error.connection", "تعذر الاتصال بخدمة الحساب."), "error"); return; }
+      catch (error) { accountClosing = false; message(error.message || tr("account.error.connection", "تعذر الاتصال بخدمة الحساب."), "error"); return; }
       finally { releaseProgress?.(); }
       window.WorkHoursActivity?.begin("reload");
-      location.reload();
+      clearAccountSessionView();
+      location.replace("settings.html");
     }
   };
 
@@ -630,23 +639,35 @@
       beginAuthTransition();
       message(tr("account.transfer.sending", "جارٍ نقل ارتباط الحساب والترخيص إلى هذا الجهاز…"));
       try {
-        const transferResult=await api("transfer-device",{method:"POST",body:{deviceId:deviceId()}});
+        await api("transfer-device",{method:"POST",body:{deviceId:deviceId()}});
         const profile = await api("me");
         if (profile.deviceStatus !== "bound") throw new Error(tr("account.transfer.failed", "لم يكتمل ربط الجهاز الجديد."));
-        await reconcileCloudWithProgress();
-        window.__workHoursJustLoggedIn = true;
-        finishReady();
-        // Keep the transition cover until the app reports that its route is interactive.
-        window.dispatchEvent(new CustomEvent("workhours:login-complete"));
-        endAuthTransition(true);
-        window.setTimeout(()=>window.showToast?.(transferResult.emailSent?tr("account.transfer.notice", "The account and licenses were moved to this device. A notice was emailed to you."):tr("account.transfer.success", "The account and licenses were moved to this device."), "success"),250);
+        if (!await enterAccount(profile,{afterLogin:true})) endAuthTransition();
       } catch (error) { endAuthTransition(); message(error.message,"error"); }
       finally { busy = false; transferButton.disabled = false; }
     });
     const deleteButton=el('accountDeleteButton'),deletePanel=el('accountDeletePanel'),deleteCode=el('accountDeleteCode'),deleteConfirm=el('accountDeleteConfirm'),deleteMessage=el('accountDeleteMessage');
     const deleteStatus=(v,e=false)=>{if(deleteMessage){deleteMessage.textContent=v;deleteMessage.dataset.state=e?'error':'success'}};
     if(deleteButton)deleteButton.addEventListener('click',async()=>{if(busy)return;busy=true;deleteButton.disabled=true;deleteStatus(tr('account.delete.sending','Sending a confirmation code…'));try{const r=await api('request-delete-code',{method:'POST',body:{}});window.__accountDeleteChallengeId=r.challengeId;if(deletePanel)deletePanel.hidden=false;deleteStatus(tr('account.delete.sent','A one-time code was sent to your account email.'));deleteCode?.focus()}catch(e){deleteStatus(e.message||tr('account.delete.failed','Could not send the confirmation code.'),true)}finally{busy=false;deleteButton.disabled=false}});
-    if(deleteConfirm)deleteConfirm.addEventListener('click',async()=>{if(busy)return;const code=deleteCode?.value?.trim()||'';if(!/^[0-9]{6}$/.test(code)){deleteStatus(tr('account.delete.invalidCode','Enter the six-digit code.'),true);deleteCode?.focus();return}busy=true;deleteConfirm.disabled=true;deleteButton&&(deleteButton.disabled=true);deleteStatus(tr('account.delete.deleting','Deleting account data…'));try{await api('delete-account',{method:'POST',body:{challengeId:window.__accountDeleteChallengeId||'',code}});window.WorkHoursActivity?.begin('reload');location.reload()}catch(e){deleteStatus(e.message||tr('account.delete.failed','Account deletion failed. Please try again.'),true);deleteConfirm.disabled=false;deleteButton&&(deleteButton.disabled=false)}finally{busy=false}});
+    if(deleteConfirm)deleteConfirm.addEventListener('click',async()=>{
+      if(busy || accountClosing)return;
+      const code=deleteCode?.value?.trim()||'';
+      if(!/^[0-9]{6}$/.test(code)){deleteStatus(tr('account.delete.invalidCode','Enter the six-digit code.'),true);deleteCode?.focus();return}
+      busy=true;accountClosing=true;deleteConfirm.disabled=true;deleteButton&&(deleteButton.disabled=true);
+      deleteStatus(tr('account.delete.deleting','Deleting account data…'));
+      try {
+        await syncQueue.catch(()=>false);
+        const result=await api('delete-account',{method:'POST',body:{challengeId:window.__accountDeleteChallengeId||'',code}});
+        if(result?.deleted!==true)throw new Error(tr('account.delete.failed','Account deletion failed. Please try again.'));
+        clearAccountSessionView();
+        window.WorkHoursActivity?.begin('reload');
+        location.replace("settings.html");
+      } catch(e) {
+        accountClosing=false;
+        deleteStatus(e.message||tr('account.delete.failed','Account deletion failed. Please try again.'),true);
+        deleteConfirm.disabled=false;deleteButton&&(deleteButton.disabled=false);
+      } finally {busy=false}
+    });
     const logout = el("accountLogoutButton");
     const transferLogout = el("accountTransferLogoutButton");
     const updateProfileName = () => {

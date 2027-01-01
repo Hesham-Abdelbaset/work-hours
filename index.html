@@ -29,42 +29,14 @@
   <meta name="theme-color" content="#1264e8">
   <meta name="description" content="تطبيق شخصي لحساب ساعات العمل والأجر اليومي والشهري" data-i18n-content="app.meta.description">
   <title>حساب ساعات العمل</title>
-  <script>
-  (() => {
-    const params = new URLSearchParams(window.location.search);
-    const navigationKey = "work-hours-intro-navigation-v1";
-    const appSessionKey = "work-hours-app-session-v1";
-    let allowedEntry = false;
-
-    try {
-      const hasIntroParameter = params.has("from-intro");
-      const validIntroNavigation =
-        params.get("from-intro") === "1" &&
-        sessionStorage.getItem(navigationKey) === "allowed";
-
-      // A valid welcome-page entry authorizes this tab for the rest of its session.
-      // Reloading the app after the URL is cleaned must not send the user back to welcome.
-      allowedEntry = hasIntroParameter
-        ? validIntroNavigation
-        : sessionStorage.getItem(appSessionKey) === "allowed";
-
-      sessionStorage.removeItem(navigationKey);
-
-      if (allowedEntry) {
-        sessionStorage.setItem(appSessionKey, "allowed");
-      }
-    } catch (_) {
-      allowedEntry = false;
-    }
-
-    if (!allowedEntry) {
-      window.location.replace("./welcome.html");
-    } else if (params.has("from-intro")) {
-      // Keep the address clean after the welcome page has authorized navigation.
-      window.history.replaceState({}, document.title, window.location.pathname);
-    }
-  })();
-</script>
+  <script>document.documentElement.classList.add("onboarding-route-pending");</script>
+  <style>
+    html.onboarding-route-pending body > header,
+    html.onboarding-route-pending body > main,
+    html.onboarding-route-pending body > footer,
+    html.onboarding-route-pending #historyBackToTop,
+    html.onboarding-route-pending .wh-language-wrap {visibility:hidden!important}
+  </style>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css?v=20261231-android-dock-v230">
@@ -958,7 +930,7 @@
     :root[data-app-theme="premium"] #accountGate .google-sign-in-wrap:active{transform:translateY(1px);box-shadow:0 2px 5px rgba(0,0,0,.22)}
 </style>
 
-  <script src="i18n.js?v=20261230-language-first-paint1"></script>
+  <script src="i18n.js?v=20270101-onboarding1"></script>
 <style id="activity-overlay-critical">html,body{background:linear-gradient(160deg,#f7faff,#e8f1fb)!important;color:#173b59}:root[data-app-theme="premium"]{background:#0d1d2b!important;color:#e8f0f8!important}:root[data-app-theme="premium"] body{background:linear-gradient(160deg,#0d1d2b,#142d40)!important;color:#e8f0f8!important}</style>
 <style id="work-hours-final-layout-overrides">
 
@@ -1062,7 +1034,7 @@
 @media(prefers-reduced-motion:reduce){#account .account-action-buttons button{transition:none!important}}
 </style>
 </head>
-<body>
+<body data-workhours-page="index.html">
   <div id="workHoursActivity" role="presentation" aria-hidden="false">
     <div class="activity-field" aria-hidden="true">
       <span class="activity-track"></span>
@@ -1903,7 +1875,8 @@
       document.head.appendChild(google);
     }
   </script>
-  <script src="account-client.js?v=20270101-api1"></script>
+  <script src="onboarding-policy.js?v=20270101-onboarding1"></script>
+  <script src="account-client.js?v=20270101-onboarding1"></script>
   <script src="license-client.js?v=20270101-api1"></script>
   <script>
     // Load app code only after a valid cloud snapshot exists. A signed-out page
@@ -1914,6 +1887,10 @@
       if (workHoursAppBootStarted) return;
       const accountSnapshot = window.WorkHoursAccount?.getData?.();
       if (!accountSnapshot) return;
+      if (window.WorkHoursOnboarding.step(accountSnapshot) !== "ready") {
+        location.replace(window.WorkHoursOnboarding.target(accountSnapshot));
+        return;
+      }
       // The cloud snapshot belongs to the currently authenticated account. Apply
       // its theme while the startup cover is still visible, before app.js or any
       // account-specific UI can paint. Never reuse the previous account's theme.
@@ -1922,7 +1899,7 @@
       workHoursAppBootStarted = true;
       if (window.WorkHoursI18n?.ready) await window.WorkHoursI18n.ready;
       const appScript = document.createElement("script");
-      appScript.src = "app.js?v=20261231-history-reference-v5";
+      appScript.src = "app.js?v=20270101-onboarding-guard";
       appScript.onerror = () => {
         workHoursAppBootStarted = false;
         const gate = document.getElementById("accountGate");
@@ -1937,6 +1914,7 @@
       };
       document.body.appendChild(appScript);
     }
+    window.addEventListener("workhours:route-ready", () => document.documentElement.classList.remove("onboarding-route-pending"), {once:true});
     window.WorkHoursAccount.ready.then(isReady => {
       if (isReady) bootWorkHoursApp();
     });

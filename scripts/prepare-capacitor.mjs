@@ -18,6 +18,7 @@ const files = [
   'native-admob.js',
   'native-api.js',
   'account-client.js',
+  'onboarding-policy.js',
   'i18n.js',
   'license-client.js',
   'work-hours-core.js',
