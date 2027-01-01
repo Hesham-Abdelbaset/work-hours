@@ -4946,11 +4946,11 @@ html[dir="ltr"] .contact-links .contact-arrow{
 :root{
   --wh-system-bottom:env(safe-area-inset-bottom,0px);
   --wh-dock-safe:var(--wh-system-bottom);
-  --wh-dock-reserve:74px;
+  --wh-dock-reserve:76px;
 }
 :root[data-wh-native-android="true"]{
   --wh-dock-safe:0px;
-  --wh-dock-reserve:74px;
+  --wh-dock-reserve:76px;
 }
 :root .tabs.app-tabs{
   --dock-surface:#fff;
@@ -4958,10 +4958,10 @@ html[dir="ltr"] .contact-links .contact-arrow{
   --dock-ink:#5c6874;
   --dock-active:#0b6589;
   --dock-gradient:linear-gradient(142deg,#168ed0 3%,#08b190 100%);
-  --dock-height:58px;
+  --dock-height:60px;
   --dock-disc:34px;
   --dock-glyph:22px;
-  --dock-active-top:-3px;
+  --dock-active-top:-4px;
   --dock-label:11px;
   position:fixed;
   z-index:999;
@@ -5111,10 +5111,10 @@ main.container{padding-bottom:0}
 :root[data-wh-native-android="true"] #historyBackToTop{bottom:76px}
 @media(max-width:360px){
   :root .tabs.app-tabs{
-    --dock-height:56px;
+    --dock-height:60px;
     --dock-disc:32px;
     --dock-glyph:21px;
-    --dock-active-top:-3px;
+    --dock-active-top:-4px;
     --dock-label:10.5px;
     padding-inline:2px;
   }
@@ -5129,7 +5129,7 @@ main.container{padding-bottom:0}
     --dock-height:66px;
     --dock-disc:38px;
     --dock-glyph:24px;
-    --dock-active-top:-3px;
+    --dock-active-top:-4px;
     --dock-label:12px;
     padding:6px 7px calc(5px + var(--wh-dock-safe));
   }
