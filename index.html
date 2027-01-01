@@ -38,7 +38,7 @@
   </style>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=20270101-clock-cards-v249">
+  <link rel="stylesheet" href="styles.css?v=20270101-result-polish-v250">
   <link rel="stylesheet" href="activity-overlay.css?v=20270101-thin-ring-v231">
   <script src="install.js" defer></script>
   <style>
@@ -1038,29 +1038,37 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
 #home #showHistoryBtn{margin:0!important}
 #home #validation{margin:0}
 #home #validation:empty{display:none}
-#home #result{min-width:0;margin:1px 0 0;padding:13px;background:var(--calc-surface)!important;color:var(--calc-text)!important;border:1px solid var(--calc-border)!important;border-radius:18px;box-shadow:0 5px 14px #18374a0b!important;scroll-margin-block:16px 100px}
-#home .result-title{color:var(--calc-text)!important;margin:0 0 11px;font-size:17px;font-weight:800;gap:8px}
+#home #result{min-width:0;margin:1px 0 0;padding:11px;background:var(--calc-surface)!important;color:var(--calc-text)!important;border:1px solid var(--calc-border)!important;border-radius:18px;box-shadow:0 2px 9px #18374a08!important;scroll-margin-block:12px 12px}
+#home .result-title{color:var(--calc-text)!important;margin:0 0 8px;font-size:17px;font-weight:800;gap:8px}
 #home .result-title .result-check-icon{background:var(--calc-green-fill)!important;color:var(--calc-green)!important;flex:0 0 28px!important;width:28px;height:28px}
 #home .result-title span:last-child{background:transparent!important;color:var(--calc-text)!important}
-#home .result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;min-width:0;text-align:start;margin:0}
+#home .result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0;text-align:start;margin:0}
 #home .result-grid>div{min-width:0;border:1px solid var(--calc-border)!important;border-radius:14px;padding:11px;background:var(--calc-soft);display:flex;align-items:center;gap:8px;overflow:hidden}
-#home .result-grid>div.calc-pay-card{grid-column:1/-1;min-height:104px;justify-content:center;flex-direction:column;gap:4px;text-align:center;padding:11px 9px;background:var(--calc-green-fill);border-color:var(--calc-green-edge)!important}
-#home .calc-pay-card .calc-result-icon{width:37px;height:37px}
-#home #result .calc-pay-card .calc-result-label{font-size:14px;font-weight:750;color:var(--calc-text)!important}
-#home #result .calc-pay-card .money-inline{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:6px;min-width:0;max-width:100%;direction:ltr;white-space:normal}
-#home #result .calc-pay-card #dailyPay{font-size:clamp(28px,8vw,40px);font-weight:850;color:var(--calc-green)!important;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;max-width:100%}
-#home #result .calc-pay-card .money-currency{display:inline!important;color:var(--calc-green)!important;font-size:clamp(13px,3.7vw,19px);font-weight:800}
-#home .result-grid>div.calc-net-card{grid-column:1/-1;background:var(--calc-blue-fill);border-color:var(--calc-blue-edge)!important;min-height:62px}
+#home .result-grid>div.calc-pay-card{grid-column:1/-1;min-height:76px;justify-content:flex-start;flex-direction:row;gap:11px;text-align:start;padding:10px 12px;background:var(--calc-green-fill);border-color:var(--calc-green-edge)!important}
+#home .calc-pay-icon{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border-radius:12px;color:var(--calc-green);background:#d8f0e4}
+:root[data-app-theme="premium"] #home .calc-pay-icon{background:#255b49}
+#home .calc-pay-copy{display:flex;flex-direction:column;align-items:flex-start;gap:3px;flex:1;min-width:0}
+#home .calc-pay-card .calc-result-icon{width:27px;height:27px;color:var(--calc-green)}
+#home #result .calc-pay-card .calc-result-label{font-size:13px;font-weight:650;color:var(--calc-text)!important}
+#home #result .calc-pay-card .money-inline{display:flex;align-items:baseline;justify-content:flex-start;flex-wrap:wrap;gap:5px;min-width:0;max-width:100%;direction:ltr;white-space:normal}
+#home #result .calc-pay-card #dailyPay{font-size:clamp(26px,8vw,39px);font-weight:850;color:var(--calc-green)!important;line-height:1.12;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;max-width:100%}
+#home #result .calc-pay-card .money-currency{display:inline!important;color:var(--calc-green)!important;font-size:clamp(12px,3.6vw,17px);font-weight:750}
+#home .result-grid>div.calc-net-card{grid-column:1/-1;background:var(--calc-blue-fill);border-color:var(--calc-blue-edge)!important;min-height:52px;gap:8px;padding:9px 11px}
 #home .calc-net-card .calc-result-label{flex:1;min-width:0}
 #home #result #netHours{font-size:clamp(21px,6vw,29px);color:var(--calc-text)!important;white-space:nowrap}
-#home .result-grid>div.calc-regular-card{background:var(--calc-blue-fill);border-color:var(--calc-blue-edge)!important}
-#home .result-grid>div.calc-overtime-card{background:var(--calc-amber-fill);border-color:var(--calc-amber-edge)!important}
-#home .calc-result-icon{display:block;width:29px;height:29px;flex:0 0 auto;object-fit:contain}
-#home .calc-hour-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
-#home #result .calc-result-label{font-size:12px;line-height:1.45;font-weight:650;color:var(--calc-text)!important;overflow-wrap:anywhere}
-#home #result .calc-hour-value{font-size:clamp(19px,5.5vw,25px);font-weight:850;color:var(--calc-text)!important;line-height:1.25;font-variant-numeric:tabular-nums;direction:ltr;text-align:start;overflow-wrap:anywhere}
+#home .result-grid>div.calc-regular-card,#home .result-grid>div.calc-overtime-card{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;min-height:82px;padding:8px 6px}
+#home .result-grid>div.calc-regular-card{background:var(--calc-blue-fill);border-color:var(--calc-blue-edge)!important;color:var(--calc-blue)}
+#home .result-grid>div.calc-overtime-card{background:var(--calc-amber-fill);border-color:var(--calc-amber-edge)!important;color:var(--calc-amber)}
+#home .result-grid>div.calc-overtime-card[data-overtime-state="empty"]{background:#f4f5f7;border-color:#e0e4e9!important;color:#687784}
+:root[data-app-theme="premium"] #home .result-grid>div.calc-overtime-card[data-overtime-state="empty"]{background:#263d50;border-color:#42647e!important;color:#b6c9d9}
+#home .calc-result-icon{display:block;width:22px;height:22px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+#home .calc-net-card .calc-result-icon,#home .calc-regular-card .calc-result-icon{color:var(--calc-blue)}
+#home .calc-hour-copy{min-width:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#home #result .calc-result-label{font-size:12px;line-height:1.45;font-weight:600;color:var(--calc-text)!important;overflow-wrap:anywhere}
+#home #result .calc-hour-value{font-size:clamp(19px,5.5vw,25px);font-weight:850;color:var(--calc-text)!important;line-height:1.2;font-variant-numeric:tabular-nums;direction:ltr;text-align:center;overflow-wrap:anywhere}
 #home #result .calc-regular-card .calc-hour-value{color:var(--calc-blue)!important}
 #home #result .calc-overtime-card .calc-hour-value{color:var(--calc-amber)!important}
+#home #result .calc-overtime-card[data-overtime-state="empty"] .calc-hour-value{color:inherit!important}
 #home #result .calc-details{border-color:var(--calc-border)!important;background:var(--calc-soft)!important;color:var(--calc-text)!important;margin-top:10px}
 #home #result .calc-details>summary{font-size:13px;min-height:44px;padding:10px 11px}
 #home #result .calc-details .result-extra{display:flex;flex-direction:column;gap:6px;border-color:var(--calc-border)!important;color:var(--calc-text)!important}
@@ -1075,7 +1083,7 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
 #home .calc-time-card>.label-with-icon{font-weight:550}
 #home #calculateBtn{font-weight:750}
 #home .rate-settings-toggle small[data-rate-missing="true"]{font-size:13px;color:var(--calc-muted)!important}
-#home .mini-summary.panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:0;row-gap:7px;padding:10px!important;margin-bottom:0;border:1px solid var(--calc-border)!important;border-radius:17px;background:var(--calc-surface)!important;text-align:center}
+#home .mini-summary.panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:0;row-gap:6px;padding:9px!important;box-shadow:0 3px 10px #18374a09!important;margin-bottom:0;border:1px solid var(--calc-border)!important;border-radius:17px;background:var(--calc-surface)!important;text-align:center}
 #home .mini-summary-heading{grid-column:1/-1;margin:0 2px 2px;text-align:start;font-size:13px;font-weight:800;color:var(--calc-text)!important}
 #home .mini-summary .mini-summary-item{min-width:0;min-height:0!important;gap:3px;padding:7px 3px!important;border:0!important;background:var(--calc-soft)!important;border-radius:0;box-shadow:none!important;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
 #home .mini-summary .mini-summary-item+.mini-summary-item{border-inline-start:1px solid var(--calc-border)!important}
@@ -1084,12 +1092,13 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
 #home .mini-summary .mini-summary-item:last-child .mini-summary-copy{display:flex;flex-flow:row wrap;justify-content:center;align-content:flex-start;align-items:baseline;gap:2px 4px}
 #home .mini-summary .mini-summary-item:last-child .mini-summary-copy>small:first-child{flex:0 0 100%}
 #home .mini-summary #monthPay,#home .mini-summary .money-currency{color:var(--calc-green)!important}
-#home .mini-summary .mini-summary-icon{order:-1;width:21px;height:21px;flex:0 0 21px;margin:0}
+#home .mini-summary .mini-summary-icon{order:-1;width:20px;height:20px;flex:0 0 20px;margin:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--calc-muted);filter:none!important}
+#home .mini-summary .mini-summary-item:last-child .mini-summary-icon{color:var(--calc-green)}
 #home .mini-summary .mini-summary-copy{flex:1 1 auto;min-height:0!important;min-width:0;width:100%;gap:3px;align-items:center;justify-content:flex-start}
 #home .mini-summary .mini-summary-copy small{font-size:11px;color:var(--calc-muted)!important;line-height:1.25;overflow-wrap:anywhere}
 #home .mini-summary .mini-summary-copy b{font-size:clamp(14px,4vw,21px);line-height:1.2;font-weight:800;color:var(--calc-text)!important;margin:0;overflow-wrap:anywhere}
 #home .mini-summary .mini-summary-copy .money-currency{font-size:10px;line-height:1.1}
-@media(max-width:360px){#home #workForm.panel{padding:9px!important;gap:7px}#home .calc-date-row,#home .calc-break-row,#home .rate-settings-toggle{padding:3px 8px;gap:6px}html[lang="ur"] #home .rate-settings-toggle>.label-with-icon{font-size:12px;line-height:1.3;gap:5px}html[lang="ur"] #home .rate-settings-toggle>.label-with-icon img{width:20px;height:20px;flex-basis:20px}#home .calc-date-row .fixed-date-field,#home .calc-break-row .break-duration-control,#home .rate-settings-value{flex-basis:126px}#home .calc-time-card{min-height:136px}#home .calc-time-card>.label-with-icon .time-card-status-icon{width:24px;height:24px;flex-basis:24px}#home .work-entry-grid{gap:7px}#home #result{padding:10px}#home .result-grid{gap:7px}#home .result-grid>div{padding:8px;gap:5px}#home .calc-result-icon{width:23px;height:23px}#home .calc-pay-card .calc-result-icon{width:33px;height:33px}#home .mini-summary.panel{padding:8px!important;row-gap:5px;column-gap:0}}
+@media(max-width:360px){#home #workForm.panel{padding:9px!important;gap:7px}#home .calc-date-row,#home .calc-break-row,#home .rate-settings-toggle{padding:3px 8px;gap:6px}html[lang="ur"] #home .rate-settings-toggle>.label-with-icon{font-size:12px;line-height:1.3;gap:5px}html[lang="ur"] #home .rate-settings-toggle>.label-with-icon img{width:20px;height:20px;flex-basis:20px}#home .calc-date-row .fixed-date-field,#home .calc-break-row .break-duration-control,#home .rate-settings-value{flex-basis:126px}#home .calc-time-card{min-height:136px}#home .calc-time-card>.label-with-icon .time-card-status-icon{width:24px;height:24px;flex-basis:24px}#home .work-entry-grid{gap:7px}#home #result{padding:10px}#home .result-grid{gap:7px}#home .result-grid>div{padding:8px;gap:5px}#home .calc-result-icon{width:20px;height:20px}#home .calc-pay-card .calc-result-icon{width:25px;height:25px}#home .mini-summary.panel{padding:8px!important;row-gap:5px;column-gap:0}}
 @media(min-width:700px){#home #workForm.panel{padding:14px!important;gap:9px}#home .calc-time-card{min-height:150px;padding:11px}#home .calc-time-card>.label-with-icon .time-card-status-icon{width:30px;height:30px;flex-basis:30px}#home .calc-time-card .time-picker-field{min-height:72px}#home .calc-date-row .fixed-date-field,#home .calc-break-row .break-duration-control,#home .rate-settings-value{flex-basis:190px}#home #result{padding:17px}#home .mini-summary .mini-summary-item{padding:8px!important}}
 @media(prefers-reduced-motion:reduce){#home .calc-time-card,#home .calc-notes>summary svg{transition:none}#home .calc-notes[open]>.notes-field{animation:none}}
 
@@ -1469,21 +1478,21 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
           <div class="result-title"><span class="result-check-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m5 12 4.5 4.5L19 7"/></svg></span> <span data-i18n="calc.result">نتيجة اليوم</span></div>
           <div class="result-grid">
             <div class="calc-pay-card">
-              <img class="calc-result-icon" src="icons/coins.png" alt="">
-              <small class="calc-result-label" data-i18n="calc.pay">الأجر المستحق</small>
-              <span class="money-inline"><small class="money-currency" data-currency-code>AED</small><strong id="dailyPay">—</strong></span>
+              <span class="calc-pay-icon"><svg class="calc-result-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="9" cy="6" rx="6" ry="3"/><path d="M3 6v4c0 1.7 2.7 3 6 3m-6-3v4c0 1.7 2.7 3 6 3m-6-3v4c0 1.7 2.7 3 6 3"/><ellipse cx="17" cy="12" rx="4" ry="2.5"/><path d="M13 12v4c0 1.4 1.8 2.5 4 2.5s4-1.1 4-2.5v-4m-8 4v3c0 1.4 1.8 2.5 4 2.5s4-1.1 4-2.5v-3"/></svg></span>
+              <div class="calc-pay-copy"><small class="calc-result-label" data-i18n="calc.pay">الأجر المستحق</small>
+              <span class="money-inline"><small class="money-currency" data-currency-code>AED</small><strong id="dailyPay">—</strong></span></div>
             </div>
             <div class="calc-net-card">
-              <img class="calc-result-icon" src="icons/clock.png" alt="">
+              <svg class="calc-result-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
               <small class="calc-result-label" data-i18n="calc.net">ساعات العمل الصافية</small>
               <strong id="netHours" class="calc-hour-value">—</strong>
             </div>
             <div class="calc-regular-card">
-              <img class="calc-result-icon" src="icons/clock.png" alt="">
+              <svg class="calc-result-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg>
               <div class="calc-hour-copy"><small class="calc-result-label" data-i18n="runtime.history.baseHours">الساعات الأساسية</small><strong id="regularHours" class="calc-hour-value">—</strong></div>
             </div>
-            <div class="calc-overtime-card">
-              <img class="calc-result-icon" src="icons/report.png" alt="">
+            <div class="calc-overtime-card" data-overtime-state="empty">
+              <svg class="calc-result-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="13" r="8"/><path d="M10 2h4m-2 0v3m6 1 2 2M12 9v4l2 2"/></svg>
               <div class="calc-hour-copy"><small class="calc-result-label" data-i18n="runtime.history.overtimeHours">الساعات الإضافية</small><strong id="overtimeHours" class="calc-hour-value">—</strong></div>
             </div>
           </div>
@@ -1524,15 +1533,15 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
         <h3 class="mini-summary-heading" data-i18n="summary.thisMonth">ملخص الشهر الحالي</h3>
         <div class="mini-summary-item">
           <div class="mini-summary-copy"><small data-i18n="summary.days">أيام مسجلة</small><b id="monthDays">0</b></div>
-          <img class="mini-summary-icon" src="icons/calendar.png" alt="" aria-hidden="true">
+          <svg class="mini-summary-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-13 5 2 2 5-5"/></svg>
         </div>
         <div class="mini-summary-item">
           <div class="mini-summary-copy"><small data-i18n="summary.hours">إجمالي ساعات</small><b id="monthHours">0:00</b></div>
-          <img class="mini-summary-icon" src="icons/clock.png" alt="" aria-hidden="true">
+          <svg class="mini-summary-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
         </div>
         <div class="mini-summary-item">
           <div class="mini-summary-copy"><small data-i18n="summary.pay">إجمالي الأجر</small><b id="monthPay">0.00</b><small class="money-currency" data-currency-code>AED</small></div>
-          <img class="mini-summary-icon" src="icons/coins.png" alt="" aria-hidden="true">
+          <svg class="mini-summary-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="9" cy="6" rx="6" ry="3"/><path d="M3 6v4c0 1.7 2.7 3 6 3m-6-3v4c0 1.7 2.7 3 6 3m-6-3v4c0 1.7 2.7 3 6 3"/><ellipse cx="17" cy="12" rx="4" ry="2.5"/><path d="M13 12v4c0 1.4 1.8 2.5 4 2.5s4-1.1 4-2.5v-4m-8 4v3c0 1.4 1.8 2.5 4 2.5s4-1.1 4-2.5v-3"/></svg>
         </div>
       </div>
     </section>
@@ -1722,6 +1731,19 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
   <div id="accountProfileLicenseSlot" class="account-profile-license-slot" aria-label="إدارة الترخيص" data-i18n-aria-label="app.license.settings"></div>
   <div class="account-action-buttons"><div class="account-delete-area"><button id="accountDeleteButton" type="button" class="account-profile-delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg><span data-i18n="account.delete.button">Delete account</span></button><div id="accountDeletePanel" class="account-delete-panel" hidden><p class="account-delete-warning" data-i18n="account.delete.warning">Deleting your account permanently removes your account profile, linked devices, and encrypted cloud backup. Your purchase and license entitlement are retained and can be linked again using this verified email.</p><label for="accountDeleteCode" data-i18n="account.delete.codeLabel">Confirmation code</label><input id="accountDeleteCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr"/><p id="accountDeleteMessage" class="account-delete-message" role="status" aria-live="polite"></p><button id="accountDeleteConfirm" type="button" class="account-delete-confirm" data-i18n="account.delete.confirm">Confirm permanent account deletion</button></div></div><button id="accountLogoutButton" type="button" class="account-profile-logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5.8A1.8 1.8 0 0 0 4 5.8v12.4A1.8 1.8 0 0 0 5.8 20H10"/><path d="M14 8l4 4-4 4M8 12h10"/></svg><span>تسجيل الخروج</span></button></div>
 </section>
+        <section class="panel account-help-panel" id="accountHelpPanel" aria-labelledby="accountHelpHeading">
+          <h3 id="accountHelpHeading" data-i18n="app.footer.links">روابط المعلومات والمساعدة</h3>
+          <nav class="account-help-links" aria-label="روابط المعلومات والمساعدة" data-i18n-aria-label="app.footer.links">
+            <a href="/guide/index.html"><svg class="account-help-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h6a3 3 0 0 1 3 3v14a3 3 0 0 0-3-3H4zM13 7a3 3 0 0 1 3-3h4v14h-4a3 3 0 0 0-3 3"/></svg><span data-i18n="app.footer.guide">دليل حساب ساعات العمل</span><svg class="account-help-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></a>
+            <a href="/privacy/index.html"><svg class="account-help-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 20 6v6c0 4.2-5 7.8-8 9-3-1.2-8-4.8-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span data-i18n="app.footer.privacy">سياسة الخصوصية</span><svg class="account-help-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></a>
+            <a href="/terms/index.html"><svg class="account-help-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8m-8 4h5"/></svg><span data-i18n="app.footer.terms">شروط الاستخدام</span><svg class="account-help-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></a>
+            <a href="/about/index.html"><svg class="account-help-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span data-i18n="app.footer.about">من نحن</span><svg class="account-help-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></a>
+            <a href="/contact/index.html"><svg class="account-help-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 11a8 8 0 0 1-8 8H7l-4 2 1.5-4.5A8 8 0 1 1 20 11Z"/><path d="M8 11h.01m4 0h.01m4 0h.01"/></svg><span data-i18n="app.footer.contact">اتصل بنا</span><svg class="account-help-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></a>
+            <a href="/cookies/index.html"><svg class="account-help-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.9 13A9 9 0 1 1 11 3a4 4 0 0 0 5 5 4 4 0 0 0 4.9 5Z"/><path d="M8 9h.01m5 7h.01m-7-2h.01"/></svg><span data-i18n="app.footer.cookies">ملفات الارتباط والإعلانات</span><svg class="account-help-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></a>
+            <a href="/faq/index.html"><svg class="account-help-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.4 9a2.7 2.7 0 1 1 4.7 1.8c-1.2 1-2.1 1.4-2.1 3m0 3h.01"/></svg><span data-i18n="app.footer.faq">الأسئلة الشائعة</span><svg class="account-help-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></a>
+          </nav>
+          <p class="account-help-note" data-i18n="app.footer.copyright">حساب ساعات العمل · سجلاتك محفوظة ضمن حسابك وتتم مزامنتها سحابيًا</p>
+        </section>
       </div>
     </section>
 
@@ -2124,7 +2146,7 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
       workHoursAppBootStarted = true;
       if (window.WorkHoursI18n?.ready) await window.WorkHoursI18n.ready;
       const appScript = document.createElement("script");
-      appScript.src = "app.js?v=20270101-clock-cards-v249";
+      appScript.src = "app.js?v=20270101-result-polish-v250";
       appScript.onerror = () => {
         workHoursAppBootStarted = false;
         const gate = document.getElementById("accountGate");

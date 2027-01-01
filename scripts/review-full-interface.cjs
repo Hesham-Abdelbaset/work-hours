@@ -127,7 +127,11 @@ async function main() {
             await page.locator('#calcCloudInfo summary').click();
             assert.equal(await page.locator('#calcCloudInfo .calc-cloud-popover').isVisible(),false);
             const mini=await page.locator('.mini-summary').boundingBox(), footer=await page.locator('.app-legal-footer').boundingBox();
-            assert(mini&&footer&&footer.y-(mini.y+mini.height)>=-1&&footer.y-(mini.y+mini.height)<=24,'no artificial blank space before footer: '+JSON.stringify({mini,footer}));
+            assert(mini,'monthly summary must be visible');
+            if(native){
+              assert.equal(footer,null,'native footer must not occupy scroll space');
+              assert(parseFloat(await page.locator('#appScrollRegion').evaluate(el=>getComputedStyle(el).paddingBottom))<=12,'no artificial native footer space');
+            }else assert(footer&&footer.y-(mini.y+mini.height)>=-1&&footer.y-(mini.y+mini.height)<=24,'no artificial blank space before footer: '+JSON.stringify({mini,footer}));
             assert.equal(await page.locator('#startTimeDigits').innerText(),'08:00');
             assert.equal(await page.locator('#endTimeDigits').innerText(),'17:00');
             const date=await page.locator('.calc-date-row').boundingBox(), rate=await page.locator('#rateSettingsToggle').boundingBox(), start=await page.locator('.calc-clock-in').boundingBox(), end=await page.locator('.calc-clock-out').boundingBox(), rest=await page.locator('.calc-break-row').boundingBox();
@@ -171,6 +175,22 @@ async function main() {
             assert.equal(await page.locator('#monthlyRateGroup').isVisible(),true);
             await page.locator('#rateSettingsToggle').click();
             assert.equal(await page.locator('#monthlyRateGroup').isVisible(),false);
+            await page.locator('#calculateBtn').click();
+            await page.locator('#result').waitFor({state:'visible'});
+            await page.waitForFunction(()=>!document.getElementById('calculateBtn').disabled);
+            const cards=await page.locator('#result').evaluate(el=>{
+              const box=s=>el.querySelector(s).getBoundingClientRect().toJSON();
+              const overtime=el.querySelector('.calc-overtime-card');
+              return {pay:box('.calc-pay-card'),icon:box('.calc-pay-icon'),copy:box('.calc-pay-copy'),regular:box('.calc-regular-card'),overtime:box('.calc-overtime-card'),svg:el.querySelectorAll('.calc-result-icon').length,state:overtime.dataset.overtimeState,value:el.querySelector('#overtimeHours').textContent,bg:getComputedStyle(overtime).backgroundColor};
+            });
+            assert(cards.pay.height<=(language==='ur'?108:90),'compact horizontal pay card '+language+' '+width+' '+JSON.stringify(cards.pay));
+            assert(language==='en'?cards.icon.right<=cards.copy.x+1:cards.icon.x>=cards.copy.right-1,'pay icon follows direction');
+            assert(Math.abs(cards.regular.width-cards.overtime.width)<2&&Math.abs(cards.regular.height-cards.overtime.height)<2,'balanced result cards');
+            assert.equal(cards.svg,4,'all result cards share line icons');
+            assert.equal(cards.state,cards.value==='0:00'?'empty':'positive','overtime indicator matches computed duration');
+            if(cards.state==='empty')assert.equal(cards.bg,theme==='premium'?'rgb(38, 61, 80)':'rgb(244, 245, 247)','zero overtime neutral');
+            await verify(page,'#result',language+'-'+theme+'-'+width+'-result',errors,width===390);
+            await page.evaluate(()=>{document.getElementById('result').classList.add('hidden');document.getElementById('appScrollRegion').scrollTop=0;});
           }
           if(tab==='history'){
             assert.equal(await page.locator('#totalPay').innerText(),'200.00');
@@ -180,6 +200,12 @@ async function main() {
           }
           if(tab==='account'){
             assert.equal(await page.locator('#accountDeleteButton').isVisible(),true);
+            assert.equal(await page.locator('#accountHelpPanel').isVisible(),native,'help panel must appear only on native Android');
+            const legalLinks=await page.locator('#accountHelpPanel a').evaluateAll(links=>links.map(a=>({href:a.getAttribute('href'),label:a.textContent.trim()})));
+            assert.equal(legalLinks.length,7);
+            assert.deepEqual(legalLinks.map(a=>a.href),['/guide/index.html','/privacy/index.html','/terms/index.html','/about/index.html','/contact/index.html','/cookies/index.html','/faq/index.html']);
+            for(const link of legalLinks){assert(link.label&&!glyphError.test(link.label),'localized legal link missing');assert(fs.existsSync(path.join(root,link.href.slice(1))),'Android bundled legal file missing '+link.href);}
+            assert.equal(await page.locator('.app-legal-footer').isVisible(),!native,'web footer must be retained');
           }
           const motion=await page.evaluate(()=>{
             const region=document.getElementById('appScrollRegion'),dock=document.querySelector('.app-tabs');
@@ -240,6 +266,15 @@ async function main() {
       assert(payCard&&netCard&&regularCard&&overtimeCard);
       assert(payCard.y<netCard.y&&netCard.y<regularCard.y&&Math.abs(regularCard.y-overtimeCard.y)<2,'earnings hierarchy');
       assert(Math.abs(payCard.width-netCard.width)<2&&Math.abs(regularCard.width-overtimeCard.width)<2,'result grid layout');
+      assert(payCard.height<=88,'compact pay card should not stack vertically');
+      assert.equal(await calc.page.locator('.calc-overtime-card').getAttribute('data-overtime-state'),'positive');
+      const resultGeometry=await calc.page.locator('#result').evaluate(el=>{
+        const box=s=>el.querySelector(s).getBoundingClientRect().toJSON();
+        return {pay:box('.calc-pay-card'),icon:box('.calc-pay-icon'),copy:box('.calc-pay-copy'),reg:box('.calc-regular-card'),ot:box('.calc-overtime-card'),regValue:box('#regularHours'),otValue:box('#overtimeHours')};
+      });
+      assert(resultGeometry.icon.x>=resultGeometry.copy.right-1,'RTL pay icon must appear to right of text');
+      assert(Math.abs(resultGeometry.regValue.x+resultGeometry.regValue.width/2-(resultGeometry.reg.x+resultGeometry.reg.width/2))<2,'regular hours centered');
+      assert(Math.abs(resultGeometry.otValue.x+resultGeometry.otValue.width/2-(resultGeometry.ot.x+resultGeometry.ot.width/2))<2,'overtime hours centered');
       for(const [id,value] of Object.entries({netHours:'9:00',regularHours:'8:00',overtimeHours:'1:00',dailyPay:'200.00'}))assert.equal(await calc.page.locator('#'+id).innerText(),value,id);
       await verify(calc.page,'#home','ar-classic-390-calculated',calc.errors,true);
       await calc.page.locator('#saveBtn').click();
