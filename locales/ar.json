@@ -1180,5 +1180,21 @@
   "calc.save.edit": "حفظ التعديلات",
   "calc.save.notConfirmed": "لم يؤكد الخادم الحفظ. حاول مرة أخرى.",
   "calc.result.details": "تفاصيل احتساب الأجر",
-  "ads.banner.reserved": "مساحة إعلانية"
+  "ads.banner.reserved": "مساحة إعلانية",
+  "runtime.dailyCard.weeklyRest": "عطلة أسبوعية",
+  "runtime.dailyCard.editOvertime": "تعديل السعر الإضافي",
+  "runtime.dailyCard.approximate": "تقريبًا",
+  "runtime.dailyCard.noOvertime": "لا توجد ساعات إضافية",
+  "runtime.dailyCard.carried": "الساعات المرحّلة",
+  "runtime.dailyCard.payable": "الإضافي المحتسب في أجر اليوم",
+  "runtime.dailyCard.notes": "ملاحظات اليوم",
+  "runtime.dailyCard.settlementNotes": "ملاحظات الترحيل",
+  "runtime.dailyCard.workPeriod": "فترة العمل",
+  "runtime.dailyCard.hoursPay": "ملخص الساعات والأجر",
+  "runtime.dailyCard.netHours": "صافي ساعات العمل",
+  "runtime.dailyCard.baseRate": "سعر الساعة الأساسي",
+  "runtime.dailyCard.restPay": "أجر العطلة الأساسية",
+  "runtime.dailyCard.loggedPay": "أجر العمل المسجل",
+  "runtime.dailyCard.viewDetails": "عرض تفاصيل هذا اليوم",
+  "runtime.dailyCard.noWork": "لا يوجد تسجيل دوام في هذا اليوم. تمت إضافة الساعات الأساسية تلقائيًا."
 }

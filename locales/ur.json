@@ -1180,5 +1180,21 @@
   "calc.save.edit": "تبدیلیاں محفوظ کریں",
   "calc.save.notConfirmed": "سرور نے محفوظ کرنے کی تصدیق نہیں کی۔ دوبارہ کوشش کریں۔",
   "calc.result.details": "اجرت کے حساب کی تفصیلات",
-  "ads.banner.reserved": "اشتہار کی جگہ"
+  "ads.banner.reserved": "اشتہار کی جگہ",
+  "runtime.dailyCard.weeklyRest": "ہفتہ وار چھٹی",
+  "runtime.dailyCard.editOvertime": "اضافی شرح تبدیل کریں",
+  "runtime.dailyCard.approximate": "تقریباً",
+  "runtime.dailyCard.noOvertime": "کوئی اضافی وقت نہیں",
+  "runtime.dailyCard.carried": "منتقل شدہ گھنٹے",
+  "runtime.dailyCard.payable": "آج کی اجرت میں شامل اضافی وقت",
+  "runtime.dailyCard.notes": "روزانہ نوٹس",
+  "runtime.dailyCard.settlementNotes": "منتقلی کے نوٹس",
+  "runtime.dailyCard.workPeriod": "کام کا دورانیہ",
+  "runtime.dailyCard.hoursPay": "گھنٹوں اور اجرت کا خلاصہ",
+  "runtime.dailyCard.netHours": "خالص کام کے گھنٹے",
+  "runtime.dailyCard.baseRate": "بنیادی فی گھنٹہ شرح",
+  "runtime.dailyCard.restPay": "چھٹی کی بنیادی اجرت",
+  "runtime.dailyCard.loggedPay": "ریکارڈ شدہ کام کی اجرت",
+  "runtime.dailyCard.viewDetails": "دن کی تفصیلات دیکھیں",
+  "runtime.dailyCard.noWork": "اس دن کام کا کوئی ریکارڈ نہیں۔ بنیادی گھنٹے خود بخود شامل کر دیے گئے ہیں۔"
 }

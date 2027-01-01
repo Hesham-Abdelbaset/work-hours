@@ -1180,5 +1180,21 @@
   "calc.save.edit": "Save changes",
   "calc.save.notConfirmed": "The server did not confirm the save. Please try again.",
   "calc.result.details": "Earnings calculation details",
-  "ads.banner.reserved": "Ad space"
+  "ads.banner.reserved": "Ad space",
+  "runtime.dailyCard.weeklyRest": "Weekly rest day",
+  "runtime.dailyCard.editOvertime": "Edit overtime rate",
+  "runtime.dailyCard.approximate": "Approximately",
+  "runtime.dailyCard.noOvertime": "No overtime",
+  "runtime.dailyCard.carried": "Carried-over hours",
+  "runtime.dailyCard.payable": "Overtime paid today",
+  "runtime.dailyCard.notes": "Daily notes",
+  "runtime.dailyCard.settlementNotes": "Carry-over notes",
+  "runtime.dailyCard.workPeriod": "Work period",
+  "runtime.dailyCard.hoursPay": "Hours and pay summary",
+  "runtime.dailyCard.netHours": "Net working hours",
+  "runtime.dailyCard.baseRate": "Base hourly rate",
+  "runtime.dailyCard.restPay": "Base rest-day pay",
+  "runtime.dailyCard.loggedPay": "Recorded work pay",
+  "runtime.dailyCard.viewDetails": "View day details",
+  "runtime.dailyCard.noWork": "No work record for this day. Regular hours were added automatically."
 }

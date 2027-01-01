@@ -1134,6 +1134,97 @@ function renderHistoryCreditedHours(regularMinutes, selectedRecords, carryIn, va
   $("totalHours").textContent=minutesToTime(hours.total);
   $("historyHoursBreakdown").textContent=trFormat("history.summary.creditedBreakdown","({regular} regular + {overtime} payable OT + {carry} carried)",{regular:minutesToTime(hours.regular),overtime:minutesToTime(hours.overtime),carry:minutesToTime(hours.carried)});
 }
+// Daily-record presentation only. Saved amounts, carry settlement and edit actions remain unchanged.
+function dailyRecordIcon(name){
+  const shapes={
+    date:'<rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7 3v4m10-4v4M4 10h16m-13 4h.01m5 0h.01m5 0h.01m-10 3h.01m5 0h.01"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.5 2.5"/>',
+    summary:'<path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM14 3v6h5M9 13h6m-6 4h6"/>',
+    coins:'<ellipse cx="9" cy="6" rx="6" ry="3"/><path d="M3 6v4c0 1.7 2.7 3 6 3m-6-3v4c0 1.7 2.7 3 6 3"/><ellipse cx="17" cy="12" rx="4" ry="2.5"/><path d="M13 12v7c0 1.4 1.8 2.5 4 2.5s4-1.1 4-2.5v-7m-8 3.5c0 1.4 1.8 2.5 4 2.5s4-1.1 4-2.5"/>',
+    overtime:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2M18.5 3.5l2 2"/>',
+    edit:'<path d="m16.5 3.5 4 4M4 16 16 4a2.8 2.8 0 0 1 4 4L8 20H4z"/>',
+    calculator:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8m-8 5h.01m4 0h.01m4 0h.01M8 16h.01m4 0h.01m4 0h.01"/>',
+    delete:'<path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/>',
+    rest:'<path d="M12 21c-1-4 0-9 2-13M3 9c3-4 7-5 11-1-5-1-7 1-8 4m8-4c0-4 3-6 7-5-2 1-3 3-3 6m-4-1c4-2 8 0 8 4-3-2-6-2-8-4M8 21h9"/>',
+    chevron:'<path d="m6 9 6 6 6-6"/>'
+  };
+  return '<svg class="dr-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">'+(shapes[name]||'')+'</svg>';
+}
+function dailyRecordLabel(key,fallback){
+  return escapeHtml(tr("runtime.dailyCard."+key,fallback));
+}
+function dailyRecordHours(minutes){
+  const mins=Math.max(0,Math.round(Number(minutes)||0)),hours=mins/60;
+  const number=Number.isInteger(hours)?String(hours):minutesToTime(mins);
+  const unit=Number.isInteger(hours)&&hours>=3&&hours<=10?tr("runtime.unit.hour.plural","ساعات"):tr("runtime.unit.hour","ساعة");
+  return '<bdi dir="ltr">'+escapeHtml(number)+'</bdi> '+escapeHtml(unit);
+}
+function dailyRecordMoney(value){
+  return '<bdi dir="ltr">'+escapeHtml(moneyAmount(value))+' <small>'+escapeHtml(settings.currency||"AED")+'</small></bdi>';
+}
+function dailyRecordHeader(date,weekday,rest=false){
+  return '<header class="dr-header"><span class="dr-date">'+dailyRecordIcon("date")+'<span>'+escapeHtml(weekday)+'، <bdi dir="ltr">'+escapeHtml(date)+'</bdi></span></span>'+
+    (rest?'<span class="dr-badge">'+dailyRecordIcon("rest")+dailyRecordLabel("weeklyRest","عطلة أسبوعية")+'</span>':'')+'</header>';
+}
+function dailyRecordPay(value,formula){
+  return '<div class="dr-pay"><span class="dr-pay-label">'+escapeHtml(tr("runtime.record.dailyPay","الأجر اليومي"))+'</span><strong class="dr-pay-amount">'+dailyRecordMoney(value)+'</strong>'+(formula?'<div class="dr-pay-formula">'+formula+'</div>':'')+'</div>';
+}
+function dailyRecordMetric(icon,label,value,extra="",cls=""){
+  return '<div class="dr-metric '+cls+'"><span class="dr-metric-icon">'+dailyRecordIcon(icon)+'</span><div class="dr-metric-copy"><span class="dr-metric-label">'+label+'</span><strong class="dr-metric-value">'+value+'</strong>'+(extra?'<span class="dr-metric-extra">'+extra+'</span>':'')+'</div></div>';
+}
+function dailyRecordSection(icon,label){
+  return '<div class="dr-section-title">'+dailyRecordIcon(icon)+'<span>'+label+'</span></div>';
+}
+function dailyRecordActions(record){
+  const id=escapeHtml(record.id);
+  return '<div class="dr-actions"><button type="button" class="dr-action dr-edit" data-edit="'+id+'">'+dailyRecordIcon("edit")+'<span>'+escapeHtml(tr("runtime.record.edit","تعديل السجل"))+'</span></button><button type="button" class="dr-action dr-rate" data-edit-multiplier="'+id+'">'+dailyRecordIcon("calculator")+'<span>'+dailyRecordLabel("editOvertime","تعديل السعر الإضافي")+'</span></button><button type="button" class="dr-action dr-delete" data-delete="'+id+'">'+dailyRecordIcon("delete")+'<span>'+escapeHtml(tr("runtime.record.delete","حذف السجل"))+'</span></button></div>';
+}
+function dailyRecordFormula(record){
+  const worked=Math.max(0,Number(record.overtimeMinutes)||0),carried=Math.max(0,Number(record.carryOvertimeMinutes)||0),payable=Math.max(0,worked-carried);
+  const regular=Math.max(0,Number(record.regularMinutes??(Number(record.netMinutes)||0)-worked)||0),rate=Number(record.rate)||0,multiplier=recordOvertimeMultiplier(record);
+  // Show the components only when they actually explain the saved pay.
+  const expected=regular/60*rate+payable/60*rate*multiplier;
+  if(Math.abs(expected-Number(record.pay||0))>0.015)return "";
+  const term=(minutes,mult=1)=>'<span class="dr-formula-term">'+dailyRecordHours(minutes)+' <span aria-hidden="true">×</span> '+dailyRecordMoney(rate)+' / '+escapeHtml(tr("runtime.unit.hour","ساعة"))+(mult!==1?' <bdi dir="ltr">× '+escapeHtml(String(mult))+'</bdi>':'')+'</span>';
+  const terms=[];
+  if(regular||!payable)terms.push(term(regular));
+  if(payable)terms.push(term(payable,multiplier));
+  // The stored hourly rate may have more precision than the two displayed decimals.
+  const visibleRate=Number(rate.toFixed(2)),visiblePay=regular/60*visibleRate+payable/60*visibleRate*multiplier;
+  const approximate=Math.abs(visiblePay-Number(record.pay||0))>=0.005?'<span aria-label="'+dailyRecordLabel("approximate","تقريبًا")+'">≈</span> ':'';
+  return approximate+terms.join('<span class="dr-formula-plus" aria-hidden="true">+</span>');
+}
+function dailyRecordWorkDetails(record){
+  const overtime=Math.max(0,Number(record.overtimeMinutes)||0),carried=Math.max(0,Number(record.carryOvertimeMinutes)||0);
+  const payable=Math.max(0,overtime-carried),multiplier=recordOvertimeMultiplier(record);
+  const net=dailyRecordHours(record.netMinutes),rate=dailyRecordMoney(record.rate);
+  const overtimeInfo=overtime>0
+    ? '<span class="dr-overtime-tag">'+escapeHtml(overtimeMultiplierLabel(multiplier))+'</span> <span>'+escapeHtml(tr("runtime.record.overtimePay","أجرها:"))+' '+dailyRecordMoney(record.overtimePay)+'</span>'
+    : '<span class="dr-overtime-tag">'+dailyRecordLabel("noOvertime","لا توجد ساعات إضافية")+'</span>';
+  const carry=carried>0?'<div class="dr-extra dr-carry"><span>'+dailyRecordLabel("carried","الساعات المرحّلة")+'</span><strong>'+dailyRecordHours(carried)+'</strong><span>'+dailyRecordLabel("payable","الإضافي المحتسب في أجر اليوم")+'</span><strong>'+dailyRecordHours(payable)+'</strong></div>':'';
+  const notes=record.notes?'<div class="dr-extra dr-note"><span>'+dailyRecordLabel("notes","ملاحظات اليوم")+'</span><div>'+escapeHtml(record.notes)+'</div></div>':'';
+  const settlementNotes=record.settlementNotes?'<div class="dr-extra dr-note"><span>'+dailyRecordLabel("settlementNotes","ملاحظات الترحيل")+'</span><div>'+escapeHtml(record.settlementNotes)+'</div></div>':'';
+  return '<section class="dr-section">'+dailyRecordSection("clock",dailyRecordLabel("workPeriod","فترة العمل"))+
+    '<div class="dr-period"><div class="dr-time"><bdi>'+recordClockLabel(record.start)+'</bdi><span aria-hidden="true">–</span><bdi>'+recordClockLabel(record.end)+'</bdi></div><div class="dr-net-chip"><strong>'+net+' '+escapeHtml(tr("runtime.record.net","صافي"))+'</strong><span>('+escapeHtml(tr("runtime.record.break","استراحة"))+' '+escapeHtml(breakDurationLabel(record.breakMinutes))+')</span></div></div></section>'+
+    '<section class="dr-section dr-summary">'+dailyRecordSection("summary",dailyRecordLabel("hoursPay","ملخص الساعات والأجر"))+'<div class="dr-grid">'+
+    dailyRecordMetric("clock",dailyRecordLabel("netHours","صافي ساعات العمل"),net)+
+    dailyRecordMetric("coins",dailyRecordLabel("baseRate","سعر الساعة الأساسي"),rate)+
+    dailyRecordMetric("overtime",escapeHtml(tr("runtime.history.overtimeHours","الساعات الإضافية")),dailyRecordHours(overtime),overtimeInfo,"dr-overtime")+
+    '</div>'+carry+notes+settlementNotes+'</section>'+dailyRecordActions(record);
+}
+function renderDailyRecordCard(record,weekday){
+  return '<article class="record daily-record-card">'+dailyRecordHeader(record.date,weekday)+dailyRecordPay(record.pay,dailyRecordFormula(record))+dailyRecordWorkDetails(record)+'</article>';
+}
+function renderDailyRestCard(date,weekday,dayRecords,normalMinutes,baseAmount,overtimeMinutes,overtimePay){
+  const total=baseAmount+dayRecords.reduce((sum,r)=>sum+Number(r.pay||0),0);
+  const workPay=dayRecords.reduce((sum,r)=>sum+Number(r.pay||0),0);
+  const formula='<span class="dr-formula-term">'+dailyRecordLabel("restPay","أجر العطلة الأساسية")+' '+dailyRecordMoney(baseAmount)+'</span>'+
+    (dayRecords.length?'<span class="dr-formula-plus" aria-hidden="true">+</span><span class="dr-formula-term">'+dailyRecordLabel("loggedPay","أجر العمل المسجل")+' '+dailyRecordMoney(workPay)+'</span>':'');
+  const detailRows=dayRecords.length?dayRecords.map(r=>'<div class="dr-rest-entry">'+dailyRecordPay(r.pay,dailyRecordFormula(r))+dailyRecordWorkDetails(r)+'</div>').join(""):'<div class="dr-no-work">'+dailyRecordLabel("noWork","لا يوجد تسجيل دوام في هذا اليوم. تمت إضافة الساعات الأساسية تلقائيًا.")+'</div>';
+  return '<article class="record daily-record-card dr-rest-card">'+dailyRecordHeader(date,weekday,true)+dailyRecordPay(total,formula)+
+    '<section class="dr-section">'+dailyRecordSection("summary",dailyRecordLabel("hoursPay","ملخص الساعات والأجر"))+'<div class="dr-grid">'+dailyRecordMetric("clock",escapeHtml(tr("runtime.history.baseHours","الساعات الأساسية")),dailyRecordHours(normalMinutes))+dailyRecordMetric("coins",dailyRecordLabel("baseRate","سعر الساعة الأساسي"),dailyRecordMoney(getWeeklyRestRate(date)))+dailyRecordMetric("overtime",escapeHtml(tr("runtime.history.overtimeHours","الساعات الإضافية")),dailyRecordHours(overtimeMinutes),overtimeMinutes>0?escapeHtml(tr("runtime.record.overtimePay","أجرها:"))+' '+dailyRecordMoney(overtimePay):dailyRecordLabel("noOvertime","لا توجد ساعات إضافية"),"dr-overtime")+'</div></section>'+
+    '<button class="dr-rest-toggle" type="button" data-rest-details="'+escapeHtml(date)+'" aria-expanded="false"><span>'+dailyRecordLabel("viewDetails","عرض تفاصيل هذا اليوم")+'</span>'+dailyRecordIcon("chevron")+'</button><div class="dr-rest-details hidden" data-rest-details-panel="'+escapeHtml(date)+'">'+detailRows+'</div></article>';
+}
 function renderHistory(){
   const isRange=$("historyFilterMode").value==="range";
   document.querySelectorAll("[data-history-mode]").forEach(button=>{
@@ -1206,21 +1297,9 @@ function renderHistory(){
       const overtimeMinutes=dayRecords.reduce((sum,r)=>sum+(Number(r.overtimeMinutes)||0),0);
       const overtimePay=dayRecords.reduce((sum,r)=>sum+(Number(r.overtimePay)||0),0);
       const baseAmount=Math.max(0,Number(settings.normalHours)||0)*getWeeklyRestRate(date);
-      const detailRows=dayRecords.length?dayRecords.map(r=>{
-        const note=r.notes?'<div class="record-meta">'+escapeHtml(r.notes)+'</div>':'';
-        const carried=Number(r.carryOvertimeMinutes)||0;
-        const carryNote=carried>0?'<div class="record-meta">'+tr("runtime.record.carried","ساعات مرحّلة: ") + '<strong>'+minutesToTime(carried)+'</strong></div>':'';
-        return '<div class="weekly-rest-work-entry"><div class="record-meta"><strong>تسجيل العمل:</strong> '+escapeHtml(r.start)+' – '+escapeHtml(r.end)+' ، '+tr("runtime.record.net","صافي")+' '+minutesToTime(r.netMinutes)+' ، '+tr("runtime.record.break","استراحة")+' '+escapeHtml(breakDurationLabel(r.breakMinutes))+'</div><div class="record-meta">الساعات الإضافية: <strong>'+minutesToTime(r.overtimeMinutes||0)+'</strong> · أجرها: <strong>'+money(r.overtimePay||0)+'</strong></div>'+carryNote+note+'<div class="record-actions"><button class="small-btn" data-edit="'+escapeHtml(r.id)+'">تعديل التسجيل</button><button class="small-btn" data-edit-multiplier="'+escapeHtml(r.id)+'">تعديل سعر الساعة الإضافية</button><button class="small-btn delete" data-delete="'+escapeHtml(r.id)+'">حذف التسجيل</button></div></div>';
-      }).join(""):'<div class="weekly-rest-no-work">لا يوجد تسجيل دوام في هذا اليوم. تمت إضافة الساعات الأساسية تلقائيًا.</div>';
-      return '<article class="record weekly-rest-record"><div class="weekly-rest-heading"><div><div class="record-date">'+weekday+'، '+escapeHtml(date)+'</div><div class="weekly-rest-paid-label">✓ عطلة محسوبة الأجر ضمن الشهر</div></div><div class="record-pay">'+money(baseAmount+dayRecords.reduce((sum,r)=>sum+Number(r.pay||0),0))+'</div></div><div class="weekly-rest-summary"><span>الساعات الأساسية <strong>'+minutesToTime(normalMinutes)+'</strong></span><span>الساعات الإضافية <strong>'+minutesToTime(overtimeMinutes)+'</strong></span></div><button class="weekly-rest-details-btn" type="button" data-rest-details="'+escapeHtml(date)+'" aria-expanded="false">عرض تفاصيل هذا اليوم <span aria-hidden="true">⌄</span></button><div class="weekly-rest-details hidden" data-rest-details-panel="'+escapeHtml(date)+'"><div class="weekly-rest-detail-line"><span>أجر ساعات العطلة الأساسية</span><strong>'+money(baseAmount)+'</strong></div><div class="weekly-rest-detail-line"><span>أجر ساعات العمل الإضافية</span><strong>'+money(overtimePay)+'</strong></div>'+detailRows+'</div></article>';
+      return renderDailyRestCard(date,weekday,dayRecords,normalMinutes,baseAmount,overtimeMinutes,overtimePay);
     }
-    return dayRecords.map(r=>{
-      const note=r.notes?'<div class="record-meta">'+escapeHtml(r.notes)+'</div>':'';
-      const multiplier=recordOvertimeMultiplier(r);
-      const carried=Number(r.carryOvertimeMinutes)||0;
-      const carryNote=carried>0?'<div class="record-meta">'+tr("runtime.record.carried","ساعات مرحّلة: ") + '<strong>'+minutesToTime(carried)+'</strong></div>':'';
-      return '<article class="record record-polished"><div class="record-main"><div class="record-topline"><div class="record-date">'+weekday+'، '+escapeHtml(r.date)+'</div><div class="record-pay"><span class="record-pay-label" data-i18n="runtime.record.dailyPay">الأجر اليومي</span>'+money(r.pay)+'</div></div><div class="record-time-section"><div class="record-section-label">فترة العمل</div><div class="record-time-range" dir="rtl"><span>'+recordClockLabel(r.start)+'</span><span class="record-time-separator">–</span><span>'+recordClockLabel(r.end)+'</span></div></div><div class="record-info-section"><div class="record-section-label">ملخص الساعات والأجر</div><div class="record-info-chips"><div class="record-metric record-hours-metric"><span class="record-metric-label">صافي ساعات العمل</span><strong class="record-metric-value">'+(Math.max(0,Number(r.netMinutes)||0)/60).toLocaleString("en-US",{maximumFractionDigits:2})+' <small>ساعة</small></strong></div><div class="record-metric record-rate-metric"><span class="record-metric-label">سعر الساعة</span><strong class="record-metric-value" dir="ltr">'+money(r.rate)+'</strong></div></div></div><div class="record-extra-details"><div class="record-meta record-overtime-meta"><span>سعر الساعة الإضافي</span><strong>'+escapeHtml(overtimeMultiplierLabel(multiplier))+'</strong></div>'+carryNote+note+'</div></div><div class="record-actions"><button class="small-btn record-edit-action" data-edit="'+escapeHtml(r.id)+'">تعديل السجل</button><button class="small-btn record-rate-action" data-edit-multiplier="'+escapeHtml(r.id)+'">تعديل سعر الساعة الإضافية</button><button class="small-btn delete record-delete-action" data-delete="'+escapeHtml(r.id)+'">حذف السجل</button></div></article>';
-    }).join("");
+    return dayRecords.map(r=>renderDailyRecordCard(r,weekday)).join("");
   }).join("");
   $("emptyState").style.display=allDates.length?"none":"block";
   renderWeeklyReview(restRange[0],restRange[1],list);
@@ -1231,10 +1310,12 @@ $("recordsList").addEventListener("click",async e=>{
   const details=e.target.closest("[data-rest-details]");
   if(details){
     const date=details.dataset.restDetails,panel=$("recordsList").querySelector('[data-rest-details-panel="'+date+'"]');
-    if(panel){const opening=panel.classList.contains("hidden");panel.classList.toggle("hidden",!opening);details.setAttribute("aria-expanded",String(opening));details.querySelector("span").textContent=opening?"String.fromCodePoint(0x2303)":"String.fromCodePoint(0x2304)";}
+    if(panel){const opening=panel.classList.contains("hidden");panel.classList.toggle("hidden",!opening);details.setAttribute("aria-expanded",String(opening));}
     return;
   }
-  const edit=e.target.dataset.edit,editMultiplier=e.target.dataset.editMultiplier,del=e.target.dataset.delete;
+  const action=e.target.closest("button[data-edit],button[data-edit-multiplier],button[data-delete]");
+  if(!action)return;
+  const edit=action.dataset.edit,editMultiplier=action.dataset.editMultiplier,del=action.dataset.delete;
   if(editMultiplier){
     if(!requireWriteAccess())return;
     const r=records.find(x=>x.id===editMultiplier);if(!r)return;

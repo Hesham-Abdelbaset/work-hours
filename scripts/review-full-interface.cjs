@@ -277,6 +277,21 @@ async function main() {
             assert(l.main.bottom<=l.breakdown.top+1&&l.breakdown.bottom<=l.pay.bottom+1&&l.pay.bottom<=l.hours.top+1&&l.hours.bottom<=l.regular.top+1&&Math.abs(l.regular.top-l.overtime.top)<=1&&Math.max(l.regular.bottom,l.overtime.bottom)<=l.days.top+1,'integrated pay breakdown does not overlap other cards: '+JSON.stringify(l));
             assert([l.carry,l.current].every(r=>r.left>=l.breakdown.left-1&&r.right<=l.breakdown.right+1),'both amounts fit within the new row');
             await verify(page,'#historyPayBreakdown',language+'-'+theme+'-'+width+'-pay-breakdown',errors,false);
+            const dailyCard=page.locator('#recordsList .daily-record-card').filter({has:page.locator('[data-edit="review-sample"]')}).first();
+            assert.equal(await dailyCard.count(),1,'saved record uses the new daily card');
+            const details=await dailyCard.evaluate(card=>{
+              const rect=s=>card.querySelector(s).getBoundingClientRect().toJSON();
+              const r=card.getBoundingClientRect().toJSON();
+              return {card:r,header:rect('.dr-header'),pay:rect('.dr-pay'),period:rect('.dr-period'),net:rect('.dr-grid .dr-metric:nth-child(1)'),rate:rect('.dr-grid .dr-metric:nth-child(2)'),ot:rect('.dr-grid .dr-overtime'),edit:rect('.dr-edit'),price:rect('.dr-rate'),del:rect('.dr-delete'),overflow:[...card.querySelectorAll('.dr-metric-copy,.dr-pay,.dr-action,.dr-time,.dr-net-chip')].filter(e=>e.clientWidth>0&&e.scrollWidth>e.clientWidth+3).map(e=>[e.className,e.scrollWidth,e.clientWidth])};
+            });
+            const d=details;
+            assert(d.header.bottom<=d.pay.top+1&&d.pay.bottom<=d.period.top+1&&d.period.bottom<=d.net.top+1&&Math.abs(d.net.top-d.rate.top)<=1&&Math.max(d.net.bottom,d.rate.bottom)<=d.ot.top+1&&d.ot.bottom<=d.edit.top+1&&Math.abs(d.edit.top-d.price.top)<=1&&Math.max(d.edit.bottom,d.price.bottom)<=d.del.top+1,'Daily card follows reference order '+JSON.stringify(d));
+            assert([d.pay,d.period,d.net,d.rate,d.ot,d.edit,d.price,d.del].every(r=>r.left>=d.card.left-1&&r.right<=d.card.right+1),'Daily card elements fit inside card '+JSON.stringify(d));
+            assert([d.edit,d.price,d.del].every(r=>r.height>=43),'Daily actions are touch-sized');
+            assert.equal(d.overflow.length,0,'Daily card values/labels must not clip '+JSON.stringify(d.overflow));
+            assert((await dailyCard.locator('.dr-pay-amount').first().innerText()).includes('200.00'),'Saved daily pay is shown without recalculation');
+            if(width===390)await dailyCard.screenshot({path:path.join(report,'daily-'+language+'-'+theme+'.png'),animations:'disabled'});
+
             assert.equal(await page.locator('#totalHours').innerText(),'12:00','8 regular + 1 payable overtime + 3 carried');
             assert.equal(await page.locator('#historyRegularHours').innerText(),'8:00');
             assert.equal(await page.locator('#historyOvertimeHours').innerText(),'1:00');
