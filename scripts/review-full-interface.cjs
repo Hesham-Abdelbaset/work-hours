@@ -125,6 +125,15 @@ async function main() {
           assert.equal(await page.locator('.tab[aria-current="page"]').getAttribute('data-tab'),tab);
           assert.equal(await page.locator('.page.active').getAttribute('id'),tab);
           assert.equal(await page.locator('html').getAttribute('data-app-theme'),theme);
+          if(tab==='home'){
+            assert.equal(await page.locator('#notes').isVisible(),false);
+            assert.equal(await page.locator('#startTimeDigits').innerText(),'08:00');
+            assert.equal(await page.locator('#endTimeDigits').innerText(),'05:00');
+            const date=await page.locator('.calc-date-row').boundingBox(), rate=await page.locator('#rateSettingsToggle').boundingBox(), start=await page.locator('.calc-clock-in').boundingBox(), end=await page.locator('.calc-clock-out').boundingBox(), rest=await page.locator('.calc-break-row').boundingBox();
+            assert(date&&rate&&start&&end&&rest);
+            assert(date.y<rate.y&&rate.y<start.y&&Math.abs(start.y-end.y)<2&&rest.y>start.y,'calculator entry order');
+            assert(Math.abs(start.width-end.width)<2&&start.width>100,'balanced time cards');
+          }
           if(tab==='history'){
             assert.equal(await page.locator('#totalPay').innerText(),'320.00');
             assert.equal(await page.locator('#historyCarrySummary').isVisible(),true);
@@ -154,12 +163,26 @@ async function main() {
       await calc.page.evaluate(()=>{document.getElementById('accountGate').hidden=true;});
       await calc.page.addScriptTag({url:origin+'/work-hours-core.js'});
       await calc.page.addScriptTag({url:origin+'/app.js'});
+      await calc.page.locator('#startTime').click();
+      assert.equal(await calc.page.locator('.time-wheel-overlay').isVisible(),true);
+      await calc.page.locator('.time-wheel-cancel').click();
+      assert.equal(await calc.page.locator('#startTime').inputValue(),'08:00');
+      assert.equal(await calc.page.locator('#startTimeDigits').innerText(),'08:00');
       await calc.page.evaluate(()=>{
         const set=(id,value)=>{const el=document.getElementById(id); if(id==='breakMinutes'&&!Array.from(el.options).some(o=>o.value===value))el.add(new Option(value,value)); el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));};
         set('startTime','08:00');set('endTime','18:00');set('breakMinutes','60');
       });
       await calc.page.locator('#calculateBtn').click();
       await calc.page.locator('#result').waitFor({state:'visible'});
+      assert.equal(await calc.page.locator('.calc-pay-card .money-currency').isVisible(),true);
+      assert.equal(await calc.page.locator('.calc-pay-card .money-currency').innerText(),'AED');
+      assert.equal(await calc.page.locator('#regularHours').isVisible(),true);
+      assert.equal(await calc.page.locator('#overtimeHours').isVisible(),true);
+      assert.equal(await calc.page.locator('#endTimeDigits').innerText(),'06:00');
+      const payCard=await calc.page.locator('.calc-pay-card').boundingBox(), netCard=await calc.page.locator('.calc-net-card').boundingBox(), regularCard=await calc.page.locator('.calc-regular-card').boundingBox(), overtimeCard=await calc.page.locator('.calc-overtime-card').boundingBox();
+      assert(payCard&&netCard&&regularCard&&overtimeCard);
+      assert(payCard.y<netCard.y&&netCard.y<regularCard.y&&Math.abs(regularCard.y-overtimeCard.y)<2,'earnings hierarchy');
+      assert(Math.abs(payCard.width-netCard.width)<2&&Math.abs(regularCard.width-overtimeCard.width)<2,'result grid layout');
       assert.equal(await calc.page.locator('#calculationDetails').getAttribute('open'),null);
       await calc.page.locator('#calculationDetails > summary').click();
       for(const [id,value] of Object.entries({netHours:'9:00',regularHours:'8:00',overtimeHours:'1:00',dailyPay:'200.00'}))assert.equal(await calc.page.locator('#'+id).innerText(),value,id);
@@ -183,6 +206,8 @@ async function main() {
       assert.equal(await calc.page.locator('#dailyPay').innerText(),'200.00');
       await verify(calc.page,'#home','ar-classic-390-calculated',calc.errors,true);
       await calc.page.locator('#carryOvertimeHours').selectOption('30');
+      assert.equal(await calc.page.locator('#notes').isVisible(),false);
+      await calc.page.locator('#dayNotesDetails > summary').click();
       await calc.page.locator('#notes').fill('Review draft');
       await calc.page.evaluate(()=>{window.__reviewFailNextRecordWrite=true;});
       await calc.page.locator('#saveBtn').click();

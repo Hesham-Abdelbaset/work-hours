@@ -520,9 +520,7 @@ function updateMonthFilterLabel(){const input=$("monthFilter"),label=$("monthFil
 function populateMonthPickerOptions(){const language=window.WorkHoursI18n?.getLanguage?.()||"ar",monthSelect=$("monthPickerMonth"),yearSelect=$("monthPickerYear");if(!monthSelect||!yearSelect)return;const selected=String($("monthFilter").value||monthKey(todayISO())).split("-");const selectedYear=Number(selected[0]),selectedMonth=Number(selected[1]);monthSelect.innerHTML=Array.from({length:12},(_,i)=>{const name=new Intl.DateTimeFormat(language,{month:"long"}).format(new Date(2020,i,1));return '<option value="'+String(i+1).padStart(2,"0")+'">'+name+'</option>';}).join("");const currentYear=new Date().getFullYear(),first=Math.min(currentYear-15,selectedYear),last=Math.max(currentYear+5,selectedYear);yearSelect.innerHTML=Array.from({length:last-first+1},(_,i)=>{const year=first+i;return '<option value="'+year+'">'+new Intl.NumberFormat(language,{useGrouping:false}).format(year)+'</option>';}).join("");monthSelect.value=String(selectedMonth).padStart(2,"0");yearSelect.value=String(selectedYear);}
 function openMonthPicker(){const dialog=$("monthPickerDialog");if(dialog.parentElement!==document.body)document.body.appendChild(dialog);populateMonthPickerOptions();dialog.hidden=false;$("monthFilterTrigger").setAttribute("aria-expanded","true");}
 function closeMonthPicker(){$("monthPickerDialog").hidden=true;$("monthFilterTrigger").setAttribute("aria-expanded","false");}
-function applyMonthPicker(){const month=$("monthPickerMonth").value,year=$("monthPickerYear").value;$("monthFilter").value=year+"-"+month;closeMonthPicker();updateMonthFilterLabel();$("monthFilter").dispatchEvent(new Event("change",{bubbles:true}));}function updateTodayLabel(){const language=window.WorkHoursI18n?.getLanguage?.()||"ar";$("todayLabel").textContent=new Intl.DateTimeFormat(language,{dateStyle:"full"}).format(new Date());}
-updateTodayLabel();
-document.addEventListener("workhours:language-changed",updateTodayLabel);
+function applyMonthPicker(){const month=$("monthPickerMonth").value,year=$("monthPickerYear").value;$("monthFilter").value=year+"-"+month;closeMonthPicker();updateMonthFilterLabel();$("monthFilter").dispatchEvent(new Event("change",{bubbles:true}));}
 
 function populateSalaryMonths(selectedKey){
   const select=$("salaryMonth");
@@ -593,7 +591,7 @@ function updateWorkDateDisplay(){
   const value=$("workDate").value;
   const display=$("workDateDisplay");
   if(!display)return;
-  if(!value){display.textContent="اختر التاريخ";return;}
+  if(!value){display.textContent=tr("calc.date","تاريخ العمل");return;}
   const [year,month,day]=value.split("-");
   display.textContent=`${day}/${month}/${year}`;
 }
@@ -617,9 +615,10 @@ function updateRateSettingsSummary(){
   if(!summary)return;
   const raw=$("monthlySalary").value;
   const rateText=$("calculatedRate").value;
-  summary.textContent=raw!==""&&rateText!=="—"
-    ? tr("runtime.rate.hourlyPrefix","سعر الساعة: ")+rateText
-    : tr("runtime.rate.notSet","لم يتم تحديد سعر الساعة بعد");
+  const hasRate=raw!==""&&rateText!=="—";
+  summary.dataset.rateMissing=String(!hasRate);
+  if(hasRate)summary.removeAttribute("data-i18n");else summary.dataset.i18n="runtime.rate.notSet";
+  summary.textContent=hasRate?rateText:tr("runtime.rate.notSet","لم يتم تحديد سعر الساعة بعد");
 }
 $("rateSettingsToggle").addEventListener("click",()=>{
   setRateSettingsOpen($("rateSettingsToggle").getAttribute("aria-expanded")!=="true");
@@ -686,6 +685,25 @@ function setBreakDurationValue(minutes){
 }
 
 
+// The card readout is only a visual representation of the existing 24-hour input.
+function updateClockCards(){
+  for(const id of ["startTime","endTime"]){
+    const input=$(id),digits=$(id+"Digits"),period=$(id+"Period");
+    if(!input||!digits||!period)continue;
+    const parts=input.value.split(":");
+    if(!/^\d{2}$/.test(parts[0]||"")||!/^\d{2}$/.test(parts[1]||"")){digits.textContent="—";period.textContent="";period.removeAttribute("data-i18n");continue;}
+    const hour=Number(parts[0]),pm=hour>=12;
+    digits.textContent=String(hour%12||12).padStart(2,"0")+":"+parts[1];
+    period.dataset.i18n=pm?"runtime.time.pm":"runtime.time.am";
+    period.textContent=tr(period.dataset.i18n,pm?"PM":"AM");
+  }
+}
+for(const id of ["startTime","endTime"]){
+  $(id).addEventListener("input",updateClockCards);
+  $(id).addEventListener("change",updateClockCards);
+}
+document.addEventListener("workhours:language-changed",updateClockCards);
+updateClockCards();
 /* 12-hour scroll-wheel time picker with Arabic AM/PM labels. */
 (function initScrollTimePicker(){
   const fields=[$("startTime"),$("endTime")].filter(Boolean);
@@ -892,9 +910,10 @@ function calculate(){
 }
 $("calculateBtn").addEventListener("click",()=>{
   if($("calculateBtn").disabled||!beginCalculatorAction("calculating"))return;
+  updateClockCards();
   const startedAt=Date.now();
   requestAnimationFrame(()=>{
-    try{if(calculate()) $("result").scrollIntoView({behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});}
+    try{if(calculate()) $("result").scrollIntoView({behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});}
     finally{setTimeout(finishCalculatorAction,Math.max(0,650-(Date.now()-startedAt)));}
   });
 });
@@ -962,7 +981,7 @@ $("workForm").addEventListener("submit",async e=>{
   }
 });
 function resetForm(){
-  isEditingRecord=false;editingOriginalRate=null;editingOriginalMultiplier=null;$("recordId").value="";$("notes").value="";$("settlementNotes").value="";$("workDate").value=todayISO();updateWorkDateDisplay();
+  isEditingRecord=false;editingOriginalRate=null;editingOriginalMultiplier=null;$("recordId").value="";$("notes").value="";$("dayNotesDetails").open=false;$("settlementNotes").value="";$("workDate").value=todayISO();updateWorkDateDisplay();
   $("carryOvertimeHours").value="0";
   $("result").classList.add("hidden");$("calculationDetails").open=false;$("overtimeSettlement").open=false;$("overtimeSettlement").hidden=true;$("carryOvertimeRow").hidden=true;setSaveButtonState("idle");
   $("monthlySalary").dataset.dirty="";syncSalaryMonthToWorkDate();currentCalc=null;
@@ -1230,13 +1249,13 @@ $("recordsList").addEventListener("click",async e=>{
     if(!requireWriteAccess())return;
     const r=records.find(x=>x.id===edit);if(!r)return;
     showTab("home");isEditingRecord=true;$("recordId").value=r.id;$("workDate").value=r.date;updateWorkDateDisplay();
-    $("startTime").value=r.start;$("endTime").value=r.end;setBreakDurationValue(r.breakMinutes);
+    $("startTime").value=r.start;$("endTime").value=r.end;updateClockCards();setBreakDurationValue(r.breakMinutes);
     editingOriginalRate=Number(r.rate);editingOriginalMultiplier=recordOvertimeMultiplier(r);
     const recordMonth=monthKey(r.date);
     if(!$("salaryMonth").querySelector(`option[value="${recordMonth}"]`))populateSalaryMonths(recordMonth);
     $("salaryMonth").value=recordMonth;$("monthlySalary").dataset.dirty="";$("monthlySalary").value=settings.monthlyRates[recordMonth]?.salary ?? "";
     updateSalaryMonthInfo();
-    $("notes").value=r.notes||"";
+    $("notes").value=r.notes||"";$("dayNotesDetails").open=Boolean(r.notes);
     populateCarryOvertimeOptions(Number(r.overtimeMinutes)||0);
     $("carryOvertimeHours").value=String(Number(r.carryOvertimeMinutes)||0);
     $("settlementNotes").value=r.settlementNotes||"";
