@@ -5293,4 +5293,4 @@ svg[data-pictogram]{overflow:hidden!important;fill:none;stroke:none;vertical-ali
   #home .calc-time-card>.label-with-icon svg.time-card-status-icon[data-pictogram]{width:32px!important;height:32px!important;flex-basis:32px!important}
   :root .tabs.app-tabs{--dock-height:62px;--dock-disc:36px;--dock-glyph:26px}
 }
-@media(min-width:600px){:root .tabs.app-tabs{--dock-height:66px;--dock-disc:42px;--dock-glyph:30px}}
+@media(min-width:600px){:root .tabs.app-tabs{--dock-height:66px;--dock-disc:38px;--dock-glyph:25px}}
