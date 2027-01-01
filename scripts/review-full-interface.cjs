@@ -414,6 +414,21 @@ async function main() {
         await open('welcome.html');
         for(let n=0;n<5;n++){
           await page.evaluate(n=>document.querySelectorAll('[data-slide]').forEach(el=>el.classList.toggle('active',Number(el.dataset.slide)===n)),n);
+          if(n<4){
+            const feature=page.locator('.slide[data-slide="'+n+'"]');
+            const art=await feature.locator('.art-stage').boundingBox();
+            const copy=await feature.locator('.ref-copy').boundingBox();
+            const nav=await page.locator('#introNavigation').boundingBox();
+            const heading=await feature.locator('h1').boundingBox();
+            assert.equal(await page.locator('#slideProgress .progress-dot').count(),4,'exactly four feature progress dots');
+            assert(art&&copy&&nav&&heading,'feature artwork, copy and controls must be visible');
+            assert(art.width>=150&&art.y+art.height<=copy.y+1,'feature illustration must fit above the copy');
+            assert(copy.y+copy.height<=nav.y+1,'feature copy must not overlap the navigation');
+            assert(nav.y+nav.height<=844+1,'welcome controls must fit inside the screen');
+          }else{
+            assert.equal(await page.locator('#introNavigation').isVisible(),false,'creator screen has a separate start action');
+            assert.equal(await page.locator('#startAppButton').isVisible(),true);
+          }
           await verify(page,'.slide[data-slide="'+n+'"]',language+'-welcome-'+n,errors,true);
         }
       }finally{await context.close();}
