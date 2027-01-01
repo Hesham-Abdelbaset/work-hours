@@ -2156,11 +2156,11 @@ body > .app-shell{
 body > .app-shell::before,body > .app-shell::after{display:none!important}
 body > .app-shell > .topbar{
   position:relative!important;inset:auto!important;display:grid!important;
-  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"empty brand skip";
+  grid-template-columns:minmax(0,auto) minmax(12px,1fr) auto;grid-template-areas:"brand empty skip";
   height:auto!important;flex:0 0 auto!important;min-height:68px;padding:max(20px,env(safe-area-inset-top)) clamp(20px,6.4vw,52px) 8px!important;
   background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;
 }
-.topbar .brand{grid-area:brand;justify-content:center;gap:7px;color:var(--ref-ink);font-size:clamp(15px,3.6vw,25px);font-weight:800;white-space:nowrap;min-width:0}
+.topbar .brand{grid-area:brand;justify-content:flex-start;justify-self:start;gap:7px;color:var(--ref-ink);font-size:clamp(15px,3.6vw,25px);font-weight:800;white-space:nowrap;min-width:0}
 .topbar .brand-mark{width:1.38em;height:1.38em;flex:0 0 auto;background:none;border:0;border-radius:0;box-shadow:none;color:#3162b2}
 .topbar .brand-mark svg{width:100%;height:100%;stroke-width:1.8}
 .topbar .hero-actions{grid-area:skip;justify-self:end;display:flex;align-items:center}
@@ -2203,8 +2203,6 @@ body > .app-shell > .slides:has(>.creator-slide.active) > .navigation{display:no
 .slides>.navigation .progress-dot,.slides>.navigation .progress-dot.active{position:relative;width:19px;height:32px;padding:0;display:grid;place-items:center;background:transparent!important;border:0!important;box-shadow:none!important;cursor:pointer}
 .slides>.navigation .progress-dot::after{content:"";width:8px;height:8px;border-radius:50%;background:#c5cfd9;transition:background .2s,transform .2s}
 .slides>.navigation .progress-dot.active::after{background:#3268cf;transform:scale(1.08)}
-.ref-slide .art-stage,.ref-slide .ref-copy{animation:ref-enter .35s ease-out both}
-@keyframes ref-enter{from{opacity:0;translate:0 7px}to{opacity:1;translate:0 0}}
 button:focus-visible,a:focus-visible{outline:3px solid #3271d4;outline-offset:4px}
 /* Common art cards / metallic coins. */
 .art-card{position:absolute;background:linear-gradient(145deg,#fff 0%,#fcfdfe 100%);border:1px solid #d9e0e5;border-radius:4cqw;
@@ -2318,7 +2316,94 @@ body > .app-shell > .slides > .creator-slide{flex:1 1 0!important;height:auto!im
   .ref-copy{gap:5px;padding:7px 0 13px}.ref-copy h1{font-size:22px!important;line-height:1.35}.ref-copy p{font-size:13px;line-height:1.55}
   body > .app-shell > .slides > .navigation{min-height:59px;padding-bottom:max(10px,env(safe-area-inset-bottom))!important}
 }
-@media(prefers-reduced-motion:reduce){.ref-slide .art-stage,.ref-slide .ref-copy{animation:none!important}}
+/* Welcome motion is intentionally local to the four feature illustrations:
+   no timer, layout reflow, or changes to the welcome/account controller. */
+@keyframes wh-scene-appear{
+  from{opacity:0;translate:0 10px;scale:.975}
+  to{opacity:1;translate:0 0;scale:1}
+}
+@keyframes wh-copy-appear{
+  from{opacity:0;translate:0 7px}
+  to{opacity:1;translate:0 0}
+}
+@keyframes wh-object-float{
+  0%,100%{translate:0 0}
+  50%{translate:0 calc(-1 * var(--wh-float,1.4cqw))}
+}
+@keyframes wh-coin-float{
+  0%,100%{translate:0 0;rotate:0deg}
+  50%{translate:0 -1.6cqw;rotate:3deg}
+}
+@keyframes wh-clock-sweep{
+  from{transform:translateX(-50%) rotate(221deg)}
+  to{transform:translateX(-50%) rotate(581deg)}
+}
+@keyframes wh-check-appear{
+  from{opacity:0;scale:.45}
+  70%{opacity:1;scale:1.12}
+  to{opacity:1;scale:1}
+}
+@keyframes wh-pen-drift{
+  0%,100%{translate:0 0;rotate:0deg}
+  50%{translate:-1.1cqw -.65cqw;rotate:2deg}
+}
+@keyframes wh-progress-reveal{
+  from{scale:.08 1;opacity:.45}
+  to{scale:1 1;opacity:1}
+}
+@keyframes wh-chart-grow{
+  from{scale:1 .06;opacity:.55}
+  to{scale:1 1;opacity:1}
+}
+/* The progress track remains fixed; only the filled portion grows. */
+.art-pay-progress i{position:relative;overflow:hidden;background:#dbe0e5}
+.art-pay-progress i::before{content:"";position:absolute;inset:0 auto 0 0;width:76%;border-radius:inherit;background:linear-gradient(90deg,#7eafb8,#8abcc6);transform-origin:left center}
+@media(prefers-reduced-motion:no-preference){
+ .ref-slide.active .art-stage{animation:wh-scene-appear .62s cubic-bezier(.22,.75,.23,1) both}
+ .ref-slide.active .ref-copy{animation:none}
+ .ref-slide.active .ref-copy .ref-kicker{animation:wh-copy-appear .4s .08s ease-out both}
+ .ref-slide.active .ref-copy h1{animation:wh-copy-appear .48s .14s cubic-bezier(.22,.75,.23,1) both}
+ .ref-slide.active .ref-copy p{animation:wh-copy-appear .48s .21s ease-out both}
+ /* The gold clock ticks smoothly; the two coin stacks and glass card drift. */
+ .ref-slide.active .art-clock{--wh-float:1.2cqw;animation:wh-object-float 7s ease-in-out infinite}
+ .ref-slide.active .art-hand.second{animation:wh-clock-sweep 60s linear infinite}
+ .ref-slide.active .art-stacked-coins{--wh-float:.85cqw;animation:wh-object-float 5.8s .3s ease-in-out infinite}
+ .ref-slide.active .art-stacked-coins.short{animation-duration:6.6s;animation-delay:.9s}
+ .ref-slide.active .art-time-card{--wh-float:1.7cqw;animation:wh-object-float 5.4s .35s ease-in-out infinite}
+ /* Calendar checks arrive in sequence, followed by the gently drifting pen. */
+ .ref-slide.active .art-calendar{--wh-float:1.05cqw;animation:wh-object-float 7s ease-in-out infinite}
+ .ref-slide.active .art-day-cell .art-check{animation:wh-check-appear .48s .17s cubic-bezier(.2,.8,.25,1) both}
+ .ref-slide.active .art-week-day:nth-child(2) .art-check{animation-delay:.31s}
+ .ref-slide.active .art-week-day:nth-child(3) .art-check{animation-delay:.45s}
+ .ref-slide.active .art-today .art-check::after{animation:wh-check-appear .5s .54s cubic-bezier(.2,.8,.25,1) both}
+ .ref-slide.active .art-today{--wh-float:1.6cqw;animation:wh-object-float 5.6s .35s ease-in-out infinite}
+ .ref-slide.active .art-clockin{--wh-float:1.1cqw;animation:wh-object-float 6.4s .85s ease-in-out infinite}
+ .ref-slide.active .art-pen{animation:wh-pen-drift 6s .5s ease-in-out infinite}
+ /* The wallet moves as one piece; its individual figures stay readable. */
+ .ref-slide.active .art-wallet{--wh-float:1.1cqw;animation:wh-object-float 7.2s ease-in-out infinite}
+ .ref-slide.active .art-pay-total{--wh-float:1.6cqw;animation:wh-object-float 5.6s .22s ease-in-out infinite}
+ .ref-slide.active .art-hour{--wh-float:1.1cqw;animation:wh-object-float 6.7s .6s ease-in-out infinite}
+ .ref-slide.active .art-overtime{--wh-float:1.4cqw;animation:wh-object-float 6.1s .9s ease-in-out infinite}
+ .ref-slide.active .art-pay-progress i::before{animation:wh-progress-reveal .95s .24s cubic-bezier(.2,.7,.2,1) both}
+ .ref-slide.active .wallet-coin-one{animation:wh-coin-float 5.7s .3s ease-in-out infinite}
+ .ref-slide.active .wallet-coin-two{animation:wh-coin-float 6.3s .8s ease-in-out infinite}
+ /* The report bars grow from their actual baseline once; sample totals never change. */
+ .ref-slide.active .art-report{--wh-float:.9cqw;animation:wh-object-float 8s ease-in-out infinite}
+ .ref-slide.active .art-bars i{transform-origin:center bottom;animation:wh-chart-grow .72s .16s cubic-bezier(.18,.78,.24,1) both}
+ .ref-slide.active .art-bars i:nth-child(2){animation-delay:.23s}
+ .ref-slide.active .art-bars i:nth-child(3){animation-delay:.30s}
+ .ref-slide.active .art-bars i:nth-child(4){animation-delay:.37s}
+ .ref-slide.active .art-bars i:nth-child(5){animation-delay:.44s}
+ .ref-slide.active .art-bars i:nth-child(6){animation-delay:.51s}
+ .ref-slide.active .art-bars i:nth-child(7){animation-delay:.58s}
+ .ref-slide.active .art-average{--wh-float:1.3cqw;animation:wh-object-float 6s .3s ease-in-out infinite}
+ .ref-slide.active .art-report-ot{--wh-float:1.5cqw;animation:wh-object-float 6.8s .75s ease-in-out infinite}
+ .ref-slide.active .report-gold-coin{animation:wh-coin-float 5.9s .4s ease-in-out infinite}
+}
+/* Ensure the entire feature illustration stays static when system motion is reduced. */
+@media(prefers-reduced-motion:reduce){
+ .ref-slide .art-stage,.ref-slide .art-stage *,.ref-slide .art-stage *::before,.ref-slide .art-stage *::after,.ref-slide .ref-copy,.ref-slide .ref-copy *{animation:none!important}
+}
 </style>
 
 </head>

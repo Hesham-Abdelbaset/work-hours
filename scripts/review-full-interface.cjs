@@ -412,6 +412,21 @@ async function main() {
         await open('settings.html');
         await verify(page,'#firstSettingsForm',language+'-initial-settings',errors,true);
         await open('welcome.html');
+        const headerAlignment=await page.locator('.topbar').evaluate(header=>{
+          const r=header.getBoundingClientRect(), brand=header.querySelector('.brand').getBoundingClientRect(), skip=header.querySelector('.skip-button').getBoundingClientRect(), style=getComputedStyle(header);
+          return {right:Math.abs(r.right-parseFloat(style.paddingRight)-brand.right),left:Math.abs(brand.left-r.left-parseFloat(style.paddingLeft)),skipRight:Math.abs(r.right-parseFloat(style.paddingRight)-skip.right),skipLeft:Math.abs(skip.left-r.left-parseFloat(style.paddingLeft)),brandLeft:brand.left,brandRight:brand.right,skipLeftEdge:skip.left,skipRightEdge:skip.right};
+        });
+        if(language==='en'){
+          assert(headerAlignment.left<2&&headerAlignment.skipRight<2&&headerAlignment.brandRight<headerAlignment.skipLeftEdge,'English title and skip must align to opposite leading/trailing edges');
+        }else{
+          assert(headerAlignment.right<2&&headerAlignment.skipLeft<2&&headerAlignment.skipRightEdge<headerAlignment.brandLeft,'Arabic and Urdu title must be flush right, with skip on the left');
+        }
+        const welcomeMotions=[
+          [['.art-clock','wh-object-float'],['.art-hand.second','wh-clock-sweep'],['.art-time-card','wh-object-float']],
+          [['.art-calendar','wh-object-float'],['.art-day-cell .art-check','wh-check-appear'],['.art-pen','wh-pen-drift']],
+          [['.art-wallet','wh-object-float'],['.wallet-coin-one','wh-coin-float'],['.art-pay-progress i','wh-progress-reveal','::before']],
+          [['.art-report','wh-object-float'],['.art-bars i','wh-chart-grow'],['.report-gold-coin','wh-coin-float']]
+        ];
         for(let n=0;n<5;n++){
           await page.evaluate(n=>document.querySelectorAll('[data-slide]').forEach(el=>el.classList.toggle('active',Number(el.dataset.slide)===n)),n);
           if(n<4){
@@ -425,6 +440,15 @@ async function main() {
             assert(art.width>=150&&art.y+art.height<=copy.y+1,'feature illustration must fit above the copy');
             assert(copy.y+copy.height<=nav.y+1,'feature copy must not overlap the navigation');
             assert(nav.y+nav.height<=844+1,'welcome controls must fit inside the screen');
+            const animationNames=()=>feature.evaluate((el,motions)=>motions.map(([selector,expected,pseudo])=>{
+              const target=el.querySelector(selector);
+              return target?getComputedStyle(target,pseudo||null).animationName:null;
+            }),welcomeMotions[n]);
+            assert.deepEqual(await animationNames(),welcomeMotions[n].map(()=> 'none'),'reduced motion keeps all illustrated elements still');
+            await page.emulateMedia({reducedMotion:'no-preference'});
+            assert.deepEqual(await animationNames(),welcomeMotions[n].map(([,expected])=>expected),'each slide has its own graphical movement');
+            await page.emulateMedia({reducedMotion:'reduce'});
+            assert.deepEqual(await animationNames(),welcomeMotions[n].map(()=> 'none'),'motion can be disabled immediately');
           }else{
             assert.equal(await page.locator('#introNavigation').isVisible(),false,'creator screen has a separate start action');
             assert.equal(await page.locator('#startAppButton').isVisible(),true);
