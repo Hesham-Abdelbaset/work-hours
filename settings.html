@@ -304,7 +304,7 @@
         if (!data) return;
         const next = window.WorkHoursOnboarding.step(data);
         if (next === "intro" || next === "ready") {
-          location.replace(next === "ready" ? "index.html?from-intro=1" : "welcome.html");
+          location.replace("welcome.html");
           return;
         }
         if (next !== "setup") return; // Keep the form covered while language is chosen.
@@ -453,8 +453,8 @@
       document.head.appendChild(google);
     }
   </script>
-  <script src="onboarding-policy.js?v=20270101-onboarding1"></script>
-  <script src="account-client.js?v=20270101-onboarding1"></script>
+  <script src="onboarding-policy.js?v=20270101-launch-tour-v237"></script>
+  <script src="account-client.js?v=20270101-launch-tour-v237"></script>
 </body>
 </html>
 

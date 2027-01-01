@@ -269,7 +269,7 @@
       return false;
     }
     const destination = window.WorkHoursOnboarding.entryDestination(
-      cloudData, document.body?.dataset?.workhoursPage, options.afterLogin === true
+      cloudData, document.body?.dataset?.workhoursPage, options.afterLogin === true, location.search
     );
     if (destination) {
       // Navigation always follows this authenticated account's cloud snapshot.

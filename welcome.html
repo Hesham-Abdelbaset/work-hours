@@ -2309,8 +2309,8 @@ html[dir="ltr"] #startAppButton:hover svg{transform:translateX(-3px)}
   <script src="i18n.js?v=20270101-onboarding1"></script>
   <script src="vendor/capacitor-core.js"></script>
   <script src="native-api.js?v=20270101-api1"></script>
-  <script src="onboarding-policy.js?v=20270101-onboarding1"></script>
-  <script src="account-client.js?v=20270101-onboarding1"></script>
+  <script src="onboarding-policy.js?v=20270101-launch-tour-v237"></script>
+  <script src="account-client.js?v=20270101-launch-tour-v237"></script>
   <script>
     (() => {
       const loader = document.getElementById("whStartupLoader");
@@ -2338,7 +2338,7 @@ html[dir="ltr"] #startAppButton:hover svg{transform:translateX(-3px)}
       const start = async () => {
         await window.WorkHoursAccount?.ready;
         const cloudSnapshot = window.WorkHoursAccount?.getData?.();
-        if (window.WorkHoursOnboarding.step(cloudSnapshot) !== "intro") { location.replace(window.WorkHoursOnboarding.target(cloudSnapshot)); return; }
+        if (!window.WorkHoursOnboarding.canShowIntro(cloudSnapshot)) { location.replace(window.WorkHoursOnboarding.target(cloudSnapshot)); return; }
 
       const slides = [...document.querySelectorAll(".slide")];
       const dots = [...document.querySelectorAll(".progress-dot")];
@@ -2350,18 +2350,21 @@ html[dir="ltr"] #startAppButton:hover svg{transform:translateX(-3px)}
       let current = 0;
       const creatorIndex = slides.length - 1;
 
-      // The tour is complete only after the user explicitly starts the app.
-      startButton.href = "settings.html";
+      // Replaying the startup tour must not overwrite first-run completion
+      // or require another cloud write for a previously configured account.
+      startButton.href = window.WorkHoursOnboarding.introExitDestination(cloudSnapshot, location.search);
       startButton.addEventListener("click", async event => {
         event.preventDefault();
+        if (startButton.getAttribute("aria-busy") === "true") return;
 
         startButton.setAttribute("aria-busy","true");
         startButton.style.pointerEvents = "none";
         try {
           const snapshot = window.WorkHoursAccount?.getData?.();
-          if (window.WorkHoursOnboarding.step(snapshot) !== "intro") { location.replace(window.WorkHoursOnboarding.target(snapshot)); return; }
-          await window.WorkHoursAccount.updateOnboarding({introCompletedAt:Date.now()});
-          location.replace(window.WorkHoursOnboarding.target(window.WorkHoursAccount.getData()));
+          const step = window.WorkHoursOnboarding.step(snapshot);
+          if (!window.WorkHoursOnboarding.canShowIntro(snapshot)) { location.replace(window.WorkHoursOnboarding.target(snapshot)); return; }
+          if (step === "intro") await window.WorkHoursAccount.updateOnboarding({introCompletedAt:Date.now()});
+          location.replace(window.WorkHoursOnboarding.introExitDestination(window.WorkHoursAccount.getData(), location.search));
         } catch (error) {
 
           startButton.removeAttribute("aria-busy");
