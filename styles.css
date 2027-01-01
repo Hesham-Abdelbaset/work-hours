@@ -4947,12 +4947,12 @@ html[dir="ltr"] .contact-links .contact-arrow{
   --wh-system-bottom:env(safe-area-inset-bottom,0px);
   --wh-dock-safe:var(--wh-system-bottom);
   --wh-dock-gap:12px;
-  --wh-dock-reserve:124px;
+  --wh-dock-reserve:92px;
 }
 :root[data-wh-native-android="true"]{
   --wh-dock-safe:0px;
   --wh-dock-gap:5px;
-  --wh-dock-reserve:112px;
+  --wh-dock-reserve:84px;
 }
 :root .tabs.app-tabs{
   --dock-surface:#fff;
@@ -4960,12 +4960,12 @@ html[dir="ltr"] .contact-links .contact-arrow{
   --dock-ink:#5c6874;
   --dock-active:#0b6589;
   --dock-gradient:linear-gradient(142deg,#168ed0 3%,#08b190 100%);
-  --dock-height:72px;
-  --dock-disc:52px;
-  --dock-glyph:25px;
-  --dock-raised-top:-21px;
-  --dock-radius:19px;
-  --dock-label:11.5px;
+  --dock-height:58px;
+  --dock-disc:36px;
+  --dock-glyph:22px;
+  --dock-raised-top:-10px;
+  --dock-radius:17px;
+  --dock-label:11px;
   position:fixed;
   z-index:999;
   left:50%;
@@ -4987,7 +4987,7 @@ html[dir="ltr"] .contact-links .contact-arrow{
   border:1px solid var(--dock-border);
   border-radius:var(--dock-radius);
   background:var(--dock-surface);
-  box-shadow:0 12px 28px rgba(31,49,62,.16),0 3px 8px rgba(31,49,62,.05);
+  box-shadow:0 6px 18px rgba(31,49,62,.11),0 2px 5px rgba(31,49,62,.04);
   overflow:visible;
   isolation:isolate;
 }
@@ -5016,7 +5016,7 @@ html[dir="ltr"] .contact-links .contact-arrow{
   position:absolute;
   z-index:2;
   display:block;
-  top:10px;
+  top:5px;
   left:50%;
   transform:translateX(-50%);
   width:var(--dock-glyph);
@@ -5045,11 +5045,11 @@ html[dir="ltr"] .contact-links .contact-arrow{
   z-index:2;
   left:0;
   right:0;
-  bottom:6px;
+  bottom:4px;
   padding:0 1px;
   font-family:inherit;
   font-size:var(--dock-label);
-  font-weight:650;
+  font-weight:600;
   line-height:1.25;
   text-align:center;
   color:inherit;
@@ -5077,16 +5077,16 @@ html[dir="ltr"] .contact-links .contact-arrow{
   pointer-events:none;
 }
 :root .tabs.app-tabs .tab.active::before{
-  top:calc(var(--dock-raised-top) - 5px);
-  width:calc(var(--dock-disc) + 10px);
-  height:calc(var(--dock-disc) + 10px);
+  top:calc(var(--dock-raised-top) - 3px);
+  width:calc(var(--dock-disc) + 6px);
+  height:calc(var(--dock-disc) + 6px);
   border-radius:50%;
   box-shadow:0 -2px 8px rgba(31,49,62,.035);
 }
 :root .tabs.app-tabs .tab.active::after{
-  top:-9px;
-  width:calc(var(--dock-disc) + 27px);
-  height:23px;
+  top:-4px;
+  width:calc(var(--dock-disc) + 14px);
+  height:14px;
   border-radius:50% 50% 0 0 / 100% 100% 0 0;
 }
 :root .tabs.app-tabs .tab.active .nav-icon{
@@ -5099,10 +5099,10 @@ html[dir="ltr"] .contact-links .contact-arrow{
   color:#fff;
   stroke:#fff;
   stroke-width:1.8;
-  box-shadow:0 5px 13px rgba(9,127,153,.25);
+  box-shadow:0 3px 8px rgba(9,127,153,.20);
   pointer-events:auto;
 }
-:root .tabs.app-tabs .tab.active > span{font-weight:800}
+:root .tabs.app-tabs .tab.active > span{font-weight:750}
 :root .tabs.app-tabs .tab:focus-visible{outline:2px solid var(--dock-active);outline-offset:-2px}
 :root .tabs.app-tabs .tab:active .nav-icon{transform:translateX(-50%) scale(.94)}
 /* Preserve the premium dark theme while keeping the same raised geometry. */
@@ -5114,7 +5114,7 @@ html[dir="ltr"] .contact-links .contact-arrow{
   --dock-gradient:linear-gradient(142deg,#188dce 3%,#0cb998 100%);
   background:var(--dock-surface)!important;
   border-color:var(--dock-border)!important;
-  box-shadow:0 12px 28px rgba(0,0,0,.32),0 2px 7px rgba(0,0,0,.12)!important;
+  box-shadow:0 6px 18px rgba(0,0,0,.25),0 2px 5px rgba(0,0,0,.10)!important;
 }
 :root[data-app-theme="premium"] .tabs.app-tabs .tab{
   color:var(--dock-ink)!important;
@@ -5131,38 +5131,38 @@ html[dir="ltr"] .contact-links .contact-arrow{
 }
 main.container{padding-bottom:calc(var(--wh-dock-reserve) + var(--wh-dock-safe))}
 .app-legal-footer{padding-bottom:calc(var(--wh-dock-reserve) + var(--wh-dock-safe))!important}
-:root[data-wh-native-android="true"] #historyBackToTop{bottom:92px}
+:root[data-wh-native-android="true"] #historyBackToTop{bottom:80px}
 @media(max-width:360px){
   :root .tabs.app-tabs{
-    --dock-height:67px;
-    --dock-disc:46px;
-    --dock-glyph:23px;
-    --dock-raised-top:-18px;
+    --dock-height:56px;
+    --dock-disc:34px;
+    --dock-glyph:21px;
+    --dock-raised-top:-9px;
     --dock-radius:17px;
     --dock-label:10.5px;
     width:calc(100vw - 16px);
     padding-inline:2px;
   }
-  :root .tabs.app-tabs .tab .nav-icon{top:9px}
-  :root .tabs.app-tabs .tab > span{bottom:5px}
+  :root .tabs.app-tabs .tab .nav-icon{top:4px}
+  :root .tabs.app-tabs .tab > span{bottom:4px}
 }
 @media(max-width:340px){:root .tabs.app-tabs{--dock-label:10px}}
 @media(min-width:600px){
-  :root{--wh-dock-gap:18px;--wh-dock-reserve:150px}
-  :root[data-wh-native-android="true"]{--wh-dock-gap:8px;--wh-dock-reserve:140px}
+  :root{--wh-dock-gap:18px;--wh-dock-reserve:110px}
+  :root[data-wh-native-android="true"]{--wh-dock-gap:8px;--wh-dock-reserve:100px}
   :root .tabs.app-tabs{
-    --dock-height:84px;
-    --dock-disc:64px;
-    --dock-glyph:30px;
-    --dock-raised-top:-25px;
-    --dock-radius:23px;
-    --dock-label:13px;
+    --dock-height:66px;
+    --dock-disc:42px;
+    --dock-glyph:24px;
+    --dock-raised-top:-11px;
+    --dock-radius:19px;
+    --dock-label:12px;
     padding:6px 7px 5px;
   }
-  :root .tabs.app-tabs .tab .nav-icon{top:11px}
-  :root .tabs.app-tabs .tab > span{bottom:7px}
-  #historyBackToTop{bottom:calc(116px + env(safe-area-inset-bottom,0px))}
-  :root[data-wh-native-android="true"] #historyBackToTop{bottom:106px}
+  :root .tabs.app-tabs .tab .nav-icon{top:6px}
+  :root .tabs.app-tabs .tab > span{bottom:5px}
+  #historyBackToTop{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  :root[data-wh-native-android="true"] #historyBackToTop{bottom:88px}
 }
 @media(prefers-reduced-motion:reduce){
   :root .tabs.app-tabs .tab,.tabs.app-tabs .tab .nav-icon{transition:none}
@@ -5196,3 +5196,21 @@ main.container{padding-bottom:calc(var(--wh-dock-reserve) + var(--wh-dock-safe))
 .native-ad-privacy-options { display: block; width: 100%; margin-block-start: 12px; padding: 12px 14px; border: 1px solid rgba(105, 139, 172, .45); border-radius: 14px; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
 .native-ad-privacy-options[hidden] { display: none !important; }
 .native-ad-privacy-options:focus-visible { outline: 2px solid #1487d3; outline-offset: 3px; }
+
+/* Compact shared application shell (v244): Web and native Android. */
+@media screen{
+body > header.hero,:root[data-app-theme="premium"] body > header.hero{padding:10px 14px 12px;border-radius:0 0 18px 18px;box-shadow:0 4px 12px #1264e819!important}
+body > header.hero .hero-top{gap:9px;min-width:0}
+body > header.hero .hero-top>.brand-copy{flex:1;min-width:0}
+body > header.hero .brand-icon{width:40px;height:40px;flex:0 0 40px;border-radius:12px;font-size:28px}
+body > header.hero .brand-icon svg{width:31px;height:31px}
+body > header.hero h1{font-size:clamp(16px,4.6vw,19px);line-height:1.35;font-weight:750;overflow-wrap:anywhere}
+body > header.hero p{font-size:11px;line-height:1.35;margin:3px 0 0;font-weight:500}
+body > header.hero .hero-actions{flex:0 0 auto;gap:5px;margin-inline-start:auto}
+body > header.hero #whLanguageTrigger{min-width:44px;height:40px;padding:0 8px;gap:5px;border-radius:11px;font-size:11px}
+body > header.hero #whLanguageTrigger svg{width:17px;height:17px}
+body > header.hero .download-app-btn{height:40px;min-height:40px;min-width:40px;border-radius:11px}
+main.container,:root[data-app-theme="premium"] main.container{margin-top:0;margin-bottom:22px}
+@media(max-width:520px){body > header.hero .download-app-btn{width:40px;padding:0}body > header.hero .download-app-btn span{display:none}body > header.hero .brand-icon{width:38px;height:38px;flex-basis:38px}body > header.hero .brand-icon svg{width:29px;height:29px}}
+@media(max-width:360px){body > header.hero{padding-inline:10px}body > header.hero .hero-top{gap:6px}body > header.hero #whLanguageTrigger{padding-inline:6px;gap:4px}body > header.hero p{font-size:10px}}
+}

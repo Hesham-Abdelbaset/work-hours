@@ -35,6 +35,7 @@ const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read(
         return{bar:d(bar),tabs:tabs.map(b=>({id:b.dataset.tab,active:b.classList.contains('active'),button:d(b),icon:d(b.querySelector('svg')),label:d(b.querySelector('span')),aria:b.getAttribute('aria-current')})),width:document.documentElement.scrollWidth};
       });
       assert.equal(g.bar.position,'fixed',context);
+      assert(g.bar.h<=66,context+': dock too tall');
       assert(g.bar.x>=0&&g.bar.right<=width+1,context+': dock outside viewport');
       assert.equal(g.width,width,context+': horizontal overflow');
       assert.deepEqual(g.tabs.map(t=>t.id),destinations);
@@ -48,6 +49,7 @@ const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read(
       }
       assert(s.icon.y<g.bar.y,context+': selected icon not raised');
       assert(Math.abs(s.icon.h-s.icon.w)<1,context+': selected icon not round');
+      assert(s.icon.h<=44&&g.bar.y-s.icon.y<=12,context+': selected icon too large or high');
       assert(s.icon.bgi.includes('linear-gradient'),context+': missing gradient');
       assert.equal(s.icon.color,'rgb(255, 255, 255)',context);
       for(const v of g.tabs){

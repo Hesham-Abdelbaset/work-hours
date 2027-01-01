@@ -39,7 +39,7 @@
   </style>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=20261231-android-dock-v230">
+  <link rel="stylesheet" href="styles.css?v=20270101-native-polish-v244">
   <link rel="stylesheet" href="activity-overlay.css?v=20270101-thin-ring-v231">
   <script src="install.js" defer></script>
   <style>
@@ -969,8 +969,16 @@
 /* Calculator presentation v239: independent of calculation/data paths. */
 #home{--calc-surface:#fff;--calc-soft:#f4f8fc;--calc-border:#d9e4ef;--calc-text:#21394f;--calc-muted:#607486;--calc-blue:#1264c8;--calc-blue-fill:#edf6ff;--calc-blue-edge:#c4dcef;--calc-green:#078b73;--calc-green-fill:#eef9f4;--calc-green-edge:#c6e5d9;--calc-amber:#a76c19;--calc-amber-fill:#fff7e8;--calc-amber-edge:#f1dfb8}
 :root[data-app-theme="premium"] #home{--calc-surface:#193449;--calc-soft:#203b51;--calc-border:#42647e;--calc-text:#e8f1f9;--calc-muted:#b6c9d9;--calc-blue:#92ccff;--calc-blue-fill:#1b3d59;--calc-blue-edge:#4b7495;--calc-green:#8be2be;--calc-green-fill:#184437;--calc-green-edge:#387c66;--calc-amber:#f4ce8c;--calc-amber-fill:#3e3527;--calc-amber-edge:#77603d}
-#home .calculator-heading{margin:15px 3px 13px}
-#home .calculator-heading h2{font-size:clamp(21px,5.3vw,27px);font-weight:800;color:var(--calc-text);line-height:1.4}
+#home .calculator-heading{margin:8px 3px 8px;gap:8px;min-height:44px}
+#home .calculator-heading h2{font-size:clamp(19px,4.9vw,24px);font-weight:750;color:var(--calc-text);line-height:1.35}
+#home .calc-cloud-info{position:relative;flex:0 0 44px;z-index:25}
+#home .calc-cloud-info>summary{width:44px;height:44px;display:grid;place-items:center;list-style:none;cursor:pointer;color:var(--calc-muted);border-radius:12px}
+#home .calc-cloud-info>summary::-webkit-details-marker{display:none}
+#home .calc-cloud-info>summary svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-width:1.8}
+#home .calc-cloud-info[open]>summary{color:var(--calc-blue);background:var(--calc-blue-fill)}
+#home .calc-cloud-info>summary:focus-visible{outline:2px solid var(--calc-blue)}
+#home .calc-cloud-popover{position:absolute;top:calc(100% + 4px);inset-inline-end:0;width:min(286px,calc(100vw - 40px));padding:12px;border-radius:12px;background:var(--calc-surface);border:1px solid var(--calc-border);box-shadow:0 8px 24px #17394c25;color:var(--calc-text);font-size:12px;line-height:1.65;font-weight:500}
+#home .calc-cloud-info:not([open])>.calc-cloud-popover{display:none}
 #home #workForm.panel{display:flex;flex-direction:column;gap:8px;padding:11px!important;border:1px solid var(--calc-border)!important;border-radius:22px;background:var(--calc-surface)!important;box-shadow:0 8px 24px #203b5910!important}
 #home .calc-date-row{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:9px;min-width:0;border:1px solid var(--calc-border);border-radius:14px;background:var(--calc-soft);padding:3px 11px;cursor:pointer}
 #home .calc-date-row>.label-with-icon{flex:1;min-width:0;margin:0;color:var(--calc-text);font-size:13px;line-height:1.4;gap:7px}
@@ -1060,16 +1068,27 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
 #home #result #saveBtn{margin-top:12px;background:linear-gradient(110deg,#087f73,#12a88c)!important;color:#fff!important;border:0!important;box-shadow:0 5px 12px #0b9a7720}
 #home #result #saveBtn[data-save-state="saving"]{background:linear-gradient(110deg,#1264e8,#2782f4)!important}
 #home #result #saveBtn[data-save-state="saved"]{background:linear-gradient(110deg,#0c927b,#0aaf83)!important}
-#home .tip{padding:2px 6px 9px;font-size:11px;line-height:1.6}
-#home .mini-summary.panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:9px!important;border:1px solid var(--calc-border)!important;border-radius:17px;background:var(--calc-surface)!important;text-align:center}
+#home #workForm.panel{margin-bottom:11px}
+#home .calc-date-row>.label-with-icon,#home .rate-settings-toggle>.label-with-icon,#home .calc-break-row>.label-with-icon,#home .calc-notes>summary .label-with-icon{font-weight:650}
+#home .calc-date-row .label-with-icon img,#home .rate-settings-toggle .label-with-icon img,#home .calc-break-row>.label-with-icon img,#home .calc-notes>summary img{width:21px;height:21px;flex-basis:21px}
+#home .calc-time-card>.label-with-icon{font-weight:650}
+#home #calculateBtn{font-weight:750}
+#home .rate-settings-toggle small[data-rate-missing="true"]{font-size:13px;color:var(--calc-muted)!important}
+#home .mini-summary.panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:0;row-gap:7px;padding:10px!important;border:1px solid var(--calc-border)!important;border-radius:17px;background:var(--calc-surface)!important;text-align:center}
 #home .mini-summary-heading{grid-column:1/-1;margin:0 2px 2px;text-align:start;font-size:13px;font-weight:800;color:var(--calc-text)!important}
-#home .mini-summary .mini-summary-item{min-width:0;min-height:0!important;gap:3px;padding:6px 3px!important;border:1px solid var(--calc-border)!important;background:var(--calc-soft)!important;border-radius:12px;box-shadow:none!important;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
-#home .mini-summary .mini-summary-icon{order:-1;width:23px;height:23px;flex:0 0 23px;margin:0}
+#home .mini-summary .mini-summary-item{min-width:0;min-height:0!important;gap:3px;padding:7px 3px!important;border:0!important;background:var(--calc-soft)!important;border-radius:0;box-shadow:none!important;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+#home .mini-summary .mini-summary-item+.mini-summary-item{border-inline-start:1px solid var(--calc-border)!important}
+#home .mini-summary .mini-summary-item:nth-child(2){border-start-start-radius:10px;border-end-start-radius:10px}
+#home .mini-summary .mini-summary-item:last-child{border-start-end-radius:10px;border-end-end-radius:10px}
+#home .mini-summary .mini-summary-item:last-child .mini-summary-copy{display:flex;flex-flow:row wrap;justify-content:center;align-content:flex-start;align-items:baseline;gap:2px 4px}
+#home .mini-summary .mini-summary-item:last-child .mini-summary-copy>small:first-child{flex:0 0 100%}
+#home .mini-summary #monthPay,#home .mini-summary .money-currency{color:var(--calc-green)!important}
+#home .mini-summary .mini-summary-icon{order:-1;width:21px;height:21px;flex:0 0 21px;margin:0}
 #home .mini-summary .mini-summary-copy{flex:1 1 auto;min-height:0!important;min-width:0;width:100%;gap:3px;align-items:center;justify-content:flex-start}
 #home .mini-summary .mini-summary-copy small{font-size:11px;color:var(--calc-muted)!important;line-height:1.25;overflow-wrap:anywhere}
 #home .mini-summary .mini-summary-copy b{font-size:clamp(14px,4vw,21px);line-height:1.2;font-weight:800;color:var(--calc-text)!important;margin:0;overflow-wrap:anywhere}
 #home .mini-summary .mini-summary-copy .money-currency{font-size:10px;line-height:1.1}
-@media(max-width:360px){#home #workForm.panel{padding:9px!important;gap:7px}#home .calc-date-row,#home .calc-break-row,#home .rate-settings-toggle{padding:3px 8px;gap:6px}html[lang="ur"] #home .rate-settings-toggle>.label-with-icon{font-size:12px;line-height:1.3;gap:5px}html[lang="ur"] #home .rate-settings-toggle>.label-with-icon img{width:20px;height:20px;flex-basis:20px}#home .calc-date-row .fixed-date-field,#home .calc-break-row .break-duration-control,#home .rate-settings-value{flex-basis:126px}#home .calc-time-card>.label-with-icon img{width:19px;height:19px;flex-basis:19px}#home .work-entry-grid{gap:7px}#home #result{padding:10px}#home .result-grid{gap:7px}#home .result-grid>div{padding:8px;gap:5px}#home .calc-result-icon{width:23px;height:23px}#home .calc-pay-card .calc-result-icon{width:33px;height:33px}#home .mini-summary.panel{padding:8px!important;gap:5px}}
+@media(max-width:360px){#home #workForm.panel{padding:9px!important;gap:7px}#home .calc-date-row,#home .calc-break-row,#home .rate-settings-toggle{padding:3px 8px;gap:6px}html[lang="ur"] #home .rate-settings-toggle>.label-with-icon{font-size:12px;line-height:1.3;gap:5px}html[lang="ur"] #home .rate-settings-toggle>.label-with-icon img{width:20px;height:20px;flex-basis:20px}#home .calc-date-row .fixed-date-field,#home .calc-break-row .break-duration-control,#home .rate-settings-value{flex-basis:126px}#home .calc-time-card>.label-with-icon img{width:19px;height:19px;flex-basis:19px}#home .work-entry-grid{gap:7px}#home #result{padding:10px}#home .result-grid{gap:7px}#home .result-grid>div{padding:8px;gap:5px}#home .calc-result-icon{width:23px;height:23px}#home .calc-pay-card .calc-result-icon{width:33px;height:33px}#home .mini-summary.panel{padding:8px!important;row-gap:5px;column-gap:0}}
 @media(min-width:700px){#home #workForm.panel{padding:14px!important;gap:9px}#home .calc-time-card{padding:8px}#home .calc-time-card>.label-with-icon img{width:24px;height:24px;flex-basis:24px}#home .calc-time-card .time-picker-field{min-height:44px}#home .calc-date-row .fixed-date-field,#home .calc-break-row .break-duration-control,#home .rate-settings-value{flex-basis:190px}#home #result{padding:17px}#home .mini-summary .mini-summary-item{padding:8px!important}}
 @media(prefers-reduced-motion:reduce){#home .calc-time-card,#home .calc-notes>summary svg{transition:none}#home .calc-notes[open]>.notes-field{animation:none}}
 
@@ -1256,7 +1275,7 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
           <path d="m43 50 3 3 6-7" fill="none" stroke="#20a875" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </div>
-      <div>
+      <div class="brand-copy">
         <h1 data-i18n="app.brand">حساب ساعات العمل</h1>
         <p data-i18n="app.tagline">سجّل ساعاتك واحسب أجرك بسهولة</p>
       </div>
@@ -1367,6 +1386,10 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
     <section id="home" class="page active">
       <div class="section-heading calculator-heading">
         <h2 data-i18n="calc.title">تسجيل يوم العمل</h2>
+        <details id="calcCloudInfo" class="calc-cloud-info">
+          <summary aria-label="معلومات حفظ البيانات" data-i18n-aria-label="calc.cloud.info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg></summary>
+          <div class="calc-cloud-popover" data-i18n="calc.cloud.tip">تُحفظ سجلاتك وإعداداتك في حسابك السحابي، ويلزم الاتصال بالإنترنت لعرضها وحفظها.</div>
+        </details>
       </div>
       <form id="workForm" class="panel">
         <input type="hidden" id="recordId">
@@ -1383,7 +1406,7 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
             <button id="rateSettingsToggle" class="rate-settings-toggle" type="button" aria-expanded="false" aria-controls="monthlyRateGroup">
               <span class="label-with-icon startTime"><img src="icons/select.png" alt=""><span data-i18n="calc.rate.title">احسب سعر الساعة</span></span>
               <span class="rate-settings-value">
-                <small id="rateSettingsSummary" data-i18n="calc.rate.missing">لم يتم تحديد سعر الساعة بعد</small>
+                <small id="rateSettingsSummary" data-i18n="calc.rate.missing">غير محدد</small>
                 <svg class="rate-settings-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
               </span>
             </button>
@@ -1516,9 +1539,8 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
         </div>
       </form>
 
-      <div class="tip" data-i18n="calc.cloud.tip">💡 تُحفظ سجلاتك وإعداداتك في حسابك السحابي، ويلزم الاتصال بالإنترنت لعرضها وحفظها.</div>
       <div class="mini-summary panel">
-        <h3 class="mini-summary-heading" data-i18n="summary.thisMonth">هذا الشهر</h3>
+        <h3 class="mini-summary-heading" data-i18n="summary.thisMonth">ملخص الشهر الحالي</h3>
         <div class="mini-summary-item">
           <div class="mini-summary-copy"><small data-i18n="summary.days">أيام مسجلة</small><b id="monthDays">0</b></div>
           <img class="mini-summary-icon" src="icons/calendar.png" alt="" aria-hidden="true">
@@ -2098,7 +2120,7 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
       workHoursAppBootStarted = true;
       if (window.WorkHoursI18n?.ready) await window.WorkHoursI18n.ready;
       const appScript = document.createElement("script");
-      appScript.src = "app.js?v=20270101-calculator-redesign-v239";
+      appScript.src = "app.js?v=20270101-native-polish-v244";
       appScript.onerror = () => {
         workHoursAppBootStarted = false;
         const gate = document.getElementById("accountGate");
