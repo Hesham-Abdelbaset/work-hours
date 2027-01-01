@@ -55,6 +55,38 @@ function notifySaveSuccess(){
     if(typeof feedback?.saved==="function")Promise.resolve(feedback.saved()).catch(()=>{});
   }catch(_){}
 }
+// Native advertising is optional: web and older APKs keep their existing workflow.
+function getNativeAds(){
+  try{
+    if(window.Capacitor?.isNativePlatform?.()===true&&window.Capacitor?.getPlatform?.()==="android")
+      return window.Capacitor.Plugins?.WorkHoursAds;
+  }catch(_){}
+  return null;
+}
+function applyAdsPrivacyStatus(status){
+  const entry=$("adsPrivacyEntry");
+  if(entry)entry.hidden=status?.required!==true;
+}
+function refreshAdsPrivacyStatus(){
+  try{const ads=getNativeAds();if(ads?.getPrivacyStatus)Promise.resolve(ads.getPrivacyStatus()).then(applyAdsPrivacyStatus).catch(()=>{});}catch(_){}
+}
+function prepareNativeAds(){
+  try{
+    const ads=getNativeAds();
+    if(!ads)return;
+    if(ads.addListener)Promise.resolve(ads.addListener("privacyStatusChanged",applyAdsPrivacyStatus)).catch(()=>{});
+    if(ads.prepare)Promise.resolve(ads.prepare()).then(applyAdsPrivacyStatus).catch(()=>{});
+  }catch(_){}
+}
+function notifyCompletedSaveAd(){
+  // No ad before confirmation, no ad if the user has already left the calculator.
+  if(document.visibilityState!=="visible"||!$("home")?.classList.contains("active"))return;
+  try{const ads=getNativeAds();if(ads?.afterSave)Promise.resolve(ads.afterSave()).catch(()=>{});}catch(_){}
+}
+$("adsPrivacyButton")?.addEventListener("click",async()=>{
+  try{const ads=getNativeAds();if(ads?.showPrivacyOptions)applyAdsPrivacyStatus(await ads.showPrivacyOptions());}
+  catch(_){}
+});
 function updateCalculatorSettlement(result){
   const hasOvertime=result.overtimeMinutes>0;
   const hasCarry=result.carryOvertimeMinutes>0;
@@ -504,7 +536,7 @@ function showTab(tab){
     const savedRecordShortcut=document.getElementById("showHistoryBtn");
     if(savedRecordShortcut)savedRecordShortcut.style.display="none";
   }
-  if(tab==="settings")fillSettings();
+  if(tab==="settings"){fillSettings();refreshAdsPrivacyStatus();}
   if(previousTab!==tab){const region=document.getElementById("appScrollRegion");if(region)region.scrollTop=0;}
   // Wait for two paint frames after the destination and its content are ready.
   requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -979,7 +1011,7 @@ $("workForm").addEventListener("submit",async e=>{
       const historyBtn=$("showHistoryBtn");
       if(historyBtn)historyBtn.style.display="block";
     }finally{finishCalculatorAction();}
-
+    notifyCompletedSaveAd();
   }
 });
 function resetForm(){
@@ -1459,10 +1491,23 @@ $("restoreFile").addEventListener("change",async e=>{
   }catch(error){showToast(error?.message||"ملف النسخة الاحتياطية غير صالح أو تعذر حفظه سحابيًا.","error");}
   e.target.value="";
 });
-function printCurrentReport(){
+let printingReport=false;
+async function printCurrentReport(){
+  if(printingReport)return;
   const name=(settings.workerName||"").trim();
   $("printWorkerHeader").textContent=name?"اسم العامل: "+name:"اسم العامل: غير محدد";
-  window.print();
+  const ads=getNativeAds();
+  if(typeof ads?.printReport!=="function"){window.print();return;}
+  printingReport=true;
+  try{
+    // Native PrintManager opens the actual print sheet first. Its return
+    // lifecycle (not this click) determines whether a print ad is eligible.
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+    const result=await ads.printReport();
+    if(result?.started!==true)showToast(tr("runtime.print.unavailable","تعذر فتح الطباعة. حاول مرة أخرى."),"warning");
+  }catch(error){
+    showToast(tr("runtime.print.unavailable","تعذر فتح الطباعة. حاول مرة أخرى."),"error");
+  }finally{printingReport=false;}
 }
 $("printReport").addEventListener("click",printCurrentReport);
 $("printReportBottom").addEventListener("click",printCurrentReport);
@@ -1507,6 +1552,7 @@ window.WorkHoursActivity?.setStage?.("history");
 renderMiniSummary();
 fillSettings();
 window.WorkHoursActivity?.setStage?.("settings");
+prepareNativeAds();
 
 if("serviceWorker" in navigator && location.protocol.startsWith("http") && !window.Capacitor?.isNativePlatform?.())window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 // Expand/collapse the license panel without occupying the app toolbar.

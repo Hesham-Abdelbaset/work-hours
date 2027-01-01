@@ -1206,5 +1206,7 @@
   "runtime.dailyCard.paidOvertimeSuffix": "payable overtime",
   "runtime.dailyCard.baseRateShort": "Hourly rate",
   "runtime.dailyCard.factorOne": "One hourly rate",
-  "runtime.dailyCard.totalOvertime": "Total overtime"
+  "runtime.dailyCard.totalOvertime": "Total overtime",
+  "settings.adsPrivacy": "Ad privacy options",
+  "runtime.print.unavailable": "Unable to open printing. Please try again."
 }

@@ -1206,5 +1206,7 @@
   "runtime.dailyCard.paidOvertimeSuffix": "إضافية محتسبة",
   "runtime.dailyCard.baseRateShort": "سعر الساعة",
   "runtime.dailyCard.factorOne": "سعر ساعة الإضافي",
-  "runtime.dailyCard.totalOvertime": "إجمالي الإضافي"
+  "runtime.dailyCard.totalOvertime": "إجمالي الإضافي",
+  "settings.adsPrivacy": "خيارات خصوصية الإعلانات",
+  "runtime.print.unavailable": "تعذر فتح الطباعة. حاول مرة أخرى."
 }

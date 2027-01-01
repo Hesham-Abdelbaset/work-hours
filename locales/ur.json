@@ -1206,5 +1206,7 @@
   "runtime.dailyCard.paidOvertimeSuffix": "قابل ادائیگی اضافی",
   "runtime.dailyCard.baseRateShort": "فی گھنٹہ شرح",
   "runtime.dailyCard.factorOne": "ایک گھنٹے کی شرح",
-  "runtime.dailyCard.totalOvertime": "کل اضافی وقت"
+  "runtime.dailyCard.totalOvertime": "کل اضافی وقت",
+  "settings.adsPrivacy": "اشتہارات کی رازداری کے اختیارات",
+  "runtime.print.unavailable": "پرنٹنگ نہیں کھل سکی۔ دوبارہ کوشش کریں۔"
 }

@@ -1979,6 +1979,9 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
               <input id="restoreFile" type="file" accept="application/json">
             </label>
           </div>
+          <div id="adsPrivacyEntry" hidden>
+            <button class="secondary-btn" id="adsPrivacyButton" type="button" data-i18n="settings.adsPrivacy">خيارات خصوصية الإعلانات</button>
+          </div>
           <div class="settings-delete-area">
             <p>يمكنك حذف جميع سجلات العمل المحفوظة في حسابك السحابي نهائيًا. لن يؤثر ذلك على إعدادات التطبيق.</p>
             <button class="danger-btn" id="clearData">حذف جميع السجلات</button>
@@ -2157,7 +2160,7 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
       workHoursAppBootStarted = true;
       if (window.WorkHoursI18n?.ready) await window.WorkHoursI18n.ready;
       const appScript = document.createElement("script");
-      appScript.src = "app.js?v=20270102-flat-summary-v266";
+      appScript.src = "app.js?v=20270102-native-admob-v267";
       appScript.onerror = () => {
         workHoursAppBootStarted = false;
         const gate = document.getElementById("accountGate");

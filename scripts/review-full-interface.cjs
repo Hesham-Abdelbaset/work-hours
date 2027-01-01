@@ -38,6 +38,10 @@ async function makePage(browser, language, theme, width, native, sample = true) 
     window.__reviewSnapshot=()=>structuredClone(data);
     window.__reviewRecordWrites=0;
     window.__reviewHaptics=0;
+    window.__reviewAdSaves=0;
+    window.__reviewNativePrints=0;
+    window.__reviewWebPrints=0;
+    window.print=()=>{window.__reviewWebPrints++;};
     window.__reviewFailNextRecordWrite=false;
     window.WorkHoursAccount={
       ready:Promise.resolve(true),
@@ -47,7 +51,7 @@ async function makePage(browser, language, theme, width, native, sample = true) 
       saveData:async next=>{if(JSON.stringify(next.records)!==JSON.stringify(data.records)){window.__reviewRecordWrites++;await new Promise(resolve=>setTimeout(resolve,220));if(window.__reviewFailNextRecordWrite){window.__reviewFailNextRecordWrite=false;throw new Error('Simulated connection failure');}}data=structuredClone({...next,onboarding:next.onboarding||onboarding}); return true;}
     };
     window.WorkHoursLicense={canWrite:()=>true,getState:()=>'licensed'};
-    window.Capacitor={isNativePlatform:()=>native,getPlatform:()=>native?'android':'web',Plugins:{WorkHoursFeedback:{saved:async()=>{window.__reviewHaptics++;return {performed:true};}}}};
+    window.Capacitor={isNativePlatform:()=>native,getPlatform:()=>native?'android':'web',Plugins:{WorkHoursFeedback:{saved:async()=>{window.__reviewHaptics++;return {performed:true};}},WorkHoursAds:{prepare:async()=>({required:false}),getPrivacyStatus:async()=>({required:false}),afterSave:async()=>{window.__reviewAdSaves++;return {shown:false};},printReport:async()=>{window.__reviewNativePrints++;return {started:true};}}}};
   },{language,theme,native,sample});
   await context.route('**/*',async route=>{
     const u = new URL(route.request().url());
@@ -442,6 +446,7 @@ async function main() {
       assert.equal(await calc.page.evaluate(()=>window.__reviewRecordWrites),1);
       assert.equal(await calc.page.evaluate(()=>window.__reviewSnapshot().records.length),0);
       assert.equal(await calc.page.evaluate(()=>window.__reviewHaptics),0);
+      assert.equal(await calc.page.evaluate(()=>window.__reviewAdSaves),0,"failed save must not request an advertisement");
       assert.equal(await calc.page.locator('#notes').inputValue(),'Review draft');
       assert.equal(await calc.page.locator('#startTime').inputValue(),'08:00');
       assert.equal(await calc.page.locator('#endTime').inputValue(),'18:00');
@@ -460,6 +465,7 @@ async function main() {
       assert.equal(await calc.page.evaluate(()=>window.__reviewRecordWrites),2);
       await calc.page.waitForFunction(()=>!document.getElementById('saveBtn').disabled);
       assert.equal(await calc.page.locator('#showHistoryBtn').isVisible(),true,'confirmed save exposes the History shortcut');
+      assert.equal(await calc.page.evaluate(()=>window.__reviewAdSaves),1,'confirmed save is a single native ad opportunity');
       await calc.page.locator('#showHistoryBtn').click();
       assert.equal(await calc.page.locator('.page.active').getAttribute('id'),'history');
       assert.equal(await calc.page.locator('#showHistoryBtn').evaluate(el=>el.style.display),'none','opening History consumes the shortcut');
@@ -473,6 +479,10 @@ async function main() {
       assert.equal(await calc.page.locator('#historyCarrySummary').count(),0);
       assert.equal(await calc.page.locator('#totalHours').innerText(),'9:00','no incoming carry preserves base plus payable overtime');
       await verify(calc.page,'#history','ar-classic-390-saved-history',calc.errors,true);
+      await calc.page.locator('#printReport').click();
+      await calc.page.waitForFunction(()=>window.__reviewNativePrints===1);
+      assert.equal(await calc.page.evaluate(()=>window.__reviewWebPrints),0,'Android uses the native print sheet');
+      assert.equal(await calc.page.evaluate(()=>window.__reviewAdSaves),1,'print click does not invoke a save advertisement');
       // A subsequent confirmed edit also reveals the shortcut, and opening
       // via the bottom navigation (not the shortcut) consumes it.
       await calc.page.locator('#recordsList [data-edit]').first().click();
@@ -482,6 +492,7 @@ async function main() {
       await calc.page.locator('#saveBtn').click();
       await calc.page.waitForFunction(()=>document.getElementById('saveBtn').dataset.saveState==='idle'&&document.getElementById('showHistoryBtn').style.display==='block');
       assert.equal(await calc.page.locator('#showHistoryBtn').isVisible(),true,'another confirmed save exposes the shortcut again');
+      assert.equal(await calc.page.evaluate(()=>window.__reviewAdSaves),2,'a confirmed edit provides exactly one opportunity, subject to native frequency rules');
       await calc.page.locator('.tab[data-tab="history"]').click();
       assert.equal(await calc.page.locator('#showHistoryBtn').evaluate(el=>el.style.display),'none','dock navigation consumes the shortcut too');
       await calc.page.locator('.tab[data-tab="home"]').click();
