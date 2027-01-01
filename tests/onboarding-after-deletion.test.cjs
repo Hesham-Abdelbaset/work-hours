@@ -28,7 +28,14 @@ test("existing complete account replays the welcome tour at each launch without 
   assert.equal(policy.canShowIntro(data),true);
   assert.equal(policy.introExitDestination(data),"index.html?from-intro=1");
   assert.equal(policy.entryDestination(data,"index.html",false,"?from-intro=1"),null);
-  assert.equal(policy.entryDestination(data,"index.html",false),"welcome.html","after the one-time URL marker is consumed, a fresh load shows the tour again");
+  assert.equal(policy.entryDestination(data,"index.html",false),"welcome.html","a genuinely new window without a session marker sees the tour");
+  assert.equal(policy.entryDestination(data,"index.html",false,"",{seen:true}),null,"already running window stays in the calculator");
+  assert.equal(policy.entryDestination(data,"index.html",false,"",{navigationType:"reload"}),null,"reload stays in the calculator even before a marker exists");
+  assert.equal(policy.entryDestination(data,"index.html",false,"",{navigationType:"back_forward"}),null);
+  assert.equal(policy.entryDestination(data,"welcome.html",false,"",{seen:true}),"index.html");
+  assert.equal(policy.entryDestination(data,"settings.html",true,"",{seen:true}),"index.html?from-intro=1");
+  assert.equal(policy.entryDestination(data,"index.html",false,"?weekly-review=1",{seen:true}),null);
+  assert.equal(policy.entryDestination(fresh(),"index.html",false,"?from-intro=1",{seen:true}),"settings.html");
   assert.equal(policy.entryDestination(data,"index.html",false,"?weekly-review=1"),"welcome.html?weekly-review=1");
   assert.equal(policy.introExitDestination(data,"?weekly-review=1"),"index.html?from-intro=1&weekly-review=1");
   assert.equal(JSON.stringify(data),before);
@@ -83,10 +90,10 @@ function storage(initial={}) {
   const items = new Map(Object.entries(initial));
   return {getItem:k=>items.get(k)??null,setItem:(k,v)=>items.set(k,String(v)),removeItem:k=>items.delete(k)};
 }
-async function restore(snapshot, page, search = "") {
+async function restore(snapshot, page, search = "", launch = {}) {
   const events=[],redirects=[],writes=[],nodeHandlers={};
   const localStorage=storage({"work-hours-language-v1":"en","work-hours-license-device-v1":"persistent-device-id"});
-  const sessionStorage=storage({"work-hours-intro-navigation-v1":"1","work-hours-app-session-v1":"1"});
+  const sessionStorage=launch.storage || storage({"work-hours-intro-navigation-v1":"1","work-hours-app-session-v1":"1"});
   const nodes=Object.fromEntries(["accountGate","accountSignedEmail","accountDeleteButton","accountDeletePanel","accountDeleteCode","accountDeleteConfirm","accountDeleteMessage"].map(id=>[id,{hidden:true,textContent:"",dataset:{},value:"123456",focus(){},addEventListener(type,fn){nodeHandlers[id+":"+type]=fn;}}]));
   const document={body:{dataset:{workhoursPage:page}},cookie:"",documentElement:{classList:{toggle(){},add(){}}},getElementById:id=>nodes[id]||null,querySelector:()=>null,addEventListener:(type,fn)=>{if(type==="DOMContentLoaded")nodeHandlers.ready=fn;}};
   const fetch=async (url,opts={})=>{
@@ -100,7 +107,7 @@ async function restore(snapshot, page, search = "") {
     else throw Error("Unexpected request "+endpoint);
     return {ok:true,json:async()=>value};
   };
-  const window={WorkHoursOnboarding:policy,WorkHoursApi:{isPackagedAndroid:()=>false,fetch},addEventListener(){},dispatchEvent:ev=>events.push(ev.type),setInterval:()=>1,setTimeout:()=>1,clearInterval(){},clearTimeout(){}};
+  const window={WorkHoursOnboarding:policy,WorkHoursApi:{isPackagedAndroid:()=>false,fetch},performance:{getEntriesByType:()=>[{type:launch.navigationType||"navigate"}]},WorkHoursNativeMigration:launch.nativeId?{getLaunchId:()=>launch.nativeId}:undefined,addEventListener(){},dispatchEvent:ev=>events.push(ev.type),setInterval:()=>1,setTimeout:()=>1,clearInterval(){},clearTimeout(){}};
   vm.runInNewContext(fs.readFileSync("account-client.js","utf8"),{window,document,localStorage,sessionStorage,fetch,navigator:{onLine:true},location:{search,replace:url=>redirects.push(url)},CustomEvent:class {constructor(type){this.type=type;}},console});
   await nodeHandlers.ready();
   await flush();
@@ -186,4 +193,35 @@ test("actual first-run welcome still writes completion and proceeds to required 
   assert.equal(run.writes.length,1);
   assert.equal(policy.step(data),"setup");
   assert.deepEqual(run.redirects,["settings.html"]);
+});
+
+test("a running app reloads and navigates internally without re-opening its tour; a closed window opens it again",async()=>{
+  const data=complete();
+  const first=await restore(data,"index.html","?from-intro=1");
+  assert.deepEqual(first.redirects,[]);
+  const sameWindow=first.sessionStorage;
+  assert.equal(sameWindow.getItem("work-hours-launch-tour-session-v1"),"window");
+  assert.equal(first.localStorage.getItem("work-hours-launch-tour-session-v1"),null);
+  const refresh=await restore(data,"index.html","",{storage:sameWindow,navigationType:"reload"});
+  assert.deepEqual(refresh.redirects,[]);
+  assert.equal(refresh.events.includes("workhours:account-ready"),true);
+  assert.deepEqual(refresh.writes,[]);
+  const internal=await restore(data,"index.html","?weekly-review=1",{storage:sameWindow});
+  assert.deepEqual(internal.redirects,[]);
+  const existingWelcome=await restore(data,"welcome.html","",{storage:sameWindow});
+  assert.deepEqual(existingWelcome.redirects,["index.html"]);
+  const reopened=await restore(data,"index.html");
+  assert.deepEqual(reopened.redirects,["welcome.html"]);
+  const reloadBeforeMarker=await restore(data,"index.html","",{navigationType:"reload"});
+  assert.deepEqual(reloadBeforeMarker.redirects,[]);
+  const newAccount=await restore(fresh(),"index.html","",{storage:sameWindow,navigationType:"reload"});
+  assert.deepEqual(newAccount.redirects,["settings.html"]);
+});
+test("a recreated native activity cannot reuse a former launch tour marker",async()=>{
+  const first=await restore(complete(),"index.html","?from-intro=1",{nativeId:"first-activity"});
+  assert.equal(first.sessionStorage.getItem("work-hours-launch-tour-session-v1"),"android:first-activity");
+  const refresh=await restore(complete(),"index.html","",{storage:first.sessionStorage,nativeId:"first-activity",navigationType:"reload"});
+  assert.deepEqual(refresh.redirects,[]);
+  const reopened=await restore(complete(),"index.html","",{storage:first.sessionStorage,nativeId:"second-activity"});
+  assert.deepEqual(reopened.redirects,["welcome.html"]);
 });
