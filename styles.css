@@ -5277,8 +5277,6 @@ svg[data-pictogram]{overflow:hidden!important;fill:none;stroke:none;vertical-ali
 #home #calculateBtn svg[data-pictogram]{width:30px!important;height:30px!important;flex:0 0 30px!important}
 #home #calculateBtn{min-height:48px;padding-block:8px}
 :root:not([data-app-theme="premium"]) #home #calculateBtn{background:linear-gradient(108deg,#2255df 0%,#2588e9 100%)!important;border:1px solid #2674d4;box-shadow:inset 0 0 0 2px rgba(255,255,255,.16),0 4px 10px rgba(26,95,193,.2)}
-:root:not([data-app-theme="premium"]) #home .calc-clock-in{background:linear-gradient(155deg,#e5f7ef,#e2f4ed);border-color:#b5dfca}
-:root:not([data-app-theme="premium"]) #home .calc-clock-out{background:linear-gradient(155deg,#fff7e9,#fcf1df);border-color:#e8d6b1}
 #home .mini-summary svg.mini-summary-icon[data-pictogram]{width:28px!important;height:28px!important;flex:0 0 28px!important;color:inherit}
 #home .calc-pay-card svg[data-pictogram]{width:34px!important;height:34px!important}
 #home .calc-net-card svg[data-pictogram],#home .calc-regular-card svg[data-pictogram],#home .calc-overtime-card svg[data-pictogram]{width:26px!important;height:26px!important}
