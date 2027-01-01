@@ -35,12 +35,14 @@
   }
 
   let nativeDeviceReady;
+  let nativeQaInstall = false;
   function restoreNativeDevice() {
     if (!window.WorkHoursApi?.isPackagedAndroid()) return Promise.resolve();
     if (!nativeDeviceReady) nativeDeviceReady = (async () => {
       try {
         const bridge = window.Capacitor?.Plugins?.WorkHoursApi;
         const match = await bridge?.getSessionDeviceId?.();
+        nativeQaInstall = match?.qaInstall === true;
         if (typeof match?.deviceId === "string" && match.deviceId.length >= 16 && match.deviceId.length <= 100) {
           localStorage.setItem(DEVICE_KEY, match.deviceId);
           document.cookie = DEVICE_KEY + "=" + encodeURIComponent(match.deviceId) + "; Path=/; Max-Age=31536000; SameSite=Lax; Secure";
@@ -70,6 +72,7 @@
   function el(id) { return document.getElementById(id); }
   function tr(key, fallback) { return window.WorkHoursI18n?.translate(key, fallback) || fallback; }
   function setGoogleSignInVisible(visible) {
+    if (nativeQaInstall) visible = false;
     const target = el("googleSignInButton");
     if (target) target.hidden = !visible;
     const section = target?.closest(".google-auth-section");
@@ -369,6 +372,10 @@
   }
   async function initializeNativeGoogleSignIn(button) {
     try {
+      await restoreNativeDevice();
+      // Side-by-side QA uses a different application ID and a temporary debug key.
+      // Test OTP instead; official Google OAuth must be tested with the real app signature.
+      if (nativeQaInstall) { setGoogleSignInVisible(false); return; }
       const GoogleSignIn = window.capacitorGoogleSignIn?.GoogleSignIn;
       if (typeof GoogleSignIn?.initialize !== "function" || typeof GoogleSignIn?.signIn !== "function") {
         throw new Error("تعذر تحميل إضافة Google الأصلية. تحقق من تحميل ملف الإضافة ثم أعد المحاولة.");

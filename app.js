@@ -247,6 +247,7 @@ function fillReminderSettings(){
 }
 const isAndroidReminder = () => window.Capacitor?.isNativePlatform?.() === true && window.Capacitor?.getPlatform?.() === "android";
 const nativeReminder = () => window.Capacitor?.Plugins?.WorkHoursNotifications;
+const reminderCopy = (ar,en,ur) => ({ar,en,ur})[window.WorkHoursI18n?.getLanguage?.() || "ar"] || en;
 function reminderTimezone(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";}catch{return "UTC";}}
 function getReminderToken(){
   let token=localStorage.getItem(REMINDER_TOKEN_KEY);
@@ -302,9 +303,9 @@ async function updateReminderPermissionStatus(){
   if(isAndroidReminder()){
     try{
       const result=await nativeReminder().status();
-      status.textContent=result.granted?"إذن إشعارات Android متاح. يمكنك اختبار الإشعار الآن.":"اسمح بإشعارات Android أو فعّلها من إعدادات النظام.";
-      button.disabled=false;button.textContent=result.granted?"التحقق من الإذن":"السماح بالإشعارات";
-    }catch(_){status.textContent="خدمة الإشعارات الأصلية غير متاحة.";button.disabled=true;}
+      status.textContent=result.granted?reminderCopy("إذن إشعارات Android متاح. يمكنك اختبار الإشعار الآن.","Android notifications are permitted. You can send a test now.","اینڈرائیڈ کی اطلاعات کی اجازت ہے۔ اب آپ جانچ کر سکتے ہیں۔"):reminderCopy("اسمح بإشعارات Android أو فعّلها من إعدادات النظام.","Allow Android notifications or enable them in system settings.","اینڈرائیڈ اطلاعات کی اجازت دیں یا سسٹم کی ترتیبات میں فعال کریں۔");
+      button.disabled=false;button.textContent=result.granted?reminderCopy("التحقق من الإذن","Check permission","اجازت چیک کریں"):reminderCopy("السماح بالإشعارات","Allow notifications","اطلاعات کی اجازت دیں");
+    }catch(_){status.textContent=reminderCopy("خدمة الإشعارات الأصلية غير متاحة.","Native notifications are unavailable.","مقامی اطلاعات دستیاب نہیں ہیں۔");button.disabled=true;}
     return;
   }
   if(!("Notification" in window)){status.textContent="هذا المتصفح لا يدعم إشعارات الهاتف.";button.disabled=true;button.textContent="غير مدعوم";return;}
@@ -335,9 +336,9 @@ $("testReminderNotification").addEventListener("click",async()=>{
   button.textContent="جارٍ إرسال الاختبار...";
   try{
     if(isAndroidReminder()){
-      const result=await nativeReminder().sendTest({title:"Work Hours",body:"سجّل يومك اليوم"});
-      if(!result.submitted)throw new Error("تعذر إرسال اختبار الإشعار.");
-      showToast("تم إرسال إشعار Android التجريبي. تحقق من ظهوره على هاتفك.","success");
+      const result=await nativeReminder().sendTest({title:"Work Hours",body:reminderCopy("سجّل يومك اليوم","Record your work day","آج کا کام ریکارڈ کریں")});
+      if(!result.submitted)throw new Error(reminderCopy("تعذر إرسال اختبار الإشعار.","Could not send the test notification.","اطلاع کی جانچ نہیں بھیجی جا سکی۔"));
+      showToast(reminderCopy("تم إرسال إشعار Android التجريبي. تحقق من ظهوره على هاتفك.","Android test notification submitted. Check your phone.","اینڈرائیڈ ٹیسٹ اطلاع بھیج دی گئی۔ اپنا فون چیک کریں۔"),"success");
       return;
     }
     if(!("Notification" in window)||Notification.permission!=="granted")throw new Error("اسمح بإشعارات المتصفح واربط الهاتف أولًا.");
@@ -365,8 +366,8 @@ $("enableReminderNotifications").addEventListener("click",async()=>{
   try{
     if(isAndroidReminder()){
       const result=await nativeReminder().requestNotificationPermission();
-      if(!result.granted)throw new Error("لم يتم السماح بإشعارات Android. تحقق من إعدادات النظام.");
-      showToast("تم السماح بإشعارات Android.","success");return;
+      if(!result.granted)throw new Error(reminderCopy("لم يتم السماح بإشعارات Android. تحقق من إعدادات النظام.","Android notification permission was not granted. Check system settings.","اینڈرائیڈ اطلاعات کی اجازت نہیں ملی۔ سسٹم کی ترتیبات چیک کریں۔"));
+      showToast(reminderCopy("تم السماح بإشعارات Android.","Android notifications permitted.","اینڈرائیڈ اطلاعات کی اجازت مل گئی۔"),"success");return;
     }
     const registration=await getPushRegistration();
     let subscription=await registration.pushManager.getSubscription();
@@ -403,7 +404,7 @@ async function saveReminderSchedules(){
   try{
     await saveSettings();
     if(isAndroidReminder()){
-      showToast("تم حفظ إعدادات التذكير سحابيًا. الجدولة التلقائية على Android لم تُفعّل بعد.","warning");return;
+      showToast(reminderCopy("تم حفظ إعدادات التذكير سحابيًا. الجدولة التلقائية على Android لم تُفعّل بعد.","Reminder settings saved to the cloud. Automatic Android scheduling is not enabled yet.","یاد دہانی کی ترتیبات کلاؤڈ میں محفوظ ہیں۔ اینڈرائیڈ شیڈولنگ ابھی فعال نہیں ہے۔"),"warning");return;
     }
     const token=localStorage.getItem(REMINDER_TOKEN_KEY);
     if(token&&"serviceWorker" in navigator){

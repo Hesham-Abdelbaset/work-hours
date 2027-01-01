@@ -62,3 +62,14 @@ test("account and license transport, secure native session, Paddle blocked and c
   assert.ok(!plugin.includes('result.put("cookie"'));
   assert.ok(!plugin.includes('result.put("headers"'));
 });
+
+test("QA APK is isolated from stable package, production, live ads, and real Google OAuth",()=>{
+  const gradle=fs.readFileSync("android/app/build.gradle","utf8"),account=fs.readFileSync("account-client.js","utf8");
+  const workflow=fs.readFileSync(".github/workflows/store-readiness.yml","utf8");
+  assert.ok(gradle.includes('applicationIdSuffix ".qa"'));
+  assert.ok(gradle.includes('qaInstall && (apiMode != "preview" || admobMode != "test")'));
+  assert.ok(gradle.includes('if (qaInstall) admobAppId = demoPublisher + "~3347511713"'));
+  assert.ok(account.includes('if (nativeQaInstall) { setGoogleSignInVisible(false); return; }'));
+  assert.ok(workflow.includes("Work-Hours-QA-Preview-APK"));
+  assert.ok(workflow.includes("com.itsheco.workhours.qa"));
+});

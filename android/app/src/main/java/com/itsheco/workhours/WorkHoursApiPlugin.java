@@ -38,6 +38,7 @@ public final class WorkHoursApiPlugin extends Plugin {
                 network.execute(() -> {
                     try {
                         JSObject result = new JSObject();
+                        result.put("qaInstall", BuildConfig.QA_INSTALL);
                         result.put("deviceId", ApiEndpointPolicy.deviceId(CookieManager.getInstance().getCookie(BuildConfig.API_ORIGIN)));
                         call.resolve(result);
                     } catch (RuntimeException unavailable) { call.reject("Android API unavailable", "API_UNAVAILABLE"); }
@@ -113,6 +114,7 @@ public final class WorkHoursApiPlugin extends Plugin {
             // All existing account and license endpoints return JSON. Do not hand
             // arbitrary HTML or credentials from headers to the WebView.
             new JSONObject(responseBody);
+            if (destroyed) { call.reject("Android API unavailable", "API_UNAVAILABLE"); return; }
             if (status >= 200 && status < 300 && ApiEndpointPolicy.login(path)) {
                 String cookie = "";
                 for (Map.Entry<String, List<String>> header : connection.getHeaderFields().entrySet()) {
@@ -161,6 +163,7 @@ public final class WorkHoursApiPlugin extends Plugin {
         java.util.concurrent.atomic.AtomicBoolean accepted = new java.util.concurrent.atomic.AtomicBoolean();
         getActivity().runOnUiThread(() -> {
             try {
+                if (destroyed) { latch.countDown(); return; }
                 cookies.setCookie(origin, cookie, result -> { accepted.set(Boolean.TRUE.equals(result)); latch.countDown(); });
             } catch (RuntimeException invalid) { latch.countDown(); }
         });

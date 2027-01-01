@@ -34,7 +34,7 @@ jobs:
       - name: Read-only unauthenticated Preview API smoke check
         run: python3 scripts/check-preview-api.py
   assemble:
-    needs: contracts
+    needs: [contracts, preview-connectivity]
     if: github.ref == 'refs/heads/feature/store-readiness'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -202,5 +202,36 @@ jobs:
         with:
           name: unsigned-aab-compile-only-do-not-upload
           path: ${{ runner.temp }}/store-qa/UNSIGNED-COMPILE-ONLY-DO-NOT-UPLOAD.aab
+          if-no-files-found: error
+          retention-days: 7
+      - name: Build side-by-side QA APK (Preview only)
+        env:
+          WORK_HOURS_API_MODE: preview
+          WORK_HOURS_ADMOB_MODE: test
+          WORK_HOURS_QA_INSTALL: 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd android && ./gradlew --no-daemon assembleDebug)
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$apk"
+          tool="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          test -x "$tool"
+          "$tool" dump badging "$apk" > "$RUNNER_TEMP/work-hours-qa-apk.txt"
+          grep -F "package: name='com.itsheco.workhours.qa'" "$RUNNER_TEMP/work-hours-qa-apk.txt"
+          grep -F "application-label:'Work Hours QA'" "$RUNNER_TEMP/work-hours-qa-apk.txt"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk"
+          python3 - <<'PY'
+          from pathlib import Path
+          configs = [p.read_text() for p in Path("android/app/build/generated").rglob("BuildConfig.java")]
+          assert any('QA_INSTALL = true' in c and 'API_MODE = "preview"' in c and 'API_ORIGIN = "https://work-hours-preview.itsheco3.workers.dev"' in c and 'ADMOB_MODE = "test"' in c and 'ca-app-pub-3940256099942544~3347511713' in c and 'ca-app-pub-9574674842807392/6311911724' not in c for c in configs), "Unsafe or incorrect test APK configuration"
+          print("Verified side-by-side QA APK: Preview API and demo ads only.")
+          PY
+          mkdir -p "$RUNNER_TEMP/store-qa-apk"
+          cp "$apk" "$RUNNER_TEMP/store-qa-apk/Work-Hours-QA-Preview.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Work-Hours-QA-Preview-APK
+          path: ${{ runner.temp }}/store-qa-apk/Work-Hours-QA-Preview.apk
           if-no-files-found: error
           retention-days: 7

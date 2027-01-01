@@ -24,11 +24,16 @@ if (apiMode == "preview") {
 // AdMob is disabled by default. Identifiers are public app configuration, not credentials.
 // QA uses the registered Work Hours App ID with Google's demo banner and interstitial units only.
 def admobMode = System.getenv("WORK_HOURS_ADMOB_MODE") ?: "disabled"
+def qaInstall = System.getenv("WORK_HOURS_QA_INSTALL") == "true"
+if (qaInstall && (apiMode != "preview" || admobMode != "test")) {
+    throw new GradleException("Side-by-side QA APK requires Preview API and test ads")
+}
 def demoPublisher = "ca-app-pub-3940256099942544"
 def registeredAppId = "ca-app-pub-9574674842807392~6004644178"
 def registeredBannerId = "ca-app-pub-9574674842807392/5531457728"
 def registeredInterstitialId = "ca-app-pub-9574674842807392/6311911724"
 def admobAppId = registeredAppId
+if (qaInstall) admobAppId = demoPublisher + "~3347511713"
 def admobBannerId = demoPublisher + "/9214589741"
 def admobInterstitialId = admobMode == "test" ? demoPublisher + "/1033173712" : ""
 if (!(admobMode in ["disabled", "test", "live"])) {
@@ -60,7 +65,8 @@ android {
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.itsheco.workhours"
-        manifestPlaceholders = [workHoursAdMobAppId: admobAppId]
+        manifestPlaceholders = [workHoursAdMobAppId: admobAppId, workHoursAppLabel: "@string/app_name", workHoursActivityLabel: "@string/title_activity_main"]
+        buildConfigField "boolean", "QA_INSTALL", "${qaInstall}"
         buildConfigField "String", "API_MODE", "\"${apiMode}\""
         buildConfigField "String", "API_ORIGIN", "\"${apiOrigin}\""
         buildConfigField "String", "ADMOB_MODE", "\"${admobMode}\""
@@ -76,10 +82,22 @@ android {
         }
     }
     buildTypes {
+        debug {
+            if (qaInstall) {
+                applicationIdSuffix ".qa"
+                manifestPlaceholders = [workHoursAppLabel: "Work Hours QA", workHoursActivityLabel: "Work Hours QA"]
+            }
+        }
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+    }
+}
+
+gradle.taskGraph.whenReady { graph ->
+    if (qaInstall && graph.allTasks.any { it.project == project && it.name.toLowerCase().contains("release") }) {
+        throw new GradleException("QA_INSTALL may only build debug variants")
     }
 }
 
