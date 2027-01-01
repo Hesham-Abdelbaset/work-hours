@@ -454,10 +454,18 @@
     });
 
   </script>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="vendor/capacitor-google-sign-in.js"></script>
 <script src="activity-overlay.js?v=20270101-completion-v231"></script>
-<script src="account-client.js?v=20261227-fix2"></script>
+<script src="native-api.js?v=20270101-api1"></script>
+  <script>
+    if (!window.Capacitor?.isNativePlatform?.()) {
+      const google = document.createElement("script");
+      google.src = "https://accounts.google.com/gsi/client";
+      google.async = true;
+      document.head.appendChild(google);
+    }
+  </script>
+  <script src="account-client.js?v=20270101-api1"></script>
 </body>
 </html>
 

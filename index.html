@@ -1875,7 +1875,6 @@
 </footer>
   <button type="button" id="historyBackToTop" class="history-back-to-top" aria-label="العودة إلى أعلى الصفحة" title="العودة إلى أعلى الصفحة" data-i18n-aria-label="history.backToTop" data-i18n-title="history.backToTop"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 3.2 12h5.2v9.2h7.2V12h5.2L12 2.8Z"/></svg></button>
   <script src="work-hours-core.js"></script>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="vendor/capacitor-core.js"></script>
   <script>
     // Native Android uses the live server app. Remove legacy PWA workers/caches
@@ -1895,8 +1894,17 @@
   </script>
   <script src="vendor/capacitor-google-sign-in.js"></script>
   <script src="activity-overlay.js?v=20270101-completion-v231"></script>
-  <script src="account-client.js?v=20261230-silent-save1"></script>
-  <script src="license-client.js?v=20261227-fix3"></script>
+  <script src="native-api.js?v=20270101-api1"></script>
+  <script>
+    if (!window.Capacitor?.isNativePlatform?.()) {
+      const google = document.createElement("script");
+      google.src = "https://accounts.google.com/gsi/client";
+      google.async = true;
+      document.head.appendChild(google);
+    }
+  </script>
+  <script src="account-client.js?v=20270101-api1"></script>
+  <script src="license-client.js?v=20270101-api1"></script>
   <script>
     // Load app code only after a valid cloud snapshot exists. A signed-out page
     // resolves the initial ready promise with false; a later successful login

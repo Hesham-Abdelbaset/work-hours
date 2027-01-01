@@ -1,20 +1,13 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
+// Bundle the shared web assets. The native API transport selects an explicitly
+// configured backend; never load a live remote document into the plugin bridge.
 const config: CapacitorConfig = {
   appId: 'com.itsheco.workhours',
   appName: 'Work Hours',
   webDir: 'www',
-  // TEMPORARY: load the Preview web app so Android uses the same-origin
-  // account, device, license, and OTP APIs during device testing.
-  // Remove this server.url before producing a production APK/AAB.
-  server: {
-    url: 'https://work-hours-preview.itsheco3.workers.dev/welcome.html',
-    cleartext: false
-  },
-  android: {
-    allowMixedContent: false
-  }
+  server: { cleartext: false, androidScheme: 'https' },
+  android: { allowMixedContent: false }
 };
 
 export default config;
-

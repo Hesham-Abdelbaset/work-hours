@@ -68,6 +68,8 @@ jobs:
       WORK_HOURS_ADMOB_INTERSTITIAL_ID: ${{ vars.WORK_HOURS_ADMOB_INTERSTITIAL_ID }}
       WORK_HOURS_ADMOB_READY: ${{ vars.WORK_HOURS_ADMOB_READY }}
       PRODUCTION_ORIGIN: ${{ vars.PRODUCTION_ORIGIN }}
+      WORK_HOURS_API_MODE: production
+      WORK_HOURS_API_ORIGIN: ${{ vars.PRODUCTION_ORIGIN }}
       PRODUCTION_R2_BUCKET: ${{ vars.PRODUCTION_R2_BUCKET }}
     steps:
       - uses: actions/checkout@v4
@@ -230,12 +232,17 @@ jobs:
           set -euo pipefail
           npm run android:sync
           node scripts/production-release-guard.cjs generated
-          for asset in index.html welcome.html settings.html app.js styles.css activity-overlay.js activity-overlay.css locales/ar.json locales/en.json locales/ur.json; do
+          for asset in index.html welcome.html settings.html app.js native-api.js account-client.js license-client.js styles.css activity-overlay.js activity-overlay.css locales/ar.json locales/en.json locales/ur.json; do
             cmp "production-dist/$asset" "android/app/src/main/assets/public/$asset"
           done
           chmod +x android/gradlew
           (cd android && ./gradlew --no-daemon bundleRelease)
           test -s android/app/build/outputs/bundle/release/app-release.aab
+          python3 - <<'PY'
+          from pathlib import Path
+          configs = [p.read_text() for p in Path("android/app/build/generated").rglob("BuildConfig.java")]
+          assert any('API_MODE = "production"' in c and 'API_ORIGIN = "https://workhours.itsheco.com"' in c and 'API_ORIGIN = "https://work-hours-preview.itsheco3.workers.dev"' not in c for c in configs), "Generated app must use only the approved Production API"
+          PY
 
       - name: Sign AAB with official Play upload key (not Preview)
         if: inputs.mode != 'web-only'

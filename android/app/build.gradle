@@ -7,6 +7,20 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// No arbitrary API hosts or production access in an unapproved build.
+def apiMode = System.getenv("WORK_HOURS_API_MODE") ?: "disabled"
+def apiOrigin = ""
+if (apiMode == "preview") {
+    apiOrigin = "https://work-hours-preview.itsheco3.workers.dev"
+} else if (apiMode == "production") {
+    apiOrigin = System.getenv("WORK_HOURS_API_ORIGIN") ?: ""
+    if (apiOrigin != "https://workhours.itsheco.com" || System.getenv("ANDROID_RELEASE_READY") != "true") {
+        throw new GradleException("Production API requires the verified official origin and explicit Android release approval")
+    }
+} else if (apiMode != "disabled") {
+    throw new GradleException("Invalid WORK_HOURS_API_MODE")
+}
+
 // AdMob is disabled by default. Identifiers are public app configuration, not credentials.
 // QA uses the registered Work Hours App ID with Google's demo banner and interstitial units only.
 def admobMode = System.getenv("WORK_HOURS_ADMOB_MODE") ?: "disabled"
@@ -21,6 +35,7 @@ if (!(admobMode in ["disabled", "test", "live"])) {
     throw new GradleException("Invalid WORK_HOURS_ADMOB_MODE")
 }
 if (admobMode == "live") {
+    if (apiMode != "production") throw new GradleException("Live ads require the approved production API")
     admobAppId = System.getenv("WORK_HOURS_ADMOB_APP_ID") ?: registeredAppId
     admobBannerId = System.getenv("WORK_HOURS_ADMOB_BANNER_ID") ?: registeredBannerId
     admobInterstitialId = System.getenv("WORK_HOURS_ADMOB_INTERSTITIAL_ID") ?: registeredInterstitialId
@@ -46,6 +61,8 @@ android {
     defaultConfig {
         applicationId "com.itsheco.workhours"
         manifestPlaceholders = [workHoursAdMobAppId: admobAppId]
+        buildConfigField "String", "API_MODE", "\"${apiMode}\""
+        buildConfigField "String", "API_ORIGIN", "\"${apiOrigin}\""
         buildConfigField "String", "ADMOB_MODE", "\"${admobMode}\""
         buildConfigField "String", "ADMOB_APP_ID", "\"${admobAppId}\""
         buildConfigField "String", "ADMOB_BANNER_ID", "\"${admobBannerId}\""

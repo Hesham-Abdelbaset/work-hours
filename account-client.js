@@ -34,8 +34,24 @@
     return id;
   }
 
+  let nativeDeviceReady;
+  function restoreNativeDevice() {
+    if (!window.WorkHoursApi?.isPackagedAndroid()) return Promise.resolve();
+    if (!nativeDeviceReady) nativeDeviceReady = (async () => {
+      try {
+        const bridge = window.Capacitor?.Plugins?.WorkHoursApi;
+        const match = await bridge?.getSessionDeviceId?.();
+        if (typeof match?.deviceId === "string" && match.deviceId.length >= 16 && match.deviceId.length <= 100) {
+          localStorage.setItem(DEVICE_KEY, match.deviceId);
+          document.cookie = DEVICE_KEY + "=" + encodeURIComponent(match.deviceId) + "; Path=/; Max-Age=31536000; SameSite=Lax; Secure";
+        }
+      } catch (_) { /* A missing legacy cookie must not stop a fresh OTP login. */ }
+    })();
+    return nativeDeviceReady;
+  }
   async function api(path, options = {}) {
-    const response = await fetch(API + "/" + path, {
+    await restoreNativeDevice();
+    const response = await window.WorkHoursApi.fetch(API + "/" + path, {
       method: options.method || "GET",
       credentials: "same-origin",
       cache: "no-store",
@@ -336,8 +352,9 @@
     getUser() { return el("accountSignedEmail")?.textContent || ""; },
     async logout() {
       const releaseProgress = window.WorkHoursActivity?.begin("sync");
-      try { await api("logout",{method:"POST",body:{}}); } catch (_) {}
-      releaseProgress?.();
+      try { await api("logout",{method:"POST",body:{}}); }
+      catch (error) { message(error.message || tr("account.error.connection", "تعذر الاتصال بخدمة الحساب."), "error"); return; }
+      finally { releaseProgress?.(); }
       window.WorkHoursActivity?.begin("reload");
       location.reload();
     }

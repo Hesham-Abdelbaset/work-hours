@@ -12,6 +12,8 @@ function checkRequest(env) {
 }
 function checkAndroidSource(config, gradle, env) {
   assert.equal(env.ANDROID_RELEASE_READY, 'true', 'Native API/session, billing and device testing must be approved first');
+  assert.equal(env.WORK_HOURS_API_MODE, 'production', 'Official builds require production API mode');
+  assert.equal(env.WORK_HOURS_API_ORIGIN, 'https://workhours.itsheco.com', 'Official builds require the approved production origin');
   const clean = config.replace(/^\s*\/\/.*$/gm, '');
   assert.ok(!/work-hours-preview|hours-preview/i.test(clean), 'Preview origin is prohibited');
   assert.ok(!/\bserver\s*:\s*\{[\s\S]*?\burl\s*:/.test(clean), 'Do not use Capacitor live-reload server.url in the store bundle');

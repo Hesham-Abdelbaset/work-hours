@@ -245,6 +245,8 @@ function fillReminderSettings(){
   $("reminderOptions").classList.toggle("is-disabled",!reminder.enabled);
   updateReminderPermissionStatus();
 }
+const isAndroidReminder = () => window.Capacitor?.isNativePlatform?.() === true && window.Capacitor?.getPlatform?.() === "android";
+const nativeReminder = () => window.Capacitor?.Plugins?.WorkHoursNotifications;
 function reminderTimezone(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";}catch{return "UTC";}}
 function getReminderToken(){
   let token=localStorage.getItem(REMINDER_TOKEN_KEY);
@@ -272,6 +274,7 @@ function base64UrlToBytes(value){
   return Uint8Array.from(raw,char=>char.charCodeAt(0));
 }
 async function getPushRegistration(){
+  if(isAndroidReminder())throw new Error("Android uses native notifications");
   if(!("serviceWorker" in navigator)||!("PushManager" in window))throw new Error("هذا المتصفح لا يدعم إشعارات الويب في الخلفية.");
   await navigator.serviceWorker.register("./sw.js");
   return navigator.serviceWorker.ready;
@@ -285,6 +288,7 @@ async function syncPushSubscription(subscription){
   return result;
 }
 document.addEventListener("workhours:language-changed",async()=>{
+  if(isAndroidReminder()) { updateReminderPermissionStatus(); return; }
   try {
     if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)||Notification.permission!=="granted") return;
     const registration=await getPushRegistration();
@@ -295,6 +299,14 @@ document.addEventListener("workhours:language-changed",async()=>{
 async function updateReminderPermissionStatus(){
   const status=$("reminderPermissionStatus"),button=$("enableReminderNotifications");
   if(!status||!button)return;
+  if(isAndroidReminder()){
+    try{
+      const result=await nativeReminder().status();
+      status.textContent=result.granted?"إذن إشعارات Android متاح. يمكنك اختبار الإشعار الآن.":"اسمح بإشعارات Android أو فعّلها من إعدادات النظام.";
+      button.disabled=false;button.textContent=result.granted?"التحقق من الإذن":"السماح بالإشعارات";
+    }catch(_){status.textContent="خدمة الإشعارات الأصلية غير متاحة.";button.disabled=true;}
+    return;
+  }
   if(!("Notification" in window)){status.textContent="هذا المتصفح لا يدعم إشعارات الهاتف.";button.disabled=true;button.textContent="غير مدعوم";return;}
   if(Notification.permission==="denied"){status.textContent="الإشعارات محظورة. اسمح بها من إعدادات الموقع في المتصفح.";button.disabled=true;button.textContent="الإشعارات محظورة";return;}
   if(Notification.permission!=="granted"){status.textContent="اسمح بالإشعارات لربط هاتفك بخدمة إشعارات الهاتف.";button.disabled=false;button.textContent="السماح بالإشعارات";return;}
@@ -322,6 +334,12 @@ $("testReminderNotification").addEventListener("click",async()=>{
   const originalText=button.textContent;
   button.textContent="جارٍ إرسال الاختبار...";
   try{
+    if(isAndroidReminder()){
+      const result=await nativeReminder().sendTest({title:"Work Hours",body:"سجّل يومك اليوم"});
+      if(!result.submitted)throw new Error("تعذر إرسال اختبار الإشعار.");
+      showToast("تم إرسال إشعار Android التجريبي. تحقق من ظهوره على هاتفك.","success");
+      return;
+    }
     if(!("Notification" in window)||Notification.permission!=="granted")throw new Error("اسمح بإشعارات المتصفح واربط الهاتف أولًا.");
     const registration=await getPushRegistration();
     const subscription=await registration.pushManager.getSubscription();
@@ -345,6 +363,11 @@ $("enableReminderNotifications").addEventListener("click",async()=>{
   const originalText=button.textContent;
   button.textContent="جارٍ التنفيذ...";
   try{
+    if(isAndroidReminder()){
+      const result=await nativeReminder().requestNotificationPermission();
+      if(!result.granted)throw new Error("لم يتم السماح بإشعارات Android. تحقق من إعدادات النظام.");
+      showToast("تم السماح بإشعارات Android.","success");return;
+    }
     const registration=await getPushRegistration();
     let subscription=await registration.pushManager.getSubscription();
     if(subscription){
@@ -379,6 +402,9 @@ async function saveReminderSchedules(){
   $("reminderOptions").classList.toggle("is-disabled",!normal.enabled);
   try{
     await saveSettings();
+    if(isAndroidReminder()){
+      showToast("تم حفظ إعدادات التذكير سحابيًا. الجدولة التلقائية على Android لم تُفعّل بعد.","warning");return;
+    }
     const token=localStorage.getItem(REMINDER_TOKEN_KEY);
     if(token&&"serviceWorker" in navigator){
       const registration=await getPushRegistration(),subscription=await registration.pushManager.getSubscription();
@@ -392,6 +418,7 @@ $("saveReminderSettings").addEventListener("click",saveReminderSchedules);
 let reminderTimezoneLastSynced="";
 let reminderTimezoneSyncInProgress=false;
 async function initializeReminderPush(){
+  if(isAndroidReminder()){await updateReminderPermissionStatus();return;}
   if(!("Notification" in window)||Notification.permission!=="granted"||reminderTimezoneSyncInProgress)return;
   const currentTimezone=reminderTimezone();
   if(reminderTimezoneLastSynced===currentTimezone)return;
@@ -413,7 +440,7 @@ async function initializeReminderPush(){
   finally{reminderTimezoneSyncInProgress=false;}
   updateReminderPermissionStatus();
 }
-if("Notification" in window)initializeReminderPush();
+if(isAndroidReminder()||"Notification" in window)initializeReminderPush();
 window.addEventListener("focus",initializeReminderPush);
 document.addEventListener("visibilitychange",()=>{
   if(document.visibilityState==="visible")initializeReminderPush();

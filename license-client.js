@@ -3,7 +3,8 @@
   const DEVICE_KEY = "work-hours-license-device-v1";
   const CACHE_KEY = "work-hours-license-entitlement-v1";
   const RECOVERY_CODE_KEY = "work-hours-license-recovery-code-v1";
-  const API = "./api/license";
+  const API = "/api/license";
+  const isNativeAndroid = () => window.Capacitor?.getPlatform?.() === "android" && window.Capacitor?.isNativePlatform?.() === true;
   const tr = (key, fallback) => window.WorkHoursI18n?.translate?.(key, fallback) ?? fallback;
   const trText = value => window.WorkHoursI18n?.translateText?.(value) ?? value;
   const OFFLINE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
@@ -109,6 +110,7 @@
     }
   }
   async function loadPaddleConfig() {
+    if (isNativeAndroid()) throw new Error("Paddle is available on the web only");
     if (paddleConfig) return paddleConfig;
     const response = await fetch("/api/paddle/config", { cache: "no-store" });
     let data = {};
@@ -333,19 +335,29 @@
       accountLicenseStatus.dataset.state = state;
     }
     const purchaseButton = document.getElementById("licensePurchaseButton");
-    if (purchaseButton) purchaseButton.hidden = state === "licensed" || state === "creator";
+    if (purchaseButton) {
+      purchaseButton.hidden = state === "licensed" || state === "creator";
+      if (isNativeAndroid()) {
+        purchaseButton.disabled = true;
+        const purchaseMessage = document.getElementById("licensePurchaseMessage");
+        const lang = window.WorkHoursI18n?.getLanguage?.() || "ar";
+        const labels = {ar:"الشراء عبر Google Play غير متاح بعد",en:"Google Play purchase is not available yet",ur:"گوگل پلے سے خریداری ابھی دستیاب نہیں ہے"};
+        purchaseButton.textContent = labels[lang] || labels.en;
+        if (purchaseMessage) purchaseMessage.hidden = true;
+      }
+    }
     document.querySelectorAll("[data-license-action]").forEach(node => {
       node.disabled = state !== "trial" && state !== "licensed" && state !== "creator";
     });
   }
   async function request(path, body) {
-    const response = await fetch(API + "/" + path, {
+    const response = await window.WorkHoursApi.fetch(API + "/" + path, {
       method: "POST",
       headers: {"content-type":"application/json"},
       body: JSON.stringify({...body, deviceId: deviceId()})
     });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "License request failed");
+    if (!response.ok) { const error = new Error(data.error || "License request failed"); error.status = response.status; throw error; }
     return data;
   }
   async function initialize() {
@@ -408,7 +420,7 @@
         const timeout = setTimeout(() => controller.abort(), 12000);
         let response;
         try {
-          response = await fetch(API + "/status?deviceId=" + encodeURIComponent(deviceId()), {
+          response = await window.WorkHoursApi.fetch(API + "/status?deviceId=" + encodeURIComponent(deviceId()), {
             cache: "no-store",
             signal: controller.signal
           });
@@ -467,6 +479,9 @@
   let licenseEventsSocket = null;
   let licenseEventsReconnectTimer = null;
   function connectLicenseEvents() {
+    // Native HTTP status polling below preserves server-side revocation checks
+    // without exposing cookies or weakening the WebSocket same-origin policy.
+    if (isNativeAndroid()) return;
     if (!navigator.onLine || (state !== "licensed" && state !== "revoked") || !("WebSocket" in window)) return;
     if (licenseEventsSocket && (licenseEventsSocket.readyState === WebSocket.OPEN || licenseEventsSocket.readyState === WebSocket.CONNECTING)) return;
     try {
@@ -531,8 +546,12 @@
             render();
           }
         }
-      } catch (_) {
-        // Keep the last verified local state if a temporary network request fails.
+      } catch (error) {
+        if (error?.status === 401 || error?.status === 403) {
+          try { localStorage.removeItem(CACHE_KEY); } catch (_) {}
+          state = "verification_required"; detail = null; render();
+        }
+        // Other temporary network errors do not invalidate the last signed entitlement.
       }
     })();
     try { await deviceStatusRefreshPromise; } finally { deviceStatusRefreshPromise = null; }
@@ -684,7 +703,7 @@
     try {
       const payload = {action, backup, licenseHash: detail.licenseHash, deviceId: deviceId()};
       if (action === "save") payload.baseUpdatedAt = baseUpdatedAt;
-      const response = await fetch("/api/backup", {
+      const response = await window.WorkHoursApi.fetch("/api/backup", {
         method: "POST",
         headers: {"content-type":"application/json"},
         cache: "no-store",
@@ -706,6 +725,7 @@
   };
   let paddleSdkPromise = null;
   function loadPaddleSdk() {
+    if (isNativeAndroid()) return Promise.reject(new Error("Paddle is available on the web only"));
     if (window.Paddle) return Promise.resolve(window.Paddle);
     if (paddleSdkPromise) return paddleSdkPromise;
     paddleSdkPromise = new Promise((resolve, reject) => {
@@ -782,7 +802,7 @@
     setupCodeDownloads();
     const purchaseButton = document.getElementById("licensePurchaseButton");
     const purchaseMessage = document.getElementById("licensePurchaseMessage");
-    if (purchaseButton) {
+    if (purchaseButton && !isNativeAndroid()) {
       purchaseButton.addEventListener("click", async () => {
         if (!paddleReady || !window.Paddle) {
           purchaseButton.disabled = true;
@@ -860,7 +880,7 @@
       if (document.visibilityState === "visible") scheduleDeviceHeartbeat(1000);
     });
     window.addEventListener("online", () => scheduleDeviceHeartbeat(1000));
-    try {
+    if (!isNativeAndroid()) try {
       const pendingTransaction = sessionStorage.getItem("work-hours-pending-paddle-transaction-v1");
       const pendingClaimToken = sessionStorage.getItem("work-hours-pending-paddle-claim-v1");
       if (pendingTransaction && pendingClaimToken) {

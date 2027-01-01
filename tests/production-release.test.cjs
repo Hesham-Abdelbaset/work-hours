@@ -10,10 +10,12 @@ test('only explicit approved release commits can publish',()=>{
 });
 test('reject Preview and unapproved native integration',()=>{
   const gradle='applicationId "com.itsheco.workhours"\nversionCode 27\nversionName "1.2.15"';
-  const env={ANDROID_RELEASE_READY:'true'};
+  const env={ANDROID_RELEASE_READY:'true',WORK_HOURS_API_MODE:'production',WORK_HOURS_API_ORIGIN:'https://workhours.itsheco.com'};
   assert.throws(()=>checkAndroidSource('server: {url: "https://work-hours-preview.itsheco3.workers.dev"}',gradle,env));
   assert.throws(()=>checkAndroidSource('server: {url: "https://example.com"}',gradle,env));
   assert.throws(()=>checkAndroidSource('webDir: "www"',gradle,{}));
+  assert.throws(()=>checkAndroidSource('webDir: "www"',gradle,{...env,WORK_HOURS_API_MODE:'preview'}));
+  assert.throws(()=>checkAndroidSource('webDir: "www"',gradle,{...env,WORK_HOURS_API_ORIGIN:'https://work-hours-preview.itsheco3.workers.dev'}));
   assert.deepEqual(checkAndroidSource('webDir: "www"',gradle,env),{code:27,name:'1.2.15'});
 });
 test('generated bundle must not point to any remote live-reload server',()=>{
