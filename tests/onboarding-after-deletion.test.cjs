@@ -19,12 +19,19 @@ test("new or recreated account must complete language, introduction and required
   data.settings = complete().settings;
   assert.equal(policy.step(data),"ready");
 });
-test("existing complete account retains records and can open home directly", () => {
-  const data = complete();
+test("existing complete account replays the welcome tour at each launch without changing onboarding", () => {
+  const data = complete(), before = JSON.stringify(data);
   assert.equal(policy.step(data),"ready");
-  assert.equal(policy.entryDestination(data,"settings.html",true),"index.html?from-intro=1");
-  assert.equal(policy.entryDestination(data,"index.html",false),null);
-  assert.equal(data.records[0].id,"keep-record");
+  assert.equal(policy.entryDestination(data,"settings.html",true),"welcome.html");
+  assert.equal(policy.entryDestination(data,"index.html",false),"welcome.html");
+  assert.equal(policy.entryDestination(data,"welcome.html",false),null);
+  assert.equal(policy.canShowIntro(data),true);
+  assert.equal(policy.introExitDestination(data),"index.html?from-intro=1");
+  assert.equal(policy.entryDestination(data,"index.html",false,"?from-intro=1"),null);
+  assert.equal(policy.entryDestination(data,"index.html",false),"welcome.html","after the one-time URL marker is consumed, a fresh load shows the tour again");
+  assert.equal(policy.entryDestination(data,"index.html",false,"?weekly-review=1"),"welcome.html?weekly-review=1");
+  assert.equal(policy.introExitDestination(data,"?weekly-review=1"),"index.html?from-intro=1&weekly-review=1");
+  assert.equal(JSON.stringify(data),before);
 });
 test("invalid or incomplete settings cannot authorize entry even with existing records", () => {
   for (const [field,value] of Object.entries({workerName:" ",normalHours:"",overtimeMultiplier:null,currency:"",weeklyRestDays:[]})) {
@@ -76,7 +83,7 @@ function storage(initial={}) {
   const items = new Map(Object.entries(initial));
   return {getItem:k=>items.get(k)??null,setItem:(k,v)=>items.set(k,String(v)),removeItem:k=>items.delete(k)};
 }
-async function restore(snapshot, page) {
+async function restore(snapshot, page, search = "") {
   const events=[],redirects=[],writes=[],nodeHandlers={};
   const localStorage=storage({"work-hours-language-v1":"en","work-hours-license-device-v1":"persistent-device-id"});
   const sessionStorage=storage({"work-hours-intro-navigation-v1":"1","work-hours-app-session-v1":"1"});
@@ -94,7 +101,7 @@ async function restore(snapshot, page) {
     return {ok:true,json:async()=>value};
   };
   const window={WorkHoursOnboarding:policy,WorkHoursApi:{isPackagedAndroid:()=>false,fetch},addEventListener(){},dispatchEvent:ev=>events.push(ev.type),setInterval:()=>1,setTimeout:()=>1,clearInterval(){},clearTimeout(){}};
-  vm.runInNewContext(fs.readFileSync("account-client.js","utf8"),{window,document,localStorage,sessionStorage,fetch,navigator:{onLine:true},location:{replace:url=>redirects.push(url)},CustomEvent:class {constructor(type){this.type=type;}},console});
+  vm.runInNewContext(fs.readFileSync("account-client.js","utf8"),{window,document,localStorage,sessionStorage,fetch,navigator:{onLine:true},location:{search,replace:url=>redirects.push(url)},CustomEvent:class {constructor(type){this.type=type;}},console});
   await nodeHandlers.ready();
   await flush();
   return {window,events,redirects,writes,localStorage,sessionStorage,nodeHandlers};
@@ -107,8 +114,15 @@ test("real account client seeds recreated accounts without inheriting cached onb
   assert.equal(policy.step(run.writes[0]),"language");
   assert.equal(run.localStorage.getItem("work-hours-language-v1"),"en","prior language cache was present");
 });
-test("real account client allows an existing complete account, but requires setup for corrupted completion",async()=>{
-  const existing=await restore(complete(),"index.html");
+test("real account client shows the startup tour, allows one-time continuation, and requires actual settings",async()=>{
+  const opening=await restore(complete(),"index.html");
+  assert.deepEqual(opening.redirects,["welcome.html"]);
+  assert.equal(opening.events.includes("workhours:account-ready"),false);
+  const tour=await restore(complete(),"welcome.html");
+  assert.deepEqual(tour.redirects,[]);
+  assert.equal(tour.events.includes("workhours:account-ready"),true);
+  assert.equal(tour.writes.length,0);
+  const existing=await restore(complete(),"index.html","?from-intro=1");
   assert.deepEqual(existing.redirects,[]);
   assert.equal(existing.events.includes("workhours:account-ready"),true);
   const invalid=complete(); invalid.settings={};
@@ -117,7 +131,7 @@ test("real account client allows an existing complete account, but requires setu
   assert.equal(incomplete.events.includes("workhours:account-ready"),false);
 });
 test("successful account deletion clears stale routing and language but preserves device identifier",async()=>{
-  const run=await restore(complete(),"index.html");
+  const run=await restore(complete(),"index.html","?from-intro=1");
   await run.nodeHandlers["accountDeleteButton:click"]();
   await run.nodeHandlers["accountDeleteConfirm:click"]();
   assert.equal(run.window.WorkHoursAccount.getData(),null);
@@ -125,5 +139,51 @@ test("successful account deletion clears stale routing and language but preserve
   assert.equal(run.sessionStorage.getItem("work-hours-app-session-v1"),null);
   assert.equal(run.localStorage.getItem("work-hours-language-v1"),null);
   assert.equal(run.localStorage.getItem("work-hours-license-device-v1"),"persistent-device-id");
+  assert.deepEqual(run.redirects,["settings.html"]);
+});
+
+async function welcomeTour(snapshot, search = "") {
+  const html=fs.readFileSync("welcome.html","utf8");
+  const start=html.indexOf("    (() => {\n      const start = async () => {");
+  assert(start>=0,"actual welcome controller exists");
+  const script=html.slice(start,html.indexOf("</script>",start));
+  const redirects=[],writes=[];
+  const makeNode=()=>({hidden:false,dataset:{},style:{},attrs:{},handlers:{},
+    classList:{remove(){},add(){},toggle(){}},setAttribute(k,v){this.attrs[k]=v;},
+    getAttribute(k){return this.attrs[k]||null;},removeAttribute(k){delete this.attrs[k];},
+    addEventListener(k,v){this.handlers[k]=v;}});
+  const slides=Array.from({length:5},makeNode),dots=Array.from({length:5},makeNode);
+  const nodes=Object.fromEntries(["previousSlide","nextSlide","skipIntro","introNavigation","startAppButton"].map(k=>[k,makeNode()]));
+  const document={querySelectorAll:s=>s===".slide"?slides:dots,getElementById:id=>nodes[id],addEventListener(){}};
+  const window={WorkHoursOnboarding:policy,WorkHoursAccount:{ready:Promise.resolve(true),getData:()=>snapshot,
+    async updateOnboarding(patch){writes.push(patch);Object.assign(snapshot.onboarding,patch);}},scrollTo(){},alert(){throw Error("Unexpected alert");}};
+  vm.runInNewContext(script,{window,document,location:{search,replace:url=>redirects.push(url)},console});
+  await flush();
+  return {nodes,slides,redirects,writes};
+}
+test("actual welcome controller repeats five slides, skip shows developer, and ready account starts without a cloud write",async()=>{
+  const data=complete(),before=JSON.stringify(data);
+  const run=await welcomeTour(data,"?weekly-review=1");
+  assert.deepEqual(run.redirects,[]);
+  assert.equal(run.slides[0].attrs["aria-hidden"],"false");
+  run.nodes.nextSlide.handlers.click();
+  assert.equal(run.slides[1].attrs["aria-hidden"],"false");
+  run.nodes.skipIntro.handlers.click();
+  assert.equal(run.slides[4].attrs["aria-hidden"],"false");
+  assert.equal(run.nodes.skipIntro.hidden,true);
+  const start=run.nodes.startAppButton.handlers.click;
+  await start({preventDefault(){}});
+  await start({preventDefault(){}});
+  assert.deepEqual(run.redirects,["index.html?from-intro=1&weekly-review=1"]);
+  assert.deepEqual(run.writes,[]);
+  assert.equal(JSON.stringify(data),before);
+});
+test("actual first-run welcome still writes completion and proceeds to required settings",async()=>{
+  const data=fresh();data.onboarding.preferredLanguage="ar";
+  const run=await welcomeTour(data);
+  run.nodes.skipIntro.handlers.click();
+  await run.nodes.startAppButton.handlers.click({preventDefault(){}});
+  assert.equal(run.writes.length,1);
+  assert.equal(policy.step(data),"setup");
   assert.deepEqual(run.redirects,["settings.html"]);
 });

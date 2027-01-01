@@ -48,12 +48,28 @@
     const language = LANGUAGES.includes(snapshot.settings.preferredLanguage) ? snapshot.settings.preferredLanguage : null;
     return normalize({preferredLanguage: language, introCompletedAt: now, initialSetupCompletedAt: now, lastRoute: "home"});
   }
-  function entryDestination(snapshot, currentPage, afterLogin) {
-    const page = target(snapshot);
-    if (afterLogin || page !== currentPage) return page === "index.html" && afterLogin ? page + "?from-intro=1" : page;
-    return null;
+  // A launch tour is separate from persistent account onboarding. Only the
+  // one-time navigation from the tour/setup may enter the ready calculator.
+  function canShowIntro(snapshot) {
+    return ["intro", "ready"].includes(step(snapshot));
   }
-  const api = Object.freeze({ normalize, validRequiredSettings, step, target, legacyUpgrade, entryDestination });
+  function introExitDestination(snapshot, search = "") {
+    const page = target(snapshot);
+    if (page !== "index.html") return page;
+    const params = new URLSearchParams(search);
+    return page + "?from-intro=1" + (params.has("weekly-review") ? "&weekly-review=1" : "");
+  }
+  function entryDestination(snapshot, currentPage, afterLogin, search = "") {
+    const page = target(snapshot);
+    if (page === "index.html") {
+      if (currentPage === "welcome.html") return null;
+      const params = new URLSearchParams(search);
+      if (currentPage === "index.html" && !afterLogin && params.get("from-intro") === "1") return null;
+      return "welcome.html" + (params.has("weekly-review") ? "?weekly-review=1" : "");
+    }
+    return afterLogin || page !== currentPage ? page : null;
+  }
+  const api = Object.freeze({ normalize, validRequiredSettings, step, target, legacyUpgrade, canShowIntro, introExitDestination, entryDestination });
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.WorkHoursOnboarding = api;
 })(typeof window !== "undefined" ? window : null);
