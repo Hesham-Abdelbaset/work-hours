@@ -36,20 +36,16 @@ const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read(
       });
       assert.equal(g.bar.position,'fixed',context);
       assert(g.bar.h<=66,context+': dock too tall');
-      assert(g.bar.x>=0&&g.bar.right<=width+1,context+': dock outside viewport');
+      assert(Math.abs(g.bar.x)<1&&Math.abs(g.bar.right-width)<1,context+': dock must fill viewport width');
       assert.equal(g.width,width,context+': horizontal overflow');
       assert.deepEqual(g.tabs.map(t=>t.id),destinations);
       assert.equal(g.tabs.filter(t=>t.active).length,1);
       const s=g.tabs[1];
       if(s.aria!=='page'){console.error('ROUTE GEOMETRY',context,JSON.stringify(g));await page.screenshot({path:path.join(report,'failure-route-'+lang+'-'+theme+'-'+width+'.png'),clip:{x:0,y:480,width,height:160}});}
       assert.equal(s.aria,'page',context);
-      if(!(s.icon.y<g.bar.y)){
-        console.error('RAISE GEOMETRY',context,JSON.stringify({bar:g.bar,button:s.button,icon:s.icon}));
-        await page.screenshot({path:path.join(report,'failure-'+lang+'-'+theme+'-'+width+'.png'),clip:{x:0,y:480,width,height:160}});
-      }
-      assert(s.icon.y<g.bar.y,context+': selected icon not raised');
+      assert(s.icon.y>=g.bar.y&&s.icon.bottom<=g.bar.bottom,context+': selected icon must remain inside dock');
       assert(Math.abs(s.icon.h-s.icon.w)<1,context+': selected icon not round');
-      assert(s.icon.h<=44&&g.bar.y-s.icon.y<=12,context+': selected icon too large or high');
+      assert(s.icon.h<=44&&s.icon.h>g.tabs[0].icon.h,context+': selected icon should be larger but contained');
       assert(s.icon.bgi.includes('linear-gradient'),context+': missing gradient');
       assert.equal(s.icon.color,'rgb(255, 255, 255)',context);
       for(const v of g.tabs){
@@ -73,7 +69,7 @@ const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read(
         await page.locator('[data-tab='+id+']').click();
         assert.equal(await page.locator('.tab.active').getAttribute('data-tab'),id,context);
         assert.equal(await page.locator('.page.active').getAttribute('id'),id,context);
-        await page.waitForFunction(()=>document.querySelector('.tab.active svg').getBoundingClientRect().top<document.querySelector('.app-tabs').getBoundingClientRect().top,{},{timeout:2500});
+        await page.waitForFunction(()=>{const icon=document.querySelector('.tab.active svg').getBoundingClientRect(),bar=document.querySelector('.app-tabs').getBoundingClientRect();return icon.top>=bar.top&&icon.bottom<=bar.bottom;},{},{timeout:2500});
       }
       checks++;
     }
@@ -94,9 +90,11 @@ const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read(
         return{native:document.documentElement.dataset.whNativeAndroid,bottom:innerHeight-rect.bottom,top:rect.top,height:rect.height,padding:parseFloat(getComputedStyle(container).paddingBottom),footerPadding:parseFloat(getComputedStyle(footer).paddingBottom),backBottom:parseFloat(getComputedStyle(back).bottom)};
       });
       assert.equal(g.native,native?'true':undefined,context+': wrong platform');
-      const gap=native?(width>=600?8:5):(width>=600?42:36);
-      assert(Math.abs(g.bottom-gap)<1,context+': incorrect bottom gap '+JSON.stringify(g));
-      assert(g.padding>=g.height+g.bottom+18&&g.footerPadding>=g.height+g.bottom+18,context+': bottom content could be obscured '+JSON.stringify(g));
+      assert(Math.abs(g.bottom)<1,context+': bar must touch viewport bottom '+JSON.stringify(g));
+      assert(g.padding<=1&&g.footerPadding>=g.height+12,context+': reserve bottom clearance only once '+JSON.stringify(g));
+      await mobile.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+      const last=await mobile.locator('#lastControl').boundingBox(),bar=await mobile.locator('.app-tabs').boundingBox();
+      assert(last&&bar&&last.y+last.height<=bar.y,context+': bottom control cannot scroll above nav');
       if(native)assert(g.backBottom>=g.bottom+g.height+8,context+': return-to-top overlaps dock');
       if(width===390){
         await mobile.screenshot({path:path.join(report,'dock-inset-'+(native?'native':'web')+'-'+theme+'.png'),clip:{x:0,y:460,width,height:180}});

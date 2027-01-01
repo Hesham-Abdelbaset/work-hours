@@ -129,17 +129,15 @@ async function main() {
             assert.equal(await page.locator('#notes').isVisible(),false);
             const hero=await page.locator('header.hero').boundingBox(), dock=await page.locator('.app-tabs').boundingBox(), activeIcon=await page.locator('.tab.active .nav-icon').boundingBox();
             assert(hero&&hero.height<=100,'compact app header: '+JSON.stringify({hero,language,theme,width}));
-            assert(dock&&dock.height<=68&&activeIcon&&activeIcon.height<=44,'compact navigation geometry');
+            assert(dock&&dock.height<=68&&Math.abs(dock.x)<1&&Math.abs(dock.width-width)<1&&activeIcon&&activeIcon.height<=44&&activeIcon.y>=dock.y,'edge-to-edge navigation geometry');
             assert.equal(await page.locator('#calcCloudInfo .calc-cloud-popover').isVisible(),false);
             await page.locator('#calcCloudInfo summary').click();
             assert.equal(await page.locator('#calcCloudInfo .calc-cloud-popover').isVisible(),true);
             assert.ok((await page.locator('#calcCloudInfo .calc-cloud-popover').innerText()).trim().length>20);
             await page.locator('#calcCloudInfo summary').click();
             assert.equal(await page.locator('#calcCloudInfo .calc-cloud-popover').isVisible(),false);
-            if(width===390){
-              const mini=await page.locator('.mini-summary').boundingBox();
-              assert(mini&&mini.y+mini.height<=activeIcon.y,'monthly summary visible above dock at 390x844');
-            }
+            const mini=await page.locator('.mini-summary').boundingBox(), footer=await page.locator('.app-legal-footer').boundingBox();
+            assert(mini&&footer&&footer.y-(mini.y+mini.height)>=-1&&footer.y-(mini.y+mini.height)<=24,'no artificial blank space before footer: '+JSON.stringify({mini,footer}));
             assert.equal(await page.locator('#startTimeDigits').innerText(),'08:00');
             assert.equal(await page.locator('#endTimeDigits').innerText(),'05:00');
             const date=await page.locator('.calc-date-row').boundingBox(), rate=await page.locator('#rateSettingsToggle').boundingBox(), start=await page.locator('.calc-clock-in').boundingBox(), end=await page.locator('.calc-clock-out').boundingBox(), rest=await page.locator('.calc-break-row').boundingBox();
@@ -147,13 +145,13 @@ async function main() {
             assert(date.y<rate.y&&rate.y<start.y&&Math.abs(start.y-end.y)<2&&rest.y>start.y,'calculator entry order');
             assert(Math.abs(start.width-end.width)<2&&start.width>100,'balanced time cards');
             assert(date.height>=44&&date.height<=58&&rest.height>=44&&rest.height<=58,'compact date and break rows');
-            assert(start.height>=65&&start.height<=100&&end.height<=100,'compact time cards: '+JSON.stringify({start:start.height,end:end.height,language,width}));
+            assert(start.height>=136&&start.height<=190&&Math.abs(start.height-end.height)<=2,'large balanced time cards: '+JSON.stringify({start:start.height,end:end.height,language,width}));
             for(const selector of ['#startTime','#endTime','#workDate','#breakMinutes','#calculateBtn']){
               const hit=await page.locator(selector).boundingBox();
               assert(hit&&hit.height>=42&&hit.width>=44,'accessible control target '+selector);
             }
             const startDigits=await page.locator('#startTimeDigits').boundingBox(), startPeriod=await page.locator('#startTimePeriod').boundingBox();
-            assert(startDigits&&startPeriod&&Math.abs(startDigits.y-startPeriod.y)<18,'time and period share a row');
+            assert(startDigits&&startPeriod&&startPeriod.y>=startDigits.y+startDigits.height-1&&Math.abs(startDigits.x+startDigits.width/2-(start.x+start.width/2))<=2&&Math.abs(startPeriod.x+startPeriod.width/2-(start.x+start.width/2))<=2,'time and period centered inside large card');
             const rateValue=await page.locator('.rate-settings-value').boundingBox(), dateValue=await page.locator('.fixed-date-field').boundingBox(), restValue=await page.locator('.calc-break-row .break-duration-control').boundingBox(), rateLabel=await page.locator('#rateSettingsToggle>.label-with-icon').boundingBox();
             assert(rateValue&&dateValue&&restValue&&rateLabel,'rate and field alignment boxes');
             // Long translated labels may wrap on narrow screens; keep the control aligned without clipping.
@@ -190,6 +188,8 @@ async function main() {
           if(tab==='account'){
             assert.equal(await page.locator('#accountDeleteButton').isVisible(),true);
           }
+          const horizontal=await page.evaluate(()=>{const y=scrollY;window.scrollTo(100,y);const positive=scrollX;window.scrollTo(-100,y);const negative=scrollX;window.scrollTo(0,y);return {positive,negative};});
+          assert.deepEqual(horizontal,{positive:0,negative:0},'page must not scroll sideways: '+tab);
           await verify(page,'#'+tab,language+'-'+theme+'-'+width+'-'+tab,errors,width===390);
         }
       } finally {await context.close();}
