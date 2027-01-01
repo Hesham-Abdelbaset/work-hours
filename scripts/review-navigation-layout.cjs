@@ -12,7 +12,7 @@ const listener=app.match(/document\.querySelectorAll\("\.tab"\)\.forEach\(b=>b\.
 assert(nav&&route&&listener,'Navigation markup/routing not found');
 const report=process.env.NAV_REVIEW_DIR||path.join(require('os').tmpdir(),'work-hours-nav-review');
 fs.mkdirSync(report,{recursive:true});
-const languages=['ar','en','ur'],destinations=['home','history','account','settings','contact'];
+const languages=['ar','en','ur'],destinations=['home','history','account','settings'];
 const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read('locales/'+lang+'.json'))]));
 (async()=>{
   const opts={headless:true,args:['--no-sandbox']};
@@ -41,6 +41,7 @@ const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read(
       assert(Math.abs(g.bar.x)<1&&Math.abs(g.bar.right-width)<1,context+': dock must fill viewport width');
       assert.equal(g.width,width,context+': horizontal overflow');
       assert.deepEqual(g.tabs.map(t=>t.id),destinations);
+      assert(g.tabs.every(t=>t.button.w>=44&&t.button.h>=44),context+': all four touch targets must be at least 44px');
       assert.equal(g.tabs.filter(t=>t.active).length,1);
       const s=g.tabs[1];
       if(s.aria!=='page'){console.error('ROUTE GEOMETRY',context,JSON.stringify(g));await page.screenshot({path:path.join(report,'failure-route-'+lang+'-'+theme+'-'+width+'.png'),clip:{x:0,y:480,width,height:160}});}
@@ -55,7 +56,7 @@ const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read(
         assert(v.label.y>=v.icon.bottom-1,context+': label overlaps icon '+v.id);
         if(!v.active){assert.equal(v.icon.bgi,'none',context);assert(v.icon.y>=g.bar.y,context);}
       }
-      assert(lang==='en'?g.tabs[0].button.x<g.tabs[4].button.x:g.tabs[0].button.x>g.tabs[4].button.x,context+': invalid reading direction');
+      assert(lang==='en'?g.tabs[0].button.x<g.tabs[3].button.x:g.tabs[0].button.x>g.tabs[3].button.x,context+': invalid reading direction');
       assert.equal(g.bar.bg,theme==='premium'?'rgb(23, 46, 64)':'rgb(255, 255, 255)',context);
       assert.equal(await page.locator('.page.active').getAttribute('id'),'history');
       if(width===320&&lang==='ar'&&theme==='original'){
@@ -131,7 +132,7 @@ const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read(
     console.log('PASS '+insetChecks+' Android native/web inset layouts, bottom content clearance and platform detection.');
     await page.emulateMedia({media:'print'});
     assert.equal(await page.locator('.app-tabs').evaluate(el=>getComputedStyle(el).display),'none');
-    console.log('PASS '+checks+' layouts (3 languages x 7 sizes x 2 themes), all 5 destinations, print visibility.');
+    console.log('PASS '+checks+' layouts (3 languages x 7 sizes x 2 themes), all 4 destinations, print visibility.');
 
     // Review the real History card, with sample values only. Keep the localized
     // heading, calendar icon, amount, progress and caption in one compact group.
@@ -158,12 +159,13 @@ const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read(
       },translations[lang]);
       const card=history.locator('.hr-days'),header=card.locator('.hr-days-header');
       assert.equal(await card.locator('[data-i18n="history.summary.completed"]').count(),1,context+': duplicated title');
-      assert.equal(await card.locator('img').count(),1,context+': duplicated icon');
+      assert.equal(await card.locator('.history-outline-icon').count(),1,context+': duplicated or missing vector icon');
+      assert.equal(await card.locator('img').count(),0,context+': raster icon remains');
       assert.equal(await header.locator('#totalDays').textContent(),'31',context);
       assert.equal(await header.locator('#historyPeriodDays').textContent(),'31',context);
       const g=await card.evaluate(el=>{
         const d=e=>{const r=e.getBoundingClientRect();return {x:r.x,right:r.right,y:r.y,bottom:r.bottom,w:r.width,scroll:e.scrollWidth,client:e.clientWidth};};
-        return {card:d(el),header:d(el.querySelector('.hr-days-header')),label:d(el.querySelector('.hr-days-label')),count:d(el.querySelector('.hr-days-count')),track:d(el.querySelector('.history-days-progress')),fill:d(el.querySelector('#historyDaysProgressFill')),caption:d(el.querySelector('.hr-days-caption')),iconLoaded:el.querySelector('img').complete&&el.querySelector('img').naturalWidth>0};
+        return {card:d(el),header:d(el.querySelector('.hr-days-header')),label:d(el.querySelector('.hr-days-label')),count:d(el.querySelector('.hr-days-count')),track:d(el.querySelector('.history-days-progress')),fill:d(el.querySelector('#historyDaysProgressFill')),caption:d(el.querySelector('.hr-days-caption')),iconLoaded:!!el.querySelector('.history-outline-icon')&&el.querySelector('.history-outline-icon').getBoundingClientRect().width>0&&getComputedStyle(el.querySelector('.history-outline-icon')).stroke!=='none'};
       });
       assert(g.iconLoaded,context+': missing calendar icon');
       assert(g.header.x>=g.card.x&&g.header.right<=g.card.right+1,context+': header outside card');

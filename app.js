@@ -473,8 +473,9 @@ function showTab(tab){
   if(calculatorAction!=="idle")return;
   const previousTab=document.querySelector(".page.active")?.id;
   if(!VALID_TABS.has(tab))tab="home";
+  const navTab=tab==="contact"?"account":tab;
   document.querySelectorAll(".tab").forEach(b=>{
-    const isActive=b.dataset.tab===tab;
+    const isActive=b.dataset.tab===navTab;
     b.classList.toggle("active",isActive);
     if(isActive)b.setAttribute("aria-current","page");
     else b.removeAttribute("aria-current");
@@ -494,7 +495,7 @@ function showTab(tab){
   const account = window.WorkHoursAccount;
   if (account?.getOnboarding && account?.updateOnboarding) {
     const currentRoute = account.getOnboarding().lastRoute;
-    if (currentRoute !== tab) account.updateOnboarding({lastRoute:tab}).catch(error => console.warn("Could not save current page to cloud:",error));
+    if (currentRoute !== navTab) account.updateOnboarding({lastRoute:navTab}).catch(error => console.warn("Could not save current page to cloud:",error));
   }
   if(tab==="history")renderHistory();
   if(tab==="settings")fillSettings();
@@ -514,6 +515,8 @@ document.getElementById("appScrollRegion")?.addEventListener("scroll",updateHist
 window.addEventListener("resize",updateHistoryBackToTop);
 $("historyBackToTop")?.addEventListener("click",()=>document.getElementById("appScrollRegion")?.scrollTo({top:0,behavior:"smooth"}));
 $("historyReturnButton")?.addEventListener("click",()=>showTab("home"));
+$("accountContactButton")?.addEventListener("click",event=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();showTab("contact");});
+$("contactReturnButton")?.addEventListener("click",()=>showTab("account"));
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",event=>{if(event.data?.type==="OPEN_WORK_HOURS_HOME")showTab("home");});
 // A fresh successful sign-in always starts at the calculator; reload restoration keeps its saved tab.
 window.addEventListener("workhours:login-complete",()=>showTab("home"));
@@ -641,7 +644,7 @@ queueMicrotask(() => {
   else if (window.WorkHoursAccount?.ready) {
     window.WorkHoursAccount.ready.then(() => {
       const cloudRoute = window.WorkHoursAccount.getOnboarding?.().lastRoute;
-      showTab(VALID_TABS.has(cloudRoute) ? cloudRoute : "home");
+      showTab(cloudRoute==="contact"?"account":VALID_TABS.has(cloudRoute)?cloudRoute:"home");
     }).catch(() => showTab("home"));
   } else showTab("home");
 });
@@ -687,7 +690,7 @@ function setBreakDurationValue(minutes){
 }
 
 
-// Display the same 24-hour input in the cards, with a localized AM/PM caption. The wheel remains 12-hour.
+// Display 12-hour cards with a localized AM/PM caption; the stored 24-hour input and calculations are unchanged.
 function updateClockCards(){
   for(const id of ["startTime","endTime"]){
     const input=$(id),digits=$(id+"Digits"),period=$(id+"Period");
@@ -695,7 +698,7 @@ function updateClockCards(){
     const parts=input.value.split(":");
     if(!/^\d{2}$/.test(parts[0]||"")||!/^\d{2}$/.test(parts[1]||"")){digits.textContent="—";period.textContent="";period.removeAttribute("data-i18n");continue;}
     const hour=Number(parts[0]),pm=hour>=12;
-    digits.textContent=parts[0]+":"+parts[1];
+    digits.textContent=String(hour%12||12).padStart(2,"0")+":"+parts[1];
     period.dataset.i18n=pm?"runtime.time.pm":"runtime.time.am";
     period.textContent=tr(period.dataset.i18n,pm?"PM":"AM");
   }
@@ -1098,7 +1101,7 @@ function renderWeeklyReview(start,end,selectedRecords){
       const amount=rows.reduce((sum,record)=>sum+Number(record.pay||0),0)+(isRest?Math.max(0,Number(settings.normalHours)||0)*getWeeklyRestRate(date):0);
       regular+=reg;overtime+=ot;pay+=amount;if(rows.length)logged++;if(isRest)restCount++;
     });
-    weekRows.push('<tr><td><strong>'+escapeHtml(label)+'</strong><small class="weekly-totals-meta"><span class="weekly-count-logged">'+logged+' أيام مسجلة</span><span class="weekly-count-rest">'+restCount+' عطلات</span></small></td><td>'+minutesToTime(regular)+'</td><td>'+minutesToTime(overtime)+'</td><td><strong>'+minutesToTime(regular+overtime)+'</strong></td><td><strong><span class="weekly-pay-icon" aria-hidden="true">💰</span> '+moneyAmount(pay)+' '+escapeHtml(settings.currency||"AED")+'</strong></td></tr>');
+    weekRows.push('<tr><td><strong>'+escapeHtml(label)+'</strong><small class="weekly-totals-meta"><span class="weekly-count-logged">'+logged+' أيام مسجلة</span><span class="weekly-count-rest">'+restCount+' عطلات</span></small></td><td>'+minutesToTime(regular)+'</td><td>'+minutesToTime(overtime)+'</td><td><strong>'+minutesToTime(regular+overtime)+'</strong></td><td><strong><svg class="weekly-pay-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="9" cy="6" rx="6" ry="3"/><path d="M3 6v4c0 1.7 2.7 3 6 3m-6-3v4c0 1.7 2.7 3 6 3m-6-3v4c0 1.7 2.7 3 6 3"/><ellipse cx="17" cy="12" rx="4" ry="2.5"/><path d="M13 12v4c0 1.4 1.8 2.5 4 2.5s4-1.1 4-2.5v-4m-8 4v3c0 1.4 1.8 2.5 4 2.5s4-1.1 4-2.5v-3"/></svg> '+moneyAmount(pay)+' '+escapeHtml(settings.currency||"AED")+'</strong></td></tr>');
   });
   totals.innerHTML='<div class="weekly-totals-table-wrap"><table class="weekly-totals-table"><thead><tr><th>الفترة</th><th>ساعات عادية</th><th>ساعات إضافية</th><th>إجمالي الساعات</th><th>إجمالي الأجر</th></tr></thead><tbody>'+weekRows.join("")+'</tbody></table></div>';
 }
@@ -1160,9 +1163,9 @@ function renderHistory(){
       $("carrySettlementContent").innerHTML=
         '<div class="carry-table-wrap"><table class="carry-settlement-table"><thead><tr><th>تاريخ الترحيل</th><th>الساعات المرحلة</th><th>المبلغ</th></tr></thead><tbody>'+
         (entryRows||'<tr><td colspan="3" class="carry-empty">'+carryEmpty+'</td></tr>')+
-        '<tr class="carry-subtotal"><th>'+carryTitle+'</th><td>'+minutesToTime(carryIn.minutes)+'</td><td><span class="carry-money-total"><span class="carry-money-icon" aria-hidden="true">💰</span>'+moneyAmount(carryIn.amount)+'</span></td></tr>'+
-        '<tr class="carry-current-total"><th>'+(isRange?"إجمالي الفترة المحددة":"إجمالي الشهر الحالي")+'</th><td>—</td><td><span class="carry-money-total"><span class="carry-money-icon" aria-hidden="true">💰</span>'+moneyAmount(recordsPay)+'</span></td></tr>'+
-        '<tr class="carry-grand-total"><th>الإجمالي بعد إضافة الترحيل</th><td>—</td><td><span class="carry-money-total"><span class="carry-money-icon" aria-hidden="true">💰</span>'+moneyAmount(finalPay)+'</span></td></tr>'+
+        '<tr class="carry-subtotal"><th>'+carryTitle+'</th><td>'+minutesToTime(carryIn.minutes)+'</td><td><span class="carry-money-total"><svg class="carry-money-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="9" cy="6" rx="6" ry="3"/><path d="M3 6v4c0 1.7 2.7 3 6 3m-6-3v4c0 1.7 2.7 3 6 3m-6-3v4c0 1.7 2.7 3 6 3"/><ellipse cx="17" cy="12" rx="4" ry="2.5"/><path d="M13 12v4c0 1.4 1.8 2.5 4 2.5s4-1.1 4-2.5v-4m-8 4v3c0 1.4 1.8 2.5 4 2.5s4-1.1 4-2.5v-3"/></svg>'+moneyAmount(carryIn.amount)+'</span></td></tr>'+
+        '<tr class="carry-current-total"><th>'+(isRange?"إجمالي الفترة المحددة":"إجمالي الشهر الحالي")+'</th><td>—</td><td><span class="carry-money-total"><svg class="carry-money-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="9" cy="6" rx="6" ry="3"/><path d="M3 6v4c0 1.7 2.7 3 6 3m-6-3v4c0 1.7 2.7 3 6 3m-6-3v4c0 1.7 2.7 3 6 3"/><ellipse cx="17" cy="12" rx="4" ry="2.5"/><path d="M13 12v4c0 1.4 1.8 2.5 4 2.5s4-1.1 4-2.5v-4m-8 4v3c0 1.4 1.8 2.5 4 2.5s4-1.1 4-2.5v-3"/></svg>'+moneyAmount(recordsPay)+'</span></td></tr>'+
+        '<tr class="carry-grand-total"><th>الإجمالي بعد إضافة الترحيل</th><td>—</td><td><span class="carry-money-total"><svg class="carry-money-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="9" cy="6" rx="6" ry="3"/><path d="M3 6v4c0 1.7 2.7 3 6 3m-6-3v4c0 1.7 2.7 3 6 3m-6-3v4c0 1.7 2.7 3 6 3"/><ellipse cx="17" cy="12" rx="4" ry="2.5"/><path d="M13 12v4c0 1.4 1.8 2.5 4 2.5s4-1.1 4-2.5v-4m-8 4v3c0 1.4 1.8 2.5 4 2.5s4-1.1 4-2.5v-3"/></svg>'+moneyAmount(finalPay)+'</span></td></tr>'+
         '</tbody></table></div>';
     }
   }

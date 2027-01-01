@@ -119,10 +119,14 @@ async function main() {
         await page.addScriptTag({url:origin+'/work-hours-core.js'});
         await page.addScriptTag({url:origin+'/app.js'});
         for(const tab of tabs){
-          await page.locator('.tab[data-tab="'+tab+'"]').click();
+          if(tab==='contact'){
+            await page.locator('.tab[data-tab="account"]').click();
+            await page.locator('#accountContactButton').click();
+          }else await page.locator('.tab[data-tab="'+tab+'"]').click();
           await page.evaluate(()=>document.getElementById('appScrollRegion').scrollTo(0,0));
           assert.equal(await page.locator('.tab[aria-current="page"]').count(),1);
-          assert.equal(await page.locator('.tab[aria-current="page"]').getAttribute('data-tab'),tab);
+          assert.equal(await page.locator('.app-tabs .tab').count(),4,'exactly four dock destinations');
+          assert.equal(await page.locator('.tab[aria-current="page"]').getAttribute('data-tab'),tab==='contact'?'account':tab);
           assert.equal(await page.locator('.page.active').getAttribute('id'),tab);
           assert.equal(await page.locator('html').getAttribute('data-app-theme'),theme);
           if(tab==='home'){
@@ -131,8 +135,29 @@ async function main() {
             assert(hero&&hero.height<=100,'compact app header: '+JSON.stringify({hero,language,theme,width}));
             assert(dock&&dock.height<=68&&Math.abs(dock.x)<1&&Math.abs(dock.width-width)<1&&activeIcon&&activeIcon.height<=44&&activeIcon.y>=dock.y,'edge-to-edge navigation geometry');
             assert.equal(await page.locator('#calcCloudInfo .calc-cloud-popover').isVisible(),false);
+            const info=await page.locator('#calcCloudInfo summary').boundingBox(),heading=await page.locator('.calculator-heading h2').boundingBox();
+            assert(info&&heading,'calculator heading and information button exist');
+            const gap=language==='en'?info.x-(heading.x+heading.width):heading.x-(info.x+info.width);
+            assert(gap>=-1&&gap<=6,'information icon must sit beside title '+language+' '+width+' gap='+gap);
+            assert.equal(await page.locator('#home .field-outline-icon').count(),4,'all calculator fields have outline icons');
+            assert.equal(await page.locator('#home img').count(),0,'no cartoon images in calculator');
+            if(language==='ar'){
+              assert.equal(await page.locator('[data-i18n="summary.days"]').innerText(),'الأيام المسجلة');
+              assert.equal(await page.locator('[data-i18n="summary.hours"]').innerText(),'إجمالي الساعات');
+            }
+            const globe=await page.locator('#whLanguageTrigger').boundingBox();
+            assert(globe&&globe.width>=43&&globe.width<=45&&globe.height>=43,'globe-only language button preserves touch target '+JSON.stringify(globe));
+            assert.equal(await page.locator('#whLanguageTrigger .wh-language-current').isVisible(),false);
+            assert((await page.locator('#whLanguageTrigger').getAttribute('aria-label'))?.trim(),'globe accessible name');
+            await page.locator('#whLanguageTrigger').click();
+            assert.equal(await page.locator('#whLanguageMenu').isVisible(),true);
+            assert.equal(await page.locator('#whLanguageMenu [data-language]').count(),3);
+            assert.equal(await page.locator('#whLanguageMenu [data-language][aria-pressed="true"]').getAttribute('data-language'),language);
+            await page.locator('#whLanguageTrigger').click();
+            assert.equal(await page.locator('#whLanguageMenu').isVisible(),false);
             await page.locator('#calcCloudInfo summary').click();
             assert.equal(await page.locator('#calcCloudInfo .calc-cloud-popover').isVisible(),true);
+            const tip=await page.locator('#calcCloudInfo .calc-cloud-popover').boundingBox();assert(tip&&tip.x>=-1&&tip.x+tip.width<=width+1,'information popup stays within viewport');
             assert.ok((await page.locator('#calcCloudInfo .calc-cloud-popover').innerText()).trim().length>20);
             await page.locator('#calcCloudInfo summary').click();
             assert.equal(await page.locator('#calcCloudInfo .calc-cloud-popover').isVisible(),false);
@@ -143,7 +168,8 @@ async function main() {
               assert(parseFloat(await page.locator('#appScrollRegion').evaluate(el=>getComputedStyle(el).paddingBottom))<=12,'no artificial native footer space');
             }else assert(footer&&footer.y-(mini.y+mini.height)>=-1&&footer.y-(mini.y+mini.height)<=24,'no artificial blank space before footer: '+JSON.stringify({mini,footer}));
             assert.equal(await page.locator('#startTimeDigits').innerText(),'08:00');
-            assert.equal(await page.locator('#endTimeDigits').innerText(),'17:00');
+            assert.equal(await page.locator('#endTimeDigits').innerText(),'05:00');
+            assert.equal(await page.locator('#endTimePeriod').getAttribute('data-i18n'),'runtime.time.pm');
             const date=await page.locator('.calc-date-row').boundingBox(), rate=await page.locator('#rateSettingsToggle').boundingBox(), start=await page.locator('.calc-clock-in').boundingBox(), end=await page.locator('.calc-clock-out').boundingBox(), rest=await page.locator('.calc-break-row').boundingBox();
             assert(date&&rate&&start&&end&&rest);
             assert(date.y<rate.y&&rate.y<start.y&&Math.abs(start.y-end.y)<2&&rest.y>start.y,'calculator entry order');
@@ -215,13 +241,17 @@ async function main() {
             assert.equal(await page.locator('#totalHours').innerText(),'9:00');
             assert.equal(await page.locator('#totalDays').innerText(),'1');
             assert.equal(await page.locator('#history [data-i18n="history.summary.completed"]').count(),1);
+            assert.equal(await page.locator('#history .history-reference-panel img').count(),0,'history summary uses vector icons');
+            assert.equal(await page.locator('#history .history-outline-icon').count(),5);
           }
           if(tab==='account'){
             assert.equal(await page.locator('#accountDeleteButton').isVisible(),true);
-            assert.equal(await page.locator('#accountHelpPanel').isVisible(),native,'help panel must appear only on native Android');
+            assert.equal(await page.locator('#accountHelpPanel').isVisible(),true,'contact in account on web and Android');
+            assert.equal(await page.locator('#accountContactButton').isVisible(),true);
+            assert.equal(await page.locator('#accountHelpPanel a:not(#accountContactButton):visible').count(),native?6:0,'native legal links are retained and web links remain in footer');
             const legalLinks=await page.locator('#accountHelpPanel a').evaluateAll(links=>links.map(a=>({href:a.getAttribute('href'),label:a.textContent.trim()})));
             assert.equal(legalLinks.length,7);
-            assert.deepEqual(legalLinks.map(a=>a.href),['/guide/index.html','/privacy/index.html','/terms/index.html','/about/index.html','/contact/index.html','/cookies/index.html','/faq/index.html']);
+            assert.deepEqual(legalLinks.map(a=>a.href),['/contact/index.html','/guide/index.html','/privacy/index.html','/terms/index.html','/about/index.html','/cookies/index.html','/faq/index.html']);
             for(const link of legalLinks){assert(link.label&&!glyphError.test(link.label),'localized legal link missing');assert(fs.existsSync(path.join(root,link.href.slice(1))),'Android bundled legal file missing '+link.href);}
             assert.equal(await page.locator('.app-legal-footer').isVisible(),!native,'web footer must be retained');
           }
@@ -239,6 +269,13 @@ async function main() {
           assert.deepEqual(motion.before,motion.after,'dock must remain fixed while content scrolls: '+tab);
           assert.deepEqual([motion.positive,motion.negative,...motion.root],[0,0,0,0,0,0],'page and viewport must not move sideways: '+tab);
           await verify(page,'#'+tab,language+'-'+theme+'-'+width+'-'+tab,errors,width===390);
+          if(tab==='contact'){
+            assert.equal(await page.locator('#contact .contact-link[href^="mailto:"]').count(),1,'original email contact kept');
+            assert.equal(await page.locator('#contact .contact-link[href^="https://wa.me/"]').count(),1,'original WhatsApp kept');
+            assert.equal(await page.evaluate(()=>window.WorkHoursAccount.getOnboarding().lastRoute),'account','contact is an account subpage');
+            await page.locator('#contactReturnButton').click();
+            assert.equal(await page.locator('.page.active').getAttribute('id'),'account','contact back returns to Account');
+          }
         }
       } finally {await context.close();}
     }
@@ -264,7 +301,7 @@ async function main() {
       assert.equal(await calc.page.locator('#startTime').inputValue(),'08:00');
       assert.equal(await calc.page.locator('#startTimeDigits').innerText(),'08:00');
       await calc.page.evaluate(()=>{const el=document.getElementById('endTime');el.value='00:05';el.dispatchEvent(new Event('input',{bubbles:true}));});
-      assert.equal(await calc.page.locator('#endTimeDigits').innerText(),'00:05');
+      assert.equal(await calc.page.locator('#endTimeDigits').innerText(),'12:05');
       assert.equal(await calc.page.locator('#endTimePeriod').getAttribute('data-i18n'),'runtime.time.am');
       await calc.page.evaluate(()=>{const el=document.getElementById('endTime');el.value='12:00';el.dispatchEvent(new Event('input',{bubbles:true}));});
       assert.equal(await calc.page.locator('#endTimeDigits').innerText(),'12:00');
@@ -279,7 +316,7 @@ async function main() {
       assert.equal(await calc.page.locator('.calc-pay-card .money-currency').innerText(),'AED');
       assert.equal(await calc.page.locator('#regularHours').isVisible(),true);
       assert.equal(await calc.page.locator('#overtimeHours').isVisible(),true);
-      assert.equal(await calc.page.locator('#endTimeDigits').innerText(),'18:00');
+      assert.equal(await calc.page.locator('#endTimeDigits').innerText(),'06:00');
       const payCard=await calc.page.locator('.calc-pay-card').boundingBox(), netCard=await calc.page.locator('.calc-net-card').boundingBox(), regularCard=await calc.page.locator('.calc-regular-card').boundingBox(), overtimeCard=await calc.page.locator('.calc-overtime-card').boundingBox();
       assert(payCard&&netCard&&regularCard&&overtimeCard);
       assert(payCard.y<netCard.y&&netCard.y<regularCard.y&&Math.abs(regularCard.y-overtimeCard.y)<2,'earnings hierarchy');

@@ -2,7 +2,7 @@
 (function (root) {
   "use strict";
   const LANGUAGES = ["ar", "ur", "en"];
-  const ROUTES = ["home", "history", "settings", "contact"];
+  const ROUTES = ["home", "history", "account", "settings", "contact"];
   const time = value => Number.isFinite(Number(value)) && Number(value) > 0 ? Number(value) : null;
   function normalize(value) {
     const source = value && typeof value === "object" && !Array.isArray(value) ? value : {};
