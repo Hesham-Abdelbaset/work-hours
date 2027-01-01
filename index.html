@@ -1574,29 +1574,6 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
               <span class="hr-pay-value"><bdi><b id="totalPay">0.00</b></bdi><small class="money-currency" data-currency-code>AED</small></span>
             </div>
           </div>
-          <div class="hr-card hr-days hr-full">
-            <div class="hr-days-header">
-              <span class="hr-days-label"><span class="hr-icon"><svg class="history-outline-icon" viewBox="60 70 230 230" data-pictogram="date" aria-hidden="true" focusable="false"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg></span><span data-i18n="history.summary.completed">أيام العمل المنجزة</span></span>
-              <span class="hr-days-count"><bdi><b id="totalDays">0</b></bdi><span data-i18n="history.summary.dayUnit">يوم</span><span aria-hidden="true">/</span><bdi id="historyPeriodDays">0</bdi><span data-i18n="history.summary.dayUnit">يوم</span></span>
-            </div>
-            <div class="history-days-progress" role="progressbar" aria-label="أيام العمل المنجزة" data-i18n-aria-label="history.summary.completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="historyDaysProgressFill"></span></div>
-            <p class="hr-days-caption" id="historyDaysCaption"></p>
-          </div>
-          <div class="hr-card hr-hours hr-full">
-            <div class="hr-hours-copy">
-              <span class="hr-icon"><svg class="history-outline-icon" viewBox="37 657 257 257" data-pictogram="stopwatch" aria-hidden="true" focusable="false"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg></span>
-              <div><span class="hr-hours-label" data-i18n="history.summary.totalHours">إجمالي ساعات العمل</span><span class="hr-hours-breakdown" id="historyHoursBreakdown"></span></div>
-            </div>
-            <div class="hr-hours-value"><bdi dir="ltr"><b id="totalHours">0:00</b></bdi><span data-i18n="history.summary.hourUnit">ساعة</span></div>
-          </div>
-          <div class="hr-card hr-mini hr-regular">
-            <span class="hr-icon"><svg class="history-outline-icon" viewBox="37 657 257 257" data-pictogram="stopwatch" aria-hidden="true" focusable="false"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg></span>
-            <div class="hr-mini-copy"><span class="hr-mini-label" data-i18n="runtime.history.baseHours">الساعات الأساسية</span><span class="hr-mini-value"><bdi dir="ltr"><b id="historyRegularHours">0:00</b></bdi><span data-i18n="history.summary.hourUnit">ساعة</span></span></div>
-          </div>
-          <div class="hr-card hr-mini hr-overtime">
-            <span class="hr-icon"><svg class="history-outline-icon" viewBox="37 657 257 257" data-pictogram="stopwatch" aria-hidden="true" focusable="false"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg></span>
-            <div class="hr-mini-copy"><span class="hr-mini-label" data-i18n="runtime.history.overtimeHours">الساعات الإضافية</span><span class="hr-mini-value"><bdi dir="ltr"><b id="historyOvertimeHours">0:00</b></bdi><span data-i18n="history.summary.hourUnit">ساعة</span></span></div>
-          </div>
           <div class="hr-card hr-carry hr-full" id="historyCarrySummary" hidden>
             <div class="hr-carry-header">
               <span class="hr-carry-label">
@@ -1615,6 +1592,29 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
                 <span class="hr-carry-money"><bdi><b id="historyPeriodPay">0.00</b></bdi><small class="money-currency" data-currency-code>AED</small></span>
               </div>
             </div>
+          </div>
+          <div class="hr-card hr-hours hr-full">
+            <div class="hr-hours-copy">
+              <span class="hr-icon"><svg class="history-outline-icon" viewBox="37 657 257 257" data-pictogram="stopwatch" aria-hidden="true" focusable="false"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg></span>
+              <div><span class="hr-hours-label" data-i18n="history.summary.totalHours">إجمالي ساعات العمل</span><span class="hr-hours-breakdown" id="historyHoursBreakdown"></span></div>
+            </div>
+            <div class="hr-hours-value"><bdi dir="ltr"><b id="totalHours">0:00</b></bdi><span data-i18n="history.summary.hourUnit">ساعة</span></div>
+          </div>
+          <div class="hr-card hr-mini hr-regular">
+            <span class="hr-icon"><svg class="history-outline-icon" viewBox="37 657 257 257" data-pictogram="stopwatch" aria-hidden="true" focusable="false"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg></span>
+            <div class="hr-mini-copy"><span class="hr-mini-label" data-i18n="runtime.history.baseHours">الساعات الأساسية</span><span class="hr-mini-value"><bdi dir="ltr"><b id="historyRegularHours">0:00</b></bdi><span data-i18n="history.summary.hourUnit">ساعة</span></span></div>
+          </div>
+          <div class="hr-card hr-mini hr-overtime">
+            <span class="hr-icon"><svg class="history-outline-icon" viewBox="37 657 257 257" data-pictogram="stopwatch" aria-hidden="true" focusable="false"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg></span>
+            <div class="hr-mini-copy"><span class="hr-mini-label" data-i18n="runtime.history.overtimeHours">الساعات الإضافية</span><span class="hr-mini-value"><bdi dir="ltr"><b id="historyOvertimeHours">0:00</b></bdi><span data-i18n="history.summary.hourUnit">ساعة</span></span></div>
+          </div>
+          <div class="hr-card hr-days hr-full">
+            <div class="hr-days-header">
+              <span class="hr-days-label"><span class="hr-icon"><svg class="history-outline-icon" viewBox="60 70 230 230" data-pictogram="date" aria-hidden="true" focusable="false"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg></span><span data-i18n="history.summary.completed">أيام العمل المنجزة</span></span>
+              <span class="hr-days-count"><bdi><b id="totalDays">0</b></bdi><span data-i18n="history.summary.dayUnit">يوم</span><span aria-hidden="true">/</span><bdi id="historyPeriodDays">0</bdi><span data-i18n="history.summary.dayUnit">يوم</span></span>
+            </div>
+            <div class="history-days-progress" role="progressbar" aria-label="أيام العمل المنجزة" data-i18n-aria-label="history.summary.completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="historyDaysProgressFill"></span></div>
+            <p class="hr-days-caption" id="historyDaysCaption"></p>
           </div>
         </div>
       </div>

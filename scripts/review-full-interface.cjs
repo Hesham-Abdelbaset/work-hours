@@ -268,6 +268,12 @@ async function main() {
             assert.equal(await page.locator('#historyCarryLabel').getAttribute('data-i18n'),'history.summary.carriedPrevious');
             const carryBox=await page.locator('#historyCarrySummary').boundingBox();
             assert.ok(carryBox&&carryBox.x>=0&&carryBox.x+carryBox.width<=width+1);
+            const summaryLayout=await page.locator('#history .history-reference-grid').evaluate(grid=>{
+              const rect=s=>grid.querySelector(s).getBoundingClientRect().toJSON();
+              return {order:Array.from(grid.children).map(el=>el.classList.contains('hr-pay')?'pay':el.classList.contains('hr-carry')?'carry':el.classList.contains('hr-hours')?'hours':el.classList.contains('hr-regular')?'regular':el.classList.contains('hr-overtime')?'overtime':'days'),pay:rect('.hr-pay'),carry:rect('.hr-carry'),hours:rect('.hr-hours'),regular:rect('.hr-regular'),overtime:rect('.hr-overtime'),days:rect('.hr-days')};
+            });
+            assert.deepEqual(summaryLayout.order,['pay','carry','hours','regular','overtime','days'],'pay explanation follows total, days are last in reading order');
+            assert(summaryLayout.pay.bottom<=summaryLayout.carry.top+1&&summaryLayout.carry.bottom<=summaryLayout.hours.top+1&&summaryLayout.hours.bottom<=summaryLayout.regular.top+1&&Math.abs(summaryLayout.regular.top-summaryLayout.overtime.top)<=1&&Math.max(summaryLayout.regular.bottom,summaryLayout.overtime.bottom)<=summaryLayout.days.top+1,'no reordered history cards overlap: '+JSON.stringify(summaryLayout));
             await verify(page,'#historyCarrySummary',language+'-'+theme+'-'+width+'-carry-summary',errors,false);
             assert.equal(await page.locator('#totalHours').innerText(),'9:00');
             assert.equal(await page.locator('#totalDays').innerText(),'1');

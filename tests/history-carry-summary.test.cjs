@@ -59,3 +59,9 @@ test("display consumes the existing carry settlement without altering worked hou
   assert.match(card,/id="historyCarryPay"/);
   assert.match(card,/id="historyPeriodPay"/);
 });
+
+test("History pay explanation is immediately below total pay and completed days are last",()=>{
+  const summary=html.slice(html.indexOf('class="history-reference-grid"'),html.indexOf('data-ad-placement="history-summary"'));
+  const order=['hr-pay hr-full','hr-card hr-carry hr-full','hr-card hr-hours hr-full','hr-card hr-mini hr-regular','hr-card hr-mini hr-overtime','hr-card hr-days hr-full'].map(name=>summary.indexOf('class="'+name+'"'));
+  assert(order.every((position,i)=>position>=0&&(i===0||position>order[i-1])),"summary cards must retain semantic source order");
+});
