@@ -1146,6 +1146,7 @@ function dailyRecordIcon(name){
     calculator:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8m-8 5h.01m4 0h.01m4 0h.01M8 16h.01m4 0h.01m4 0h.01"/>',
     delete:'<path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/>',
     rest:'<path d="M12 21c-1-4 0-9 2-13M3 9c3-4 7-5 11-1-5-1-7 1-8 4m8-4c0-4 3-6 7-5-2 1-3 3-3 6m-4-1c4-2 8 0 8 4-3-2-6-2-8-4M8 21h9"/>',
+    arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',
     chevron:'<path d="m6 9 6 6 6-6"/>'
   };
   return '<svg class="dr-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">'+(shapes[name]||'')+'</svg>';
@@ -1204,8 +1205,8 @@ function dailyRecordWorkDetails(record){
   const carry=carried>0?'<div class="dr-extra dr-carry"><span>'+dailyRecordLabel("carried","الساعات المرحّلة")+'</span><strong>'+dailyRecordHours(carried)+'</strong><span>'+dailyRecordLabel("payable","الإضافي المحتسب في أجر اليوم")+'</span><strong>'+dailyRecordHours(payable)+'</strong></div>':'';
   const notes=record.notes?'<div class="dr-extra dr-note"><span>'+dailyRecordLabel("notes","ملاحظات اليوم")+'</span><div>'+escapeHtml(record.notes)+'</div></div>':'';
   const settlementNotes=record.settlementNotes?'<div class="dr-extra dr-note"><span>'+dailyRecordLabel("settlementNotes","ملاحظات الترحيل")+'</span><div>'+escapeHtml(record.settlementNotes)+'</div></div>':'';
-  return '<section class="dr-section">'+dailyRecordSection("clock",dailyRecordLabel("workPeriod","فترة العمل"))+
-    '<div class="dr-period"><div class="dr-time"><bdi>'+recordClockLabel(record.start)+'</bdi><span aria-hidden="true">–</span><bdi>'+recordClockLabel(record.end)+'</bdi></div><div class="dr-net-chip"><strong>'+net+' '+escapeHtml(tr("runtime.record.net","صافي"))+'</strong><span>('+escapeHtml(tr("runtime.record.break","استراحة"))+' '+escapeHtml(breakDurationLabel(record.breakMinutes))+')</span></div></div></section>'+
+  return '<section class="dr-section dr-period">'+dailyRecordSection("clock",dailyRecordLabel("workPeriod","فترة العمل"))+
+    '<div class="dr-time"><bdi>'+recordClockLabel(record.start)+'</bdi><span class="dr-time-arrow" aria-hidden="true">'+dailyRecordIcon("arrow")+'</span><bdi>'+recordClockLabel(record.end)+'</bdi></div></section>'+
     '<section class="dr-section dr-summary">'+dailyRecordSection("summary",dailyRecordLabel("hoursPay","ملخص الساعات والأجر"))+'<div class="dr-grid">'+
     dailyRecordMetric("clock",dailyRecordLabel("netHours","صافي ساعات العمل"),net)+
     dailyRecordMetric("coins",dailyRecordLabel("baseRate","سعر الساعة الأساسي"),rate)+

@@ -23,7 +23,8 @@ const base={id:'r-1',date:'2027-01-02',start:'07:00',end:'16:00',breakMinutes:60
 test('normal day shows exact saved amount, base rate, net time, no overtime and all actions',()=>{
   const c=fixture(),before=structuredClone(base),html=c.renderDailyRecordCard(base,'Saturday');
   assert.match(html,/58\.06/);assert.match(html,/7\.26/);assert.match(html,/≈/);assert.match(html,/No overtime/);
-  assert.match(html,/07:00/);assert.match(html,/16:00/);assert.match(html,/60 min/);
+  assert.match(html,/07:00/);assert.match(html,/16:00/);assert.match(html,/class="dr-time-arrow"/);assert.doesNotMatch(html,/dr-net-chip|60 min/);
+  assert.match(html,/Net working hours/,'net hours remain in the summary');
   assert.match(html,/data-edit="r-1"/);assert.match(html,/data-edit-multiplier="r-1"/);assert.match(html,/data-delete="r-1"/);
   assert.doesNotMatch(html,/dr-badge/);
   assert.deepEqual(base,before,'render does not change the record');

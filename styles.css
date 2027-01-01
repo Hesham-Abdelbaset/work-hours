@@ -5329,11 +5329,6 @@ svg[data-pictogram]{overflow:hidden!important;fill:none;stroke:none;vertical-ali
 #recordsList .daily-record-card .dr-pay-formula small{font-size:inherit;font-weight:inherit}
 #recordsList .daily-record-card .dr-section{display:flex;flex-direction:column;gap:10px;padding-bottom:13px;border-bottom:1px solid var(--dr-line)}
 #recordsList .daily-record-card .dr-section-title{display:flex;align-items:center;gap:7px;font-size:clamp(13px,3.4vw,16px);font-weight:800;color:var(--dr-muted);line-height:1.5}
-#recordsList .daily-record-card .dr-period{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 11px;padding-top:10px;border-top:1px solid var(--dr-line)}
-#recordsList .daily-record-card .dr-time{display:flex;align-items:center;flex-wrap:wrap;gap:5px;color:var(--dr-ink);font-size:clamp(12px,3.45vw,15px);font-weight:800;line-height:1.65;font-variant-numeric:tabular-nums}
-#recordsList .daily-record-card .dr-time bdi{white-space:nowrap}
-#recordsList .daily-record-card .dr-net-chip{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center;padding:5px 8px;border-radius:9px;background:var(--dr-blue-soft);font-size:11px;color:var(--dr-muted);line-height:1.5;max-width:100%}
-#recordsList .daily-record-card .dr-net-chip strong{color:var(--dr-ink);font-weight:800}
 #recordsList .daily-record-card .dr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 #recordsList .daily-record-card .dr-metric{display:flex;align-items:center;gap:8px;padding:10px 8px;border:1px solid var(--dr-line);border-radius:11px;min-height:66px;color:var(--dr-ink);background:transparent}
 #recordsList .daily-record-card .dr-metric-icon{display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border-radius:8px;background:var(--dr-icon-bg);color:var(--dr-icon-ink)}
@@ -5382,4 +5377,20 @@ svg[data-pictogram]{overflow:hidden!important;fill:none;stroke:none;vertical-ali
   #recordsList .daily-record-card{break-inside:avoid;box-shadow:none!important}
   #recordsList .daily-record-card .dr-actions,#recordsList .daily-record-card .dr-rest-toggle{display:none!important}
   #recordsList .daily-record-card .dr-rest-details.hidden{display:grid!important;gap:8px}
+}
+
+/* V263 — one compact work-period row; the net hours remain only in the summary. */
+#recordsList .daily-record-card .dr-section.dr-period{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:clamp(5px,1.5vw,10px);padding-block:2px 13px;border-top:0;border-bottom:1px solid var(--dr-line)}
+#recordsList .daily-record-card .dr-period .dr-section-title{flex:0 1 auto;gap:5px;font-size:clamp(11px,3.3vw,16px);line-height:1.45}
+#recordsList .daily-record-card .dr-period .dr-section-title .dr-icon{width:17px;height:17px;flex-basis:17px}
+#recordsList .daily-record-card .dr-time{display:flex;flex:0 0 auto;align-items:center;justify-content:flex-end;flex-wrap:nowrap;gap:clamp(3px,1vw,6px);color:var(--dr-ink);font-size:clamp(10.5px,3.2vw,15px);font-weight:800;line-height:1.45;font-variant-numeric:tabular-nums;text-align:end}
+#recordsList .daily-record-card .dr-time bdi{white-space:nowrap}
+#recordsList .daily-record-card .dr-time-arrow{display:grid;place-items:center;color:var(--dr-muted);flex:0 0 auto}
+#recordsList .daily-record-card .dr-time-arrow .dr-icon{width:15px;height:15px;flex-basis:15px}
+html[dir="rtl"] #recordsList .daily-record-card .dr-time-arrow .dr-icon{transform:scaleX(-1)}
+@media(max-width:360px){
+  #recordsList .daily-record-card .dr-period .dr-section-title{gap:3px;font-size:11px}
+  #recordsList .daily-record-card .dr-period .dr-section-title .dr-icon{width:15px;height:15px;flex-basis:15px}
+  #recordsList .daily-record-card .dr-time{font-size:10.5px;gap:3px}
+  #recordsList .daily-record-card .dr-time-arrow .dr-icon{width:13px;height:13px;flex-basis:13px}
 }

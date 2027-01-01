@@ -282,9 +282,14 @@ async function main() {
             const details=await dailyCard.evaluate(card=>{
               const rect=s=>card.querySelector(s).getBoundingClientRect().toJSON();
               const r=card.getBoundingClientRect().toJSON();
-              return {card:r,header:rect('.dr-header'),pay:rect('.dr-pay'),period:rect('.dr-period'),net:rect('.dr-grid .dr-metric:nth-child(1)'),rate:rect('.dr-grid .dr-metric:nth-child(2)'),ot:rect('.dr-grid .dr-overtime'),edit:rect('.dr-edit'),price:rect('.dr-rate'),del:rect('.dr-delete'),overflow:[...card.querySelectorAll('.dr-metric-copy,.dr-pay,.dr-action,.dr-time,.dr-net-chip')].filter(e=>e.clientWidth>0&&e.scrollWidth>e.clientWidth+3).map(e=>[e.className,e.scrollWidth,e.clientWidth])};
+              return {card:r,header:rect('.dr-header'),pay:rect('.dr-pay'),period:rect('.dr-period'),periodLabel:rect('.dr-period .dr-section-title'),time:rect('.dr-time'),arrow:rect('.dr-time-arrow'),start:rect('.dr-time bdi:first-child'),end:rect('.dr-time bdi:last-child'),net:rect('.dr-grid .dr-metric:nth-child(1)'),rate:rect('.dr-grid .dr-metric:nth-child(2)'),ot:rect('.dr-grid .dr-overtime'),edit:rect('.dr-edit'),price:rect('.dr-rate'),del:rect('.dr-delete'),overflow:[...card.querySelectorAll('.dr-metric-copy,.dr-pay,.dr-action,.dr-time,.dr-period .dr-section-title')].filter(e=>e.clientWidth>0&&e.scrollWidth>e.clientWidth+3).map(e=>[e.className,e.scrollWidth,e.clientWidth])};
             });
             const d=details;
+            assert(d.periodLabel.top<d.time.bottom&&d.time.top<d.periodLabel.bottom,'Work period title and times share the same horizontal row');
+            assert(language==='en'?d.periodLabel.right<=d.time.left+1:d.time.right<=d.periodLabel.left+1,'localized title and times align to opposite sides '+JSON.stringify(d));
+            assert(language==='en'?d.start.right<=d.arrow.left+1&&d.arrow.right<=d.end.left+1:d.end.right<=d.arrow.left+1&&d.arrow.right<=d.start.left+1,'arrow separates start/end in reading order');
+            assert.equal(await dailyCard.locator('.dr-net-chip').count(),0,'duplicated work/break chip removed');
+            assert([d.periodLabel,d.time].every(r=>r.left>=d.period.left-1&&r.right<=d.period.right+1),'work period row fits within card '+JSON.stringify(d));
             assert(d.header.bottom<=d.pay.top+1&&d.pay.bottom<=d.period.top+1&&d.period.bottom<=d.net.top+1&&Math.abs(d.net.top-d.rate.top)<=1&&Math.max(d.net.bottom,d.rate.bottom)<=d.ot.top+1&&d.ot.bottom<=d.edit.top+1&&Math.abs(d.edit.top-d.price.top)<=1&&Math.max(d.edit.bottom,d.price.bottom)<=d.del.top+1,'Daily card follows reference order '+JSON.stringify(d));
             assert([d.pay,d.period,d.net,d.rate,d.ot,d.edit,d.price,d.del].every(r=>r.left>=d.card.left-1&&r.right<=d.card.right+1),'Daily card elements fit inside card '+JSON.stringify(d));
             assert([d.edit,d.price,d.del].every(r=>r.height>=43),'Daily actions are touch-sized');
