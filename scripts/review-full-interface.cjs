@@ -261,20 +261,22 @@ async function main() {
           }
           if(tab==='history'){
             assert.equal(await page.locator('#totalPay').innerText(),'320.00');
-            assert.equal(await page.locator('#historyCarrySummary').isVisible(),true);
-            assert.equal(await page.locator('#historyCarryHours').innerText(),'3:00');
+            assert.equal(await page.locator('#historyPayBreakdown').isVisible(),true);
+            assert.equal(await page.locator('#history .hr-pay #historyPayBreakdown').count(),1,'two money components are nested inside total pay');
+            assert.equal(await page.locator('#historyCarrySummary, #historyCarryHours, #historyCarryLabel').count(),0,'remove standalone carry-hours card completely');
             assert.equal(await page.locator('#historyCarryPay').innerText(),'120.00');
             assert.equal(await page.locator('#historyPeriodPay').innerText(),'200.00');
-            assert.equal(await page.locator('#historyCarryLabel').getAttribute('data-i18n'),'history.summary.carriedPrevious');
-            const carryBox=await page.locator('#historyCarrySummary').boundingBox();
-            assert.ok(carryBox&&carryBox.x>=0&&carryBox.x+carryBox.width<=width+1);
+            assert.equal(await page.locator('#historyPeriodPayLabel').getAttribute('data-i18n'),'history.summary.currentMonthPay');
+            assert.equal(await page.locator('#historyPayBreakdown .hr-pay-plus').innerText(),'+');
             const summaryLayout=await page.locator('#history .history-reference-grid').evaluate(grid=>{
               const rect=s=>grid.querySelector(s).getBoundingClientRect().toJSON();
-              return {order:Array.from(grid.children).map(el=>el.classList.contains('hr-pay')?'pay':el.classList.contains('hr-carry')?'carry':el.classList.contains('hr-hours')?'hours':el.classList.contains('hr-regular')?'regular':el.classList.contains('hr-overtime')?'overtime':'days'),pay:rect('.hr-pay'),carry:rect('.hr-carry'),hours:rect('.hr-hours'),regular:rect('.hr-regular'),overtime:rect('.hr-overtime'),days:rect('.hr-days')};
+              return {order:Array.from(grid.children).map(el=>el.classList.contains('hr-pay')?'pay':el.classList.contains('hr-hours')?'hours':el.classList.contains('hr-regular')?'regular':el.classList.contains('hr-overtime')?'overtime':'days'),pay:rect('.hr-pay'),main:rect('.hr-pay-main'),breakdown:rect('.hr-pay-breakdown'),carry:rect('#historyCarryPay'),current:rect('#historyPeriodPay'),hours:rect('.hr-hours'),regular:rect('.hr-regular'),overtime:rect('.hr-overtime'),days:rect('.hr-days')};
             });
-            assert.deepEqual(summaryLayout.order,['pay','carry','hours','regular','overtime','days'],'pay explanation follows total, days are last in reading order');
-            assert(summaryLayout.pay.bottom<=summaryLayout.carry.top+1&&summaryLayout.carry.bottom<=summaryLayout.hours.top+1&&summaryLayout.hours.bottom<=summaryLayout.regular.top+1&&Math.abs(summaryLayout.regular.top-summaryLayout.overtime.top)<=1&&Math.max(summaryLayout.regular.bottom,summaryLayout.overtime.bottom)<=summaryLayout.days.top+1,'no reordered history cards overlap: '+JSON.stringify(summaryLayout));
-            await verify(page,'#historyCarrySummary',language+'-'+theme+'-'+width+'-carry-summary',errors,false);
+            assert.deepEqual(summaryLayout.order,['pay','hours','regular','overtime','days'],'completed days remain last and pay explanation is integrated');
+            const l=summaryLayout;
+            assert(l.main.bottom<=l.breakdown.top+1&&l.breakdown.bottom<=l.pay.bottom+1&&l.pay.bottom<=l.hours.top+1&&l.hours.bottom<=l.regular.top+1&&Math.abs(l.regular.top-l.overtime.top)<=1&&Math.max(l.regular.bottom,l.overtime.bottom)<=l.days.top+1,'integrated pay breakdown does not overlap other cards: '+JSON.stringify(l));
+            assert([l.carry,l.current].every(r=>r.left>=l.breakdown.left-1&&r.right<=l.breakdown.right+1),'both amounts fit within the new row');
+            await verify(page,'#historyPayBreakdown',language+'-'+theme+'-'+width+'-pay-breakdown',errors,false);
             assert.equal(await page.locator('#totalHours').innerText(),'12:00','8 regular + 1 payable overtime + 3 carried');
             assert.equal(await page.locator('#historyRegularHours').innerText(),'8:00');
             assert.equal(await page.locator('#historyOvertimeHours').innerText(),'1:00');
@@ -431,7 +433,10 @@ async function main() {
       await calc.page.waitForFunction(()=>!document.getElementById('saveBtn').disabled);
       await calc.page.locator('.tab[data-tab="history"]').click();
       assert.equal(await calc.page.locator('#totalPay').innerText(),'200.00');
-      assert.equal(await calc.page.locator('#historyCarrySummary').isVisible(),false);
+      assert.equal(await calc.page.locator('#historyPayBreakdown').isVisible(),true,'zero carry still explains the total');
+      assert.equal(await calc.page.locator('#historyCarryPay').innerText(),'0.00');
+      assert.equal(await calc.page.locator('#historyPeriodPay').innerText(),'200.00');
+      assert.equal(await calc.page.locator('#historyCarrySummary').count(),0);
       assert.equal(await calc.page.locator('#totalHours').innerText(),'9:00','no incoming carry preserves base plus payable overtime');
       await verify(calc.page,'#history','ar-classic-390-saved-history',calc.errors,true);
     }finally{await calc.context.close();}

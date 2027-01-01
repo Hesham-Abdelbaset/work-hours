@@ -4,67 +4,51 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 const app=fs.readFileSync("app.js","utf8");
 const html=fs.readFileSync("index.html","utf8");
-const start=app.indexOf("function renderHistoryCarrySummary(");
-const end=app.indexOf("function renderHistory(){",start);
+const start=app.indexOf("function renderHistoryPayBreakdown(");
+const end=app.indexOf("function getHistoryCreditedHours(",start);
 function fixture(){
-  const ids=["historyCarrySummary","historyCarryLabel","historyPeriodPayLabel","historyCarryHours","historyCarryPay","historyPeriodPay"];
+  const ids=["historyPayBreakdown","historyPeriodPayLabel","historyCarryPay","historyPeriodPay"];
   const nodes=Object.fromEntries(ids.map(id=>[id,{dataset:{},hidden:true,textContent:""}]));
-  const format=(m)=>Math.floor(m/60)+":"+String(m%60).padStart(2,"0");
   const money=(v)=>Number(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
-  const context=vm.createContext({$:id=>nodes[id],tr:(key,fallback)=>fallback,minutesToTime:format,moneyAmount:money});
+  const context=vm.createContext({$:id=>nodes[id],tr:(key,fallback)=>fallback,moneyAmount:money});
   vm.runInContext(app.slice(start,end),context);
-  return {nodes,render:context.renderHistoryCarrySummary};
+  return {nodes,render:context.renderHistoryPayBreakdown};
 }
-test("History summary exposes the already-calculated carried hours, their value, and current period earnings",()=>{
+test("pay breakdown shows only the two existing financial components",()=>{
   const {nodes,render}=fixture();
-  render({minutes:180,amount:152},58.48,false,true);
-  assert.equal(nodes.historyCarrySummary.hidden,false);
-  assert.equal(nodes.historyCarryHours.textContent,"3:00");
-  assert.equal(nodes.historyCarryPay.textContent,"152.00");
-  assert.equal(nodes.historyPeriodPay.textContent,"58.48");
-  assert.equal(nodes.historyCarryLabel.dataset.i18n,"history.summary.carriedPrevious");
+  render({minutes:180,amount:152.42},116.13,false,true);
+  assert.equal(nodes.historyPayBreakdown.hidden,false);
+  assert.equal(nodes.historyCarryPay.textContent,"152.42");
+  assert.equal(nodes.historyPeriodPay.textContent,"116.13");
   assert.equal(nodes.historyPeriodPayLabel.dataset.i18n,"history.summary.currentMonthPay");
+  assert.equal(nodes.historyPeriodPayLabel.textContent,"أجر الشهر الحالي");
 });
-test("switching month/range updates the card without retaining old amounts or mislabeling the selected period",()=>{
+test("pay decomposition stays visible with zero carry and uses period wording in range mode",()=>{
   const {nodes,render}=fixture();
-  render({minutes:180,amount:152},58.48,false,true);
   render({minutes:65,amount:20},10,true,true);
-  assert.equal(nodes.historyCarryHours.textContent,"1:05");
   assert.equal(nodes.historyCarryPay.textContent,"20.00");
   assert.equal(nodes.historyPeriodPay.textContent,"10.00");
-  assert.equal(nodes.historyCarryLabel.dataset.i18n,"history.summary.carriedRange");
   assert.equal(nodes.historyPeriodPayLabel.dataset.i18n,"history.summary.currentRangePay");
   render({minutes:0,amount:0},10,false,true);
-  assert.equal(nodes.historyCarrySummary.hidden,true);
-  assert.equal(nodes.historyCarryHours.textContent,"0:00");
+  assert.equal(nodes.historyPayBreakdown.hidden,false);
   assert.equal(nodes.historyCarryPay.textContent,"0.00");
-  render({minutes:65,amount:20},10,true,false);
-  assert.equal(nodes.historyCarrySummary.hidden,true);
+  assert.equal(nodes.historyPeriodPay.textContent,"10.00");
+  assert.equal(nodes.historyPeriodPayLabel.dataset.i18n,"history.summary.currentMonthPay");
+  render({minutes:0,amount:0},0,true,false);
+  assert.equal(nodes.historyPayBreakdown.hidden,true);
 });
-test("a nonzero carry quantity is displayed even with zero monetary value",()=>{
-  const {nodes,render}=fixture();
-  render({minutes:60,amount:0},0,false,true);
-  assert.equal(nodes.historyCarrySummary.hidden,false);
-  assert.equal(nodes.historyCarryHours.textContent,"1:00");
-  assert.equal(nodes.historyCarryPay.textContent,"0.00");
-});
-test("display consumes the existing carry settlement without changing financial results or saved records",()=>{
+test("financial results and credited-hour formula are unchanged",()=>{
   assert.match(app,/const finalPay=recordsPay\+carryIn\.amount;/);
   assert.match(app,/\$\("totalPay"\)\.textContent=moneyAmount\(finalPay\);/);
   assert.match(app,/\$\("totalHours"\)\.textContent=minutesToTime\(hours\.total\);/);
   assert.match(app,/renderHistoryCreditedHours\(regularMinutes,list,carryIn,validRange\);/);
-  assert.match(app,/renderHistoryCarrySummary\(carryIn,recordsPay,isRange,validRange\);/);
-  assert.match(html,/id="historyCarrySummary" hidden/);
-  const card=html.slice(html.indexOf('id="historyCarrySummary"'),html.indexOf('class="history-period-heading"'));
-  assert.match(card,/id="historyCarryHours"/);
-  assert.match(card,/id="historyCarryPay"/);
-  assert.match(card,/id="historyPeriodPay"/);
+  assert.match(app,/renderHistoryPayBreakdown\(carryIn,recordsPay,isRange,validRange\);/);
 });
-
-test("History pay explanation is immediately below total pay and completed days are last",()=>{
+test("pay components are inside the total-pay card and the separate carry-hours card is removed",()=>{
   const summary=html.slice(html.indexOf('class="history-reference-grid"'),html.indexOf('data-ad-placement="history-summary"'));
-  const order=['hr-pay hr-full','hr-card hr-carry hr-full','hr-card hr-hours hr-full','hr-card hr-mini hr-regular','hr-card hr-mini hr-overtime','hr-card hr-days hr-full'].map(name=>summary.indexOf('class="'+name+'"'));
-  assert(order.every((position,i)=>position>=0&&(i===0||position>order[i-1])),"summary cards must retain semantic source order");
+  const order=['class="hr-pay hr-full"','id="totalPay"','id="historyPayBreakdown"','id="historyCarryPay"','class="hr-pay-plus"','id="historyPeriodPay"','class="hr-card hr-hours hr-full"','class="hr-card hr-mini hr-regular"','class="hr-card hr-mini hr-overtime"','class="hr-card hr-days hr-full"'].map(marker=>summary.indexOf(marker));
+  assert(order.every((position,i)=>position>=0&&(i===0||position>order[i-1])),"summary must show money decomposition under total and completed days last");
+  assert.doesNotMatch(summary,/id="historyCarrySummary"|id="historyCarryHours"|id="historyCarryLabel"/);
 });
 
 test("credited hours add regular, payable overtime and incoming carry without counting deferred hours twice",()=>{

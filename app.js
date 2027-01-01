@@ -1105,20 +1105,16 @@ function renderWeeklyReview(start,end,selectedRecords){
   });
   totals.innerHTML='<div class="weekly-totals-table-wrap"><table class="weekly-totals-table"><thead><tr><th>الفترة</th><th>ساعات عادية</th><th>ساعات إضافية</th><th>إجمالي الساعات</th><th>إجمالي الأجر</th></tr></thead><tbody>'+weekRows.join("")+'</tbody></table></div>';
 }
-function renderHistoryCarrySummary(carryIn, recordsPay, isRange, validRange){
-  const card=$("historyCarrySummary");
-  if(!card)return;
-  const label=$("historyCarryLabel"), periodLabel=$("historyPeriodPayLabel");
-  const carryKey=isRange?"history.summary.carriedRange":"history.summary.carriedPrevious";
+function renderHistoryPayBreakdown(carryIn, recordsPay, isRange, validRange){
+  const breakdown=$("historyPayBreakdown");
+  if(!breakdown)return;
+  const periodLabel=$("historyPeriodPayLabel");
   const periodKey=isRange?"history.summary.currentRangePay":"history.summary.currentMonthPay";
-  label.dataset.i18n=carryKey;
-  label.textContent=tr(carryKey,isRange?"الساعات المرحّلة ضمن الفترة":"الساعات المرحّلة من الشهر السابق");
   periodLabel.dataset.i18n=periodKey;
-  periodLabel.textContent=tr(periodKey,isRange?"أجر الفترة قبل الترحيل":"أجر الشهر الحالي قبل الترحيل");
-  $("historyCarryHours").textContent=minutesToTime(carryIn.minutes);
+  periodLabel.textContent=tr(periodKey,isRange?"أجر الفترة":"أجر الشهر الحالي");
   $("historyCarryPay").textContent=moneyAmount(carryIn.amount);
   $("historyPeriodPay").textContent=moneyAmount(recordsPay);
-  card.hidden=!validRange||carryIn.minutes<=0;
+  breakdown.hidden=!validRange;
 }
 // Display only: credit the same regular/overtime/carry components used for earnings.
 // Overtime deferred out of the period is excluded before the incoming carry is added.
@@ -1167,7 +1163,7 @@ function renderHistory(){
   const finalPay=recordsPay+carryIn.amount;
   $("totalPay").textContent=moneyAmount(finalPay);
   const validRange=!isRange||(restRange[0]&&restRange[1]&&restRange[0]<=restRange[1]);
-  renderHistoryCarrySummary(carryIn,recordsPay,isRange,validRange);
+  renderHistoryPayBreakdown(carryIn,recordsPay,isRange,validRange);
   renderHistoryCreditedHours(regularMinutes,list,carryIn,validRange);
   const carryPanel=$("carrySettlementPanel");
   if(carryPanel){
