@@ -1059,6 +1059,21 @@ function renderWeeklyReview(start,end,selectedRecords){
   });
   totals.innerHTML='<div class="weekly-totals-table-wrap"><table class="weekly-totals-table"><thead><tr><th>الفترة</th><th>ساعات عادية</th><th>ساعات إضافية</th><th>إجمالي الساعات</th><th>إجمالي الأجر</th></tr></thead><tbody>'+weekRows.join("")+'</tbody></table></div>';
 }
+function renderHistoryCarrySummary(carryIn, recordsPay, isRange, validRange){
+  const card=$("historyCarrySummary");
+  if(!card)return;
+  const label=$("historyCarryLabel"), periodLabel=$("historyPeriodPayLabel");
+  const carryKey=isRange?"history.summary.carriedRange":"history.summary.carriedPrevious";
+  const periodKey=isRange?"history.summary.currentRangePay":"history.summary.currentMonthPay";
+  label.dataset.i18n=carryKey;
+  label.textContent=tr(carryKey,isRange?"الساعات المرحّلة ضمن الفترة":"الساعات المرحّلة من الشهر السابق");
+  periodLabel.dataset.i18n=periodKey;
+  periodLabel.textContent=tr(periodKey,isRange?"أجر الفترة قبل الترحيل":"أجر الشهر الحالي قبل الترحيل");
+  $("historyCarryHours").textContent=minutesToTime(carryIn.minutes);
+  $("historyCarryPay").textContent=moneyAmount(carryIn.amount);
+  $("historyPeriodPay").textContent=moneyAmount(recordsPay);
+  card.hidden=!validRange||carryIn.minutes<=0;
+}
 function renderHistory(){
   const isRange=$("historyFilterMode").value==="range";
   document.querySelectorAll("[data-history-mode]").forEach(button=>{
@@ -1090,9 +1105,10 @@ function renderHistory(){
   carryIn.amount=carryIn.entries.reduce((sum,entry)=>sum+entry.amount,0);
   const finalPay=recordsPay+carryIn.amount;
   $("totalPay").textContent=moneyAmount(finalPay);
+  const validRange=!isRange||(restRange[0]&&restRange[1]&&restRange[0]<=restRange[1]);
+  renderHistoryCarrySummary(carryIn,recordsPay,isRange,validRange);
   const carryPanel=$("carrySettlementPanel");
   if(carryPanel){
-    const validRange=!isRange||(restRange[0]&&restRange[1]&&restRange[0]<=restRange[1]);
     carryPanel.classList.toggle("hidden",!validRange);
     if(validRange){
       const entryRows=carryIn.entries.map(entry=>'<tr><td>'+escapeHtml(entry.date)+'</td><td>'+minutesToTime(entry.minutes)+'</td><td>'+moneyAmount(entry.amount)+'</td></tr>').join("");

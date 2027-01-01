@@ -991,6 +991,27 @@
 #history .hr-regular{background:var(--hs-base);border-color:var(--hs-base-line)}
 #history .hr-overtime{background:var(--hs-extra)}
 #history .hr-overtime .hr-icon{background:#ffe8c9}
+
+/* Carry-over is an independent amount included in pay, not hours worked this period. */
+#history .hr-carry{padding:12px;display:grid;gap:9px;background:var(--hs-days);border-color:var(--hs-base-line)}
+#history .hr-carry[hidden]{display:none!important}
+#history .hr-carry-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#history .hr-carry-label{display:flex;align-items:center;gap:7px;flex:1;min-width:0;font-size:clamp(12px,3.3vw,17px);font-weight:800;line-height:1.45}
+#history .hr-carry-label>span:last-child{min-width:0;overflow-wrap:anywhere}
+#history .hr-carry .hr-icon svg{width:72%;height:72%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:#1b638c}
+#history .hr-carry-hours{display:flex;align-items:baseline;gap:4px;flex:none;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:clamp(15px,4vw,22px);font-weight:800}
+#history .hr-carry-costs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;border-top:1px solid var(--hs-line);padding-top:9px}
+#history .hr-carry-cost{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+#history .hr-carry-cost+.hr-carry-cost{padding-inline-start:9px;border-inline-start:1px solid var(--hs-line)}
+#history .hr-carry-cost-label{font-size:clamp(10px,2.8vw,13px);line-height:1.45;color:var(--hs-muted);overflow-wrap:anywhere}
+#history .hr-carry-money{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px;font-size:clamp(13px,3.6vw,19px);font-weight:800;line-height:1.35;font-variant-numeric:tabular-nums}
+#history .hr-carry-money b{font:inherit;overflow-wrap:anywhere}
+#history .hr-carry-money .money-currency{display:inline!important;margin:0!important;color:inherit!important;font-size:.72em!important;font-weight:700!important;line-height:inherit}
+#history .hr-carry-cost:first-child .hr-carry-money{color:var(--hs-green)}
+:root[data-app-theme="premium"] #history .hr-carry .hr-icon svg{color:#b6e6ff}
+@media(min-width:550px){#history .hr-carry{padding:15px 16px}}
+@media(max-width:360px){#history .hr-carry{padding:10px 8px;gap:7px}}
+
 #history .hr-regular .hr-icon{background:var(--hs-icon)}
 :root[data-app-theme="premium"] #history .history-summary-panel.history-reference-panel{
   --hs-ink:#e8f2f9;--hs-muted:#a9bfd0;--hs-line:#3d586a;--hs-paper:#152b3e;
@@ -1390,6 +1411,25 @@
           <div class="hr-card hr-mini hr-overtime">
             <span class="hr-icon"><img src="icons/report.png" alt="" aria-hidden="true"></span>
             <div class="hr-mini-copy"><span class="hr-mini-label" data-i18n="runtime.history.overtimeHours">الساعات الإضافية</span><span class="hr-mini-value"><bdi dir="ltr"><b id="historyOvertimeHours">0:00</b></bdi><span data-i18n="history.summary.hourUnit">ساعة</span></span></div>
+          </div>
+          <div class="hr-card hr-carry hr-full" id="historyCarrySummary" hidden>
+            <div class="hr-carry-header">
+              <span class="hr-carry-label">
+                <span class="hr-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7h10a3 3 0 0 1 3 3v1"/><path d="m16 8 4 3 1-5"/><path d="M17 17H7a3 3 0 0 1-3-3v-1"/><path d="m8 16-4-3-1 5"/></svg></span>
+                <span id="historyCarryLabel" data-i18n="history.summary.carriedPrevious">الساعات المرحّلة من الشهر السابق</span>
+              </span>
+              <span class="hr-carry-hours"><bdi dir="ltr"><b id="historyCarryHours">0:00</b></bdi><span data-i18n="history.summary.hourUnit">ساعة</span></span>
+            </div>
+            <div class="hr-carry-costs">
+              <div class="hr-carry-cost">
+                <span class="hr-carry-cost-label" data-i18n="history.summary.carriedPay">قيمة الساعات المرحّلة</span>
+                <span class="hr-carry-money"><bdi><b id="historyCarryPay">0.00</b></bdi><small class="money-currency" data-currency-code>AED</small></span>
+              </div>
+              <div class="hr-carry-cost">
+                <span class="hr-carry-cost-label" id="historyPeriodPayLabel" data-i18n="history.summary.currentMonthPay">أجر الشهر الحالي قبل الترحيل</span>
+                <span class="hr-carry-money"><bdi><b id="historyPeriodPay">0.00</b></bdi><small class="money-currency" data-currency-code>AED</small></span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1899,7 +1939,7 @@
       workHoursAppBootStarted = true;
       if (window.WorkHoursI18n?.ready) await window.WorkHoursI18n.ready;
       const appScript = document.createElement("script");
-      appScript.src = "app.js?v=20270101-onboarding-guard";
+      appScript.src = "app.js?v=20270101-carry-summary";
       appScript.onerror = () => {
         workHoursAppBootStarted = false;
         const gate = document.getElementById("accountGate");
