@@ -6,7 +6,11 @@ const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p
 const css=read('styles.css'),index=read('index.html'),app=read('app.js');
 const mainActivity=read('android/app/src/main/java/com/itsheco/workhours/MainActivity.java');
 assert(mainActivity.includes('webView.setVerticalScrollBarEnabled(false);')&&mainActivity.includes('webView.setHorizontalScrollBarEnabled(false);')&&mainActivity.includes('webView.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);'),'Native viewport scroll indicators and edge stretch must be disabled');
-const nav=index.match(/<nav class="tabs app-tabs"[\s\S]*?<\/nav>/)?.[0];
+const spriteFile=path.join(root,'icons/work-hours-pictograms-v252.png');
+const spriteURL='https://work-hours-review.invalid/icons/work-hours-pictograms-v252.png';
+const useSprite=s=>s?.replaceAll('href="./icons/work-hours-pictograms-v252.png"','href="'+spriteURL+'"');
+const allowSprite=route=>route.request().url()===spriteURL?route.fulfill({path:spriteFile,contentType:'image/png'}):route.abort();
+const nav=useSprite(index.match(/<nav class="tabs app-tabs"[\s\S]*?<\/nav>/)?.[0]);
 const route=app.match(/const VALID_TABS=new Set\([^\n]+\);\s*function showTab\(tab\)\{[\s\S]*?\n\}/)?.[0];
 const listener=app.match(/document\.querySelectorAll\("\.tab"\)\.forEach\(b=>b\.addEventListener\("click",\(\)=>showTab\(b\.dataset\.tab\)\)\);/)?.[0];
 assert(nav&&route&&listener,'Navigation markup/routing not found');
@@ -20,7 +24,7 @@ const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read(
   const browser=await chromium.launch(opts);
   try{
     const page=await browser.newPage({deviceScaleFactor:1});
-    await page.route('**/*',route=>route.abort());
+    await page.route('**/*',allowSprite);
     await page.emulateMedia({reducedMotion:'reduce'});
     let checks=0;
     for(const width of [320,360,390,430,600,789,1024])for(const lang of languages)for(const theme of ['original','premium']){
@@ -85,7 +89,7 @@ const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read(
     for(const width of [320,360,390,430,789])for(const theme of ['original','premium'])for(const native of [false,true]){
       const context=(native?'Native Android':'Android web/PWA')+' '+theme+' '+width+'px';
       const mobile=await browser.newPage({viewport:{width,height:640},deviceScaleFactor:1,userAgent:'Mozilla/5.0 (Linux; Android 15; Mobile) AppleWebKit/537.36 Chrome/145.0.0.0 Mobile Safari/537.36'});
-      await mobile.route('**/*',route=>route.abort());
+      await mobile.route('**/*',allowSprite);
       await mobile.emulateMedia({reducedMotion:'reduce'});
       await mobile.setContent('<!doctype html><html class="workhours-app-shell" lang="ar" dir="rtl" data-app-theme="'+theme+'" style="--wh-system-bottom:24px"><head><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'+(native?'<script>window.androidBridge={};</script>':'')+platformScript+'<style>'+css+'</style></head><body><div id="appScrollRegion"><main class="container"><section class="page active" id="home"><button id="lastControl" style="display:block;margin-top:950px;height:44px">Last control</button></section></main><footer class="app-legal-footer"></footer></div>'+nav+'<button id="historyBackToTop"></button></body></html>');
       const g=await mobile.evaluate(()=>{
@@ -139,9 +143,9 @@ const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read(
     const panel=index.match(/<div class="panel history-summary-panel history-reference-panel">[\s\S]*?(?=\s*<div class="panel">)/)?.[0];
     const layout=index.match(/<style id="work-hours-final-layout-overrides">[\s\S]*?<\/style>/)?.[0];
     assert(panel&&layout,'History reference markup/styles not found');
-    const embedded=panel.replace(/src="(icons\/[^"]+\.png)"/g,(_,p)=>'src="data:image/png;base64,'+fs.readFileSync(path.join(root,p)).toString('base64')+'"');
+    const embedded=useSprite(panel).replace(/src="(icons\/[^"]+\.png)"/g,(_,p)=>'src="data:image/png;base64,'+fs.readFileSync(path.join(root,p)).toString('base64')+'"');
     const history=await browser.newPage({deviceScaleFactor:1});
-    await history.route('**/*',route=>route.abort());
+    await history.route('**/*',allowSprite);
     await history.emulateMedia({reducedMotion:'reduce'});
     let historyChecks=0;
     for(const width of [320,360,390,430,600,789,1024])for(const lang of languages)for(const theme of ['original','premium']){
@@ -159,13 +163,13 @@ const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read(
       },translations[lang]);
       const card=history.locator('.hr-days'),header=card.locator('.hr-days-header');
       assert.equal(await card.locator('[data-i18n="history.summary.completed"]').count(),1,context+': duplicated title');
-      assert.equal(await card.locator('.history-outline-icon').count(),1,context+': duplicated or missing vector icon');
-      assert.equal(await card.locator('img').count(),0,context+': raster icon remains');
+      assert.equal(await card.locator('.history-outline-icon').count(),1,context+': duplicated or missing pictogram');
+      assert.equal(await card.locator('img').count(),0,context+': unexpected separate image element');
       assert.equal(await header.locator('#totalDays').textContent(),'31',context);
       assert.equal(await header.locator('#historyPeriodDays').textContent(),'31',context);
       const g=await card.evaluate(el=>{
         const d=e=>{const r=e.getBoundingClientRect();return {x:r.x,right:r.right,y:r.y,bottom:r.bottom,w:r.width,scroll:e.scrollWidth,client:e.clientWidth};};
-        return {card:d(el),header:d(el.querySelector('.hr-days-header')),label:d(el.querySelector('.hr-days-label')),count:d(el.querySelector('.hr-days-count')),track:d(el.querySelector('.history-days-progress')),fill:d(el.querySelector('#historyDaysProgressFill')),caption:d(el.querySelector('.hr-days-caption')),iconLoaded:!!el.querySelector('.history-outline-icon')&&el.querySelector('.history-outline-icon').getBoundingClientRect().width>0&&getComputedStyle(el.querySelector('.history-outline-icon')).stroke!=='none'};
+        return {card:d(el),header:d(el.querySelector('.hr-days-header')),label:d(el.querySelector('.hr-days-label')),count:d(el.querySelector('.hr-days-count')),track:d(el.querySelector('.history-days-progress')),fill:d(el.querySelector('#historyDaysProgressFill')),caption:d(el.querySelector('.hr-days-caption')),iconLoaded:!!el.querySelector('.history-outline-icon')&&el.querySelector('.history-outline-icon').getBoundingClientRect().width>0&&!!el.querySelector('.history-outline-icon[data-pictogram] image')};
       });
       assert(g.iconLoaded,context+': missing calendar icon');
       assert(g.header.x>=g.card.x&&g.header.right<=g.card.right+1,context+': header outside card');
@@ -189,7 +193,7 @@ const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read(
     for(const width of [320,390,789])for(const theme of ['original','premium']){
       const context='Activity '+theme+' '+width+'px';
       const loading=await browser.newPage({viewport:{width,height:640},deviceScaleFactor:1});
-      await loading.route('**/*',route=>route.abort());
+      await loading.route('**/*',allowSprite);
       await loading.emulateMedia({reducedMotion:'reduce'});
       await loading.setContent('<!doctype html><html lang="ar" dir="rtl" class="license-status-pending" data-app-theme="'+theme+'"><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>'+css+'\n'+loaderCSS+'</style></head><body>'+loaderMarkup+'<script>window.WorkHoursAccount={ready:Promise.resolve(true)};</script><script>'+loaderJS+'</script></body></html>');
       const overlay=loading.locator('#workHoursActivity');
