@@ -123,6 +123,14 @@ async function main() {
             assert(date&&rate&&start&&end&&rest);
             assert(date.y<rate.y&&rate.y<start.y&&Math.abs(start.y-end.y)<2&&rest.y>start.y,'calculator entry order');
             assert(Math.abs(start.width-end.width)<2&&start.width>100,'balanced time cards');
+            assert(date.height>=44&&date.height<=58&&rest.height>=44&&rest.height<=58,'compact date and break rows');
+            assert(start.height>=65&&start.height<=100&&end.height<=100,'compact time cards: '+JSON.stringify({start:start.height,end:end.height,language,width}));
+            for(const selector of ['#startTime','#endTime','#workDate','#breakMinutes','#calculateBtn']){
+              const hit=await page.locator(selector).boundingBox();
+              assert(hit&&hit.height>=42&&hit.width>=44,'accessible control target '+selector);
+            }
+            const startDigits=await page.locator('#startTimeDigits').boundingBox(), startPeriod=await page.locator('#startTimePeriod').boundingBox();
+            assert(startDigits&&startPeriod&&Math.abs(startDigits.y-startPeriod.y)<18,'time and period share a row');
             const rateValue=await page.locator('.rate-settings-value').boundingBox(), dateValue=await page.locator('.fixed-date-field').boundingBox(), restValue=await page.locator('.calc-break-row .break-duration-control').boundingBox(), rateLabel=await page.locator('#rateSettingsToggle>.label-with-icon').boundingBox();
             assert(rateValue&&dateValue&&restValue&&rateLabel,'rate and field alignment boxes');
             // Long translated labels may wrap on narrow screens; keep the control aligned without clipping.
