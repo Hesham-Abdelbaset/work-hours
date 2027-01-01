@@ -156,11 +156,21 @@ const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read(
         document.querySelectorAll('[data-i18n]').forEach(e=>{e.textContent=t[e.dataset.i18n]??e.textContent;});
         const put=(id,v)=>{document.getElementById(id).textContent=v;};
         put('totalDays','31');put('historyPeriodDays','31');put('totalPay','2,572.26');
-        put('totalHours','340:00');put('historyRegularHours','248:00');put('historyOvertimeHours','92:00');
-        put('historyHoursBreakdown',t['history.summary.breakdown'].replace('{regular}','248:00').replace('{overtime}','92:00'));
+        put('totalHours','361:00');put('historyRegularHours','248:00');put('historyOvertimeHours','92:00');
+        put('historyCarryPay','152.42');put('historyPeriodPay','2,419.84');
+        document.getElementById('historyPayBreakdown').hidden=false;
+        put('historyHoursBreakdown',t['history.summary.creditedBreakdown'].replace('{regular}','248:00').replace('{overtime}','92:00').replace('{carry}','21:00'));
         put('historyDaysCaption',t['history.summary.monthCaption'].replace('{done}','31').replace('{total}','31'));
         const fill=document.getElementById('historyDaysProgressFill');fill.style.width='100%';fill.parentElement.setAttribute('aria-valuenow','100');
       },translations[lang]);
+      const payAndDays=await history.locator('.history-reference-grid').evaluate(grid=>{
+        const rect=selector=>grid.querySelector(selector).getBoundingClientRect().toJSON();
+        return {grid:grid.getBoundingClientRect().toJSON(),pay:rect('.hr-pay'),main:rect('.hr-pay-main'),row:rect('#historyPayBreakdown'),carry:rect('#historyCarryPay'),period:rect('#historyPeriodPay'),hours:rect('.hr-hours'),regular:rect('.hr-regular'),overtime:rect('.hr-overtime'),days:rect('.hr-days')};
+      });
+      const p=payAndDays;
+      assert([p.pay,p.hours,p.days].every(r=>Math.abs(r.width-p.grid.width)<=1),context+': full-width cards must span both columns '+JSON.stringify(p));
+      assert(p.main.bottom<=p.row.top+1&&p.row.bottom<=p.pay.bottom+1&&p.pay.bottom<=p.hours.top+1&&p.regular.bottom<=p.days.top+1&&p.overtime.bottom<=p.days.top+1,context+': integrated pay breakdown and days must not overlap '+JSON.stringify(p));
+      assert([p.carry,p.period].every(r=>r.left>=p.row.left-1&&r.right<=p.row.right+1),context+': pay components must fit the row '+JSON.stringify(p));
       const card=history.locator('.hr-days'),header=card.locator('.hr-days-header');
       assert.equal(await card.locator('[data-i18n="history.summary.completed"]').count(),1,context+': duplicated title');
       assert.equal(await card.locator('.history-outline-icon').count(),1,context+': duplicated or missing pictogram');

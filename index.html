@@ -1121,10 +1121,14 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
   box-shadow:0 6px 18px rgba(30,58,78,.10);text-align:start;
 }
 #history .history-reference-grid{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2.6vw,15px);
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"pay pay" "hours hours" "regular overtime" "days days";gap:clamp(10px,2.6vw,15px);
 }
 #history .history-reference-grid > *{min-width:0;margin:0;box-sizing:border-box}
-#history .hr-full{grid-column:1/-1}
+#history .history-reference-grid > .hr-pay{grid-area:pay!important}
+#history .history-reference-grid > .hr-hours{grid-area:hours!important}
+#history .history-reference-grid > .hr-regular{grid-area:regular!important}
+#history .history-reference-grid > .hr-overtime{grid-area:overtime!important}
+#history .history-reference-grid > .hr-days{grid-area:days!important}
 #history .hr-pay{display:grid;min-width:0;gap:11px;padding:2px 0 12px;border-bottom:1px solid var(--hs-line)}
 #history .hr-pay-main{display:flex;align-items:center;gap:clamp(12px,4vw,24px);min-width:0}
 #history .hr-pay-copy{flex:1;min-width:0;text-align:start;display:flex;align-items:flex-start;flex-direction:column;gap:6px;padding-inline-start:clamp(4px,5.5vw,24px)}
@@ -2153,7 +2157,7 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
       workHoursAppBootStarted = true;
       if (window.WorkHoursI18n?.ready) await window.WorkHoursI18n.ready;
       const appScript = document.createElement("script");
-      appScript.src = "app.js?v=20270102-pay-breakdown-v259";
+      appScript.src = "app.js?v=20270102-pay-breakdown-v260";
       appScript.onerror = () => {
         workHoursAppBootStarted = false;
         const gate = document.getElementById("accountGate");
