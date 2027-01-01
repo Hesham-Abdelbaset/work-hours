@@ -27,15 +27,15 @@ async function makePage(browser, language, theme, width, native, sample = true) 
     const day = month+'-'+String(date.getDate()).padStart(2,'0');
     const days = new Date(date.getFullYear(),date.getMonth()+1,0).getDate();
     const salary = days * 8 * 20;
-    const onboarding = {preferredLanguage:language,lastRoute:'home',initialSettingsComplete:true};
-    let data = {settings:{workerName:'Review User',normalHours:8,overtimeMultiplier:2,currency:'AED',weeklyRestDays:[],rateMode:'monthly',monthlyRates:{[month]:{salary,days,dailyHours:8,hourlyRate:20}},monthlyOvertimeSettlements:{},appearanceTheme:theme},records:sample?[{id:'review-sample',date:day,start:'08:00',end:'18:00',breakMinutes:60,netMinutes:540,regularMinutes:480,overtimeMinutes:60,overtimePay:40,rate:20,pay:200,overtimeMultiplier:2,carryOvertimeMinutes:0,payableOvertimeMinutes:60,rateMode:'monthly',rateMonth:month,monthlySalary:salary,notes:''}]:[]};
+    const onboarding = {preferredLanguage:language,lastRoute:'home',introCompletedAt:1,initialSetupCompletedAt:2};
+    let data = {onboarding:structuredClone(onboarding),settings:{workerName:'Review User',normalHours:8,overtimeMultiplier:2,currency:'AED',weeklyRestDays:[0],rateMode:'monthly',monthlyRates:{[month]:{salary,days,dailyHours:8,hourlyRate:20}},monthlyOvertimeSettlements:{},appearanceTheme:theme},records:sample?[{id:'review-sample',date:day,start:'08:00',end:'18:00',breakMinutes:60,netMinutes:540,regularMinutes:480,overtimeMinutes:60,overtimePay:40,rate:20,pay:200,overtimeMultiplier:2,carryOvertimeMinutes:0,payableOvertimeMinutes:60,rateMode:'monthly',rateMonth:month,monthlySalary:salary,notes:''}]:[]};
     window.__reviewSnapshot=()=>structuredClone(data);
     window.WorkHoursAccount={
       ready:Promise.resolve(true),
       getData:()=>structuredClone(data),
       getOnboarding:()=>structuredClone(onboarding),
-      updateOnboarding:async patch=>Object.assign(onboarding,patch),
-      saveData:async next=>{data=structuredClone(next); return true;}
+      updateOnboarding:async patch=>{Object.assign(onboarding,patch);data.onboarding=structuredClone(onboarding);return structuredClone(onboarding);},
+      saveData:async next=>{data=structuredClone({...next,onboarding:next.onboarding||onboarding}); return true;}
     };
     window.WorkHoursLicense={canWrite:()=>true,getState:()=>'licensed'};
     window.Capacitor={isNativePlatform:()=>native,getPlatform:()=>native?'android':'web'};
@@ -63,6 +63,7 @@ async function makePage(browser, language, theme, width, native, sample = true) 
       document.getElementById('workHoursActivity')?.remove();
       document.getElementById('whStartupLoader')?.remove();
     },{native,theme});
+    await page.addScriptTag({url:origin+'/onboarding-policy.js'});
     await page.addScriptTag({url:origin+'/i18n.js'});
     await page.evaluate(()=>window.WorkHoursI18n.ready);
     assert.equal(await page.evaluate(()=>window.WorkHoursI18n.getLanguage()),language);

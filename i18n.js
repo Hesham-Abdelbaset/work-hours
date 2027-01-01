@@ -123,15 +123,14 @@
     if (languageChangeInProgress) return false;
     if (language === current) {
       try {
-        if (window.WorkHoursAccount?.getOnboarding && window.WorkHoursAccount?.updateOnboarding && window.WorkHoursAccount?.getData?.()) {
+        if (!options.previewOnly && window.WorkHoursAccount?.getOnboarding && window.WorkHoursAccount?.updateOnboarding && window.WorkHoursAccount?.getData?.()) {
           const existing = window.WorkHoursAccount.getOnboarding();
           if (existing.preferredLanguage !== language) await window.WorkHoursAccount.updateOnboarding({preferredLanguage:language});
         }
-        try { localStorage.setItem(STORAGE_KEY, language); } catch (_) {}
+        if (!options.previewOnly) try { localStorage.setItem(STORAGE_KEY, language); } catch (_) {}
         if (options.closeGate) {
           document.getElementById("whLanguageGate")?.remove();
           document.documentElement.classList.remove("language-choice-pending");
-          document.dispatchEvent(new CustomEvent("workhours:language-selected",{detail:{language}}));
         }
         return true;
       } catch (error) {
@@ -144,7 +143,7 @@
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const next = await loadLanguage(language);
       rebuildSourceLookup();
-      if (window.WorkHoursAccount?.getOnboarding && window.WorkHoursAccount?.updateOnboarding && window.WorkHoursAccount?.getData?.()) {
+      if (!options.previewOnly && window.WorkHoursAccount?.getOnboarding && window.WorkHoursAccount?.updateOnboarding && window.WorkHoursAccount?.getData?.()) {
         const existing = window.WorkHoursAccount.getOnboarding();
         if (existing.preferredLanguage !== language) await window.WorkHoursAccount.updateOnboarding({preferredLanguage:language});
       }
@@ -152,7 +151,7 @@
       dictionary = next;
       if (language === "ur") ensureUrduFont();
       // Local language is only a display cache; authenticated onboarding reads the cloud value.
-      try { localStorage.setItem(STORAGE_KEY, language); } catch (_) {}
+      if (!options.previewOnly) try { localStorage.setItem(STORAGE_KEY, language); } catch (_) {}
       if (document.body) applyTranslations();
       updateLanguageTrigger();
       if (options.closeGate) document.getElementById("whLanguageGate")?.remove();
@@ -241,9 +240,11 @@
   }
 
   function createLanguageGate() {
-    const cloudLanguage = window.WorkHoursAccount?.getOnboarding?.().preferredLanguage;
-    const initialLanguage = SUPPORTED.includes(cloudLanguage) ? cloudLanguage : getCachedLanguage();
-    if (!document.body?.hasAttribute("data-language-first-run") || SUPPORTED.includes(initialLanguage)) return;
+    const cloud = window.WorkHoursAccount?.getData?.();
+    // A cache from a different account is for first paint only, never proof of language choice.
+    if (!document.body?.hasAttribute("data-language-first-run") || !cloud ||
+        window.WorkHoursOnboarding?.step(cloud) !== "language" || document.getElementById("whLanguageGate")) return;
+    document.documentElement.classList.add("language-choice-pending");
     const gate = document.createElement("section");
     gate.id = "whLanguageGate";
     gate.className = "wh-language-gate";
@@ -268,7 +269,7 @@
     gate.querySelectorAll("[data-language]").forEach(button => button.addEventListener("click", async () => {
       selected = button.dataset.language;
       gate.querySelectorAll("[data-language]").forEach(item => item.setAttribute("aria-pressed",String(item===button)));
-      await setLanguage(selected);
+      await setLanguage(selected,{previewOnly:true});
       applyTranslations(gate);
     }));
     gate.querySelector("#whLanguageContinue").addEventListener("click", async () => {
@@ -356,7 +357,8 @@
       try {
         await window.WorkHoursAccount.ready;
         const cloudLanguage = window.WorkHoursAccount.getOnboarding?.().preferredLanguage;
-        if (SUPPORTED.includes(cloudLanguage)) current = cloudLanguage; else current = getCachedLanguage() || "ar";
+        if (SUPPORTED.includes(cloudLanguage)) current = cloudLanguage;
+        else current = window.WorkHoursAccount.getData?.() ? "ar" : getCachedLanguage() || "ar";
       } catch (error) { console.warn("Cloud language restore failed:", error); }
     } else {
       // Standalone public information pages have no account session; use the cached display language only there.

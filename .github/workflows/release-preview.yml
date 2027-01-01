@@ -210,7 +210,7 @@ jobs:
           native = pathlib.Path('android/app/src/main/assets')
           android_assets = native / 'public'
           web_assets = pathlib.Path('preview-dist')
-          for name in ('index.html','welcome.html','settings.html','app.js','styles.css','sw.js','locales/ar.json','locales/en.json','locales/ur.json','activity-overlay.css','activity-overlay.js'):
+          for name in ('index.html','welcome.html','settings.html','app.js','account-client.js','onboarding-policy.js','i18n.js','styles.css','sw.js','locales/ar.json','locales/en.json','locales/ur.json','activity-overlay.css','activity-overlay.js'):
               web = web_assets / name
               app = android_assets / name
               if name.startswith('activity-overlay.') and not web.exists() and not app.exists():
@@ -241,7 +241,7 @@ jobs:
             throw new Error('Deployment disabled: activate only after full source review.');
           }
           const origin = process.env.PREVIEW_URL;
-          const names = ['index.html','app.js','styles.css','sw.js','locales/ar.json','locales/en.json','locales/ur.json'];
+          const names = ['index.html','app.js','account-client.js','onboarding-policy.js','i18n.js','styles.css','sw.js','locales/ar.json','locales/en.json','locales/ur.json'];
           async function readLive(name) {
             // Cloudflare canonicalizes index.html to the site root.
             const url = new URL(name === 'index.html' ? '/' : '/'+name, origin);

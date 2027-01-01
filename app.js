@@ -3,7 +3,7 @@ const tr = (key, fallback) => window.WorkHoursI18n?.translate?.(key, fallback) ?
 const trFormat = (key, fallback, values) => Object.entries(values).reduce((value,[name,item]) => value.replaceAll('{'+name+'}',String(item)),tr(key,fallback));
 const DEFAULT_SETTINGS = {normalHours:8, overtimeMultiplier:1, rateMode:"monthly", currency:"AED", weeklyRestDays:[], monthlyRates:{}, monthlyOvertimeSettlements:{}};
 const cloudBootstrap = window.WorkHoursAccount?.getData?.();
-if (!cloudBootstrap) throw new Error("لم تصل بيانات الحساب السحابية قبل تشغيل الحاسبة.");
+if (!cloudBootstrap || window.WorkHoursOnboarding?.step(cloudBootstrap) !== "ready") throw new Error("لم تكتمل الإعدادات الأولية للحساب.");
 let records = Array.isArray(cloudBootstrap.records) ? cloudBootstrap.records : [];
 const savedSettings = cloudBootstrap.settings && typeof cloudBootstrap.settings === "object" ? cloudBootstrap.settings : {};
 let settings = {...DEFAULT_SETTINGS, ...savedSettings};
@@ -581,6 +581,10 @@ updateRateSettingsSummary();
 // Restore the requested page only after all report filters have valid values.
 const launchParams = new URLSearchParams(location.search);
 const launchRoute = launchParams.has("weekly-review") ? "history" : launchParams.get("from-intro") === "1" || window.__workHoursJustLoggedIn === true ? "home" : null;
+if(launchParams.has("from-intro")){
+  const cleanURL=new URL(location.href);cleanURL.searchParams.delete("from-intro");
+  window.history.replaceState({},document.title,cleanURL.pathname+cleanURL.search+cleanURL.hash);
+}
 queueMicrotask(() => {
   if (launchRoute) showTab(launchRoute);
   else if (window.WorkHoursAccount?.ready) {
@@ -914,9 +918,14 @@ $("settingsForm").addEventListener("submit",async e=>{
   const nextCurrency=$("currency").value||"AED";
   if(records.length&&nextCurrency!==(settings.currency||"AED")&&!confirm("تغيير العملة سيغيّر رمز العملة المعروض لجميع سجلاتك السابقة أيضًا، دون تحويل قيمها. هل تريد المتابعة؟")){$("currency").value=settings.currency||"AED";return;}
   const weeklyRestDays=[...document.querySelectorAll("[data-weekly-rest-day]:checked")].map(input=>Number(input.value));
-  settings={...settings,workerName:$("workerName").value.trim(),normalHours:Number($("normalHours").value),overtimeMultiplier:Number($("overtimeMultiplier").value),currency:nextCurrency,weeklyRestDays};
+  const candidate={...settings,workerName:$("workerName").value.trim(),normalHours:Number($("normalHours").value),overtimeMultiplier:Number($("overtimeMultiplier").value),currency:nextCurrency,weeklyRestDays};
+  if(!window.WorkHoursOnboarding.validRequiredSettings(candidate)){
+    showToast("يرجى إكمال الإعدادات المطلوبة قبل الحفظ.","warning");return;
+  }
+  const previousSettings=settings;
+  settings=candidate;
+  try{await saveSettings();}catch(error){settings=previousSettings;showToast(error?.message||"تعذر حفظ الإعدادات في السحابة.","error");return;}
   updateCurrencyLabels();
-  try{await saveSettings();}catch(error){showToast(error?.message||"تعذر حفظ الإعدادات في السحابة.","error");return;}
   reminderTimezoneLastSynced="";
   initializeReminderPush();
   fillReminderSettings();

@@ -16,6 +16,7 @@ const files = [
   'legal.js',
   'app.js',
   'account-client.js',
+  'onboarding-policy.js',
   'i18n.js',
   'license-client.js',
   'work-hours-core.js',

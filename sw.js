@@ -1,6 +1,6 @@
-const CACHE = "work-hours-cache-v232";
+const CACHE = "work-hours-cache-v234";
 const ASSETS = [
-  "./styles.css", "./activity-overlay.css", "./activity-overlay.js", "./app.js", "./install.js", "./account-client.js", "./i18n.js", "./vendor/capacitor-core.js", "./vendor/capacitor-google-sign-in.js",
+  "./styles.css", "./activity-overlay.css", "./activity-overlay.js", "./app.js", "./install.js", "./account-client.js", "./onboarding-policy.js", "./i18n.js", "./vendor/capacitor-core.js", "./vendor/capacitor-google-sign-in.js",
   "./locales/ar.json", "./locales/ur.json", "./locales/en.json",
   "./license-client.js", "./manifest.webmanifest", "./icon.svg", "./icons/wh-loader.svg",
 ];
@@ -81,7 +81,7 @@ self.addEventListener("notificationclick", event => {
 // Only interface resources are eligible for Cache Storage.
 // HTML navigation, account data, API responses, and user records are never cached.
 const STATIC_ASSETS = new Set([
-  "styles.css", "activity-overlay.css", "activity-overlay.js", "app.js", "install.js", "account-client.js", "i18n.js", "vendor/capacitor-core.js", "vendor/capacitor-google-sign-in.js",
+  "styles.css", "activity-overlay.css", "activity-overlay.js", "app.js", "install.js", "account-client.js", "onboarding-policy.js", "i18n.js", "vendor/capacitor-core.js", "vendor/capacitor-google-sign-in.js",
   "locales/ar.json", "locales/ur.json", "locales/en.json",
   "license-client.js", "manifest.webmanifest", "icon.svg", "icons/wh-loader.svg", "my-photo.jpg"
 ]);

@@ -2143,7 +2143,7 @@ html[dir="rtl"] #startAppButton:hover svg{transform:scaleX(-1) translateX(3px)}
 html[dir="ltr"] #startAppButton:hover svg{transform:translateX(-3px)}
 </style>
 </head>
-<body data-intro-guest="true" data-language-first-run>
+<body data-intro-guest="true" data-language-first-run data-workhours-page="welcome.html">
   <div id="whStartupLoader" role="status" aria-label="Loading Work Hours" aria-live="polite">
     <img src="icons/wh-loader.svg" alt="Work Hours" width="512" height="512" fetchpriority="high" decoding="sync">
   </div>
@@ -2306,8 +2306,9 @@ html[dir="ltr"] #startAppButton:hover svg{transform:translateX(-3px)}
     </main>
   </div>
 
-  <script src="i18n.js?v=20261227-fix4"></script>
-  <script src="account-client.js?v=20261227-fix2"></script>
+  <script src="i18n.js?v=20270101-onboarding1"></script>
+  <script src="onboarding-policy.js?v=20270101-onboarding1"></script>
+  <script src="account-client.js?v=20270101-onboarding1"></script>
   <script>
     (() => {
       const loader = document.getElementById("whStartupLoader");
@@ -2334,7 +2335,8 @@ html[dir="ltr"] #startAppButton:hover svg{transform:translateX(-3px)}
     (() => {
       const start = async () => {
         await window.WorkHoursAccount?.ready;
-        const cloudOnboarding = window.WorkHoursAccount?.getOnboarding?.() || {};
+        const cloudSnapshot = window.WorkHoursAccount?.getData?.();
+        if (window.WorkHoursOnboarding.step(cloudSnapshot) !== "intro") { location.replace(window.WorkHoursOnboarding.target(cloudSnapshot)); return; }
 
       const slides = [...document.querySelectorAll(".slide")];
       const dots = [...document.querySelectorAll(".progress-dot")];
@@ -2354,9 +2356,10 @@ html[dir="ltr"] #startAppButton:hover svg{transform:translateX(-3px)}
         startButton.setAttribute("aria-busy","true");
         startButton.style.pointerEvents = "none";
         try {
-          if (!window.WorkHoursAccount?.getData?.()) { window.location.href = "settings.html"; return; }
+          const snapshot = window.WorkHoursAccount?.getData?.();
+          if (window.WorkHoursOnboarding.step(snapshot) !== "intro") { location.replace(window.WorkHoursOnboarding.target(snapshot)); return; }
           await window.WorkHoursAccount.updateOnboarding({introCompletedAt:Date.now()});
-          window.location.href = "settings.html";
+          location.replace(window.WorkHoursOnboarding.target(window.WorkHoursAccount.getData()));
         } catch (error) {
 
           startButton.removeAttribute("aria-busy");
