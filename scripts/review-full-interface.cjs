@@ -282,7 +282,7 @@ async function main() {
             const details=await dailyCard.evaluate(card=>{
               const rect=s=>card.querySelector(s).getBoundingClientRect().toJSON();
               const r=card.getBoundingClientRect().toJSON();
-              return {card:r,header:rect('.dr-header'),pay:rect('.dr-pay'),period:rect('.dr-period'),periodLabel:rect('.dr-period .dr-section-title'),time:rect('.dr-time'),arrow:rect('.dr-time-arrow'),start:rect('.dr-time bdi:first-child'),end:rect('.dr-time bdi:last-child'),net:rect('.dr-grid .dr-metric:nth-child(1)'),rate:rect('.dr-grid .dr-metric:nth-child(2)'),ot:rect('.dr-grid .dr-overtime'),otHead:rect('.dr-ot-head'),otRate:rect('.dr-ot-rate'),otPay:rect('.dr-ot-pay'),edit:rect('.dr-edit'),price:rect('.dr-rate'),del:rect('.dr-delete'),overflow:[...card.querySelectorAll('.dr-metric-copy,.dr-pay,.dr-action,.dr-time,.dr-period .dr-section-title,.dr-ot-title,.dr-ot-hours,.dr-ot-money,.dr-ot-money-grid > div')].filter(e=>e.clientWidth>0&&e.scrollWidth>e.clientWidth+3).map(e=>[e.className,e.scrollWidth,e.clientWidth])};
+              return {card:r,header:rect('.dr-header'),pay:rect('.dr-pay'),period:rect('.dr-period'),periodLabel:rect('.dr-period .dr-section-title'),time:rect('.dr-time'),arrow:rect('.dr-time-arrow'),start:rect('.dr-time bdi:first-child'),end:rect('.dr-time bdi:last-child'),summary:rect('.dr-summary'),summaryHeading:rect('.dr-summary-heading'),summaryLabel:rect('.dr-summary-heading .dr-section-title'),total:rect('.dr-summary-total'),regular:rect('.dr-line-regular'),regularHours:rect('.dr-line-regular .dr-line-hours'),regularRate:rect('.dr-line-regular .dr-line-rate'),overtime:rect('.dr-line-overtime'),otHours:rect('.dr-line-overtime .dr-line-hours'),otRate:rect('.dr-line-overtime .dr-line-rate'),factor:rect('.dr-line-factor'),edit:rect('.dr-edit'),price:rect('.dr-rate'),del:rect('.dr-delete'),overflow:[...card.querySelectorAll('.dr-pay,.dr-action,.dr-time,.dr-period .dr-section-title,.dr-summary-heading,.dr-summary-heading .dr-section-title,.dr-summary-total,.dr-summary-line,.dr-line-hours,.dr-line-rate,.dr-line-caption')].filter(e=>e.clientWidth>0&&e.scrollWidth>e.clientWidth+3).map(e=>[e.className,e.scrollWidth,e.clientWidth])};
             });
             const d=details;
             assert(d.periodLabel.top<d.time.bottom&&d.time.top<d.periodLabel.bottom,'Work period title and times share the same horizontal row');
@@ -290,16 +290,16 @@ async function main() {
             assert(language==='en'?d.start.right<=d.arrow.left+1&&d.arrow.right<=d.end.left+1:d.end.right<=d.arrow.left+1&&d.arrow.right<=d.start.left+1,'arrow separates start/end in reading order');
             assert.equal(await dailyCard.locator('.dr-net-chip').count(),0,'duplicated work/break chip removed');
             assert([d.periodLabel,d.time].every(r=>r.left>=d.period.left-1&&r.right<=d.period.right+1),'work period row fits within card '+JSON.stringify(d));
-            assert(d.header.bottom<=d.pay.top+1&&d.pay.bottom<=d.period.top+1&&d.period.bottom<=d.net.top+1&&Math.abs(d.net.top-d.rate.top)<=1&&Math.max(d.net.bottom,d.rate.bottom)<=d.ot.top+1&&d.ot.bottom<=d.edit.top+1&&Math.abs(d.edit.top-d.price.top)<=1&&Math.max(d.edit.bottom,d.price.bottom)<=d.del.top+1,'Daily card follows reference order '+JSON.stringify(d));
-            assert([d.pay,d.period,d.net,d.rate,d.ot,d.edit,d.price,d.del].every(r=>r.left>=d.card.left-1&&r.right<=d.card.right+1),'Daily card elements fit inside card '+JSON.stringify(d));
-            assert([d.edit,d.price,d.del].every(r=>r.height>=43),'Daily actions are touch-sized');
-            assert(d.otHead.bottom<=d.otRate.top+1&&Math.abs(d.otRate.top-d.otPay.top)<=1,'overtime hours appear above separated financial values');
-            assert(language==='en'?d.otRate.right<=d.otPay.left+1:d.otPay.right<=d.otRate.left+1,'overtime rate and pay align side by side in reading direction');
-            assert([d.otHead,d.otRate,d.otPay].every(r=>r.left>=d.ot.left-1&&r.right<=d.ot.right+1),'overtime breakdown fits within its card');
-            assert((await dailyCard.locator('.dr-ot-pay .dr-ot-money').innerText()).includes('40.00'),'overtime pay is the original saved amount');
-            assert((await dailyCard.locator('.dr-ot-rate .dr-ot-money').innerText()).includes('40.00'),'overtime hourly rate uses the saved multiplier');
-            assert.equal(await dailyCard.locator('.dr-overtime-tag').count(),0,'mixed overtime label removed');
-            assert.equal(await dailyCard.locator('.dr-regular-part').count(),1,'net card clarifies the regular portion');
+            assert(d.header.bottom<=d.pay.top+1&&d.pay.bottom<=d.period.top+1&&d.period.bottom<=d.summary.top+1&&d.summaryHeading.bottom<=d.regular.top+1&&d.regular.bottom<=d.overtime.top+1&&d.overtime.bottom<=d.factor.top+1&&d.factor.bottom<=d.edit.top+1&&Math.abs(d.edit.top-d.price.top)<=1&&Math.max(d.edit.bottom,d.price.bottom)<=d.del.top+1,'Summary has ordered flat lines and no overlapping elements '+JSON.stringify(d));
+            assert(language==='en'?d.summaryLabel.right<=d.total.left+1:d.total.right<=d.summaryLabel.left+1,'summary title and total hours align to opposite sides');
+            assert(d.summaryLabel.top<d.total.bottom&&d.total.top<d.summaryLabel.bottom,'summary title and hours share a row');
+            assert(language==='en'?d.regularHours.right<=d.regularRate.left+1&&d.otHours.right<=d.otRate.left+1:d.regularRate.right<=d.regularHours.left+1&&d.otRate.right<=d.otHours.left+1,'hours and rate align in reading order');
+            assert([d.pay,d.period,d.summary,d.regular,d.overtime,d.factor,d.edit,d.price,d.del].every(r=>r.left>=d.card.left-1&&r.right<=d.card.right+1),'Daily card elements fit inside card '+JSON.stringify(d));
+            assert([d.edit,d.price,d.del].every(r=>r.height>=43),'Daily actions remain touch-sized');
+            assert((await dailyCard.locator('.dr-summary-total').innerText()).includes('9'),'summary header uses actual net hours');
+            assert((await dailyCard.locator('.dr-line-overtime .dr-line-rate strong').innerText()).includes('40.00'),'overtime hourly rate uses the saved multiplier');
+            assert((await dailyCard.locator('.dr-line-factor').innerText()).includes('×2'),'multiplier is its own line');
+            assert.equal(await dailyCard.locator('.dr-grid,.dr-metric,.dr-ot-money-grid,.dr-overtime').count(),0,'all boxes inside the summary are removed');
             assert.equal(d.overflow.length,0,'Daily card values/labels must not clip '+JSON.stringify(d.overflow));
             assert((await dailyCard.locator('.dr-pay-amount').first().innerText()).includes('200.00'),'Saved daily pay is shown without recalculation');
             if(width===390)await dailyCard.screenshot({path:path.join(report,'daily-'+language+'-'+theme+'.png'),animations:'disabled'});

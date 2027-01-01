@@ -1200,5 +1200,11 @@
   "runtime.dailyCard.regularPart": "ان میں {hours} بنیادی",
   "runtime.dailyCard.overtimeRate": "اضافی فی گھنٹہ شرح",
   "runtime.dailyCard.overtimeFactor": "ضرب",
-  "runtime.dailyCard.overtimeEarned": "واجب الادا اضافی اجرت"
+  "runtime.dailyCard.overtimeEarned": "واجب الادا اضافی اجرت",
+  "runtime.dailyCard.regularSuffix": "بنیادی",
+  "runtime.dailyCard.overtimeSuffix": "اضافی",
+  "runtime.dailyCard.paidOvertimeSuffix": "قابل ادائیگی اضافی",
+  "runtime.dailyCard.baseRateShort": "فی گھنٹہ شرح",
+  "runtime.dailyCard.factorOne": "ایک گھنٹے کی شرح",
+  "runtime.dailyCard.totalOvertime": "کل اضافی وقت"
 }

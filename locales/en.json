@@ -1200,5 +1200,11 @@
   "runtime.dailyCard.regularPart": "Of which {hours} regular",
   "runtime.dailyCard.overtimeRate": "Overtime hourly rate",
   "runtime.dailyCard.overtimeFactor": "Multiplier",
-  "runtime.dailyCard.overtimeEarned": "Overtime pay due"
+  "runtime.dailyCard.overtimeEarned": "Overtime pay due",
+  "runtime.dailyCard.regularSuffix": "regular",
+  "runtime.dailyCard.overtimeSuffix": "overtime",
+  "runtime.dailyCard.paidOvertimeSuffix": "payable overtime",
+  "runtime.dailyCard.baseRateShort": "Hourly rate",
+  "runtime.dailyCard.factorOne": "One hourly rate",
+  "runtime.dailyCard.totalOvertime": "Total overtime"
 }

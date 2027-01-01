@@ -8,7 +8,7 @@ assert(start!==-1&&end>start,'daily card render functions');
 function fixture(lang='en'){
   const locale=JSON.parse(fs.readFileSync(path.join(root,'locales',lang+'.json'),'utf8'));
   const tr=(k,f)=>locale[k]??f;
-  const c=vm.createContext({tr,settings:{currency:'AED'},getWeeklyRestRate:()=>20,
+  const c=vm.createContext({tr,window:{WorkHoursI18n:{getLanguage:()=>lang}},settings:{currency:'AED'},getWeeklyRestRate:()=>20,
     escapeHtml:s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x])),
     minutesToTime:m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0'),
     moneyAmount:n=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),
@@ -24,7 +24,7 @@ test('normal day shows exact saved amount, base rate, net time, no overtime and 
   const c=fixture(),before=structuredClone(base),html=c.renderDailyRecordCard(base,'Saturday');
   assert.match(html,/58\.06/);assert.match(html,/7\.26/);assert.match(html,/≈/);assert.match(html,/No overtime/);
   assert.match(html,/07:00/);assert.match(html,/16:00/);assert.match(html,/class="dr-time-arrow"/);assert.doesNotMatch(html,/dr-net-chip|60 min/);
-  assert.match(html,/Net working hours/,'net hours remain in the summary');
+  assert.match(html,/Hours and pay summary/);assert.match(html,/dr-summary-total"><bdi dir="ltr">8<\/bdi> hours/,'net hours remain in the header');
   assert.match(html,/data-edit="r-1"/);assert.match(html,/data-edit-multiplier="r-1"/);assert.match(html,/data-delete="r-1"/);
   assert.doesNotMatch(html,/dr-badge/);
   assert.deepEqual(base,before,'render does not change the record');
@@ -32,7 +32,7 @@ test('normal day shows exact saved amount, base rate, net time, no overtime and 
 test('overtime and carry remain separate; total is not replaced by gross hours times the rate',()=>{
   const c=fixture(),r={...base,rate:20,netMinutes:660,regularMinutes:480,overtimeMinutes:180,carryOvertimeMinutes:120,overtimeMultiplier:2,pay:200,overtimePay:40,notes:'<script>bad</script>',settlementNotes:'carry memo'};
   const html=c.renderDailyRecordCard(r,'Saturday');
-  assert.match(html,/200\.00/);assert.match(html,/40\.00/);assert.match(html,/Carried-over hours/);assert.match(html,/Overtime paid today/);assert.match(html,/× 2/);
+  assert.match(html,/200\.00/);assert.match(html,/40\.00/);assert.match(html,/Carried-over hours/);assert.match(html,/payable overtime/);assert.match(html,/× 2/);
   assert.match(html,/&lt;script&gt;bad&lt;\/script&gt;/);assert.doesNotMatch(html,/<script>/);assert.match(html,/carry memo/);
   assert.deepEqual(r,{...base,rate:20,netMinutes:660,regularMinutes:480,overtimeMinutes:180,carryOvertimeMinutes:120,overtimeMultiplier:2,pay:200,overtimePay:40,notes:'<script>bad</script>',settlementNotes:'carry memo'});
 });
@@ -48,30 +48,40 @@ test('configured rest day displays actual base and recorded pay and never invent
 test('all three languages include the daily-card text and nested action targeting',()=>{
   for(const lang of ['ar','en','ur']){
     const c=fixture(lang),html=c.renderDailyRecordCard(base,'Day');
-    assert.match(html,/dr-metric-label/);assert(!html.includes('undefined'));
+    assert.match(html,/dr-summary-heading/);assert(!html.includes('undefined'));
   }
   assert.match(app,/e\.target\.closest\("button\[data-edit\],button\[data-edit-multiplier\],button\[data-delete\]"\)/);
 });
 
-test('overtime card explains 14 net hours, 8 regular and 6 overtime with separate rate and payable earnings',()=>{
-  const c=fixture(),rate=7.2580645161;
+test('14-hour statement follows the requested order without boxes',()=>{
+  const c=fixture('ar'),rate=7.2580645161;
   const r={...base,netMinutes:840,regularMinutes:480,overtimeMinutes:360,rate,pay:14*rate,overtimePay:6*rate,overtimeMultiplier:1};
-  const html=c.renderDailyRecordCard(r,'Saturday');
-  assert.match(html,/Of which <bdi dir="ltr">8<\/bdi> hours regular/);
-  assert.match(html,/class="dr-ot-hours"><bdi dir="ltr">6<\/bdi> hours/);
-  assert.match(html,/class="dr-ot-rate"[\s\S]*?Overtime hourly rate[\s\S]*?7\.26[\s\S]*?Multiplier[\s\S]*?×1/);
-  assert.match(html,/class="dr-ot-pay"[\s\S]*?Overtime pay due[\s\S]*?43\.55/);
-  assert.doesNotMatch(html,/dr-overtime-tag/);
-  assert.doesNotMatch(c.renderDailyRecordCard(base,'Saturday'),/dr-ot-money-grid/,'zero overtime has no unneeded rate or earnings fields');
+  const html=c.renderDailyRecordCard(r,'السبت');
+  assert.match(html,/dr-summary-total"><bdi dir="ltr">14<\/bdi> ساعة/);
+  assert.match(html,/dr-line-regular"><span class="dr-line-hours"><bdi dir="ltr">8<\/bdi> ساعات أساسية[\s\S]*?7\.26[\s\S]*?سعر الساعة/);
+  assert.match(html,/dr-line-overtime"><span class="dr-line-hours"><bdi dir="ltr">6<\/bdi> ساعات إضافية[\s\S]*?7\.26[\s\S]*?سعر الساعة الإضافية/);
+  assert.match(html,/dr-line-factor"[\s\S]*?المعامل[\s\S]*?×1[\s\S]*?=[\s\S]*?سعر ساعة الإضافي/);
+  assert(html.indexOf('dr-line-regular')<html.indexOf('dr-line-overtime')&&html.indexOf('dr-line-overtime')<html.indexOf('dr-line-factor'));
+  assert.doesNotMatch(html,/dr-grid|dr-metric|dr-ot-money-grid|dr-overtime-tag/);
+  const empty=c.renderDailyRecordCard(base,'السبت');
+  assert.match(empty,/لا توجد ساعات إضافية/);assert.doesNotMatch(empty,/dr-line-factor|dr-line-overtime/);
 });
-test('carry is organized before the saved payable amount, and aggregate rest does not invent one hourly rate',()=>{
+test('carried hours are disclosed, and only the payable hours multiply by the effective OT rate',()=>{
   const c=fixture(),r={...base,rate:20,netMinutes:660,regularMinutes:480,overtimeMinutes:180,carryOvertimeMinutes:120,overtimeMultiplier:2,pay:200,overtimePay:40};
   const html=c.renderDailyRecordCard(r,'Saturday');
-  const carried=html.indexOf('dr-ot-carry'),financial=html.indexOf('dr-ot-money-grid');
-  assert(carried>=0&&financial>carried);
-  assert.match(html,/Overtime paid today[\s\S]*?<bdi dir="ltr">1<\/bdi> hour/);
-  assert.match(html,/Carried-over hours[\s\S]*?<bdi dir="ltr">2<\/bdi> hour/);
-  assert.match(html,/Overtime pay due[\s\S]*?40\.00/);
+  assert.match(html,/dr-line-overtime"><span class="dr-line-hours"><bdi dir="ltr">1<\/bdi> hour payable overtime[\s\S]*?40\.00/);
+  assert.match(html,/Total overtime[\s\S]*?<bdi dir="ltr">3<\/bdi> hours/);
+  assert.match(html,/Carried-over hours[\s\S]*?<bdi dir="ltr">2<\/bdi> hours/);
+  assert.match(html,/dr-line-factor[\s\S]*?×2/);
+  assert.match(html,/dr-pay-amount"><bdi dir="ltr">200\.00/);
   const rest=c.renderDailyRestCard('2027-01-03','Sunday',[{...r,regularMinutes:0,pay:40}],480,160,180,40);
-  assert.match(rest,/dr-ot-money-grid dr-ot-aggregate"><div class="dr-ot-pay"/);
+  assert.match(rest,/dr-line-aggregate[\s\S]*?Overtime pay due/,'aggregate rest shows actual pay, not one invented rate');
+});
+test('fractional hours and alternate multipliers retain exact stored rates and display values',()=>{
+  const c=fixture(),r={...base,rate:20,netMinutes:570,regularMinutes:480,overtimeMinutes:90,overtimeMultiplier:1.5,pay:205,overtimePay:45};
+  const html=c.renderDailyRecordCard(r,'Saturday');
+  assert.match(html,/dr-summary-total"><bdi dir="ltr">9:30<\/bdi> hours/);
+  assert.match(html,/dr-line-overtime[\s\S]*?1:30[\s\S]*?30\.00/);
+  assert.match(html,/dr-line-factor[\s\S]*?×1\.5/);
+  assert.match(html,/dr-pay-amount"><bdi dir="ltr">205\.00/);
 });

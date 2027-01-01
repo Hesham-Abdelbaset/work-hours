@@ -1200,5 +1200,11 @@
   "runtime.dailyCard.regularPart": "منها {hours} أساسية",
   "runtime.dailyCard.overtimeRate": "سعر الساعة الإضافية",
   "runtime.dailyCard.overtimeFactor": "المعامل",
-  "runtime.dailyCard.overtimeEarned": "أجر الإضافي المستحق"
+  "runtime.dailyCard.overtimeEarned": "أجر الإضافي المستحق",
+  "runtime.dailyCard.regularSuffix": "أساسية",
+  "runtime.dailyCard.overtimeSuffix": "إضافية",
+  "runtime.dailyCard.paidOvertimeSuffix": "إضافية محتسبة",
+  "runtime.dailyCard.baseRateShort": "سعر الساعة",
+  "runtime.dailyCard.factorOne": "سعر ساعة الإضافي",
+  "runtime.dailyCard.totalOvertime": "إجمالي الإضافي"
 }
