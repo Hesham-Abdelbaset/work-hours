@@ -965,6 +965,113 @@
 @keyframes wh-calc-confirm{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){#home #saveBtn,#home #calculateBtn,#home .calc-detail-chevron{transition:none}#home #result:not(.hidden),#home #monthlyRateGroup:not([hidden]),#home .calc-details[open]>.calc-details-body,#home #saveBtn .save-success-icon{animation:none}}
 
+
+/* Calculator presentation v239: independent of calculation/data paths. */
+#home{--calc-surface:#fff;--calc-soft:#f4f8fc;--calc-border:#d9e4ef;--calc-text:#21394f;--calc-muted:#607486;--calc-blue:#1264c8;--calc-blue-fill:#edf6ff;--calc-blue-edge:#c4dcef;--calc-green:#078b73;--calc-green-fill:#eef9f4;--calc-green-edge:#c6e5d9;--calc-amber:#a76c19;--calc-amber-fill:#fff7e8;--calc-amber-edge:#f1dfb8}
+:root[data-app-theme="premium"] #home{--calc-surface:#193449;--calc-soft:#203b51;--calc-border:#42647e;--calc-text:#e8f1f9;--calc-muted:#b6c9d9;--calc-blue:#92ccff;--calc-blue-fill:#1b3d59;--calc-blue-edge:#4b7495;--calc-green:#8be2be;--calc-green-fill:#184437;--calc-green-edge:#387c66;--calc-amber:#f4ce8c;--calc-amber-fill:#3e3527;--calc-amber-edge:#77603d}
+#home .calculator-heading{margin:15px 3px 13px}
+#home .calculator-heading h2{font-size:clamp(21px,5.3vw,27px);font-weight:800;color:var(--calc-text);line-height:1.4}
+#home #workForm.panel{display:flex;flex-direction:column;gap:11px;padding:13px!important;border:1px solid var(--calc-border)!important;border-radius:22px;background:var(--calc-surface)!important;box-shadow:0 8px 24px #203b5910!important}
+#home .calc-date-row{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:9px;min-width:0;border:1px solid var(--calc-border);border-radius:14px;background:var(--calc-soft);padding:9px 11px;cursor:pointer}
+#home .calc-date-row>.label-with-icon{flex:1;min-width:0;margin:0;color:var(--calc-text);font-size:13px;line-height:1.4;gap:7px}
+#home .calc-date-row .label-with-icon img{width:24px;height:24px;flex:0 0 24px}
+#home .calc-date-row .fixed-date-field{width:auto;min-width:0;flex:0 1 146px;height:44px;min-height:44px;background:var(--calc-surface)!important;border:1px solid var(--calc-border)!important;border-radius:10px}
+#home .calc-date-row .fixed-date-display{font-size:13px!important;font-weight:800;color:var(--calc-text)!important;background:transparent!important;padding:0 27px 0 7px;height:42px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+#home .calc-date-row .fixed-date-arrow{left:auto;right:auto;inset-inline-end:6px;width:17px;height:17px}
+html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
+#home .calc-date-row .fixed-date-arrow svg{width:17px;height:17px;stroke:var(--calc-blue)!important}
+#home .rate-settings-panel{margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:14px!important}
+#home .rate-settings-toggle{min-height:65px;padding:11px 12px;gap:9px;background:var(--calc-blue-fill)!important;border:1px solid var(--calc-blue-edge)!important;border-radius:14px;box-shadow:none!important;color:var(--calc-text)!important;text-align:start}
+#home .rate-settings-toggle-copy{gap:5px}
+#home .rate-settings-toggle .label-with-icon{font-size:13px;color:var(--calc-text)!important;gap:8px}
+#home .rate-settings-toggle .label-with-icon img{width:24px;height:24px;flex:0 0 24px}
+#home .rate-settings-toggle small{padding:0;padding-inline-start:32px;font-size:clamp(14px,3.8vw,19px);font-weight:800;color:var(--calc-blue)!important;line-height:1.35;overflow-wrap:anywhere}
+#home .rate-settings-toggle small[data-rate-missing="true"]{font-size:12px;font-weight:600;color:var(--calc-muted)!important}
+#home .rate-settings-chevron{stroke:var(--calc-blue)!important}
+#home #monthlyRateGroup{margin:8px 0 0;min-width:0}
+#home .form-grid{display:block;margin:0;min-width:0}
+#home .work-entry-frame{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;margin:0;min-width:0}
+#home .work-entry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch;min-width:0}
+#home .calc-time-card{--time-fill:var(--calc-blue-fill);--time-edge:var(--calc-blue-edge);--time-accent:var(--calc-blue);display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;gap:7px;padding:12px 7px 9px;border:1px solid var(--time-edge);border-radius:17px;background:var(--time-fill);cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}
+#home .calc-time-card.calc-clock-out{--time-fill:var(--calc-green-fill);--time-edge:var(--calc-green-edge);--time-accent:var(--calc-green)}
+#home .calc-time-card>.label-with-icon{margin:0;display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;color:var(--calc-text)!important;font-size:clamp(12px,3.4vw,15px);font-weight:750;text-align:center;line-height:1.4}
+#home .calc-time-card>.label-with-icon img{display:block;width:32px;height:32px;object-fit:contain}
+#home .calc-time-card .time-picker-field{position:relative;display:grid;place-items:center;min-height:69px;width:100%;margin:0;padding:0}
+#home .calc-time-card .time-picker-field::after{display:none!important}
+#home .calc-time-card .time-picker-field input[type="time"]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;opacity:0!important;z-index:3;cursor:pointer}
+#home .calc-time-card .time-card-readout{min-width:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 4px;pointer-events:none}
+#home .calc-time-card .time-card-digits{font-size:clamp(25px,7.3vw,37px);line-height:1.15;font-weight:850;color:var(--calc-text)!important;font-variant-numeric:tabular-nums;direction:ltr;white-space:nowrap;letter-spacing:-.045em}
+#home .calc-time-card .time-card-period{font-size:12px;line-height:1.3;font-weight:700;color:var(--time-accent)!important}
+#home .calc-time-card .time-picker-arrow{position:static;transform:none;width:17px;height:13px;grid-area:auto}
+#home .calc-time-card .time-picker-arrow svg{width:17px;height:17px;stroke:var(--time-accent)!important}
+#home .calc-time-card:focus-within,#home .calc-break-row:focus-within,#home .calc-date-row:focus-within{outline:2px solid var(--calc-blue);outline-offset:2px}
+#home .calc-time-card:active{transform:scale(.985)}
+#home .calc-break-row{grid-column:1/-1;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:9px;min-width:0;padding:10px 11px;border:1px solid var(--calc-border);border-radius:14px;background:var(--calc-soft);cursor:pointer}
+#home .calc-break-row>.label-with-icon{flex:1;min-width:0;margin:0;color:var(--calc-text)!important;font-size:13px;line-height:1.4;gap:7px}
+#home .calc-break-row>.label-with-icon img{width:24px;height:24px;flex:0 0 24px}
+#home .calc-break-row .break-duration-control{width:auto;min-width:0;flex:0 1 146px;min-height:42px!important;height:42px!important;padding:0!important;background:var(--calc-surface)!important;border:1px solid var(--calc-border)!important;border-radius:10px}
+#home .calc-break-row .break-duration-control select{min-height:40px!important;height:40px!important;width:100%;padding:0!important;padding-inline:7px 27px!important;font-size:13px!important;text-align:center;direction:inherit;background:transparent!important;color:var(--calc-text)!important}
+#home .calc-break-row .break-duration-control::after{left:auto!important;right:auto!important;inset-inline-end:6px!important;width:17px;height:17px}
+#home .calc-notes{grid-column:1/-1;border:1px solid var(--calc-border);border-radius:14px;background:var(--calc-surface)!important;overflow:hidden}
+#home .calc-notes>summary{min-height:48px;padding:9px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;cursor:pointer;color:var(--calc-text);font-size:13px;font-weight:700;text-align:start}
+#home .calc-notes>summary::-webkit-details-marker{display:none}
+#home .calc-notes>summary .label-with-icon{margin:0;min-width:0;gap:7px;font-size:13px}
+#home .calc-notes>summary img{width:24px;height:24px;flex:0 0 24px}
+#home .calc-notes>summary svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--calc-blue);stroke-width:2;stroke-linecap:round;transition:transform .2s}
+#home .calc-notes[open]>summary svg{transform:rotate(45deg)}
+#home .calc-notes .notes-field{background:transparent!important;padding:0 10px 10px;margin:0;display:block}
+#home .calc-notes .notes-field textarea{min-height:72px;margin:0;color:var(--calc-text)!important;border-color:var(--calc-border)!important;background:var(--calc-soft)!important}
+#home .calc-notes[open]>.notes-field{animation:wh-calc-reveal .22s ease-out both}
+#home #calculateBtn,#home #saveBtn{display:flex;justify-content:center;align-items:center;gap:8px;min-height:50px;padding:12px 10px;border-radius:14px;font-size:15px;margin:0;line-height:1.5;white-space:normal}
+#home #calculateBtn svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#home #calculateBtn[aria-busy="true"] svg{display:none}
+#home #showHistoryBtn{margin:0!important}
+#home #validation{margin:0}
+#home #validation:empty{display:none}
+#home #result{min-width:0;margin:1px 0 0;padding:13px;background:var(--calc-surface)!important;color:var(--calc-text)!important;border:1px solid var(--calc-border)!important;border-radius:18px;box-shadow:0 5px 14px #18374a0b!important;scroll-margin-block:16px 100px}
+#home .result-title{color:var(--calc-text)!important;margin:0 0 11px;font-size:17px;font-weight:800;gap:8px}
+#home .result-title .result-check-icon{background:var(--calc-green-fill)!important;color:var(--calc-green)!important;flex:0 0 28px!important;width:28px;height:28px}
+#home .result-title span:last-child{background:transparent!important;color:var(--calc-text)!important}
+#home .result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;min-width:0;text-align:start;margin:0}
+#home .result-grid>div{min-width:0;border:1px solid var(--calc-border)!important;border-radius:14px;padding:11px;background:var(--calc-soft);display:flex;align-items:center;gap:8px;overflow:hidden}
+#home .result-grid>div.calc-pay-card{grid-column:1/-1;min-height:104px;justify-content:center;flex-direction:column;gap:4px;text-align:center;padding:11px 9px;background:var(--calc-green-fill);border-color:var(--calc-green-edge)!important}
+#home .calc-pay-card .calc-result-icon{width:37px;height:37px}
+#home #result .calc-pay-card .calc-result-label{font-size:14px;font-weight:750;color:var(--calc-text)!important}
+#home #result .calc-pay-card .money-inline{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:6px;min-width:0;max-width:100%;direction:ltr;white-space:normal}
+#home #result .calc-pay-card #dailyPay{font-size:clamp(28px,8vw,40px);font-weight:850;color:var(--calc-green)!important;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;max-width:100%}
+#home #result .calc-pay-card .money-currency{display:inline!important;color:var(--calc-green)!important;font-size:clamp(13px,3.7vw,19px);font-weight:800}
+#home .result-grid>div.calc-net-card{grid-column:1/-1;background:var(--calc-blue-fill);border-color:var(--calc-blue-edge)!important;min-height:62px}
+#home .calc-net-card .calc-result-label{flex:1;min-width:0}
+#home #result #netHours{font-size:clamp(21px,6vw,29px);color:var(--calc-text)!important;white-space:nowrap}
+#home .result-grid>div.calc-regular-card{background:var(--calc-blue-fill);border-color:var(--calc-blue-edge)!important}
+#home .result-grid>div.calc-overtime-card{background:var(--calc-amber-fill);border-color:var(--calc-amber-edge)!important}
+#home .calc-result-icon{display:block;width:29px;height:29px;flex:0 0 auto;object-fit:contain}
+#home .calc-hour-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+#home #result .calc-result-label{font-size:12px;line-height:1.45;font-weight:650;color:var(--calc-text)!important;overflow-wrap:anywhere}
+#home #result .calc-hour-value{font-size:clamp(19px,5.5vw,25px);font-weight:850;color:var(--calc-text)!important;line-height:1.25;font-variant-numeric:tabular-nums;direction:ltr;text-align:start;overflow-wrap:anywhere}
+#home #result .calc-regular-card .calc-hour-value{color:var(--calc-blue)!important}
+#home #result .calc-overtime-card .calc-hour-value{color:var(--calc-amber)!important}
+#home #result .calc-details{border-color:var(--calc-border)!important;background:var(--calc-soft)!important;color:var(--calc-text)!important;margin-top:10px}
+#home #result .calc-details>summary{font-size:13px;min-height:44px;padding:10px 11px}
+#home #result .calc-details .result-extra{display:flex;flex-direction:column;gap:6px;border-color:var(--calc-border)!important;color:var(--calc-text)!important}
+#home #result .calc-details .money-currency{display:inline!important}
+#home #result .calc-details .result-extra>span{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#home #result #saveBtn{margin-top:12px;background:linear-gradient(110deg,#087f73,#12a88c)!important;color:#fff!important;border:0!important;box-shadow:0 5px 12px #0b9a7720}
+#home #result #saveBtn[data-save-state="saving"]{background:linear-gradient(110deg,#1264e8,#2782f4)!important}
+#home #result #saveBtn[data-save-state="saved"]{background:linear-gradient(110deg,#0c927b,#0aaf83)!important}
+#home .tip{padding:2px 6px 9px;font-size:11px;line-height:1.6}
+#home .mini-summary.panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:11px!important;border:1px solid var(--calc-border)!important;border-radius:17px;background:var(--calc-surface)!important;text-align:center}
+#home .mini-summary-heading{grid-column:1/-1;margin:0 2px 2px;text-align:start;font-size:13px;font-weight:800;color:var(--calc-text)!important}
+#home .mini-summary .mini-summary-item{min-width:0;min-height:0!important;gap:5px;padding:9px 3px!important;border:1px solid var(--calc-border)!important;background:var(--calc-soft)!important;border-radius:12px;box-shadow:none!important;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+#home .mini-summary .mini-summary-icon{order:-1;width:27px;height:27px;flex:0 0 27px;margin:0}
+#home .mini-summary .mini-summary-copy{flex:1 1 auto;min-height:0!important;min-width:0;width:100%;gap:3px;align-items:center;justify-content:flex-start}
+#home .mini-summary .mini-summary-copy small{font-size:11px;color:var(--calc-muted)!important;line-height:1.25;overflow-wrap:anywhere}
+#home .mini-summary .mini-summary-copy b{font-size:clamp(14px,4vw,21px);line-height:1.2;font-weight:800;color:var(--calc-text)!important;margin:0;overflow-wrap:anywhere}
+#home .mini-summary .mini-summary-copy .money-currency{font-size:10px;line-height:1.1}
+@media(max-width:360px){#home #workForm.panel{padding:10px!important;gap:9px}#home .calc-date-row,#home .calc-break-row{padding:8px;gap:6px}#home .calc-date-row .fixed-date-field,#home .calc-break-row .break-duration-control{flex-basis:126px}#home .calc-time-card>.label-with-icon img{width:28px;height:28px}#home .work-entry-grid{gap:8px}#home #result{padding:10px}#home .result-grid{gap:7px}#home .result-grid>div{padding:8px;gap:5px}#home .calc-result-icon{width:23px;height:23px}#home .calc-pay-card .calc-result-icon{width:33px;height:33px}#home .mini-summary.panel{padding:8px!important;gap:5px}}
+@media(min-width:700px){#home #workForm.panel{padding:19px!important;gap:13px}#home .calc-time-card{padding:15px}#home .calc-time-card>.label-with-icon img{width:38px;height:38px}#home .calc-time-card .time-picker-field{min-height:83px}#home .calc-date-row .fixed-date-field,#home .calc-break-row .break-duration-control{flex-basis:190px}#home #result{padding:17px}#home .mini-summary .mini-summary-item{padding:12px 8px!important}}
+@media(prefers-reduced-motion:reduce){#home .calc-time-card,#home .calc-notes>summary svg{transition:none}#home .calc-notes[open]>.notes-field{animation:none}}
+
 /* History reference card — independent of the legacy .summary-grid rules. */
 #history .history-reference-heading{margin:15px 0 17px;gap:12px}
 #history .history-reference-heading h2{font-size:clamp(20px,5.5vw,26px);font-weight:800;line-height:1.4}
@@ -1257,13 +1364,19 @@
     </nav>
 
     <section id="home" class="page active">
-      <div class="section-heading">
+      <div class="section-heading calculator-heading">
         <h2 data-i18n="calc.title">تسجيل يوم العمل</h2>
-        <span class="date-chip" id="todayLabel"></span>
-        <script>document.getElementById("todayLabel").textContent=new Intl.DateTimeFormat("ar",{dateStyle:"full"}).format(new Date());</script>
       </div>
       <form id="workForm" class="panel">
         <input type="hidden" id="recordId">
+        <label class="work-date-label calc-date-row">
+          <span class="label-with-icon"><img src="icons/calendar.png" alt=""><span data-i18n="calc.date">تاريخ العمل</span></span>
+          <div class="fixed-date-field">
+            <span id="workDateDisplay" class="fixed-date-display" aria-hidden="true"></span>
+            <span class="fixed-date-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+            <input id="workDate" type="date" required aria-label="تاريخ العمل" data-i18n-aria-label="calc.date">
+          </div>
+        </label>
         <section class="rate-settings-panel" aria-label="احسب سعر الساعة" data-i18n-aria-label="calc.rate.title">
           <div class="rate-section">
             <button id="rateSettingsToggle" class="rate-settings-toggle" type="button" aria-expanded="false" aria-controls="monthlyRateGroup">
@@ -1303,29 +1416,24 @@
         <div class="form-grid">
           <section class="work-entry-frame" aria-label="بيانات يوم العمل" data-i18n-aria-label="calc.work.aria">
             <div class="work-entry-grid">
-              <label>
+              <label class="calc-time-card calc-clock-in">
                 <span class="label-with-icon startTime"><img src="icons/enter.png" alt=""><span data-i18n="calc.start">وقت الحضور</span></span>
                 <div class="start-time-picker time-picker-field">
                   <input id="startTime" type="time" value="08:00" required>
+                  <span class="time-card-readout" aria-hidden="true"><strong class="time-card-digits" id="startTimeDigits" dir="ltr">08:00</strong><small class="time-card-period" id="startTimePeriod" data-i18n="runtime.time.am">صباحًا</small></span>
                   <span class="time-picker-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
                 </div>
               </label>
-              <label>
+              <label class="calc-time-card calc-clock-out">
                 <span class="label-with-icon endTime"><img src="icons/exit.png" alt=""><span data-i18n="calc.end">وقت الانصراف</span></span>
                 <div class="end-time-picker time-picker-field">
                   <input id="endTime" type="time" value="17:00" required>
+                  <span class="time-card-readout" aria-hidden="true"><strong class="time-card-digits" id="endTimeDigits" dir="ltr">05:00</strong><small class="time-card-period" id="endTimePeriod" data-i18n="runtime.time.pm">مساءً</small></span>
                   <span class="time-picker-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
                 </div>
               </label>
-              <label class="work-date-label">
-                <span class="label-with-icon"><img src="icons/calendar.png" alt=""><span data-i18n="calc.date">تاريخ العمل</span></span>
-                <div class="fixed-date-field">
-                  <span id="workDateDisplay" class="fixed-date-display" aria-hidden="true"></span>
-                  <span class="fixed-date-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
-                  <input id="workDate" type="date" required aria-label="تاريخ العمل" data-i18n-aria-label="calc.date">
-                </div>
-              </label>
-              <label>
+
+              <label class="calc-break-row">
                 <span class="label-with-icon"><img src="icons/clock.png" alt=""><span data-i18n="calc.break">مدة الاستراحة</span></span>
                 <div class="input-with-unit break-duration-control">
                   <select id="breakMinutes" aria-label="مدة الاستراحة" data-i18n-aria-label="calc.break">
@@ -1337,15 +1445,15 @@
                   </select>
                 </div>
               </label>
-              <label class="notes-field">
-                <span class="label-with-icon"><img src="icons/report.png" alt=""><span data-i18n="calc.notes">ملاحظات اليوم (اختياري)</span></span>
-                <textarea id="notes" rows="2" maxlength="300" placeholder="اكتب أي ملاحظة تخص يوم العمل..." data-i18n-placeholder="calc.notes.placeholder"></textarea>
-              </label>
+              <details class="calc-notes" id="dayNotesDetails">
+                <summary id="dayNotesTitle"><span class="label-with-icon"><img src="icons/report.png" alt=""><span data-i18n="calc.notes">ملاحظات اليوم (اختياري)</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+                <div class="notes-field"><textarea id="notes" aria-labelledby="dayNotesTitle" rows="2" maxlength="300" placeholder="اكتب أي ملاحظة تخص يوم العمل..." data-i18n-placeholder="calc.notes.placeholder"></textarea></div>
+              </details>
             </div>
           </section>
         </div>
 
-        <button type="button" id="calculateBtn" class="primary-btn" data-i18n="calc.calculate">احسب ساعات العمل</button>
+        <button type="button" id="calculateBtn" class="primary-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2M8 15h2m4 0h2M8 18h2m4 0h2"/></svg><span data-i18n="calc.calculate">احسب ساعات العمل</span></button>
         <button type="button" id="showHistoryBtn"
   class="secondary-btn"
   style="display:none; width:100%; margin-top:10px;">
@@ -1355,22 +1463,28 @@
         <div id="result" class="result hidden" aria-live="polite">
           <div class="result-title"><span class="result-check-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m5 12 4.5 4.5L19 7"/></svg></span> <span data-i18n="calc.result">نتيجة اليوم</span></div>
           <div class="result-grid">
-           <div>
-              <small data-i18n="calc.net">ساعات العمل الصافية</small>
-              <span class="label-with-icon center"><img src="icons/clock.png" alt=""> </span>
-              <strong id="netHours">—</strong>
+            <div class="calc-pay-card">
+              <img class="calc-result-icon" src="icons/coins.png" alt="">
+              <small class="calc-result-label" data-i18n="calc.pay">الأجر المستحق</small>
+              <span class="money-inline"><small class="money-currency" data-currency-code>AED</small><strong id="dailyPay">—</strong></span>
             </div>
-            <div>
-              <small data-i18n="calc.pay">الأجر المستحق</small>
-                <span class="label-with-icon center"><img src="icons/coins.png" alt=""> </span>
-              <span class="money-inline"><strong id="dailyPay">—</strong><small class="money-currency" data-currency-code>AED</small></span>
+            <div class="calc-net-card">
+              <img class="calc-result-icon" src="icons/clock.png" alt="">
+              <small class="calc-result-label" data-i18n="calc.net">ساعات العمل الصافية</small>
+              <strong id="netHours" class="calc-hour-value">—</strong>
+            </div>
+            <div class="calc-regular-card">
+              <img class="calc-result-icon" src="icons/clock.png" alt="">
+              <div class="calc-hour-copy"><small class="calc-result-label" data-i18n="runtime.history.baseHours">الساعات الأساسية</small><strong id="regularHours" class="calc-hour-value">—</strong></div>
+            </div>
+            <div class="calc-overtime-card">
+              <img class="calc-result-icon" src="icons/report.png" alt="">
+              <div class="calc-hour-copy"><small class="calc-result-label" data-i18n="runtime.history.overtimeHours">الساعات الإضافية</small><strong id="overtimeHours" class="calc-hour-value">—</strong></div>
             </div>
           </div>
           <details class="calc-details" id="calculationDetails">
             <summary><span class="calc-detail-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM8 8h8M8 12h8M8 16h4"/></svg><span data-i18n="calc.result.details">تفاصيل احتساب الأجر</span></span><svg class="calc-detail-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
             <div class="calc-details-body"><div class="result-extra">
-            <span><span data-i18n="calc.regular">الساعات العادية:</span> <b id="regularHours">—</b></span>
-            <span><span data-i18n="calc.overtime.total">إجمالي الساعات الإضافية:</span> <b id="overtimeHours">—</b></span>
             <span><span data-i18n="calc.overtime.pay">أجر الإضافي المصروف:</span> <span class="money-inline"><b id="overtimePay">—</b><small class="money-currency" data-currency-code>AED</small></span></span>
           </div></div>
           </details>
@@ -1403,16 +1517,17 @@
 
       <div class="tip" data-i18n="calc.cloud.tip">💡 تُحفظ سجلاتك وإعداداتك في حسابك السحابي، ويلزم الاتصال بالإنترنت لعرضها وحفظها.</div>
       <div class="mini-summary panel">
+        <h3 class="mini-summary-heading" data-i18n="summary.thisMonth">هذا الشهر</h3>
         <div class="mini-summary-item">
-          <div class="mini-summary-copy"><small data-i18n="summary.days">أيام مسجلة</small><small data-i18n="summary.thisMonth">هذا الشهر</small><b id="monthDays">0</b></div>
+          <div class="mini-summary-copy"><small data-i18n="summary.days">أيام مسجلة</small><b id="monthDays">0</b></div>
           <img class="mini-summary-icon" src="icons/calendar.png" alt="" aria-hidden="true">
         </div>
         <div class="mini-summary-item">
-          <div class="mini-summary-copy"><small data-i18n="summary.hours">إجمالي ساعات</small><small data-i18n="summary.thisMonth">هذا الشهر</small><b id="monthHours">0:00</b></div>
+          <div class="mini-summary-copy"><small data-i18n="summary.hours">إجمالي ساعات</small><b id="monthHours">0:00</b></div>
           <img class="mini-summary-icon" src="icons/clock.png" alt="" aria-hidden="true">
         </div>
         <div class="mini-summary-item">
-          <div class="mini-summary-copy"><small data-i18n="summary.pay">إجمالي الأجر</small><small data-i18n="summary.thisMonth">هذا الشهر</small><b id="monthPay">0.00</b></div>
+          <div class="mini-summary-copy"><small data-i18n="summary.pay">إجمالي الأجر</small><b id="monthPay">0.00</b><small class="money-currency" data-currency-code>AED</small></div>
           <img class="mini-summary-icon" src="icons/coins.png" alt="" aria-hidden="true">
         </div>
       </div>
@@ -1982,7 +2097,7 @@
       workHoursAppBootStarted = true;
       if (window.WorkHoursI18n?.ready) await window.WorkHoursI18n.ready;
       const appScript = document.createElement("script");
-      appScript.src = "app.js?v=20270101-calc-action-states";
+      appScript.src = "app.js?v=20270101-calculator-redesign-v239";
       appScript.onerror = () => {
         workHoursAppBootStarted = false;
         const gate = document.getElementById("accountGate");
