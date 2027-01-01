@@ -4,6 +4,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const css=read('styles.css'),index=read('index.html'),app=read('app.js');
+const mainActivity=read('android/app/src/main/java/com/itsheco/workhours/MainActivity.java');
+assert(mainActivity.includes('webView.setVerticalScrollBarEnabled(false);')&&mainActivity.includes('webView.setHorizontalScrollBarEnabled(false);'),'Native viewport scroll indicators must be disabled');
 const nav=index.match(/<nav class="tabs app-tabs"[\s\S]*?<\/nav>/)?.[0];
 const route=app.match(/const VALID_TABS=new Set\([^\n]+\);\s*function showTab\(tab\)\{[\s\S]*?\n\}/)?.[0];
 const listener=app.match(/document\.querySelectorAll\("\.tab"\)\.forEach\(b=>b\.addEventListener\("click",\(\)=>showTab\(b\.dataset\.tab\)\)\);/)?.[0];
@@ -92,7 +94,22 @@ const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read(
       assert.equal(g.native,native?'true':undefined,context+': wrong platform');
       assert(Math.abs(g.bottom)<1,context+': bar must touch viewport bottom '+JSON.stringify(g));
       assert(g.padding<=1&&g.footerPadding>=g.height+12,context+': reserve bottom clearance only once '+JSON.stringify(g));
+      const scrolling=await mobile.evaluate(()=>{
+        const root=document.scrollingElement,html=document.documentElement,body=document.body;
+        return {rootWidth:root.scrollWidth,viewport:innerWidth,client:html.clientWidth,rootScrollbar:getComputedStyle(html).scrollbarWidth,bodyScrollbar:getComputedStyle(body).scrollbarWidth,rootPseudo:getComputedStyle(html,'::-webkit-scrollbar').display,bodyPseudo:getComputedStyle(body,'::-webkit-scrollbar').display,scrollRange:root.scrollHeight-root.clientHeight};
+      });
+      assert.equal(scrolling.rootScrollbar,'none',context+': root scrollbar visible');
+      assert.equal(scrolling.bodyScrollbar,'none',context+': body scrollbar visible');
+      assert.equal(scrolling.rootPseudo,'none',context+': root WebKit scrollbar visible');
+      assert.equal(scrolling.bodyPseudo,'none',context+': body WebKit scrollbar visible');
+      assert.equal(scrolling.client,scrolling.viewport,context+': scrollbar consumes viewport width');
+      assert.equal(scrolling.rootWidth,scrolling.viewport,context+': horizontal overflow');
+      assert(scrolling.scrollRange>0,context+': long page should still scroll');
+      await mobile.mouse.move(width/2,220);
+      await mobile.mouse.wheel(0,420);
+      await mobile.waitForFunction(()=>scrollY>0,{},{timeout:2500});
       await mobile.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+      assert(await mobile.evaluate(()=>scrollY>0),context+': normal vertical scrolling must remain enabled');
       const last=await mobile.locator('#lastControl').boundingBox(),bar=await mobile.locator('.app-tabs').boundingBox();
       assert(last&&bar&&last.y+last.height<=bar.y,context+': bottom control cannot scroll above nav');
       if(native)assert(g.backBottom>=g.bottom+g.height+8,context+': return-to-top overlaps dock');
