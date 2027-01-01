@@ -30,6 +30,7 @@ public class MainActivity extends BridgeActivity {
         cookies.setAcceptCookie(true);
         upgradeLegacySessionCookie(cookies);
 
+        registerPlugin(WorkHoursFeedbackPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         android.view.View decorView = getWindow().getDecorView();

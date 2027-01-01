@@ -36,15 +36,18 @@ async function makePage(browser, language, theme, width, native, sample = true) 
     if(sample) data.records.push({id:'review-carry',date:previousDay,start:'08:00',end:'19:00',breakMinutes:0,netMinutes:660,regularMinutes:480,overtimeMinutes:180,overtimePay:0,rate:20,pay:160,overtimeMultiplier:2,carryOvertimeMinutes:180,payableOvertimeMinutes:0,rateMode:'monthly',rateMonth:previousDay.slice(0,7),notes:''});
     window.__reviewPreviousDay=previousDay;
     window.__reviewSnapshot=()=>structuredClone(data);
+    window.__reviewRecordWrites=0;
+    window.__reviewHaptics=0;
+    window.__reviewFailNextRecordWrite=false;
     window.WorkHoursAccount={
       ready:Promise.resolve(true),
       getData:()=>structuredClone(data),
       getOnboarding:()=>structuredClone(onboarding),
       updateOnboarding:async patch=>{Object.assign(onboarding,patch);data.onboarding=structuredClone(onboarding);return structuredClone(onboarding);},
-      saveData:async next=>{data=structuredClone({...next,onboarding:next.onboarding||onboarding}); return true;}
+      saveData:async next=>{if(JSON.stringify(next.records)!==JSON.stringify(data.records)){window.__reviewRecordWrites++;await new Promise(resolve=>setTimeout(resolve,220));if(window.__reviewFailNextRecordWrite){window.__reviewFailNextRecordWrite=false;throw new Error('Simulated connection failure');}}data=structuredClone({...next,onboarding:next.onboarding||onboarding}); return true;}
     };
     window.WorkHoursLicense={canWrite:()=>true,getState:()=>'licensed'};
-    window.Capacitor={isNativePlatform:()=>native,getPlatform:()=>native?'android':'web'};
+    window.Capacitor={isNativePlatform:()=>native,getPlatform:()=>native?'android':'web',Plugins:{WorkHoursFeedback:{saved:async()=>{window.__reviewHaptics++;return {performed:true};}}}};
   },{language,theme,native,sample});
   await context.route('**/*',async route=>{
     const u = new URL(route.request().url());
@@ -157,12 +160,55 @@ async function main() {
       });
       await calc.page.locator('#calculateBtn').click();
       await calc.page.locator('#result').waitFor({state:'visible'});
+      assert.equal(await calc.page.locator('#calculationDetails').getAttribute('open'),null);
+      await calc.page.locator('#calculationDetails > summary').click();
       for(const [id,value] of Object.entries({netHours:'9:00',regularHours:'8:00',overtimeHours:'1:00',dailyPay:'200.00'}))assert.equal(await calc.page.locator('#'+id).innerText(),value,id);
+      assert.equal(await calc.page.locator('#overtimeSettlement').isVisible(),true);
+      await calc.page.waitForFunction(()=>!document.getElementById('calculateBtn').disabled);
+      await calc.page.evaluate(()=>{document.getElementById('endTime').value='17:00';});
+      await calc.page.locator('#calculateBtn').click();
+      await calc.page.waitForFunction(()=>!document.getElementById('calculateBtn').disabled);
+      assert.equal(await calc.page.locator('#overtimeSettlement').isVisible(),false);
+      await calc.page.evaluate(()=>{document.getElementById('endTime').value='18:00';});
+      await calc.page.locator('#calculateBtn').click();
+      await calc.page.waitForFunction(()=>!document.getElementById('calculateBtn').disabled);
+      assert.equal(await calc.page.locator('#overtimeSettlement').isVisible(),true);
+      await calc.page.locator('#overtimeSettlement > summary').click();
+      assert.equal(await calc.page.locator('#carryOvertimeRow').isVisible(),false);
+      await calc.page.locator('#carryOvertimeHours').selectOption('30');
+      assert.equal(await calc.page.locator('#carryOvertimeRow').isVisible(),true);
+      assert.equal(await calc.page.locator('#carryOvertimeDisplay').innerText(),'0:30');
+      await calc.page.locator('#carryOvertimeHours').selectOption('0');
+      assert.equal(await calc.page.locator('#carryOvertimeRow').isVisible(),false);
+      assert.equal(await calc.page.locator('#dailyPay').innerText(),'200.00');
       await verify(calc.page,'#home','ar-classic-390-calculated',calc.errors,true);
+      await calc.page.locator('#carryOvertimeHours').selectOption('30');
+      await calc.page.locator('#notes').fill('Review draft');
+      await calc.page.evaluate(()=>{window.__reviewFailNextRecordWrite=true;});
       await calc.page.locator('#saveBtn').click();
-      await calc.page.waitForFunction(()=>window.__reviewSnapshot().records.length===1);
+      assert.equal(await calc.page.locator('#saveBtn').getAttribute('data-save-state'),'saving');
+      assert.equal(await calc.page.locator('#calculateBtn').isDisabled(),true);
+      assert.equal(await calc.page.locator('#notes').isDisabled(),true);
+      await calc.page.evaluate(()=>{for(let n=0;n<3;n++)document.getElementById('workForm').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));});
+      await calc.page.waitForFunction(()=>document.getElementById('saveBtn').dataset.saveState==='idle');
+      assert.equal(await calc.page.evaluate(()=>window.__reviewRecordWrites),1);
+      assert.equal(await calc.page.evaluate(()=>window.__reviewSnapshot().records.length),0);
+      assert.equal(await calc.page.evaluate(()=>window.__reviewHaptics),0);
+      assert.equal(await calc.page.locator('#notes').inputValue(),'Review draft');
+      assert.equal(await calc.page.locator('#startTime').inputValue(),'08:00');
+      assert.equal(await calc.page.locator('#endTime').inputValue(),'18:00');
+      assert.equal(await calc.page.locator('#result').isVisible(),true);
+      assert.equal(await calc.page.locator('#carryOvertimeHours').inputValue(),'30');
+      assert.equal(await calc.page.locator('#carryOvertimeDisplay').innerText(),'0:30');
+      await calc.page.locator('#carryOvertimeHours').selectOption('0');
+      await calc.page.locator('#saveBtn').click();
+      await calc.page.waitForFunction(()=>document.getElementById('saveBtn').dataset.saveState==='saved');
+      assert.equal(await calc.page.locator('#saveBtn').innerText(),'تم حفظ اليوم بنجاح');
+      assert.equal(await calc.page.locator('#saveBtn').isDisabled(),true);
+      assert.equal(await calc.page.evaluate(()=>window.__reviewHaptics),1);
       const saved=await calc.page.evaluate(()=>window.__reviewSnapshot().records[0]);
-      assert.equal(saved.netMinutes,540);assert.equal(saved.regularMinutes,480);assert.equal(saved.overtimeMinutes,60);assert.equal(saved.pay,200);
+      assert.equal(saved.netMinutes,540);assert.equal(saved.regularMinutes,480);assert.equal(saved.overtimeMinutes,60);assert.equal(saved.pay,200);assert.equal(saved.notes,'Review draft');
+      assert.equal(await calc.page.evaluate(()=>window.__reviewRecordWrites),2);
       await calc.page.waitForFunction(()=>!document.getElementById('saveBtn').disabled);
       await calc.page.locator('.tab[data-tab="history"]').click();
       assert.equal(await calc.page.locator('#totalPay').innerText(),'200.00');

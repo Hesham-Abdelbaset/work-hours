@@ -934,6 +934,37 @@
 <style id="activity-overlay-critical">html,body{background:linear-gradient(160deg,#f7faff,#e8f1fb)!important;color:#173b59}:root[data-app-theme="premium"]{background:#0d1d2b!important;color:#e8f0f8!important}:root[data-app-theme="premium"] body{background:linear-gradient(160deg,#0d1d2b,#142d40)!important;color:#e8f0f8!important}</style>
 <style id="work-hours-final-layout-overrides">
 
+
+/* Calculator: local action states and short, unobtrusive section transitions. */
+#home #saveBtn{display:flex;align-items:center;justify-content:center;gap:9px;min-height:50px;background:linear-gradient(110deg,var(--blue),#2782f4);color:#fff;transition:background .22s ease,opacity .22s ease,transform .15s ease}
+#home #saveBtn .save-state-icon{width:20px;height:20px;flex:0 0 20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#home #saveBtn .save-success-icon{display:none}
+#home #saveBtn[data-save-state="saving"] .save-idle-icon,#home #saveBtn[data-save-state="saved"] .save-idle-icon{display:none}
+#home #saveBtn[data-save-state="saved"] .save-success-icon{display:block;animation:wh-calc-confirm .26s ease-out both}
+#home #saveBtn[data-save-state="saved"]{background:linear-gradient(110deg,#0c927b,#0aaf83)!important;border-color:transparent!important;opacity:1;cursor:default}
+:root[data-app-theme="premium"] #home #saveBtn:not([data-save-state="saved"]){background:linear-gradient(110deg,#1b62ad,#2584d7)!important;border-color:#3a88cd!important}
+#home #saveBtn:not(:disabled):active,#home #calculateBtn:not(:disabled):active{transform:scale(.985)}
+#home #result:not(.hidden),#home #monthlyRateGroup:not([hidden]){animation:wh-calc-reveal .28s cubic-bezier(.18,.72,.24,1) both}
+#home .calc-details{margin-top:12px;border:1px solid rgba(100,125,150,.25);border-radius:12px;overflow:hidden}
+#home .calc-details>summary{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:11px 12px;font-weight:750;font-size:13px;line-height:1.5;cursor:pointer;list-style:none}
+#home .calc-details>summary::-webkit-details-marker{display:none}
+#home .calc-details>summary:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
+#home .calc-detail-title{display:flex;align-items:center;gap:7px;min-width:0}
+#home .calc-detail-title svg,#home .calc-detail-chevron{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#home .calc-detail-chevron{transition:transform .2s ease}
+#home .calc-details[open]>summary .calc-detail-chevron{transform:rotate(180deg)}
+#home .calc-details .calc-details-body{padding:0 12px 12px}
+#home .calc-details[open]>.calc-details-body{animation:wh-calc-reveal .22s ease-out both}
+#home .calc-details .result-extra{margin:0;padding:10px 0 0}
+#home .calc-details.daily-overtime-settlement{padding:0}
+#home .calc-details.daily-overtime-settlement[hidden],#home #carryOvertimeRow[hidden],#home #settlementControls[hidden]{display:none!important}
+#home #settlementControls>label{display:block;margin-bottom:6px}
+#home .calc-details .daily-settlement-heading small{display:block;margin:0 0 9px}
+#home .calc-details .daily-settlement-preview:has(#carryOvertimeRow[hidden]){grid-template-columns:1fr}
+@keyframes wh-calc-reveal{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes wh-calc-confirm{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#home #saveBtn,#home #calculateBtn,#home .calc-detail-chevron{transition:none}#home #result:not(.hidden),#home #monthlyRateGroup:not([hidden]),#home .calc-details[open]>.calc-details-body,#home #saveBtn .save-success-icon{animation:none}}
+
 /* History reference card — independent of the legacy .summary-grid rules. */
 #history .history-reference-heading{margin:15px 0 17px;gap:12px}
 #history .history-reference-heading h2{font-size:clamp(20px,5.5vw,26px);font-weight:800;line-height:1.4}
@@ -1335,25 +1366,37 @@
               <span class="money-inline"><strong id="dailyPay">—</strong><small class="money-currency" data-currency-code>AED</small></span>
             </div>
           </div>
-          <div class="result-extra">
+          <details class="calc-details" id="calculationDetails">
+            <summary><span class="calc-detail-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM8 8h8M8 12h8M8 16h4"/></svg><span data-i18n="calc.result.details">تفاصيل احتساب الأجر</span></span><svg class="calc-detail-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="calc-details-body"><div class="result-extra">
             <span><span data-i18n="calc.regular">الساعات العادية:</span> <b id="regularHours">—</b></span>
             <span><span data-i18n="calc.overtime.total">إجمالي الساعات الإضافية:</span> <b id="overtimeHours">—</b></span>
             <span><span data-i18n="calc.overtime.pay">أجر الإضافي المصروف:</span> <span class="money-inline"><b id="overtimePay">—</b><small class="money-currency" data-currency-code>AED</small></span></span>
-          </div>
-          <div class="daily-overtime-settlement">
-            <div class="daily-settlement-heading"><strong data-i18n="calc.settlement.title">تسوية الأوفر تايم لهذا اليوم</strong><small data-i18n="calc.settlement.help">حدد الساعات التي تريد ترحيلها، وسيُحسب الباقي تلقائيًا للصرف.</small></div>
+          </div></div>
+          </details>
+          <details class="daily-overtime-settlement calc-details" id="overtimeSettlement" hidden>
+            <summary><span class="calc-detail-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10a3 3 0 0 1 3 3v1M16 8l4 3 1-5M17 17H7a3 3 0 0 1-3-3v-1M8 16l-4-3-1 5"/></svg><span data-i18n="calc.settlement.title">تسوية الأوفر تايم لهذا اليوم</span></span><svg class="calc-detail-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="calc-details-body">
+            <div id="settlementControls">
+            <div class="daily-settlement-heading"><small data-i18n="calc.settlement.help">حدد الساعات التي تريد ترحيلها، وسيُحسب الباقي تلقائيًا للصرف.</small></div>
             <label for="carryOvertimeHours" data-i18n="calc.settlement.carry">الساعات التي تريد ترحيلها (ساعات)</label>
             <select id="carryOvertimeHours" aria-label="اختر عدد الساعات التي تريد ترحيلها" data-i18n-aria-label="app.carryover.label"><option value="0">0:00</option></select>
             <div class="daily-settlement-preview">
-              <div><span data-i18n="calc.settlement.carried">ساعات تُرحّل</span><b id="carryOvertimeDisplay">0:00</b></div>
+              <div id="carryOvertimeRow" hidden><span data-i18n="calc.settlement.carried">ساعات تُرحّل</span><b id="carryOvertimeDisplay">0:00</b></div>
               <div><span data-i18n="calc.settlement.paid">ساعات تُصرف</span><b id="payableOvertimeDisplay">0:00</b></div>
+            </div>
             </div>
             <div class="settlement-notes-field">
               <label for="settlementNotes" data-i18n="calc.settlement.notes">ملاحظات التسوية (اختياري)</label>
               <textarea id="settlementNotes" rows="2" maxlength="300" placeholder="مثال: ترحيل الساعات لتعويض يوم آخر..." data-i18n-placeholder="calc.settlement.placeholder"></textarea>
             </div>
-          </div>
-          <button type="submit" class="save-btn" id="saveBtn" data-i18n="calc.save">حفظ سجل اليوم</button>
+            </div>
+          </details>
+          <button type="submit" class="save-btn" id="saveBtn" data-save-state="idle">
+            <svg class="save-state-icon save-idle-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h13l3 3v13H4zM8 4v6h8V4M8 20v-6h8v6"/></svg>
+            <svg class="save-state-icon save-success-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.2 2.7 2.8 5.5-6"/></svg>
+            <span id="saveBtnLabel" data-i18n="calc.save">حفظ سجل اليوم</span>
+          </button>
 
         </div>
       </form>
@@ -1931,7 +1974,7 @@
       workHoursAppBootStarted = true;
       if (window.WorkHoursI18n?.ready) await window.WorkHoursI18n.ready;
       const appScript = document.createElement("script");
-      appScript.src = "app.js?v=20270101-carry-summary";
+      appScript.src = "app.js?v=20270101-calc-action-states";
       appScript.onerror = () => {
         workHoursAppBootStarted = false;
         const gate = document.getElementById("accountGate");

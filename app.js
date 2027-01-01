@@ -18,6 +18,55 @@ let currentCalc = null;
 let isEditingRecord = false;
 let editingOriginalRate = null;
 let editingOriginalMultiplier = null;
+// One action at a time, including keyboard submits and synthetic repeated events.
+let calculatorAction="idle";
+let calculatorLockedControls=[];
+function setSaveButtonState(state){
+  const button=$("saveBtn"),label=$("saveBtnLabel");
+  const key=state==="saving"?"calc.save.saving":state==="saved"?"calc.save.success":isEditingRecord?"calc.save.edit":"calc.save";
+  const fallback=state==="saving"?"جارٍ الحفظ...":state==="saved"?"تم حفظ اليوم بنجاح":isEditingRecord?"حفظ التعديلات":"حفظ سجل اليوم";
+  button.dataset.saveState=state;
+  label.dataset.i18n=key;
+  label.textContent=tr(key,fallback);
+  if(state==="saving")button.setAttribute("aria-busy","true");else button.removeAttribute("aria-busy");
+}
+function beginCalculatorAction(action){
+  if(calculatorAction!=="idle")return false;
+  calculatorAction=action;
+  calculatorLockedControls=[...$("workForm").querySelectorAll("input,select,textarea,button")].filter(control=>!control.disabled);
+  calculatorLockedControls.forEach(control=>{control.disabled=true;});
+  if(action==="calculating")$("calculateBtn").setAttribute("aria-busy","true");
+  if(action==="saving")setSaveButtonState("saving");
+  return true;
+}
+function finishCalculatorAction(){
+  calculatorLockedControls.forEach(control=>{control.disabled=false;});
+  calculatorLockedControls=[];
+  calculatorAction="idle";
+  $("calculateBtn").removeAttribute("aria-busy");
+  setSaveButtonState("idle");
+}
+function notifySaveSuccess(){
+  // Only the native Android app receives haptic feedback. A missing plugin or
+  // disabled system haptics does not block or change the successful save.
+  try{
+    if(window.Capacitor?.isNativePlatform?.()!==true||window.Capacitor?.getPlatform?.()!=="android")return;
+    const feedback=window.Capacitor.Plugins?.WorkHoursFeedback;
+    if(typeof feedback?.saved==="function")Promise.resolve(feedback.saved()).catch(()=>{});
+  }catch(_){}
+}
+function updateCalculatorSettlement(result){
+  const hasOvertime=result.overtimeMinutes>0;
+  const hasCarry=result.carryOvertimeMinutes>0;
+  const settlement=$("overtimeSettlement");
+  const hasNotes=Boolean($("settlementNotes").value.trim());
+  settlement.hidden=!hasOvertime&&!hasNotes;
+  $("settlementControls").hidden=!hasOvertime;
+  $("carryOvertimeRow").hidden=!hasCarry;
+  if(hasCarry)settlement.open=true;
+  if(settlement.hidden)settlement.open=false;
+}
+
 
 function licenseCanWrite(){
   return Boolean(window.WorkHoursLicense && window.WorkHoursLicense.canWrite());
@@ -79,7 +128,7 @@ function requireWriteAccess(){
   $("validation").style.color = "#b45309";
   return false;
 }
-function persist(options={}){ return window.WorkHoursAccount.saveData({records,settings},options); }
+function persist(options={},targetRecords=records){ return window.WorkHoursAccount.saveData({records:targetRecords,settings},options); }
 function saveSettings(){ return window.WorkHoursAccount.saveData({records,settings}); }
 window.WorkHoursBackup = {
   // Account snapshots are saved immediately through WorkHoursAccount.saveData.
@@ -421,6 +470,7 @@ document.addEventListener("visibilitychange",()=>{
 
 const VALID_TABS=new Set(["home","history","account","settings","contact"]);
 function showTab(tab){
+  if(calculatorAction!=="idle")return;
   if(!VALID_TABS.has(tab))tab="home";
   document.querySelectorAll(".tab").forEach(b=>{
     const isActive=b.dataset.tab===tab;
@@ -837,20 +887,19 @@ function calculate(){
   $("regularHours").textContent=minutesToTime(result.regularMinutes);$("overtimeHours").textContent=minutesToTime(result.overtimeMinutes);$("overtimePay").textContent=moneyAmount(result.overtimePay);
   $("carryOvertimeDisplay").textContent=minutesToTime(result.carryOvertimeMinutes);
   $("payableOvertimeDisplay").textContent=minutesToTime(result.payableOvertimeMinutes);
+  updateCalculatorSettlement(result);
   $("result").classList.remove("hidden");return currentCalc;
 }
-$("calculateBtn").addEventListener("click",event=>{
-  const button=event.currentTarget;
-  if(button.disabled)return;
-  button.disabled=true;button.setAttribute("aria-busy","true");
+$("calculateBtn").addEventListener("click",()=>{
+  if($("calculateBtn").disabled||!beginCalculatorAction("calculating"))return;
   const startedAt=Date.now();
   requestAnimationFrame(()=>{
-    try{if(calculate()) $("result").scrollIntoView({behavior:"smooth",block:"center"});}
-    finally{setTimeout(()=>{button.disabled=false;button.removeAttribute("aria-busy");},Math.max(0,650-(Date.now()-startedAt)));}
+    try{if(calculate()) $("result").scrollIntoView({behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});}
+    finally{setTimeout(finishCalculatorAction,Math.max(0,650-(Date.now()-startedAt)));}
   });
 });
 $("carryOvertimeHours").addEventListener("change",()=>{
-  if($("result").classList.contains("hidden"))return;
+  if(calculatorAction!=="idle"||$("result").classList.contains("hidden"))return;
   calculate();
 });
 $("carryOvertimeHours").addEventListener("click",()=>{
@@ -860,7 +909,8 @@ $("carryOvertimeHours").addEventListener("click",()=>{
   }
 });
 $("workForm").addEventListener("submit",async e=>{
-  e.preventDefault();if(!requireWriteAccess())return;
+  e.preventDefault();
+  if(calculatorAction!=="idle"||!requireWriteAccess())return;
   const existingId=$("recordId").value;
   const selectedDate=$("workDate").value;
   const duplicate=records.find(r=>r.date===selectedDate&&String(r.id)!==String(existingId));
@@ -870,39 +920,51 @@ $("workForm").addEventListener("submit",async e=>{
     return;
   }
   const c=calculate();if(!c)return;
-  const previousRecords=records.slice();
+  if(!beginCalculatorAction("saving"))return;
+  // Build a candidate snapshot; do not change the visible/account record list
+  // until the cloud confirms the write. On failure the full form remains intact.
+  const nextRecords=records.slice();
   const id=existingId||crypto.randomUUID?.()||String(Date.now());
-  const oldIndex=records.findIndex(r=>String(r.id)===String(id));
+  const oldIndex=nextRecords.findIndex(r=>String(r.id)===String(id));
   const item={...c,id};
-  if(oldIndex>=0)records[oldIndex]=item;else records.push(item);
-  records.sort((a,b)=>b.date.localeCompare(a.date));
-  const saveButton=$("saveBtn");
-  saveButton.disabled=true;
-  saveButton.setAttribute("aria-busy","true");
+  if(oldIndex>=0)nextRecords[oldIndex]=item;else nextRecords.push(item);
+  nextRecords.sort((a,b)=>b.date.localeCompare(a.date));
   const saveStartedAt=Date.now();
-  const keepSaveIndicatorVisible=()=>new Promise(resolve=>setTimeout(resolve,Math.max(0,650-(Date.now()-saveStartedAt))));  // Allow the browser to paint the waiting state before starting the network request.
-  await new Promise(resolve=>requestAnimationFrame(resolve));
-  try{await persist({silent:true});}catch(error){
-    records=previousRecords;
+  const keepSaveIndicatorVisible=()=>new Promise(resolve=>setTimeout(resolve,Math.max(0,650-(Date.now()-saveStartedAt))));
+  let confirmed=false;
+  try{
+    // Paint the local waiting state before starting the cloud write.
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+    if(await persist({silent:true},nextRecords)!==true)throw new Error(tr("calc.save.notConfirmed","لم يؤكد الخادم الحفظ. حاول مرة أخرى."));
+    confirmed=true;
+  }catch(error){
     await keepSaveIndicatorVisible();
-    saveButton.disabled=false;
-    saveButton.removeAttribute("aria-busy");    showToast(error?.message||"تعذر حفظ السجل في السحابة. لم يتم اعتماد التعديل.","error");
+    finishCalculatorAction();
+    showToast(error?.message||tr("calc.save.notConfirmed","لم يؤكد الخادم الحفظ. حاول مرة أخرى."),"error");
     return;
   }
   await keepSaveIndicatorVisible();
-  resetForm();renderMiniSummary();
-  $("validation").textContent="تم حفظ سجل اليوم بنجاح.";
-$("validation").style.color="#16834b";
+  if(confirmed){
+    records=nextRecords;
+    calculatorAction="saved";
+    setSaveButtonState("saved");
+    notifySaveSuccess();
+    // Keep the check visible before the existing reset and history action.
+    await new Promise(resolve=>setTimeout(resolve,1200));
+    try{
+      resetForm();
+      renderMiniSummary();
+      showToast(tr("runtime.record.saved","تم حفظ سجل اليوم بنجاح."),"success");
+      const historyBtn=$("showHistoryBtn");
+      if(historyBtn)historyBtn.style.display="block";
+    }finally{finishCalculatorAction();}
 
-const historyBtn = document.getElementById("showHistoryBtn");
-if (historyBtn) {
-  historyBtn.style.display = "block";
-}
+  }
 });
 function resetForm(){
   isEditingRecord=false;editingOriginalRate=null;editingOriginalMultiplier=null;$("recordId").value="";$("notes").value="";$("settlementNotes").value="";$("workDate").value=todayISO();updateWorkDateDisplay();
   $("carryOvertimeHours").value="0";
-  $("result").classList.add("hidden");$("saveBtn").textContent="حفظ سجل اليوم";$("saveBtn").disabled=false;$("saveBtn").removeAttribute("aria-busy");
+  $("result").classList.add("hidden");$("calculationDetails").open=false;$("overtimeSettlement").open=false;$("overtimeSettlement").hidden=true;$("carryOvertimeRow").hidden=true;setSaveButtonState("idle");
   $("monthlySalary").dataset.dirty="";syncSalaryMonthToWorkDate();currentCalc=null;
 }
 function fillSettings(){
@@ -1138,6 +1200,7 @@ function renderHistory(){
 }
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 $("recordsList").addEventListener("click",async e=>{
+  if(calculatorAction!=="idle")return;
   const details=e.target.closest("[data-rest-details]");
   if(details){
     const date=details.dataset.restDetails,panel=$("recordsList").querySelector('[data-rest-details-panel="'+date+'"]');
@@ -1177,7 +1240,7 @@ $("recordsList").addEventListener("click",async e=>{
     populateCarryOvertimeOptions(Number(r.overtimeMinutes)||0);
     $("carryOvertimeHours").value=String(Number(r.carryOvertimeMinutes)||0);
     $("settlementNotes").value=r.settlementNotes||"";
-    $("saveBtn").textContent="حفظ التعديلات";calculate();
+    $("calculationDetails").open=false;$("overtimeSettlement").open=false;setSaveButtonState("idle");calculate();
     window.scrollTo({top:0,behavior:"smooth"});
   }
   if(del&&!requireWriteAccess())return;

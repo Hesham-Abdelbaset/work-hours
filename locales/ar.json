@@ -1172,5 +1172,10 @@
   "history.summary.carriedRange": "الساعات المرحّلة ضمن الفترة",
   "history.summary.carriedPay": "قيمة الساعات المرحّلة",
   "history.summary.currentMonthPay": "أجر الشهر الحالي قبل الترحيل",
-  "history.summary.currentRangePay": "أجر الفترة قبل الترحيل"
+  "history.summary.currentRangePay": "أجر الفترة قبل الترحيل",
+  "calc.save.saving": "جارٍ الحفظ...",
+  "calc.save.success": "تم حفظ اليوم بنجاح",
+  "calc.save.edit": "حفظ التعديلات",
+  "calc.save.notConfirmed": "لم يؤكد الخادم الحفظ. حاول مرة أخرى.",
+  "calc.result.details": "تفاصيل احتساب الأجر"
 }
