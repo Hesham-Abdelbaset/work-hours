@@ -52,9 +52,14 @@ test("every confirmed save, new or edited, emits an event after persistence, not
   const start = src.indexOf('$("workForm").addEventListener("submit"');
   const end = src.indexOf("function resetForm()", start);
   const handler = src.slice(start, end);
-  assert.ok(handler.includes("try{await persist({silent:true});}catch(error){"));
-  assert.ok(handler.indexOf("records=previousRecords;") < handler.indexOf("return;\n  }\n  await keepSaveIndicatorVisible();"));
-  assert.ok(handler.indexOf("resetForm();renderMiniSummary();") < handler.indexOf('window.dispatchEvent(new CustomEvent("workhours:record-saved"));'));
+  const persistAt=handler.indexOf("await persist({silent:true},nextRecords)");
+  const failureAt=handler.indexOf("catch(error)",persistAt);
+  const failureReturn=handler.indexOf("return;",failureAt);
+  const confirmedAt=handler.indexOf("records=nextRecords;",failureReturn);
+  const feedbackAt=handler.indexOf('setSaveButtonState("saved")',confirmedAt);
+  const eventAt=handler.indexOf('window.dispatchEvent(new CustomEvent("workhours:record-saved"));');
+  assert.ok(persistAt>=0&&failureAt>persistAt&&failureReturn>failureAt&&confirmedAt>failureReturn&&feedbackAt>confirmedAt&&eventAt>feedbackAt);
+  assert.ok(handler.indexOf("resetForm();",feedbackAt)<eventAt);
   assert.equal((handler.match(/workhours:record-saved/g)||[]).length, 1);
   assert.ok(!handler.includes('if (oldIndex < 0) window.dispatchEvent'));
 });

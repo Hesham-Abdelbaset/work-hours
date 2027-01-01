@@ -1172,5 +1172,10 @@
   "history.summary.carriedRange": "اس مدت میں منتقل شدہ گھنٹے",
   "history.summary.carriedPay": "منتقل شدہ گھنٹوں کی اجرت",
   "history.summary.currentMonthPay": "منتقلی سے پہلے موجودہ مہینے کی اجرت",
-  "history.summary.currentRangePay": "منتقلی سے پہلے مدت کی اجرت"
+  "history.summary.currentRangePay": "منتقلی سے پہلے مدت کی اجرت",
+  "calc.save.saving": "محفوظ کیا جا رہا ہے...",
+  "calc.save.success": "دن کامیابی سے محفوظ ہو گیا",
+  "calc.save.edit": "تبدیلیاں محفوظ کریں",
+  "calc.save.notConfirmed": "سرور نے محفوظ کرنے کی تصدیق نہیں کی۔ دوبارہ کوشش کریں۔",
+  "calc.result.details": "اجرت کے حساب کی تفصیلات"
 }

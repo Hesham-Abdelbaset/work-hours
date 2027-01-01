@@ -1172,5 +1172,10 @@
   "history.summary.carriedRange": "Hours carried over within the period",
   "history.summary.carriedPay": "Carried-over earnings",
   "history.summary.currentMonthPay": "Current month's earnings before carry-over",
-  "history.summary.currentRangePay": "Period earnings before carry-over"
+  "history.summary.currentRangePay": "Period earnings before carry-over",
+  "calc.save.saving": "Saving...",
+  "calc.save.success": "Day saved successfully",
+  "calc.save.edit": "Save changes",
+  "calc.save.notConfirmed": "The server did not confirm the save. Please try again.",
+  "calc.result.details": "Earnings calculation details"
 }
