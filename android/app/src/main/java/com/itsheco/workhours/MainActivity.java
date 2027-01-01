@@ -36,6 +36,9 @@ public class MainActivity extends BridgeActivity {
 
         WebView webView = getBridge().getWebView();
         webView.setBackgroundColor(Color.rgb(12, 15, 20));
+        // Hide Android's viewport indicators without disabling touch scrolling.
+        webView.setHorizontalScrollBarEnabled(false);
+        webView.setVerticalScrollBarEnabled(false);
         // Native API transport does not rely on third-party browser cookies.
         cookies.setAcceptThirdPartyCookies(webView, false);
     }

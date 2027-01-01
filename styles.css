@@ -5189,9 +5189,10 @@ main.container,:root[data-app-theme="premium"] main.container{width:100%;min-wid
 @media(max-width:360px){body > header.hero{padding-inline:10px}body > header.hero .hero-top{gap:6px}body > header.hero #whLanguageTrigger{padding-inline:6px;gap:4px}body > header.hero p{font-size:10px}}
 }
 
-/* Keep app scrolling vertical; intentional table scrollers remain local. */
+/* Keep app scrolling vertical, without viewport scroll indicators; intentional table scrollers remain local. */
 @media screen{
-html:has(body > main.container > .app-tabs),body:has(> main.container > .app-tabs){width:100%;max-width:100%;min-width:0;overflow-x:hidden;overscroll-behavior-x:none}
+html:has(body > main.container > .app-tabs),body:has(> main.container > .app-tabs){width:100%;max-width:100%;min-width:0;overflow-x:hidden;overscroll-behavior-x:none;scrollbar-width:none}
+html:has(body > main.container > .app-tabs)::-webkit-scrollbar,body:has(> main.container > .app-tabs)::-webkit-scrollbar{display:none;width:0;height:0}
 @supports(overflow:clip){html:has(body > main.container > .app-tabs),body:has(> main.container > .app-tabs){overflow-x:clip}}
 main.container>.page,main.container .panel,main.container .form-grid{min-width:0;max-width:100%}
 body>.app-legal-footer{width:100%;margin-top:6px;overflow-wrap:anywhere}
