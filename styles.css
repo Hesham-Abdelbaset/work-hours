@@ -5167,29 +5167,53 @@ main.container{padding-bottom:0}
 
 /* Compact shared application shell (v244): Web and native Android. */
 @media screen{
-body > header.hero,:root[data-app-theme="premium"] body > header.hero{padding:10px 14px 12px;border-radius:0 0 18px 18px;box-shadow:0 4px 12px #1264e819!important}
-body > header.hero .hero-top{gap:9px;min-width:0}
-body > header.hero .hero-top>.brand-copy{flex:1;min-width:0}
-body > header.hero .brand-icon{width:40px;height:40px;flex:0 0 40px;border-radius:12px;font-size:28px}
-body > header.hero .brand-icon svg{width:31px;height:31px}
-body > header.hero h1{font-size:clamp(16px,4.6vw,19px);line-height:1.35;font-weight:750;overflow-wrap:anywhere}
-body > header.hero p{font-size:11px;line-height:1.35;margin:3px 0 0;font-weight:500}
-body > header.hero .hero-actions{flex:0 0 auto;gap:5px;margin-inline-start:auto}
-body > header.hero #whLanguageTrigger{min-width:44px;height:40px;padding:0 8px;gap:5px;border-radius:11px;font-size:11px}
-body > header.hero #whLanguageTrigger svg{width:17px;height:17px}
-body > header.hero .download-app-btn{height:40px;min-height:40px;min-width:40px;border-radius:11px}
+:is(body,#appScrollRegion) > header.hero,:root[data-app-theme="premium"] :is(body,#appScrollRegion) > header.hero{padding:10px 14px 12px;border-radius:0 0 18px 18px;box-shadow:0 4px 12px #1264e819!important}
+:is(body,#appScrollRegion) > header.hero .hero-top{gap:9px;min-width:0}
+:is(body,#appScrollRegion) > header.hero .hero-top>.brand-copy{flex:1;min-width:0}
+:is(body,#appScrollRegion) > header.hero .brand-icon{width:40px;height:40px;flex:0 0 40px;border-radius:12px;font-size:28px}
+:is(body,#appScrollRegion) > header.hero .brand-icon svg{width:31px;height:31px}
+:is(body,#appScrollRegion) > header.hero h1{font-size:clamp(16px,4.6vw,19px);line-height:1.35;font-weight:750;overflow-wrap:anywhere}
+:is(body,#appScrollRegion) > header.hero p{font-size:11px;line-height:1.35;margin:3px 0 0;font-weight:500}
+:is(body,#appScrollRegion) > header.hero .hero-actions{flex:0 0 auto;gap:5px;margin-inline-start:auto}
+:is(body,#appScrollRegion) > header.hero #whLanguageTrigger{min-width:44px;height:40px;padding:0 8px;gap:5px;border-radius:11px;font-size:11px}
+:is(body,#appScrollRegion) > header.hero #whLanguageTrigger svg{width:17px;height:17px}
+:is(body,#appScrollRegion) > header.hero .download-app-btn{height:40px;min-height:40px;min-width:40px;border-radius:11px}
 main.container,:root[data-app-theme="premium"] main.container{width:100%;min-width:0;margin-top:0;margin-bottom:0;padding-bottom:0}
-@media(max-width:520px){body > header.hero .download-app-btn{width:40px;padding:0}body > header.hero .download-app-btn span{display:none}body > header.hero .brand-icon{width:38px;height:38px;flex-basis:38px}body > header.hero .brand-icon svg{width:29px;height:29px}}
-@media(max-width:360px){body > header.hero{padding-inline:10px}body > header.hero .hero-top{gap:6px}body > header.hero #whLanguageTrigger{padding-inline:6px;gap:4px}body > header.hero p{font-size:10px}}
+@media(max-width:520px){:is(body,#appScrollRegion) > header.hero .download-app-btn{width:40px;padding:0}:is(body,#appScrollRegion) > header.hero .download-app-btn span{display:none}:is(body,#appScrollRegion) > header.hero .brand-icon{width:38px;height:38px;flex-basis:38px}:is(body,#appScrollRegion) > header.hero .brand-icon svg{width:29px;height:29px}}
+@media(max-width:360px){:is(body,#appScrollRegion) > header.hero{padding-inline:10px}:is(body,#appScrollRegion) > header.hero .hero-top{gap:6px}:is(body,#appScrollRegion) > header.hero #whLanguageTrigger{padding-inline:6px;gap:4px}:is(body,#appScrollRegion) > header.hero p{font-size:10px}}
 }
 
-/* Keep app scrolling vertical, without viewport scroll indicators; intentional table scrollers remain local. */
+/* Fixed application viewport: one independent content scroller and a sibling dock.
+   No root scrolling, scroll chaining, rubber-banding or double footer reserve.
+   The restriction applies only to index.html, never sign-in setup or legal pages. */
 @media screen{
-html:has(body > main.container > .app-tabs),body:has(> main.container > .app-tabs){width:100%;max-width:100%;min-width:0;overflow-x:hidden;overscroll-behavior-x:none;scrollbar-width:none}
-html:has(body > main.container > .app-tabs)::-webkit-scrollbar,body:has(> main.container > .app-tabs)::-webkit-scrollbar{display:none;width:0;height:0}
-@supports(overflow:clip){html:has(body > main.container > .app-tabs),body:has(> main.container > .app-tabs){overflow-x:clip}}
+html.workhours-app-shell{
+  --wh-dock-layout-height:60px;
+  width:100%;height:100%;max-width:100%;max-height:100%;overflow:hidden;
+  overscroll-behavior:none;scrollbar-width:none;
+}
+html.workhours-app-shell body{
+  position:fixed;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;
+  margin:0;overflow:hidden;overscroll-behavior:none;scrollbar-width:none;
+}
+html.workhours-app-shell #appScrollRegion{
+  position:absolute;top:0;left:0;right:0;
+  bottom:calc(var(--wh-dock-layout-height) + var(--wh-dock-safe));
+  min-width:0;max-width:100%;overflow-x:hidden;overflow-y:auto;
+  overscroll-behavior:none;scrollbar-width:none;overflow-anchor:none;
+  -webkit-overflow-scrolling:touch;
+}
+html.workhours-app-shell::-webkit-scrollbar,html.workhours-app-shell body::-webkit-scrollbar,#appScrollRegion::-webkit-scrollbar{
+  display:none;width:0;height:0;
+}
+html.workhours-app-shell body > .app-tabs{
+  --dock-height:var(--wh-dock-layout-height);
+  touch-action:none;overscroll-behavior:none;
+}
+#appScrollRegion>.app-legal-footer{width:100%;margin-top:6px;padding-bottom:8px!important;overflow-wrap:anywhere}
+#appScrollRegion>.app-legal-footer .footer-links{gap:5px 12px;margin-bottom:5px}
+#appScrollRegion>.app-legal-footer .footer-links a{min-width:0;overflow-wrap:anywhere}
 main.container>.page,main.container .panel,main.container .form-grid{min-width:0;max-width:100%}
-body>.app-legal-footer{width:100%;margin-top:6px;overflow-wrap:anywhere}
-body>.app-legal-footer .footer-links{gap:5px 12px;margin-bottom:5px}
-body>.app-legal-footer .footer-links a{min-width:0;overflow-wrap:anywhere}
+#appScrollRegion[data-scroll-locked="true"]{overflow-y:hidden;touch-action:none}
+@media(min-width:600px){html.workhours-app-shell{--wh-dock-layout-height:66px}}
 }

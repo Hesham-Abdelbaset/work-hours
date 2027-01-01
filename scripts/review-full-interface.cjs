@@ -120,7 +120,7 @@ async function main() {
         await page.addScriptTag({url:origin+'/app.js'});
         for(const tab of tabs){
           await page.locator('.tab[data-tab="'+tab+'"]').click();
-          await page.evaluate(()=>window.scrollTo(0,0));
+          await page.evaluate(()=>document.getElementById('appScrollRegion').scrollTo(0,0));
           assert.equal(await page.locator('.tab[aria-current="page"]').count(),1);
           assert.equal(await page.locator('.tab[aria-current="page"]').getAttribute('data-tab'),tab);
           assert.equal(await page.locator('.page.active').getAttribute('id'),tab);
@@ -188,8 +188,19 @@ async function main() {
           if(tab==='account'){
             assert.equal(await page.locator('#accountDeleteButton').isVisible(),true);
           }
-          const horizontal=await page.evaluate(()=>{const y=scrollY;window.scrollTo(100,y);const positive=scrollX;window.scrollTo(-100,y);const negative=scrollX;window.scrollTo(0,y);return {positive,negative};});
-          assert.deepEqual(horizontal,{positive:0,negative:0},'page must not scroll sideways: '+tab);
+          const motion=await page.evaluate(()=>{
+            const region=document.getElementById('appScrollRegion'),dock=document.querySelector('.app-tabs');
+            const before=dock.getBoundingClientRect().toJSON(),offset=region.scrollTop;
+            region.scrollTo(100,region.scrollHeight);window.scrollTo(100,100);
+            const after=dock.getBoundingClientRect().toJSON(),positive=region.scrollLeft;
+            region.scrollTo(-100,region.scrollTop);const negative=region.scrollLeft;
+            const root=[scrollX,scrollY,document.body.scrollLeft,document.body.scrollTop];
+            region.scrollTo(0,offset);
+            return {before,after,positive,negative,root,bodyDock:dock.parentElement===document.body};
+          });
+          assert(motion.bodyDock,'dock must be outside scroller');
+          assert.deepEqual(motion.before,motion.after,'dock must remain fixed while content scrolls: '+tab);
+          assert.deepEqual([motion.positive,motion.negative,...motion.root],[0,0,0,0,0,0],'page and viewport must not move sideways: '+tab);
           await verify(page,'#'+tab,language+'-'+theme+'-'+width+'-'+tab,errors,width===390);
         }
       } finally {await context.close();}
@@ -202,9 +213,17 @@ async function main() {
       await calc.page.evaluate(()=>{document.getElementById('accountGate').hidden=true;});
       await calc.page.addScriptTag({url:origin+'/work-hours-core.js'});
       await calc.page.addScriptTag({url:origin+'/app.js'});
+      await calc.page.setViewportSize({width:390,height:640});
+      await calc.page.locator('#startTime').scrollIntoViewIfNeeded();
+      const pickerBefore=await calc.page.evaluate(()=>({top:document.getElementById('appScrollRegion').scrollTop,dock:document.querySelector('.app-tabs').getBoundingClientRect().toJSON()}));
       await calc.page.locator('#startTime').click();
       assert.equal(await calc.page.locator('.time-wheel-overlay').isVisible(),true);
+      assert.equal(await calc.page.locator('#appScrollRegion').getAttribute('data-scroll-locked'),'true');
       await calc.page.locator('.time-wheel-cancel').click();
+      const pickerAfter=await calc.page.evaluate(()=>({top:document.getElementById('appScrollRegion').scrollTop,dock:document.querySelector('.app-tabs').getBoundingClientRect().toJSON()}));
+      assert.deepEqual(pickerAfter,pickerBefore,'time picker must not shift dock or scroll position');
+      assert.equal(await calc.page.locator('#appScrollRegion').getAttribute('data-scroll-locked'),null);
+      await calc.page.setViewportSize({width:390,height:844});
       assert.equal(await calc.page.locator('#startTime').inputValue(),'08:00');
       assert.equal(await calc.page.locator('#startTimeDigits').innerText(),'08:00');
       await calc.page.evaluate(()=>{
