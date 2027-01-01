@@ -5,9 +5,15 @@ const app = fs.readFileSync("app.js", "utf8");
 const css = fs.readFileSync("styles.css", "utf8");
 
 test("new record save uses button-local progress without opening the global sync cover", () => {
-  assert.ok(app.includes("await persist({silent:true})"));
-  assert.ok(app.includes('saveButton.setAttribute("aria-busy","true")'));
-  assert.ok(!app.includes("saveButton.textContent="));
+  const start=app.indexOf('$("workForm").addEventListener("submit"');
+  const handler=app.slice(start,app.indexOf("function resetForm()",start));
+  assert.ok(handler.includes("await persist({silent:true},nextRecords)"));
+  assert.ok(handler.includes('beginCalculatorAction("saving")'));
+  assert.ok(app.includes('if(action==="saving")setSaveButtonState("saving")'));
+  assert.ok(app.includes('if(state==="saving")button.setAttribute("aria-busy","true")'));
+  assert.ok(app.includes('saveData({records:targetRecords,settings},options)'));
+  assert.ok(!handler.includes("WorkHoursActivity"));
+  assert.ok(!handler.includes("saveButton.textContent="));
 });
 
 test("calculate and save buttons share a compact accessible spinner", () => {
