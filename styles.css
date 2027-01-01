@@ -5284,13 +5284,13 @@ svg[data-pictogram]{overflow:hidden!important;fill:none;stroke:none;vertical-ali
 #home .calc-net-card svg[data-pictogram],#home .calc-regular-card svg[data-pictogram],#home .calc-overtime-card svg[data-pictogram]{width:26px!important;height:26px!important}
 #history .hr-icon svg[data-pictogram]{width:85%!important;height:85%!important}
 #accountContactButton svg.account-help-icon[data-pictogram]{width:25px!important;height:25px!important;flex:0 0 25px!important}
-:root .tabs.app-tabs{--dock-height:64px;--dock-disc:40px;--dock-glyph:29px}
+:root .tabs.app-tabs{--dock-height:60px;--dock-disc:34px;--dock-glyph:26px}
 :root:not([data-app-theme="premium"]) .tabs.app-tabs{--dock-gradient:linear-gradient(145deg,#3698f7,#1854d5);--dock-active:#1559ba}
 :root .tabs.app-tabs .tab .nav-icon[data-pictogram]{overflow:hidden!important}
-:root .tabs.app-tabs .tab.active .nav-icon[data-pictogram]{padding:4px}
+:root .tabs.app-tabs .tab.active .nav-icon[data-pictogram]{padding:2px}
 @media(max-width:360px){
   #home svg.field-outline-icon[data-pictogram]{width:25px!important;height:25px!important;flex-basis:25px!important}
   #home .calc-time-card>.label-with-icon svg.time-card-status-icon[data-pictogram]{width:32px!important;height:32px!important;flex-basis:32px!important}
-  :root .tabs.app-tabs{--dock-height:62px;--dock-disc:36px;--dock-glyph:26px}
+  :root .tabs.app-tabs{--dock-height:60px;--dock-disc:32px;--dock-glyph:24px}
 }
 @media(min-width:600px){:root .tabs.app-tabs{--dock-height:66px;--dock-disc:38px;--dock-glyph:25px}}
