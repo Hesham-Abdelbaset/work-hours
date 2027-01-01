@@ -128,6 +128,19 @@ async function main() {
           assert.equal(await page.locator('.app-tabs .tab').count(),4,'exactly four dock destinations');
           assert.equal(await page.locator('.tab[aria-current="page"]').getAttribute('data-tab'),tab==='contact'?'account':tab);
           assert.equal(await page.locator('.page.active').getAttribute('id'),tab);
+          assert.equal(await page.locator('#home .wh-ad-banner').count(),0,'calculator remains ad-free');
+          if(tab==='history'){
+            const reserved=page.locator('#history > .wh-ad-banner[data-ad-state="reserved"]');
+            assert.equal(await reserved.count(),3,'three non-interactive reserved History banners');
+            const banners=await reserved.evaluateAll(els=>els.map(el=>({id:el.dataset.adPlacement,position:getComputedStyle(el).position,rect:el.getBoundingClientRect().toJSON(),interactive:el.querySelectorAll('a,button,iframe').length,viewport:innerWidth})));
+            assert.deepEqual(banners.map(b=>b.id),['history-summary','history-weekly','history-records']);
+            assert(banners.every(b=>b.position==='static'&&b.rect.width>0&&b.rect.height>=60&&b.rect.left>=-1&&b.rect.right<=b.viewport+1&&!b.interactive),'reserved banners must fit within document flow');
+            assert(banners.every((b,i)=>i===0||b.rect.top>=banners[i-1].rect.bottom),'banners must not overlap');
+            await page.emulateMedia({media:'print'});
+            assert.equal(await reserved.first().isVisible(),false,'reserved banners do not appear on printed reports');
+            await page.emulateMedia({media:'screen'});
+          }
+
           assert.equal(await page.locator('html').getAttribute('data-app-theme'),theme);
           if(tab==='home'){
             assert.equal(await page.locator('#notes').isVisible(),false);
@@ -452,6 +465,17 @@ async function main() {
           }else{
             assert.equal(await page.locator('#introNavigation').isVisible(),false,'creator screen has a separate start action');
             assert.equal(await page.locator('#startAppButton').isVisible(),true);
+            assert.equal(await page.locator('.topbar').isVisible(),false,'creator page must not repeat the application title');
+            const creator=page.locator('.ref-creator-slide');
+            const portrait=await creator.locator('.ref-portrait-stage').boundingBox();
+            const copy=await creator.locator('.ref-creator-text').boundingBox();
+            const action=await creator.locator('#startAppButton').boundingBox();
+            assert(portrait&&copy&&action&&portrait.width>=120&&portrait.y+portrait.height<=copy.y+1&&copy.y+copy.height<=action.y+1&&action.y+action.height<=845,'creator portrait, copy and start fit in view');
+            assert.equal(await creator.locator('img').evaluate(img=>img.complete&&img.naturalWidth>0),true,'creator retains the original portrait');
+            await page.emulateMedia({reducedMotion:'no-preference'});
+            assert.equal(await creator.locator('.ref-creator-tile.code').evaluate(el=>getComputedStyle(el).animationName),'wh-object-float');
+            await page.emulateMedia({reducedMotion:'reduce'});
+            assert.equal(await creator.locator('.ref-creator-tile.code').evaluate(el=>getComputedStyle(el).animationName),'none');
           }
           await verify(page,'.slide[data-slide="'+n+'"]',language+'-welcome-'+n,errors,true);
         }

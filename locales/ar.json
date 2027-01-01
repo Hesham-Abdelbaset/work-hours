@@ -1178,5 +1178,6 @@
   "calc.save.success": "تم حفظ اليوم بنجاح",
   "calc.save.edit": "حفظ التعديلات",
   "calc.save.notConfirmed": "لم يؤكد الخادم الحفظ. حاول مرة أخرى.",
-  "calc.result.details": "تفاصيل احتساب الأجر"
+  "calc.result.details": "تفاصيل احتساب الأجر",
+  "ads.banner.reserved": "مساحة إعلانية"
 }

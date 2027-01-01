@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 13+ themed icon: readable at small launcher sizes. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="1.16" android:scaleY="1.16" android:translateX="16.88" android:translateY="16.88">
+        <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="4.4"
+            android:strokeLineCap="round" android:pathData="M33,11 A20,20 0,1 0,33,50"/>
+        <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="4"
+            android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M29,17 V30 L38,36 M42,39 H55 V55 H39 V42 Z M43,48 L46,51 L52,44"/>
+    </group>
+</vector>

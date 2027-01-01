@@ -1222,6 +1222,19 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
 @media(max-width:390px){#account .account-action-buttons{grid-template-columns:minmax(0,1fr)!important;gap:9px!important}#account .account-action-buttons .account-profile-logout{grid-column:1!important;grid-row:1!important}#account .account-action-buttons .account-profile-delete{grid-column:1!important;grid-row:2!important}#account .account-action-buttons .account-delete-panel{grid-row:3!important}}
 @media(prefers-reduced-motion:reduce){#account .account-action-buttons button{transition:none!important}}
 </style>
+<style id="wh-ad-banner-layout">
+/* Reserved History banners only: regular document flow, no ad SDK or requests yet. */
+#history > .wh-ad-banner{
+  box-sizing:border-box;position:static;display:grid;place-items:center;width:100%;min-width:0;min-height:76px;
+  margin:14px 0 18px;padding:6px;border:1px solid #d6e2ed;border-radius:14px;
+  background:#f4f8fb;color:#6c8295;overflow:hidden;flex:none
+}
+.wh-ad-banner-content{display:grid;place-items:center;width:100%;min-width:0;min-height:62px}
+.wh-ad-banner-label{max-width:100%;font-size:11px;line-height:1.5;text-align:center;font-weight:600;color:inherit}
+:root[data-app-theme="premium"] #history > .wh-ad-banner{border-color:#34516a;background:#172d42;color:#a9bbcc}
+@media(min-width:700px){#history > .wh-ad-banner{min-height:100px}.wh-ad-banner-content{min-height:86px}}
+@media print{#history > .wh-ad-banner{display:none!important}}
+</style>
 </head>
 <body data-workhours-page="index.html">
   <div id="workHoursActivity" role="presentation" aria-hidden="false">
@@ -1605,6 +1618,12 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
         </div>
       </div>
 
+      <aside class="wh-ad-banner" data-ad-placement="history-summary" data-ad-state="reserved" aria-label="مساحة إعلانية" data-i18n-aria-label="ads.banner.reserved">
+        <div class="wh-ad-banner-content" data-ad-mount>
+          <span class="wh-ad-banner-label" data-i18n="ads.banner.reserved">مساحة إعلانية</span>
+        </div>
+      </aside>
+
       <div class="panel">
         <div class="history-period-heading">
           <label id="historyPeriodLabel" for="historyFilterMode" data-i18n="history.period.mode">طريقة تحديد الفترة</label>
@@ -1688,6 +1707,12 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
         </summary>
         <div class="weekly-foldout-content"><div id="weeklyTotalsTable"></div></div>
       </details>
+      <aside class="wh-ad-banner" data-ad-placement="history-weekly" data-ad-state="reserved" aria-label="مساحة إعلانية" data-i18n-aria-label="ads.banner.reserved">
+        <div class="wh-ad-banner-content" data-ad-mount>
+          <span class="wh-ad-banner-label" data-i18n="ads.banner.reserved">مساحة إعلانية</span>
+        </div>
+      </aside>
+
       <div class="history-heading">
         <h3>تفاصيل الأيام</h3>
         <div class="history-heading-actions">
@@ -1700,6 +1725,12 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
       </div>
       <div id="recordsList" class="records-list"></div>
       <div id="emptyState" class="empty-state">لا توجد سجلات في الفترة المحددة.</div>
+      <aside class="wh-ad-banner" data-ad-placement="history-records" data-ad-state="reserved" aria-label="مساحة إعلانية" data-i18n-aria-label="ads.banner.reserved">
+        <div class="wh-ad-banner-content" data-ad-mount>
+          <span class="wh-ad-banner-label" data-i18n="ads.banner.reserved">مساحة إعلانية</span>
+        </div>
+      </aside>
+
       <div class="action-row report-action-row">
         <button class="secondary-btn report-action-btn export-action-btn" id="exportCsv" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6M8 15l2 2 4-4"/></svg>

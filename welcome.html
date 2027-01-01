@@ -2293,11 +2293,61 @@ button:focus-visible,a:focus-visible{outline:3px solid #3271d4;outline-offset:4p
 .art-average .art-label,.art-report-ot .art-label{font-size:2.55cqw}.art-average strong,.art-report-ot strong{display:block;margin-top:.7cqw;font-size:3.65cqw;color:#141c28;font-weight:850;white-space:nowrap}
 .art-report-ot{right:3%;top:78%;min-width:27%;padding:2.4cqw 2.5cqw;border-radius:2.4cqw;text-align:center;z-index:4}
 .report-gold-coin{right:7%;top:7%;width:12.5%;transform:rotate(36deg) scaleY(.82);z-index:3}
-/* Keep the existing fifth slide and its dark appearance, while leaving the four dots for the feature tour. */
-.app-shell:has(>.slides>.creator-slide.active){background:#071a30!important}
-.app-shell:has(>.slides>.creator-slide.active)>.topbar .brand{color:#f5fbff}
-.app-shell:has(>.slides>.creator-slide.active)>.topbar .brand-mark{color:#a9d4f7}
-body > .app-shell > .slides > .creator-slide{flex:1 1 0!important;height:auto!important;min-height:0!important}
+/* Creator welcome: same calm palette as the feature tour, without title bar. */
+body > .app-shell:has(>.slides>.creator-slide.active) > .topbar{display:none!important}
+body > .app-shell > .slides > .slide.ref-creator-slide{
+  display:none!important;position:relative!important;flex:1 1 0!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;
+  margin:0!important;padding:max(20px,env(safe-area-inset-top)) clamp(20px,5vw,46px) max(22px,env(safe-area-inset-bottom))!important;
+  background:transparent!important;color:var(--ref-ink)!important;overflow:hidden!important;gap:clamp(12px,2.7dvh,26px)!important;
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;justify-content:stretch!important;justify-items:center;align-items:center;animation:none!important
+}
+body > .app-shell > .slides > .slide.ref-creator-slide.active{display:grid!important}
+.ref-creator-art{display:grid;place-items:center;width:100%;height:100%;min-width:0;min-height:0;container-type:size}
+.ref-portrait-stage{position:relative;width:min(100cqw,100cqh,490px);aspect-ratio:1;container-type:inline-size;isolation:isolate;direction:ltr}
+.ref-portrait-stage::before{
+  content:"";position:absolute;inset:4%;border-radius:50%;
+  background:radial-gradient(circle at 45% 47%,#d8e8f3 0%,#d8e8f39c 46%,transparent 73%);z-index:-2
+}
+.ref-portrait-orbit{position:absolute;inset:7% 6%;border:1px solid #bdd2e480;border-radius:50%;transform:rotate(-18deg);z-index:-1}
+.ref-portrait-orbit::before{content:"";position:absolute;right:14%;top:8%;width:3.2cqw;aspect-ratio:1;border-radius:50%;background:linear-gradient(145deg,#fff0be,#d9af61);box-shadow:0 .9cqw 2cqw #a98a4e33}
+.ref-portrait-backplate{position:absolute;inset:9% 18% 11% 18%;border-radius:8cqw;background:linear-gradient(140deg,#fef9e9,#e2c88e);transform:rotate(-8deg);box-shadow:0 3cqw 7cqw #4d526923}
+.ref-portrait-frame{position:absolute;inset:9% 18% 10% 18%;border:1.6cqw solid #fff;border-radius:7cqw;overflow:hidden;background:#20262e;box-shadow:0 5cqw 8cqw #2c465434,0 .7cqw 2cqw #2c46541c;z-index:2;transform:rotate(4deg)}
+.ref-portrait-frame img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 34%;max-width:none!important}
+.ref-creator-tile{position:absolute;display:grid;place-items:center;aspect-ratio:1;width:19%;border:1px solid #dce5ea;border-radius:4cqw;background:linear-gradient(145deg,#fff,#f4f8fb);box-shadow:0 3cqw 5cqw #32495528;z-index:3}
+.ref-creator-tile svg{width:56%;height:56%;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.ref-creator-tile.code{top:21%;right:4%;color:#2d659d;transform:rotate(9deg)}
+.ref-creator-tile.heart{bottom:16%;left:4%;color:#ae8845;transform:rotate(-10deg);background:linear-gradient(145deg,#fffdf8,#fff5dd)}
+.ref-creator-text{display:flex;flex-direction:column;align-items:center;gap:clamp(7px,1.2dvh,14px);text-align:center;width:min(100%,530px);min-width:0}
+.ref-creator-text h1{font-size:clamp(30px,8.4vw,52px);font-weight:900;line-height:1.32;letter-spacing:-.035em;margin:0;color:var(--ref-ink);text-wrap:balance}
+.ref-creator-text p{font-size:clamp(14px,3.75vw,20px);font-weight:500;line-height:1.75;margin:0;color:var(--ref-muted);text-wrap:balance}
+.ref-creator-text .ref-kicker{background:#dfeaf1;color:#426a7a}
+.ref-creator-action{display:flex;justify-content:center;width:100%}
+.ref-creator-start{
+  display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:54px;width:min(100%,330px);
+  padding:12px 20px;border-radius:17px;border:1px solid #2a5ab4;background:linear-gradient(125deg,#3979dd,#285db8);
+  color:#fff!important;text-decoration:none;font-size:clamp(14px,3.8vw,18px);font-weight:800;line-height:1.5;
+  box-shadow:0 10px 20px #3565b52e,inset 0 1px #ffffff42;transition:background .2s,scale .2s
+}
+.ref-creator-start:active{scale:.98}
+.ref-creator-start svg{flex:none;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+@media(min-width:701px){
+  body > .app-shell > .slides > .slide.ref-creator-slide{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);padding:32px 48px!important;column-gap:36px!important;row-gap:20px!important}
+  .ref-creator-art{grid-column:1;grid-row:1/4}
+  .ref-creator-text{grid-column:2;grid-row:2;align-self:center}
+  .ref-creator-action{grid-column:2;grid-row:3;align-self:start}
+}
+@media(max-height:650px) and (max-width:700px){
+  body > .app-shell > .slides > .slide.ref-creator-slide{gap:12px!important;padding-top:max(12px,env(safe-area-inset-top))!important;padding-bottom:max(15px,env(safe-area-inset-bottom))!important}
+  .ref-creator-text{gap:6px}.ref-creator-text h1{font-size:32px}.ref-creator-text p{font-size:13px;line-height:1.65}.ref-creator-start{min-height:47px;padding-block:9px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .ref-creator-slide.active .ref-portrait-stage{animation:wh-scene-appear .65s cubic-bezier(.22,.75,.23,1) both}
+  .ref-creator-slide.active .ref-portrait-frame{--wh-float:.85cqw;animation:wh-object-float 7s ease-in-out infinite}
+  .ref-creator-slide.active .ref-creator-tile.code{--wh-float:1.5cqw;animation:wh-object-float 5.4s .35s ease-in-out infinite}
+  .ref-creator-slide.active .ref-creator-tile.heart{--wh-float:1.25cqw;animation:wh-object-float 6.2s .8s ease-in-out infinite}
+  .ref-creator-slide.active .ref-creator-text{animation:wh-copy-appear .5s .18s ease-out both}
+  .ref-creator-slide.active .ref-creator-action{animation:wh-copy-appear .5s .28s ease-out both}
+}
 @media(min-width:701px){
   body{padding:22px!important;background:#e6edf4!important}
   body > .app-shell{width:min(100%,1200px)!important;height:min(900px,calc(100dvh - 44px))!important;border:1px solid #fff!important;border-radius:30px!important;box-shadow:0 20px 65px #29415b1c!important}
@@ -2515,33 +2565,27 @@ body > .app-shell > .slides > .creator-slide{flex:1 1 0!important;height:auto!im
         </div>
       </section>
 
-      <section class="slide motion-slide creator-slide" data-slide="4" aria-label="صانع التطبيق" data-i18n-aria-label="intro.creator.aria">
-  <div class="creator-background" aria-hidden="true">
-  <div class="creator-backdrop-grid"></div>
-  <div class="creator-backdrop-orbit orbit-a"></div>
-  <div class="creator-backdrop-orbit orbit-b"></div>
-  <div class="creator-backdrop-glow"></div>
-  <div class="creator-backdrop-floor"></div>
-</div>
-  <div class="creator-content">
-    <div class="creator-portrait-stage" aria-label="صورة صانع التطبيق عبدالباسط" data-i18n-aria-label="intro.creator.alt">
-      <span class="creator-stage-orbit creator-stage-orbit-one"></span>
-      <span class="creator-stage-orbit creator-stage-orbit-two"></span>
-      <span class="creator-stage-platform"></span>
-      <span class="creator-stage-glint"></span>
-      <img class="developer-photo" src="my-photo.jpg" alt="صورة صانع التطبيق عبدالباسط" data-i18n-alt="intro.creator.alt" loading="eager" decoding="async">
-    </div>
-    <div class="creator-copy">
-      <span class="creator-eyebrow" data-i18n="intro.creator.kicker">وراء هذا التطبيق</span>
-      <p class="creator-name" data-i18n="intro.creator.name">عبدالباسط</p>
-      <p class="creator-thanks" data-i18n="intro.creator.thanks">شكرًا لثقتك… أتمنى أن يجعل التطبيق وقتك وعملك أوضح وأسهل.</p>
-    </div>
-    <div class="actions">
-      <a class="start-button" id="startAppButton" href="settings.html"><span data-i18n="intro.start">ابدأ استخدام التطبيق</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-
-    </div>
-  </div>
-</section>
+      <section class="slide creator-slide ref-creator-slide" data-slide="4" aria-label="صانع التطبيق" data-i18n-aria-label="intro.creator.aria">
+        <div class="ref-creator-art">
+          <div class="ref-portrait-stage">
+            <div class="ref-portrait-orbit" aria-hidden="true"></div>
+            <div class="ref-portrait-backplate" aria-hidden="true"></div>
+            <div class="ref-portrait-frame">
+              <img src="my-photo.jpg" alt="صورة صانع التطبيق عبدالباسط" data-i18n-alt="intro.creator.alt" loading="eager" decoding="async">
+            </div>
+            <div class="ref-creator-tile code" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/></svg></div>
+            <div class="ref-creator-tile heart" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.8 8.5c0 4.2-8.8 10-8.8 10S3.2 12.7 3.2 8.5a4.8 4.8 0 0 1 8.8-2.6 4.8 4.8 0 0 1 8.8 2.6Z"/></svg></div>
+          </div>
+        </div>
+        <div class="ref-creator-text">
+          <span class="ref-kicker" data-i18n="intro.creator.kicker">وراء هذا التطبيق</span>
+          <h1 data-i18n="intro.creator.name">عبدالباسط</h1>
+          <p data-i18n="intro.creator.thanks">شكرًا لثقتك… أتمنى أن يجعل التطبيق وقتك وعملك أوضح وأسهل.</p>
+        </div>
+        <div class="ref-creator-action">
+          <a class="ref-creator-start" id="startAppButton" href="settings.html"><span data-i18n="intro.start">ابدأ استخدام التطبيق</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </section>
 
       <nav class="navigation" id="introNavigation" aria-label="التنقل بين صفحات التعريف" data-i18n-aria-label="intro.navigation">
         <button type="button" class="nav-button back" id="previousSlide" data-i18n="intro.previous" hidden>السابق</button>

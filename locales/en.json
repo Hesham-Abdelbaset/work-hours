@@ -1178,5 +1178,6 @@
   "calc.save.success": "Day saved successfully",
   "calc.save.edit": "Save changes",
   "calc.save.notConfirmed": "The server did not confirm the save. Please try again.",
-  "calc.result.details": "Earnings calculation details"
+  "calc.result.details": "Earnings calculation details",
+  "ads.banner.reserved": "Ad space"
 }
