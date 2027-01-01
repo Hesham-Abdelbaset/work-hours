@@ -25,7 +25,7 @@ const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read(
       const context=theme+' '+lang+' '+width+'px';
       await page.setViewportSize({width,height:640});
       const sections=destinations.map(k=>'<section class="page'+(k==='home'?' active':'')+'" id="'+k+'"></section>').join('');
-      await page.setContent('<!doctype html><html lang="'+lang+'" dir="'+(lang==='en'?'ltr':'rtl')+'" data-app-theme="'+theme+'"><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>'+css+'</style></head><body><main class="container">'+nav+sections+'</main><script>(()=>{function renderHistory(){} function fillSettings(){} '+route+'\n'+listener+'\n})();</script></body></html>');
+      await page.setContent('<!doctype html><html lang="'+lang+'" dir="'+(lang==='en'?'ltr':'rtl')+'" data-app-theme="'+theme+'"><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>'+css+'</style></head><body><main class="container">'+nav+sections+'</main><script>(()=>{let calculatorAction="idle";window.__reviewSetCalculatorAction=value=>{calculatorAction=value;};function renderHistory(){} function fillSettings(){} '+route+'\n'+listener+'\n})();</script></body></html>');
       await page.evaluate(translation=>document.querySelectorAll('[data-i18n]').forEach(e=>{e.textContent=translation[e.dataset.i18n]??e.textContent;}),translations[lang]);
       await page.locator('[data-tab=history]').click();
       await page.waitForTimeout(280);
@@ -58,6 +58,12 @@ const translations=Object.fromEntries(languages.map(lang=>[lang,JSON.parse(read(
       assert(lang==='en'?g.tabs[0].button.x<g.tabs[4].button.x:g.tabs[0].button.x>g.tabs[4].button.x,context+': invalid reading direction');
       assert.equal(g.bar.bg,theme==='premium'?'rgb(23, 46, 64)':'rgb(255, 255, 255)',context);
       assert.equal(await page.locator('.page.active').getAttribute('id'),'history');
+      if(width===320&&lang==='ar'&&theme==='original'){
+        await page.evaluate(()=>window.__reviewSetCalculatorAction('saving'));
+        await page.locator('[data-tab=settings]').click();
+        assert.equal(await page.locator('.page.active').getAttribute('id'),'history','navigation waits for an active save');
+        await page.evaluate(()=>window.__reviewSetCalculatorAction('idle'));
+      }
       if((lang==='ar'&&[360,390,789].includes(width))||(lang!=='ar'&&width===390&&theme==='original')){
         await page.screenshot({path:path.join(report,lang+'-'+theme+'-'+width+'.png'),clip:{x:0,y:480,width,height:160}});
       }
