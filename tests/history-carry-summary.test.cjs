@@ -48,10 +48,11 @@ test("a nonzero carry quantity is displayed even with zero monetary value",()=>{
   assert.equal(nodes.historyCarryHours.textContent,"1:00");
   assert.equal(nodes.historyCarryPay.textContent,"0.00");
 });
-test("display consumes the existing carry settlement without altering worked hours or final pay",()=>{
+test("display consumes the existing carry settlement without changing financial results or saved records",()=>{
   assert.match(app,/const finalPay=recordsPay\+carryIn\.amount;/);
   assert.match(app,/\$\("totalPay"\)\.textContent=moneyAmount\(finalPay\);/);
-  assert.match(app,/\$\("totalHours"\)\.textContent=minutesToTime\(mins\);/);
+  assert.match(app,/\$\("totalHours"\)\.textContent=minutesToTime\(hours\.total\);/);
+  assert.match(app,/renderHistoryCreditedHours\(regularMinutes,list,carryIn,validRange\);/);
   assert.match(app,/renderHistoryCarrySummary\(carryIn,recordsPay,isRange,validRange\);/);
   assert.match(html,/id="historyCarrySummary" hidden/);
   const card=html.slice(html.indexOf('id="historyCarrySummary"'),html.indexOf('class="history-period-heading"'));
@@ -64,4 +65,19 @@ test("History pay explanation is immediately below total pay and completed days 
   const summary=html.slice(html.indexOf('class="history-reference-grid"'),html.indexOf('data-ad-placement="history-summary"'));
   const order=['hr-pay hr-full','hr-card hr-carry hr-full','hr-card hr-hours hr-full','hr-card hr-mini hr-regular','hr-card hr-mini hr-overtime','hr-card hr-days hr-full'].map(name=>summary.indexOf('class="'+name+'"'));
   assert(order.every((position,i)=>position>=0&&(i===0||position>order[i-1])),"summary cards must retain semantic source order");
+});
+
+test("credited hours add regular, payable overtime and incoming carry without counting deferred hours twice",()=>{
+  const context=vm.createContext({});
+  const start=app.indexOf("function getHistoryCreditedHours("),end=app.indexOf("function renderHistoryCreditedHours(",start);
+  assert(start>=0&&end>start);
+  vm.runInContext(app.slice(start,end),context);
+  const calc=(regular,records,carry)=>JSON.parse(JSON.stringify(context.getHistoryCreditedHours(regular,records,{minutes:carry})));
+  assert.deepEqual(calc(960,[],1260),{regular:960,overtime:0,carried:1260,total:2220});
+  assert.deepEqual(calc(480,[{overtimeMinutes:60,carryOvertimeMinutes:0}],180),{regular:480,overtime:60,carried:180,total:720});
+  assert.deepEqual(calc(480,[{overtimeMinutes:180,carryOvertimeMinutes:60}],90),{regular:480,overtime:120,carried:90,total:690});
+  // Same selected record is also the source of carry-in in a date range.
+  assert.deepEqual(calc(480,[{overtimeMinutes:180,carryOvertimeMinutes:180}],180),{regular:480,overtime:0,carried:180,total:660});
+  assert.deepEqual(calc(480,[{overtimeMinutes:90,carryOvertimeMinutes:45}],0),{regular:480,overtime:45,carried:0,total:525});
+  assert.deepEqual(calc(0,[],0),{regular:0,overtime:0,carried:0,total:0});
 });

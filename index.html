@@ -1596,7 +1596,7 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
           <div class="hr-card hr-hours hr-full">
             <div class="hr-hours-copy">
               <span class="hr-icon"><svg class="history-outline-icon" viewBox="37 657 257 257" data-pictogram="stopwatch" aria-hidden="true" focusable="false"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg></span>
-              <div><span class="hr-hours-label" data-i18n="history.summary.totalHours">إجمالي ساعات العمل</span><span class="hr-hours-breakdown" id="historyHoursBreakdown"></span></div>
+              <div><span class="hr-hours-label" data-i18n="history.summary.totalHours">إجمالي الساعات المحتسبة</span><span class="hr-hours-breakdown" id="historyHoursBreakdown"></span></div>
             </div>
             <div class="hr-hours-value"><bdi dir="ltr"><b id="totalHours">0:00</b></bdi><span data-i18n="history.summary.hourUnit">ساعة</span></div>
           </div>
@@ -2166,7 +2166,7 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
       workHoursAppBootStarted = true;
       if (window.WorkHoursI18n?.ready) await window.WorkHoursI18n.ready;
       const appScript = document.createElement("script");
-      appScript.src = "app.js?v=20270101-unified-ui-v252";
+      appScript.src = "app.js?v=20270102-history-hours-v258";
       appScript.onerror = () => {
         workHoursAppBootStarted = false;
         const gate = document.getElementById("accountGate");

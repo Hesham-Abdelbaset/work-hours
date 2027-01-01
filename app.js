@@ -1120,6 +1120,24 @@ function renderHistoryCarrySummary(carryIn, recordsPay, isRange, validRange){
   $("historyPeriodPay").textContent=moneyAmount(recordsPay);
   card.hidden=!validRange||carryIn.minutes<=0;
 }
+// Display only: credit the same regular/overtime/carry components used for earnings.
+// Overtime deferred out of the period is excluded before the incoming carry is added.
+// This also avoids counting a carried entry twice if its date lies in the selected calendar period.
+function getHistoryCreditedHours(regularMinutes, selectedRecords, carryIn){
+  const regular=Math.max(0,Number(regularMinutes)||0);
+  const overtime=selectedRecords.reduce((sum,record)=>{
+    const worked=Math.max(0,Number(record.overtimeMinutes)||0);
+    const deferred=Math.max(0,Number(record.carryOvertimeMinutes)||0);
+    return sum+Math.max(0,worked-deferred);
+  },0);
+  const carried=Math.max(0,Number(carryIn?.minutes)||0);
+  return {regular,overtime,carried,total:regular+overtime+carried};
+}
+function renderHistoryCreditedHours(regularMinutes, selectedRecords, carryIn, validRange){
+  const hours=getHistoryCreditedHours(validRange?regularMinutes:0,validRange?selectedRecords:[],validRange?carryIn:null);
+  $("totalHours").textContent=minutesToTime(hours.total);
+  $("historyHoursBreakdown").textContent=trFormat("history.summary.creditedBreakdown","({regular} regular + {overtime} payable OT + {carry} carried)",{regular:minutesToTime(hours.regular),overtime:minutesToTime(hours.overtime),carry:minutesToTime(hours.carried)});
+}
 function renderHistory(){
   const isRange=$("historyFilterMode").value==="range";
   document.querySelectorAll("[data-history-mode]").forEach(button=>{
@@ -1130,18 +1148,15 @@ function renderHistory(){
   const list=monthRecords();
   const restRange=isRange?[$("historyStartDate").value,$("historyEndDate").value]:[$("monthFilter").value+"-01",$("monthFilter").value+"-"+String(daysInMonth($("monthFilter").value)).padStart(2,"0")];
   const weeklyRest=getWeeklyRestSummary(restRange[0],restRange[1],list);
-  const mins=list.reduce((s,r)=>s+r.netMinutes,0)+weeklyRest.minutes;
   $("monthFilterGroup").classList.toggle("hidden",isRange);
   $("dateRangeFilter").classList.toggle("hidden",!isRange);
   $("historyFilterError").textContent=isRange&&$("historyStartDate").value&&$("historyEndDate").value&&$("historyStartDate").value>$("historyEndDate").value
     ?"تاريخ البداية يجب أن يكون قبل تاريخ النهاية أو مساويًا له.":"";
   $("historyFilterError").classList.toggle("hidden",!$("historyFilterError").textContent);
   $("emptyState").textContent=isRange?"لا توجد سجلات ضمن الفترة المحددة.":"لا توجد سجلات لهذا الشهر بعد.";
-  $("totalHours").textContent=minutesToTime(mins);
   const regularMinutes=list.reduce((sum,record)=>sum+Math.max(0,Number(record.regularMinutes)||0),0)+weeklyRest.minutes;
   const overtimeMinutes=list.reduce((sum,record)=>sum+Math.max(0,Number(record.overtimeMinutes)||0),0);
   $("historyRegularHours").textContent=minutesToTime(regularMinutes);
-  $("historyHoursBreakdown").textContent=trFormat("history.summary.breakdown","({regular} regular + {overtime} overtime)",{regular:minutesToTime(regularMinutes),overtime:minutesToTime(overtimeMinutes)});
   $("historyOvertimeHours").textContent=minutesToTime(overtimeMinutes);$("recordsCount").textContent=trFormat("runtime.history.recordCount","{records} records ، {holidays} holidays",{records:list.length,holidays:weeklyRest.days});
   const recordsPay=list.reduce((sum,r)=>sum+Number(r.pay||0),0)+weeklyRest.amount;
   const carryIn=isRange
@@ -1153,6 +1168,7 @@ function renderHistory(){
   $("totalPay").textContent=moneyAmount(finalPay);
   const validRange=!isRange||(restRange[0]&&restRange[1]&&restRange[0]<=restRange[1]);
   renderHistoryCarrySummary(carryIn,recordsPay,isRange,validRange);
+  renderHistoryCreditedHours(regularMinutes,list,carryIn,validRange);
   const carryPanel=$("carrySettlementPanel");
   if(carryPanel){
     carryPanel.classList.toggle("hidden",!validRange);

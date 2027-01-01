@@ -275,7 +275,13 @@ async function main() {
             assert.deepEqual(summaryLayout.order,['pay','carry','hours','regular','overtime','days'],'pay explanation follows total, days are last in reading order');
             assert(summaryLayout.pay.bottom<=summaryLayout.carry.top+1&&summaryLayout.carry.bottom<=summaryLayout.hours.top+1&&summaryLayout.hours.bottom<=summaryLayout.regular.top+1&&Math.abs(summaryLayout.regular.top-summaryLayout.overtime.top)<=1&&Math.max(summaryLayout.regular.bottom,summaryLayout.overtime.bottom)<=summaryLayout.days.top+1,'no reordered history cards overlap: '+JSON.stringify(summaryLayout));
             await verify(page,'#historyCarrySummary',language+'-'+theme+'-'+width+'-carry-summary',errors,false);
-            assert.equal(await page.locator('#totalHours').innerText(),'9:00');
+            assert.equal(await page.locator('#totalHours').innerText(),'12:00','8 regular + 1 payable overtime + 3 carried');
+            assert.equal(await page.locator('#historyRegularHours').innerText(),'8:00');
+            assert.equal(await page.locator('#historyOvertimeHours').innerText(),'1:00');
+            const breakdown=await page.locator('#historyHoursBreakdown').innerText();
+            assert(breakdown.includes('8:00')&&breakdown.includes('1:00')&&breakdown.includes('3:00'),'all three credited hour components must be shown');
+            const summaryWidth=await page.locator('#history .hr-hours').evaluate(el=>({width:el.clientWidth,scrollWidth:el.scrollWidth}));
+            assert(summaryWidth.scrollWidth<=summaryWidth.width+1,'long translated breakdown must fit the hours card');
             assert.equal(await page.locator('#totalDays').innerText(),'1');
             assert.equal(await page.locator('#history [data-i18n="history.summary.completed"]').count(),1);
             assert.equal(await page.locator('#history .history-reference-panel [data-pictogram] image').count(),5,'history summary uses the illustrated icon set');
@@ -426,6 +432,7 @@ async function main() {
       await calc.page.locator('.tab[data-tab="history"]').click();
       assert.equal(await calc.page.locator('#totalPay').innerText(),'200.00');
       assert.equal(await calc.page.locator('#historyCarrySummary').isVisible(),false);
+      assert.equal(await calc.page.locator('#totalHours').innerText(),'9:00','no incoming carry preserves base plus payable overtime');
       await verify(calc.page,'#history','ar-classic-390-saved-history',calc.errors,true);
     }finally{await calc.context.close();}
 
