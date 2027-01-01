@@ -4937,7 +4937,7 @@ html[dir="ltr"] .contact-links .contact-arrow{
   .time-wheel-columns::after{left:68px!important}
 }
 
-/* Personal account destination and balanced five-item navigation. */
+/* Personal account destination and balanced four-item navigation. */
 .account-page-content{display:grid;gap:14px;max-width:100%}
 #account .account-profile-card{margin:0;width:100%}
 /* Work Hours edge-to-edge navigation bar — same component for Web and Android. */
@@ -4972,7 +4972,7 @@ html[dir="ltr"] .contact-links .contact-arrow{
   direction:inherit;
   box-sizing:border-box;
   display:grid;
-  grid-template-columns:repeat(5,minmax(0,1fr));
+  grid-template-columns:repeat(4,minmax(0,1fr));
   align-items:stretch;
   width:auto;
   max-width:none;
@@ -5225,11 +5225,11 @@ main.container>.page,main.container .panel,main.container .form-grid{min-width:0
 }
 
 /* Information and help are an account destination in the standalone Android app. */
-#account .account-help-panel{display:none}
+#account .account-help-panel{display:block;margin:0;padding:13px!important;border-radius:17px;box-shadow:0 3px 12px #18374a0b!important}
 @media screen{
 :root[data-wh-native-android="true"] #appScrollRegion > .app-legal-footer{display:none!important}
 :root[data-wh-native-android="true"] #appScrollRegion{padding-bottom:8px}
-:root[data-wh-native-android="true"] #account .account-help-panel{display:block;margin:0;padding:13px!important;border-radius:17px;box-shadow:0 3px 12px #18374a0b!important}
+:root:not([data-wh-native-android="true"]) #account .account-help-links a:not(#accountContactButton),:root:not([data-wh-native-android="true"]) #account .account-help-note{display:none!important}
 #account .account-help-panel h3{margin:0 0 7px;font-size:15px;font-weight:750;color:var(--ink)}
 #account .account-help-links{display:grid;min-width:0}
 #account .account-help-links a{display:flex;align-items:center;gap:10px;min-height:44px;padding:9px 2px;color:var(--ink);text-decoration:none;font-size:13px;font-weight:600;border-bottom:1px solid var(--line)}
@@ -5241,3 +5241,35 @@ html[dir="rtl"] #account .account-help-chevron{transform:scaleX(-1)}
 #account .account-help-links a:focus-visible{outline:2px solid var(--blue);outline-offset:1px;border-radius:6px}
 #account .account-help-note{font-size:11px;line-height:1.6;color:var(--muted);margin:9px 0 0;padding-top:9px;border-top:1px solid var(--line)}
 }
+
+/* Consistent colored outline icon system and compact header controls. */
+@media screen{
+:is(body,#appScrollRegion)>header.hero #whLanguageTrigger{width:44px!important;min-width:44px!important;height:44px!important;padding:0!important;gap:0!important;justify-content:center}
+:is(body,#appScrollRegion)>header.hero #whLanguageTrigger .wh-language-current{display:none!important}
+:is(body,#appScrollRegion)>header.hero #whLanguageTrigger svg{width:22px!important;height:22px!important}
+#account #accountContactButton{color:#1264c8;font-weight:750}
+:root[data-app-theme="premium"] #account #accountContactButton{color:#92ccff}
+#account #accountContactButton .account-help-icon{color:inherit}
+:root:not([data-wh-native-android="true"]) #account #accountContactButton{border-bottom:0}
+#contact .contact-return-button{display:grid;place-items:center;width:44px;height:44px;flex:none;padding:10px;border:0;border-radius:11px;background:transparent;color:var(--ink);box-shadow:none}
+#contact .contact-back-icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+html[dir="rtl"] #contact .contact-back-icon{transform:scaleX(-1)}
+#contact .contact-return-button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+}
+#home .label-with-icon .field-outline-icon{display:block;width:22px;height:22px;flex:0 0 22px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+#home .calc-date-row .field-outline-icon{color:var(--calc-blue)}
+#home .rate-settings-toggle .field-outline-icon{color:var(--calc-amber)}
+#home .calc-break-row .field-outline-icon{color:var(--calc-green)}
+#home .calc-notes .label-with-icon .field-outline-icon{color:var(--calc-muted)}
+#history .hr-overtime .hr-icon .history-outline-icon{color:#a76c19}
+:root[data-app-theme="premium"] #history .hr-icon .history-outline-icon{color:#92ccff}
+:root[data-app-theme="premium"] #history .hr-pay .hr-icon .history-outline-icon{color:#8be2be}
+:root[data-app-theme="premium"] #history .hr-overtime .history-outline-icon{color:#f4ce8c}
+.weekly-pay-icon,.carry-money-icon{display:inline-block;width:14px;height:14px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:#078b73}
+:root[data-app-theme="premium"] .weekly-pay-icon,:root[data-app-theme="premium"] .carry-money-icon{color:#8be2be}
+.license-section-icon .license-outline-icon{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* Use real vector shapes rather than font glyphs for record action icons. */
+#recordsList .record-polished .record-actions .small-btn::before,#recordsList .weekly-rest-work-entry .record-actions .small-btn::before{content:"";width:17px;height:17px;background:currentColor;mask-position:center;mask-size:contain;mask-repeat:no-repeat}
+#recordsList .record-polished .record-actions .record-edit-action::before,#recordsList .weekly-rest-work-entry .record-actions .small-btn:nth-child(1)::before{content:"";mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m16.5%203.5%204%204M4%2016l12-12%204%204L8%2020H4z%22%2F%3E%3C%2Fsvg%3E")}
+#recordsList .record-polished .record-actions .record-rate-action::before,#recordsList .weekly-rest-work-entry .record-actions .small-btn:nth-child(2)::before{content:"";mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%225%22%20y%3D%223%22%20width%3D%2214%22%20height%3D%2218%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M8%207h8m-8%205h.01m4%200h.01m4%200h.01M8%2016h.01m4%200h.01m4%200h.01%22%2F%3E%3C%2Fsvg%3E")}
+#recordsList .record-polished .record-actions .record-delete-action::before,#recordsList .weekly-rest-work-entry .record-actions .small-btn.delete::before{content:"";mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%207h16M9%207V4h6v3m3%200-1%2013H7L6%207m4%204v5m4-5v5%22%2F%3E%3C%2Fsvg%3E")}
