@@ -52,3 +52,26 @@ test('all three languages include the daily-card text and nested action targetin
   }
   assert.match(app,/e\.target\.closest\("button\[data-edit\],button\[data-edit-multiplier\],button\[data-delete\]"\)/);
 });
+
+test('overtime card explains 14 net hours, 8 regular and 6 overtime with separate rate and payable earnings',()=>{
+  const c=fixture(),rate=7.2580645161;
+  const r={...base,netMinutes:840,regularMinutes:480,overtimeMinutes:360,rate,pay:14*rate,overtimePay:6*rate,overtimeMultiplier:1};
+  const html=c.renderDailyRecordCard(r,'Saturday');
+  assert.match(html,/Of which <bdi dir="ltr">8<\/bdi> hours regular/);
+  assert.match(html,/class="dr-ot-hours"><bdi dir="ltr">6<\/bdi> hours/);
+  assert.match(html,/class="dr-ot-rate"[\s\S]*?Overtime hourly rate[\s\S]*?7\.26[\s\S]*?Multiplier[\s\S]*?×1/);
+  assert.match(html,/class="dr-ot-pay"[\s\S]*?Overtime pay due[\s\S]*?43\.55/);
+  assert.doesNotMatch(html,/dr-overtime-tag/);
+  assert.doesNotMatch(c.renderDailyRecordCard(base,'Saturday'),/dr-ot-money-grid/,'zero overtime has no unneeded rate or earnings fields');
+});
+test('carry is organized before the saved payable amount, and aggregate rest does not invent one hourly rate',()=>{
+  const c=fixture(),r={...base,rate:20,netMinutes:660,regularMinutes:480,overtimeMinutes:180,carryOvertimeMinutes:120,overtimeMultiplier:2,pay:200,overtimePay:40};
+  const html=c.renderDailyRecordCard(r,'Saturday');
+  const carried=html.indexOf('dr-ot-carry'),financial=html.indexOf('dr-ot-money-grid');
+  assert(carried>=0&&financial>carried);
+  assert.match(html,/Overtime paid today[\s\S]*?<bdi dir="ltr">1<\/bdi> hour/);
+  assert.match(html,/Carried-over hours[\s\S]*?<bdi dir="ltr">2<\/bdi> hour/);
+  assert.match(html,/Overtime pay due[\s\S]*?40\.00/);
+  const rest=c.renderDailyRestCard('2027-01-03','Sunday',[{...r,regularMinutes:0,pay:40}],480,160,180,40);
+  assert.match(rest,/dr-ot-money-grid dr-ot-aggregate"><div class="dr-ot-pay"/);
+});

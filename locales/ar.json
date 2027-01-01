@@ -1196,5 +1196,9 @@
   "runtime.dailyCard.restPay": "أجر العطلة الأساسية",
   "runtime.dailyCard.loggedPay": "أجر العمل المسجل",
   "runtime.dailyCard.viewDetails": "عرض تفاصيل هذا اليوم",
-  "runtime.dailyCard.noWork": "لا يوجد تسجيل دوام في هذا اليوم. تمت إضافة الساعات الأساسية تلقائيًا."
+  "runtime.dailyCard.noWork": "لا يوجد تسجيل دوام في هذا اليوم. تمت إضافة الساعات الأساسية تلقائيًا.",
+  "runtime.dailyCard.regularPart": "منها {hours} أساسية",
+  "runtime.dailyCard.overtimeRate": "سعر الساعة الإضافية",
+  "runtime.dailyCard.overtimeFactor": "المعامل",
+  "runtime.dailyCard.overtimeEarned": "أجر الإضافي المستحق"
 }

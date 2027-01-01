@@ -1196,5 +1196,9 @@
   "runtime.dailyCard.restPay": "Base rest-day pay",
   "runtime.dailyCard.loggedPay": "Recorded work pay",
   "runtime.dailyCard.viewDetails": "View day details",
-  "runtime.dailyCard.noWork": "No work record for this day. Regular hours were added automatically."
+  "runtime.dailyCard.noWork": "No work record for this day. Regular hours were added automatically.",
+  "runtime.dailyCard.regularPart": "Of which {hours} regular",
+  "runtime.dailyCard.overtimeRate": "Overtime hourly rate",
+  "runtime.dailyCard.overtimeFactor": "Multiplier",
+  "runtime.dailyCard.overtimeEarned": "Overtime pay due"
 }

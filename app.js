@@ -1201,23 +1201,34 @@ function dailyRecordFormula(record){
   const approximate=Math.abs(visiblePay-Number(record.pay||0))>=0.005?'<span aria-label="'+dailyRecordLabel("approximate","تقريبًا")+'">≈</span> ':'';
   return approximate+terms.join('<span class="dr-formula-plus" aria-hidden="true">+</span>');
 }
+// Keep overtime duration, its hourly rate and the saved payable amount visually separate.
+function dailyRecordOvertimeCard({minutes,pay,rate=null,multiplier=null,carried=0,payable=null}){
+  const worked=Math.max(0,Number(minutes)||0),deferred=Math.max(0,Number(carried)||0);
+  const payableMinutes=payable===null?Math.max(0,worked-deferred):Math.max(0,Number(payable)||0);
+  const header='<div class="dr-ot-head"><span class="dr-ot-title"><span class="dr-metric-icon">'+dailyRecordIcon("overtime")+'</span><span>'+escapeHtml(tr("runtime.history.overtimeHours","الساعات الإضافية"))+'</span></span><strong class="dr-ot-hours">'+dailyRecordHours(worked)+'</strong></div>';
+  if(!worked)return '<div class="dr-overtime dr-ot-empty-card">'+header+'<div class="dr-ot-empty">'+dailyRecordLabel("noOvertime","لا توجد ساعات إضافية")+'</div></div>';
+  const carry=deferred>0?'<div class="dr-ot-carry"><div><span>'+dailyRecordLabel("payable","الإضافي المحتسب في أجر اليوم")+'</span><strong>'+dailyRecordHours(payableMinutes)+'</strong></div><div><span>'+dailyRecordLabel("carried","الساعات المرحّلة")+'</span><strong>'+dailyRecordHours(deferred)+'</strong></div></div>':'';
+  const hasRate=rate!==null&&multiplier!==null&&Number.isFinite(Number(rate))&&Number.isFinite(Number(multiplier));
+  const factor=Number(multiplier);
+  const ratePart=hasRate?'<div class="dr-ot-rate"><span class="dr-ot-label">'+dailyRecordLabel("overtimeRate","سعر الساعة الإضافية")+'</span><strong class="dr-ot-money">'+dailyRecordMoney(Number(rate)*factor)+'</strong><span class="dr-ot-factor">'+dailyRecordLabel("overtimeFactor","المعامل")+' <bdi dir="ltr">×'+escapeHtml(String(Number(factor.toFixed(4))))+'</bdi></span></div>':'';
+  const payPart='<div class="dr-ot-pay"><span class="dr-ot-label">'+dailyRecordLabel("overtimeEarned","أجر الإضافي المستحق")+'</span><strong class="dr-ot-money">'+dailyRecordMoney(pay)+'</strong></div>';
+  return '<div class="dr-overtime">'+header+carry+'<div class="dr-ot-money-grid'+(hasRate?'':' dr-ot-aggregate')+'">'+ratePart+payPart+'</div></div>';
+}
 function dailyRecordWorkDetails(record){
   const overtime=Math.max(0,Number(record.overtimeMinutes)||0),carried=Math.max(0,Number(record.carryOvertimeMinutes)||0);
   const payable=Math.max(0,overtime-carried),multiplier=recordOvertimeMultiplier(record);
   const net=dailyRecordHours(record.netMinutes),rate=dailyRecordMoney(record.rate);
-  const overtimeInfo=overtime>0
-    ? '<span class="dr-overtime-tag">'+escapeHtml(overtimeMultiplierLabel(multiplier))+'</span> <span>'+escapeHtml(tr("runtime.record.overtimePay","أجرها:"))+' '+dailyRecordMoney(record.overtimePay)+'</span>'
-    : '<span class="dr-overtime-tag">'+dailyRecordLabel("noOvertime","لا توجد ساعات إضافية")+'</span>';
-  const carry=carried>0?'<div class="dr-extra dr-carry"><span>'+dailyRecordLabel("carried","الساعات المرحّلة")+'</span><strong>'+dailyRecordHours(carried)+'</strong><span>'+dailyRecordLabel("payable","الإضافي المحتسب في أجر اليوم")+'</span><strong>'+dailyRecordHours(payable)+'</strong></div>':'';
+  const regular=Math.max(0,Number(record.regularMinutes??(Number(record.netMinutes)||0)-overtime)||0);
+  const regularPart=escapeHtml(tr("runtime.dailyCard.regularPart","منها {hours} أساسية")).replace("{hours}",dailyRecordHours(regular));
   const notes=record.notes?'<div class="dr-extra dr-note"><span>'+dailyRecordLabel("notes","ملاحظات اليوم")+'</span><div>'+escapeHtml(record.notes)+'</div></div>':'';
   const settlementNotes=record.settlementNotes?'<div class="dr-extra dr-note"><span>'+dailyRecordLabel("settlementNotes","ملاحظات الترحيل")+'</span><div>'+escapeHtml(record.settlementNotes)+'</div></div>':'';
   return '<section class="dr-section dr-period">'+dailyRecordSection("clock",dailyRecordLabel("workPeriod","فترة العمل"))+
     '<div class="dr-time"><bdi>'+recordClockLabel(record.start)+'</bdi><span class="dr-time-arrow" aria-hidden="true">'+dailyRecordIcon("arrow")+'</span><bdi>'+recordClockLabel(record.end)+'</bdi></div></section>'+
     '<section class="dr-section dr-summary">'+dailyRecordSection("summary",dailyRecordLabel("hoursPay","ملخص الساعات والأجر"))+'<div class="dr-grid">'+
-    dailyRecordMetric("clock",dailyRecordLabel("netHours","صافي ساعات العمل"),net)+
+    dailyRecordMetric("clock",dailyRecordLabel("netHours","صافي ساعات العمل"),net,'<span class="dr-regular-part">'+regularPart+'</span>')+
     dailyRecordMetric("coins",dailyRecordLabel("baseRate","سعر الساعة الأساسي"),rate)+
-    dailyRecordMetric("overtime",escapeHtml(tr("runtime.history.overtimeHours","الساعات الإضافية")),dailyRecordHours(overtime),overtimeInfo,"dr-overtime")+
-    '</div>'+carry+notes+settlementNotes+'</section>'+dailyRecordActions(record);
+    dailyRecordOvertimeCard({minutes:overtime,pay:record.overtimePay,rate:Number(record.rate)||0,multiplier,carried,payable})+
+    '</div>'+notes+settlementNotes+'</section>'+dailyRecordActions(record);
 }
 function renderDailyRecordCard(record,weekday){
   return '<article class="record daily-record-card">'+dailyRecordHeader(record.date,weekday)+dailyRecordPay(record.pay,dailyRecordFormula(record))+dailyRecordWorkDetails(record)+'</article>';
@@ -1229,7 +1240,7 @@ function renderDailyRestCard(date,weekday,dayRecords,normalMinutes,baseAmount,ov
     (dayRecords.length?'<span class="dr-formula-plus" aria-hidden="true">+</span><span class="dr-formula-term">'+dailyRecordLabel("loggedPay","أجر العمل المسجل")+' '+dailyRecordMoney(workPay)+'</span>':'');
   const detailRows=dayRecords.length?dayRecords.map(r=>'<div class="dr-rest-entry">'+dailyRecordPay(r.pay,dailyRecordFormula(r))+dailyRecordWorkDetails(r)+'</div>').join(""):'<div class="dr-no-work">'+dailyRecordLabel("noWork","لا يوجد تسجيل دوام في هذا اليوم. تمت إضافة الساعات الأساسية تلقائيًا.")+'</div>';
   return '<article class="record daily-record-card dr-rest-card">'+dailyRecordHeader(date,weekday,true)+dailyRecordPay(total,formula)+
-    '<section class="dr-section">'+dailyRecordSection("summary",dailyRecordLabel("hoursPay","ملخص الساعات والأجر"))+'<div class="dr-grid">'+dailyRecordMetric("clock",escapeHtml(tr("runtime.history.baseHours","الساعات الأساسية")),dailyRecordHours(normalMinutes))+dailyRecordMetric("coins",dailyRecordLabel("baseRate","سعر الساعة الأساسي"),dailyRecordMoney(getWeeklyRestRate(date)))+dailyRecordMetric("overtime",escapeHtml(tr("runtime.history.overtimeHours","الساعات الإضافية")),dailyRecordHours(overtimeMinutes),overtimeMinutes>0?escapeHtml(tr("runtime.record.overtimePay","أجرها:"))+' '+dailyRecordMoney(overtimePay):dailyRecordLabel("noOvertime","لا توجد ساعات إضافية"),"dr-overtime")+'</div></section>'+
+    '<section class="dr-section">'+dailyRecordSection("summary",dailyRecordLabel("hoursPay","ملخص الساعات والأجر"))+'<div class="dr-grid">'+dailyRecordMetric("clock",escapeHtml(tr("runtime.history.baseHours","الساعات الأساسية")),dailyRecordHours(normalMinutes))+dailyRecordMetric("coins",dailyRecordLabel("baseRate","سعر الساعة الأساسي"),dailyRecordMoney(getWeeklyRestRate(date)))+dailyRecordOvertimeCard({minutes:overtimeMinutes,pay:overtimePay,carried:dayRecords.reduce((sum,r)=>sum+Math.max(0,Number(r.carryOvertimeMinutes)||0),0),payable:dayRecords.reduce((sum,r)=>sum+Math.max(0,(Number(r.overtimeMinutes)||0)-(Number(r.carryOvertimeMinutes)||0)),0)})+'</div></section>'+
     '<button class="dr-rest-toggle" type="button" data-rest-details="'+escapeHtml(date)+'" aria-expanded="false"><span>'+dailyRecordLabel("viewDetails","عرض تفاصيل هذا اليوم")+'</span>'+dailyRecordIcon("chevron")+'</button><div class="dr-rest-details hidden" data-rest-details-panel="'+escapeHtml(date)+'">'+detailRows+'</div></article>';
 }
 function renderHistory(){
