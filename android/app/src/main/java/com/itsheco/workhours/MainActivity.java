@@ -39,6 +39,8 @@ public class MainActivity extends BridgeActivity {
         // Hide Android's viewport indicators without disabling touch scrolling.
         webView.setHorizontalScrollBarEnabled(false);
         webView.setVerticalScrollBarEnabled(false);
+        // Stop the native edge stretch/bounce from moving the fixed app shell.
+        webView.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
         // Native API transport does not rely on third-party browser cookies.
         cookies.setAcceptThirdPartyCookies(webView, false);
     }

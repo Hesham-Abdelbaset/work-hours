@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="workhours-app-shell">
 <head>
   <meta charset="utf-8">
   <script>
@@ -31,15 +31,14 @@
   <title>حساب ساعات العمل</title>
   <script>document.documentElement.classList.add("onboarding-route-pending");</script>
   <style>
-    html.onboarding-route-pending body > header,
-    html.onboarding-route-pending body > main,
-    html.onboarding-route-pending body > footer,
+    html.onboarding-route-pending #appScrollRegion,
+    html.onboarding-route-pending body > .app-tabs,
     html.onboarding-route-pending #historyBackToTop,
     html.onboarding-route-pending .wh-language-wrap {visibility:hidden!important}
   </style>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=20270101-scroll-indicators-v247">
+  <link rel="stylesheet" href="styles.css?v=20270101-fixed-shell-v248">
   <link rel="stylesheet" href="activity-overlay.css?v=20270101-thin-ring-v231">
   <script src="install.js" defer></script>
   <style>
@@ -1258,6 +1257,7 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
       <div class="account-gate-security"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span data-i18n="account.security">التحقق بالبريد · لا تحتاج إلى كلمة مرور</span></div>
     </div>
   </section>
+  <div id="appScrollRegion" class="app-scroll-region">
   <header class="hero">
     <div class="hero-top">
       <div class="brand-icon" aria-hidden="true">
@@ -1360,28 +1360,7 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
       </div>
       <button type="button" id="licenseExpiredAction" data-i18n="license.expired.action">إدخال مفتاح التفعيل</button>
     </section>
-    <nav class="tabs app-tabs" aria-label="التنقل" data-i18n-aria-label="app.nav.label">
-      <button class="tab active" data-tab="home" type="button" aria-current="page">
-        <svg class="nav-icon nav-icon-home" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3l8.5 7.5v9a1 1 0 0 1-1 1H4.5a1 1 0 0 1-1-1z"/><path d="M9 20.5v-7h6v7"/></svg>
-        <span data-i18n="nav.home">الرئيسية</span>
-      </button>
-      <button class="tab" data-tab="history" type="button">
-        <svg class="nav-icon nav-icon-history" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16.5" rx="2.2"/><rect x="9" y="2.8" width="6" height="3.4" rx="1.2"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h5"/></svg>
-        <span data-i18n="nav.history">السجلات</span>
-      </button>
-      <button class="tab" data-tab="account" type="button">
-        <svg class="nav-icon nav-icon-account" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 21v-2.8a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5V21"/></svg>
-        <span data-i18n="nav.account">الحساب</span>
-      </button>
-      <button class="tab" data-tab="settings" type="button">
-        <svg class="nav-icon nav-icon-settings" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h3m4 0h11"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>
-        <span data-i18n="nav.settings">الإعدادات</span>
-      </button>
-      <button class="tab" data-tab="contact" type="button">
-        <svg class="nav-icon nav-icon-contact" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 11.3a7.7 7.7 0 0 1-8 7.7 8.2 8.2 0 0 1-3.6-.8L4 19.5l1.3-4.1a7.4 7.4 0 0 1-1-4.1 7.8 7.8 0 0 1 8-7.4 7.8 7.8 0 0 1 7.9 7.4Z"/><path d="M8.2 11.5h.1M12 11.5h.1M15.8 11.5h.1" stroke-width="2.6"/></svg>
-        <span data-i18n="nav.contact">تواصل معي</span>
-      </button>
-    </nav>
+
 
     <section id="home" class="page active">
       <div class="section-heading calculator-heading">
@@ -2066,6 +2045,29 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
   </nav>
   <p data-i18n="app.footer.copyright">حساب ساعات العمل · سجلاتك محفوظة ضمن حسابك وتتم مزامنتها سحابيًا</p>
 </footer>
+  </div>
+    <nav class="tabs app-tabs" aria-label="التنقل" data-i18n-aria-label="app.nav.label">
+      <button class="tab active" data-tab="home" type="button" aria-current="page">
+        <svg class="nav-icon nav-icon-home" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3l8.5 7.5v9a1 1 0 0 1-1 1H4.5a1 1 0 0 1-1-1z"/><path d="M9 20.5v-7h6v7"/></svg>
+        <span data-i18n="nav.home">الرئيسية</span>
+      </button>
+      <button class="tab" data-tab="history" type="button">
+        <svg class="nav-icon nav-icon-history" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16.5" rx="2.2"/><rect x="9" y="2.8" width="6" height="3.4" rx="1.2"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h5"/></svg>
+        <span data-i18n="nav.history">السجلات</span>
+      </button>
+      <button class="tab" data-tab="account" type="button">
+        <svg class="nav-icon nav-icon-account" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 21v-2.8a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5V21"/></svg>
+        <span data-i18n="nav.account">الحساب</span>
+      </button>
+      <button class="tab" data-tab="settings" type="button">
+        <svg class="nav-icon nav-icon-settings" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h3m4 0h11"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>
+        <span data-i18n="nav.settings">الإعدادات</span>
+      </button>
+      <button class="tab" data-tab="contact" type="button">
+        <svg class="nav-icon nav-icon-contact" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 11.3a7.7 7.7 0 0 1-8 7.7 8.2 8.2 0 0 1-3.6-.8L4 19.5l1.3-4.1a7.4 7.4 0 0 1-1-4.1 7.8 7.8 0 0 1 8-7.4 7.8 7.8 0 0 1 7.9 7.4Z"/><path d="M8.2 11.5h.1M12 11.5h.1M15.8 11.5h.1" stroke-width="2.6"/></svg>
+        <span data-i18n="nav.contact">تواصل معي</span>
+      </button>
+    </nav>
   <button type="button" id="historyBackToTop" class="history-back-to-top" aria-label="العودة إلى أعلى الصفحة" title="العودة إلى أعلى الصفحة" data-i18n-aria-label="history.backToTop" data-i18n-title="history.backToTop"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 3.2 12h5.2v9.2h7.2V12h5.2L12 2.8Z"/></svg></button>
   <script src="work-hours-core.js"></script>
   <script src="vendor/capacitor-core.js"></script>
@@ -2120,7 +2122,7 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
       workHoursAppBootStarted = true;
       if (window.WorkHoursI18n?.ready) await window.WorkHoursI18n.ready;
       const appScript = document.createElement("script");
-      appScript.src = "app.js?v=20270101-native-polish-v244";
+      appScript.src = "app.js?v=20270101-fixed-shell-v248";
       appScript.onerror = () => {
         workHoursAppBootStarted = false;
         const gate = document.getElementById("accountGate");

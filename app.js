@@ -499,6 +499,7 @@ document.addEventListener("visibilitychange",()=>{
 const VALID_TABS=new Set(["home","history","account","settings","contact"]);
 function showTab(tab){
   if(calculatorAction!=="idle")return;
+  const previousTab=document.querySelector(".page.active")?.id;
   if(!VALID_TABS.has(tab))tab="home";
   document.querySelectorAll(".tab").forEach(b=>{
     const isActive=b.dataset.tab===tab;
@@ -525,6 +526,7 @@ function showTab(tab){
   }
   if(tab==="history")renderHistory();
   if(tab==="settings")fillSettings();
+  if(previousTab!==tab){const region=document.getElementById("appScrollRegion");if(region)region.scrollTop=0;}
   // Wait for two paint frames after the destination and its content are ready.
   requestAnimationFrame(() => requestAnimationFrame(() => {
     window.dispatchEvent(new CustomEvent("workhours:route-ready"));
@@ -534,11 +536,11 @@ function updateHistoryBackToTop(){
   const button=$("historyBackToTop");
   if(!button)return;
   const inHistory=$("history")?.classList.contains("active");
-  button.classList.toggle("is-visible",Boolean(inHistory&&window.scrollY>320));
+  button.classList.toggle("is-visible",Boolean(inHistory&&(document.getElementById("appScrollRegion")?.scrollTop||0)>320));
 }
-window.addEventListener("scroll",updateHistoryBackToTop,{passive:true});
+document.getElementById("appScrollRegion")?.addEventListener("scroll",updateHistoryBackToTop,{passive:true});
 window.addEventListener("resize",updateHistoryBackToTop);
-$("historyBackToTop")?.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
+$("historyBackToTop")?.addEventListener("click",()=>document.getElementById("appScrollRegion")?.scrollTo({top:0,behavior:"smooth"}));
 $("historyReturnButton")?.addEventListener("click",()=>showTab("home"));
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",event=>{if(event.data?.type==="OPEN_WORK_HOURS_HOME")showTab("home");});
 // A fresh successful sign-in always starts at the calculator; reload restoration keeps its saved tab.
@@ -752,7 +754,7 @@ updateClockCards();
   const minuteWheel=overlay.querySelector('[data-wheel="minute"]');
   const periodWheel=overlay.querySelector('[data-wheel="period"]');
   const closeButton=overlay.querySelector(".time-wheel-close");
-  let activeInput=null,selectedHour=8,selectedMinute=0,selectedPeriod="AM",previousFocus=null,lockedScrollY=0,bodyStyleSnapshot=null,htmlOverflowSnapshot="";
+  let activeInput=null,selectedHour=8,selectedMinute=0,selectedPeriod="AM",previousFocus=null,lockedScrollY=0,lockedRegion=null;
   function updateWheelScale(wheel){
     const center=wheel.scrollTop/rowHeight;
     wheel.querySelectorAll(".time-wheel-item").forEach((item,i)=>{
@@ -818,34 +820,25 @@ updateClockCards();
   });
   function setWheel(wheel,index,values){wheel.scrollTop=(values.length*2+index)*rowHeight;highlightWheel(wheel,values);}
   function unlockPageScroll(){
-    if(!bodyStyleSnapshot)return;
-    const body=document.body,html=document.documentElement;
-    body.style.position=bodyStyleSnapshot.position;
-    body.style.top=bodyStyleSnapshot.top;
-    body.style.left=bodyStyleSnapshot.left;
-    body.style.right=bodyStyleSnapshot.right;
-    body.style.width=bodyStyleSnapshot.width;
-    body.style.overflow=bodyStyleSnapshot.overflow;
-    html.style.overflow=htmlOverflowSnapshot;
-    bodyStyleSnapshot=null;
-    window.scrollTo(0,lockedScrollY);
+    if(!lockedRegion)return;
+    const region=lockedRegion;
+    lockedRegion=null;
+    delete region.dataset.scrollLocked;
+    region.scrollTop=lockedScrollY;
   }
   function lockPageScroll(){
-    if(bodyStyleSnapshot)return;
-    const body=document.body,html=document.documentElement;
-    lockedScrollY=window.scrollY||window.pageYOffset||0;
-    bodyStyleSnapshot={position:body.style.position,top:body.style.top,left:body.style.left,right:body.style.right,width:body.style.width,overflow:body.style.overflow};
-    htmlOverflowSnapshot=html.style.overflow;
-    html.style.overflow="hidden";
-    body.style.position="fixed";
-    body.style.top="-"+lockedScrollY+"px";
-    body.style.left="0";body.style.right="0";body.style.width="100%";body.style.overflow="hidden";
+    if(lockedRegion)return;
+    const region=document.getElementById("appScrollRegion");
+    if(!region)return;
+    lockedRegion=region;
+    lockedScrollY=region.scrollTop;
+    region.dataset.scrollLocked="true";
   }
   function closePicker(){
     if(overlay.hidden)return;
     overlay.hidden=true;
     unlockPageScroll();
-    if(previousFocus&&previousFocus.isConnected)previousFocus.focus();
+    if(previousFocus&&previousFocus.isConnected)previousFocus.focus({preventScroll:true});
     activeInput=null;
   }
   function refreshPickerLabels(){
@@ -1289,7 +1282,7 @@ $("recordsList").addEventListener("click",async e=>{
     $("carryOvertimeHours").value=String(Number(r.carryOvertimeMinutes)||0);
     $("settlementNotes").value=r.settlementNotes||"";
     $("calculationDetails").open=false;$("overtimeSettlement").open=false;setSaveButtonState("idle");calculate();
-    window.scrollTo({top:0,behavior:"smooth"});
+    document.getElementById("appScrollRegion")?.scrollTo({top:0,behavior:"smooth"});
   }
   if(del&&!requireWriteAccess())return;
   if(del&&confirm("هل تريد حذف هذا السجل؟")){
@@ -1433,7 +1426,7 @@ const historyBtn = document.getElementById("showHistoryBtn");
 if (historyBtn) {
   historyBtn.addEventListener("click", function () {
     showTab("history");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    document.getElementById("appScrollRegion")?.scrollTo({top:0,behavior:"smooth"});
   });
 }
 
