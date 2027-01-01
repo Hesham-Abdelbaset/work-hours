@@ -1,8 +1,8 @@
-const CACHE = "work-hours-cache-v251";
+const CACHE = "work-hours-cache-v252";
 const ASSETS = [
   "./styles.css", "./activity-overlay.css", "./activity-overlay.js", "./app.js", "./install.js", "./account-client.js", "./onboarding-policy.js", "./native-api.js", "./i18n.js", "./vendor/capacitor-core.js", "./vendor/capacitor-google-sign-in.js",
   "./locales/ar.json", "./locales/ur.json", "./locales/en.json",
-  "./license-client.js", "./manifest.webmanifest", "./icon.svg", "./icons/wh-loader.svg",
+  "./license-client.js", "./manifest.webmanifest", "./icon.svg", "./icons/wh-loader.svg", "./icons/work-hours-pictograms-v252.png",
 ];
 
 // The creator photo is decorative; its absence must never block app installation.

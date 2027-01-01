@@ -129,8 +129,12 @@ async function main() {
             assert(info&&heading,'calculator heading and information button exist');
             const gap=language==='en'?info.x-(heading.x+heading.width):heading.x-(info.x+info.width);
             assert(gap>=-1&&gap<=6,'information icon must sit beside title '+language+' '+width+' gap='+gap);
-            assert.equal(await page.locator('#home .field-outline-icon').count(),4,'all calculator fields have outline icons');
-            assert.equal(await page.locator('#home img').count(),0,'no cartoon images in calculator');
+            assert.equal(await page.locator('#home .field-outline-icon[data-pictogram] image').count(),4,'all calculator fields have illustrated pictograms');
+            assert.equal(await page.locator('#home .time-card-status-icon[data-pictogram] image').count(),2);
+            assert.equal(await page.locator('#home .mini-summary-icon[data-pictogram] image').count(),3);
+            assert.equal(await page.locator('.app-tabs .nav-icon[data-pictogram] image').count(),4);
+            assert.equal(await page.locator('#calculateBtn [data-pictogram="calculator"] image').count(),1);
+            assert(await page.evaluate(async()=>{const img=new Image();img.src='./icons/work-hours-pictograms-v252.png';try{await img.decode();return img.naturalWidth===1254&&img.naturalHeight===1254;}catch{return false;}}),'illustrated sprite must load and decode');
             if(language==='ar'){
               assert.equal(await page.locator('[data-i18n="summary.days"]').innerText(),'الأيام المسجلة');
               assert.equal(await page.locator('[data-i18n="summary.hours"]').innerText(),'إجمالي الساعات');
@@ -223,7 +227,7 @@ async function main() {
             assert.equal(await page.locator('#totalHours').innerText(),'9:00');
             assert.equal(await page.locator('#totalDays').innerText(),'1');
             assert.equal(await page.locator('#history [data-i18n="history.summary.completed"]').count(),1);
-            assert.equal(await page.locator('#history .history-reference-panel img').count(),0,'history summary uses vector icons');
+            assert.equal(await page.locator('#history .history-reference-panel [data-pictogram] image').count(),5,'history summary uses the illustrated icon set');
             assert.equal(await page.locator('#history .history-outline-icon').count(),5);
           }
           if(tab==='account'){

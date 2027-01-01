@@ -38,7 +38,7 @@
   </style>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=20270101-unified-ui-v251">
+  <link rel="stylesheet" href="styles.css?v=20270101-unified-ui-v252">
   <link rel="stylesheet" href="activity-overlay.css?v=20270101-thin-ring-v231">
   <script src="install.js" defer></script>
   <style>
@@ -1384,7 +1384,7 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
       <form id="workForm" class="panel">
         <input type="hidden" id="recordId">
         <label class="work-date-label calc-date-row">
-          <span class="label-with-icon"><svg class="field-outline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-13 5 2 2 5-5"/></svg><span data-i18n="calc.date">تاريخ العمل</span></span>
+          <span class="label-with-icon"><svg class="field-outline-icon" viewBox="60 70 230 230" data-pictogram="date" aria-hidden="true" focusable="false"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg><span data-i18n="calc.date">تاريخ العمل</span></span>
           <div class="fixed-date-field">
             <span id="workDateDisplay" class="fixed-date-display" aria-hidden="true"></span>
             <span class="fixed-date-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
@@ -1394,7 +1394,7 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
         <section class="rate-settings-panel" aria-label="احسب سعر الساعة" data-i18n-aria-label="calc.rate.title">
           <div class="rate-section">
             <button id="rateSettingsToggle" class="rate-settings-toggle" type="button" aria-expanded="false" aria-controls="monthlyRateGroup">
-              <span class="label-with-icon startTime"><svg class="field-outline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8m-8 5h.01m4 0h.01m4 0h.01M8 16h.01m4 0h.01m4 0h.01"/></svg><span data-i18n="calc.rate.title">احسب سعر الساعة</span></span>
+              <span class="label-with-icon startTime"><svg class="field-outline-icon" viewBox="367 69 229 229" data-pictogram="hourly-pay" aria-hidden="true" focusable="false"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg><span data-i18n="calc.rate.title">احسب سعر الساعة</span></span>
               <span class="rate-settings-value">
                 <small id="rateSettingsSummary" data-i18n="calc.rate.missing">غير محدد</small>
                 <svg class="rate-settings-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
@@ -1431,7 +1431,7 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
           <section class="work-entry-frame" aria-label="بيانات يوم العمل" data-i18n-aria-label="calc.work.aria">
             <div class="work-entry-grid">
               <label class="calc-time-card calc-clock-in">
-                <span class="label-with-icon startTime"><svg class="time-card-status-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5M3 12h12m-5-5 5 5-5 5"/></svg><span data-i18n="calc.start">وقت الحضور</span></span>
+                <span class="label-with-icon startTime"><svg class="time-card-status-icon" viewBox="661 74 223 223" data-pictogram="arrival" aria-hidden="true" focusable="false"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg><span data-i18n="calc.start">وقت الحضور</span></span>
                 <div class="start-time-picker time-picker-field">
                   <input id="startTime" type="time" value="08:00" required>
                   <span class="time-card-readout" aria-hidden="true"><strong class="time-card-digits" id="startTimeDigits" dir="ltr">08:00</strong><small class="time-card-period" id="startTimePeriod" data-i18n="runtime.time.am">صباحًا</small></span>
@@ -1439,7 +1439,7 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
                 </div>
               </label>
               <label class="calc-time-card calc-clock-out">
-                <span class="label-with-icon endTime"><svg class="time-card-status-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5m-1-9h12m-5-5 5 5-5 5"/></svg><span data-i18n="calc.end">وقت الانصراف</span></span>
+                <span class="label-with-icon endTime"><svg class="time-card-status-icon" viewBox="980 74 226 226" data-pictogram="departure" aria-hidden="true" focusable="false"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg><span data-i18n="calc.end">وقت الانصراف</span></span>
                 <div class="end-time-picker time-picker-field">
                   <input id="endTime" type="time" value="17:00" required>
                   <span class="time-card-readout" aria-hidden="true"><strong class="time-card-digits" id="endTimeDigits" dir="ltr">05:00</strong><small class="time-card-period" id="endTimePeriod" data-i18n="runtime.time.pm">مساءً</small></span>
@@ -1448,7 +1448,7 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
               </label>
 
               <label class="calc-break-row">
-                <span class="label-with-icon"><svg class="field-outline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="calc.break">مدة الاستراحة</span></span>
+                <span class="label-with-icon"><svg class="field-outline-icon" viewBox="54 360 251 251" data-pictogram="break" aria-hidden="true" focusable="false"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg><span data-i18n="calc.break">مدة الاستراحة</span></span>
                 <div class="input-with-unit break-duration-control">
                   <select id="breakMinutes" aria-label="مدة الاستراحة" data-i18n-aria-label="calc.break">
                     <option value="60" selected data-i18n="calc.break.one">ساعة واحدة</option>
@@ -1460,14 +1460,14 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
                 </div>
               </label>
               <details class="calc-notes" id="dayNotesDetails">
-                <summary id="dayNotesTitle"><span class="label-with-icon"><svg class="field-outline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 4H6a2 2 0 0 0-2 2v14h16V6a2 2 0 0 0-2-2h-2"/><rect x="8" y="2.5" width="8" height="4" rx="1.5"/><path d="M8 11h8m-8 4h8"/></svg><span data-i18n="calc.notes">ملاحظات اليوم (اختياري)</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+                <summary id="dayNotesTitle"><span class="label-with-icon"><svg class="field-outline-icon" viewBox="358 355 252 252" data-pictogram="notes" aria-hidden="true" focusable="false"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg><span data-i18n="calc.notes">ملاحظات اليوم (اختياري)</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
                 <div class="notes-field"><textarea id="notes" aria-labelledby="dayNotesTitle" rows="2" maxlength="300" placeholder="اكتب أي ملاحظة تخص يوم العمل..." data-i18n-placeholder="calc.notes.placeholder"></textarea></div>
               </details>
             </div>
           </section>
         </div>
 
-        <button type="button" id="calculateBtn" class="primary-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2M8 15h2m4 0h2M8 18h2m4 0h2"/></svg><span data-i18n="calc.calculate">احسب ساعات العمل</span></button>
+        <button type="button" id="calculateBtn" class="primary-btn"><svg viewBox="663 347 257 257" data-pictogram="calculator" aria-hidden="true"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg><span data-i18n="calc.calculate">احسب ساعات العمل</span></button>
         <button type="button" id="showHistoryBtn"
   class="secondary-btn"
   style="display:none; width:100%; margin-top:10px;">
@@ -1478,21 +1478,21 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
           <div class="result-title"><span class="result-check-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m5 12 4.5 4.5L19 7"/></svg></span> <span data-i18n="calc.result">نتيجة اليوم</span></div>
           <div class="result-grid">
             <div class="calc-pay-card">
-              <span class="calc-pay-icon"><svg class="calc-result-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="9" cy="6" rx="6" ry="3"/><path d="M3 6v4c0 1.7 2.7 3 6 3m-6-3v4c0 1.7 2.7 3 6 3m-6-3v4c0 1.7 2.7 3 6 3"/><ellipse cx="17" cy="12" rx="4" ry="2.5"/><path d="M13 12v4c0 1.4 1.8 2.5 4 2.5s4-1.1 4-2.5v-4m-8 4v3c0 1.4 1.8 2.5 4 2.5s4-1.1 4-2.5v-3"/></svg></span>
+              <span class="calc-pay-icon"><svg class="calc-result-icon" viewBox="964 969 219 219" data-pictogram="coins" aria-hidden="true" focusable="false"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg></span>
               <div class="calc-pay-copy"><small class="calc-result-label" data-i18n="calc.pay">الأجر المستحق</small>
               <span class="money-inline"><small class="money-currency" data-currency-code>AED</small><strong id="dailyPay">—</strong></span></div>
             </div>
             <div class="calc-net-card">
-              <svg class="calc-result-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              <svg class="calc-result-icon" viewBox="37 657 257 257" data-pictogram="stopwatch" aria-hidden="true" focusable="false"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg>
               <small class="calc-result-label" data-i18n="calc.net">ساعات العمل الصافية</small>
               <strong id="netHours" class="calc-hour-value">—</strong>
             </div>
             <div class="calc-regular-card">
-              <svg class="calc-result-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg>
+              <svg class="calc-result-icon" viewBox="37 657 257 257" data-pictogram="stopwatch" aria-hidden="true" focusable="false"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg>
               <div class="calc-hour-copy"><small class="calc-result-label" data-i18n="runtime.history.baseHours">الساعات الأساسية</small><strong id="regularHours" class="calc-hour-value">—</strong></div>
             </div>
             <div class="calc-overtime-card" data-overtime-state="empty">
-              <svg class="calc-result-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="13" r="8"/><path d="M10 2h4m-2 0v3m6 1 2 2M12 9v4l2 2"/></svg>
+              <svg class="calc-result-icon" viewBox="37 657 257 257" data-pictogram="stopwatch" aria-hidden="true" focusable="false"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg>
               <div class="calc-hour-copy"><small class="calc-result-label" data-i18n="runtime.history.overtimeHours">الساعات الإضافية</small><strong id="overtimeHours" class="calc-hour-value">—</strong></div>
             </div>
           </div>
@@ -1533,15 +1533,15 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
         <h3 class="mini-summary-heading" data-i18n="summary.thisMonth">ملخص الشهر الحالي</h3>
         <div class="mini-summary-item">
           <div class="mini-summary-copy"><small data-i18n="summary.days">الأيام المسجلة</small><b id="monthDays">0</b></div>
-          <svg class="mini-summary-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-13 5 2 2 5-5"/></svg>
+          <svg class="mini-summary-icon" viewBox="359 663 234 234" data-pictogram="registered-days" aria-hidden="true" focusable="false"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg>
         </div>
         <div class="mini-summary-item">
           <div class="mini-summary-copy"><small data-i18n="summary.hours">إجمالي الساعات</small><b id="monthHours">0:00</b></div>
-          <svg class="mini-summary-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <svg class="mini-summary-icon" viewBox="37 657 257 257" data-pictogram="stopwatch" aria-hidden="true" focusable="false"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg>
         </div>
         <div class="mini-summary-item">
           <div class="mini-summary-copy"><small data-i18n="summary.pay">إجمالي الأجر</small><b id="monthPay">0.00</b><small class="money-currency" data-currency-code>AED</small></div>
-          <svg class="mini-summary-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="9" cy="6" rx="6" ry="3"/><path d="M3 6v4c0 1.7 2.7 3 6 3m-6-3v4c0 1.7 2.7 3 6 3m-6-3v4c0 1.7 2.7 3 6 3"/><ellipse cx="17" cy="12" rx="4" ry="2.5"/><path d="M13 12v4c0 1.4 1.8 2.5 4 2.5s4-1.1 4-2.5v-4m-8 4v3c0 1.4 1.8 2.5 4 2.5s4-1.1 4-2.5v-3"/></svg>
+          <svg class="mini-summary-icon" viewBox="960 366 246 246" data-pictogram="monthly-pay" aria-hidden="true" focusable="false"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg>
         </div>
       </div>
     </section>
@@ -1554,7 +1554,7 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
       <div class="panel history-summary-panel history-reference-panel">
         <div class="history-reference-grid">
           <div class="hr-pay hr-full">
-            <span class="hr-icon"><svg class="history-outline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="9" cy="6" rx="6" ry="3"/><path d="M3 6v4c0 1.7 2.7 3 6 3m-6-3v4c0 1.7 2.7 3 6 3m-6-3v4c0 1.7 2.7 3 6 3"/><ellipse cx="17" cy="12" rx="4" ry="2.5"/><path d="M13 12v4c0 1.4 1.8 2.5 4 2.5s4-1.1 4-2.5v-4m-8 4v3c0 1.4 1.8 2.5 4 2.5s4-1.1 4-2.5v-3"/></svg></span>
+            <span class="hr-icon"><svg class="history-outline-icon" viewBox="964 969 219 219" data-pictogram="coins" aria-hidden="true" focusable="false"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg></span>
             <div class="hr-pay-copy">
               <span class="hr-pay-label" data-i18n="history.pay">إجمالي الأجر المستحق</span>
               <span class="hr-pay-value"><bdi><b id="totalPay">0.00</b></bdi><small class="money-currency" data-currency-code>AED</small></span>
@@ -1562,7 +1562,7 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
           </div>
           <div class="hr-card hr-days hr-full">
             <div class="hr-days-header">
-              <span class="hr-days-label"><span class="hr-icon"><svg class="history-outline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-13 5 2 2 5-5"/></svg></span><span data-i18n="history.summary.completed">أيام العمل المنجزة</span></span>
+              <span class="hr-days-label"><span class="hr-icon"><svg class="history-outline-icon" viewBox="60 70 230 230" data-pictogram="date" aria-hidden="true" focusable="false"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg></span><span data-i18n="history.summary.completed">أيام العمل المنجزة</span></span>
               <span class="hr-days-count"><bdi><b id="totalDays">0</b></bdi><span data-i18n="history.summary.dayUnit">يوم</span><span aria-hidden="true">/</span><bdi id="historyPeriodDays">0</bdi><span data-i18n="history.summary.dayUnit">يوم</span></span>
             </div>
             <div class="history-days-progress" role="progressbar" aria-label="أيام العمل المنجزة" data-i18n-aria-label="history.summary.completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="historyDaysProgressFill"></span></div>
@@ -1570,17 +1570,17 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
           </div>
           <div class="hr-card hr-hours hr-full">
             <div class="hr-hours-copy">
-              <span class="hr-icon"><svg class="history-outline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+              <span class="hr-icon"><svg class="history-outline-icon" viewBox="37 657 257 257" data-pictogram="stopwatch" aria-hidden="true" focusable="false"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg></span>
               <div><span class="hr-hours-label" data-i18n="history.summary.totalHours">إجمالي ساعات العمل</span><span class="hr-hours-breakdown" id="historyHoursBreakdown"></span></div>
             </div>
             <div class="hr-hours-value"><bdi dir="ltr"><b id="totalHours">0:00</b></bdi><span data-i18n="history.summary.hourUnit">ساعة</span></div>
           </div>
           <div class="hr-card hr-mini hr-regular">
-            <span class="hr-icon"><svg class="history-outline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg></span>
+            <span class="hr-icon"><svg class="history-outline-icon" viewBox="37 657 257 257" data-pictogram="stopwatch" aria-hidden="true" focusable="false"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg></span>
             <div class="hr-mini-copy"><span class="hr-mini-label" data-i18n="runtime.history.baseHours">الساعات الأساسية</span><span class="hr-mini-value"><bdi dir="ltr"><b id="historyRegularHours">0:00</b></bdi><span data-i18n="history.summary.hourUnit">ساعة</span></span></div>
           </div>
           <div class="hr-card hr-mini hr-overtime">
-            <span class="hr-icon"><svg class="history-outline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="13" r="8"/><path d="M10 2h4m-2 0v3m6 1 2 2M12 9v4l2 2"/></svg></span>
+            <span class="hr-icon"><svg class="history-outline-icon" viewBox="37 657 257 257" data-pictogram="stopwatch" aria-hidden="true" focusable="false"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg></span>
             <div class="hr-mini-copy"><span class="hr-mini-label" data-i18n="runtime.history.overtimeHours">الساعات الإضافية</span><span class="hr-mini-value"><bdi dir="ltr"><b id="historyOvertimeHours">0:00</b></bdi><span data-i18n="history.summary.hourUnit">ساعة</span></span></div>
           </div>
           <div class="hr-card hr-carry hr-full" id="historyCarrySummary" hidden>
@@ -1734,7 +1734,7 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
         <section class="panel account-help-panel" id="accountHelpPanel" aria-labelledby="accountHelpHeading">
           <h3 id="accountHelpHeading" data-i18n="app.footer.links">روابط المعلومات والمساعدة</h3>
           <nav class="account-help-links" aria-label="روابط المعلومات والمساعدة" data-i18n-aria-label="app.footer.links">
-            <a id="accountContactButton" href="/contact/index.html"><svg class="account-help-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 11a8 8 0 0 1-8 8H7l-4 2 1.5-4.5A8 8 0 1 1 20 11Z"/><path d="M8 11h.01m4 0h.01m4 0h.01"/></svg><span data-i18n="nav.contact">تواصل معي</span><svg class="account-help-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></a>
+            <a id="accountContactButton" href="/contact/index.html"><svg class="account-help-icon" viewBox="656 968 224 224" data-pictogram="contact" aria-hidden="true" focusable="false"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg><span data-i18n="nav.contact">تواصل معي</span><svg class="account-help-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></a>
             <a href="/guide/index.html"><svg class="account-help-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h6a3 3 0 0 1 3 3v14a3 3 0 0 0-3-3H4zM13 7a3 3 0 0 1 3-3h4v14h-4a3 3 0 0 0-3 3"/></svg><span data-i18n="app.footer.guide">دليل حساب ساعات العمل</span><svg class="account-help-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></a>
             <a href="/privacy/index.html"><svg class="account-help-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 20 6v6c0 4.2-5 7.8-8 9-3-1.2-8-4.8-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span data-i18n="app.footer.privacy">سياسة الخصوصية</span><svg class="account-help-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></a>
             <a href="/terms/index.html"><svg class="account-help-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8m-8 4h5"/></svg><span data-i18n="app.footer.terms">شروط الاستخدام</span><svg class="account-help-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></a>
@@ -2072,19 +2072,19 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
   </div>
     <nav class="tabs app-tabs" aria-label="التنقل" data-i18n-aria-label="app.nav.label">
       <button class="tab active" data-tab="home" type="button" aria-current="page">
-        <svg class="nav-icon nav-icon-home" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3l8.5 7.5v9a1 1 0 0 1-1 1H4.5a1 1 0 0 1-1-1z"/><path d="M9 20.5v-7h6v7"/></svg>
+        <svg class="nav-icon nav-icon-home" viewBox="660 665 232 232" data-pictogram="home" aria-hidden="true"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg>
         <span data-i18n="nav.home">الرئيسية</span>
       </button>
       <button class="tab" data-tab="history" type="button">
-        <svg class="nav-icon nav-icon-history" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16.5" rx="2.2"/><rect x="9" y="2.8" width="6" height="3.4" rx="1.2"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h5"/></svg>
+        <svg class="nav-icon nav-icon-history" viewBox="968 671 227 227" data-pictogram="records" aria-hidden="true"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg>
         <span data-i18n="nav.history">السجلات</span>
       </button>
       <button class="tab" data-tab="account" type="button">
-        <svg class="nav-icon nav-icon-account" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 21v-2.8a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5V21"/></svg>
+        <svg class="nav-icon nav-icon-account" viewBox="55 970 227 227" data-pictogram="account" aria-hidden="true"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg>
         <span data-i18n="nav.account">الحساب</span>
       </button>
       <button class="tab" data-tab="settings" type="button">
-        <svg class="nav-icon nav-icon-settings" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h3m4 0h11"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>
+        <svg class="nav-icon nav-icon-settings" viewBox="366 977 210 210" data-pictogram="settings" aria-hidden="true"><image href="./icons/work-hours-pictograms-v252.png" x="0" y="0" width="1254" height="1254" preserveAspectRatio="none"/></svg>
         <span data-i18n="nav.settings">الإعدادات</span>
       </button>
     </nav>
@@ -2118,7 +2118,7 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
       document.head.appendChild(google);
     }
   </script>
-  <script src="onboarding-policy.js?v=20270101-account-route-v251"></script>
+  <script src="onboarding-policy.js?v=20270101-account-route-v252"></script>
   <script src="account-client.js?v=20270101-launch-session-v238"></script>
   <script src="license-client.js?v=20270101-api1"></script>
   <script>
@@ -2142,7 +2142,7 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
       workHoursAppBootStarted = true;
       if (window.WorkHoursI18n?.ready) await window.WorkHoursI18n.ready;
       const appScript = document.createElement("script");
-      appScript.src = "app.js?v=20270101-unified-ui-v251";
+      appScript.src = "app.js?v=20270101-unified-ui-v252";
       appScript.onerror = () => {
         workHoursAppBootStarted = false;
         const gate = document.getElementById("accountGate");
