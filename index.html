@@ -1580,7 +1580,7 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
               <span class="hr-pay-plus" aria-hidden="true">+</span>
               <div class="hr-pay-part">
                 <span class="hr-pay-part-label" id="historyPeriodPayLabel" data-i18n="history.summary.currentMonthPay">أجر الشهر الحالي</span>
-                <span class="hr-pay-part-money"><bdi><b id="historyPeriodPay">0.00</b></bdi><small class="money-currency" data-currency-code=AED</small></span>
+                <span class="hr-pay-part-money"><bdi><b id="historyPeriodPay">0.00</b></bdi><small class="money-currency" data-currency-code>AED</small></span>
               </div>
             </div>
           </div>
@@ -2157,7 +2157,7 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
       workHoursAppBootStarted = true;
       if (window.WorkHoursI18n?.ready) await window.WorkHoursI18n.ready;
       const appScript = document.createElement("script");
-      appScript.src = "app.js?v=20270102-pay-breakdown-v260";
+      appScript.src = "app.js?v=20270102-pay-breakdown-v261";
       appScript.onerror = () => {
         workHoursAppBootStarted = false;
         const gate = document.getElementById("accountGate");
