@@ -127,6 +127,19 @@ async function main() {
           assert.equal(await page.locator('html').getAttribute('data-app-theme'),theme);
           if(tab==='home'){
             assert.equal(await page.locator('#notes').isVisible(),false);
+            const hero=await page.locator('header.hero').boundingBox(), dock=await page.locator('.app-tabs').boundingBox(), activeIcon=await page.locator('.tab.active .nav-icon').boundingBox();
+            assert(hero&&hero.height<=100,'compact app header: '+JSON.stringify({hero,language,theme,width}));
+            assert(dock&&dock.height<=68&&activeIcon&&activeIcon.height<=44,'compact navigation geometry');
+            assert.equal(await page.locator('#calcCloudInfo .calc-cloud-popover').isVisible(),false);
+            await page.locator('#calcCloudInfo summary').click();
+            assert.equal(await page.locator('#calcCloudInfo .calc-cloud-popover').isVisible(),true);
+            assert.ok((await page.locator('#calcCloudInfo .calc-cloud-popover').innerText()).trim().length>20);
+            await page.locator('#calcCloudInfo summary').click();
+            assert.equal(await page.locator('#calcCloudInfo .calc-cloud-popover').isVisible(),false);
+            if(width===390){
+              const mini=await page.locator('.mini-summary').boundingBox();
+              assert(mini&&mini.y+mini.height<=activeIcon.y,'monthly summary visible above dock at 390x844');
+            }
             assert.equal(await page.locator('#startTimeDigits').innerText(),'08:00');
             assert.equal(await page.locator('#endTimeDigits').innerText(),'05:00');
             const date=await page.locator('.calc-date-row').boundingBox(), rate=await page.locator('#rateSettingsToggle').boundingBox(), start=await page.locator('.calc-clock-in').boundingBox(), end=await page.locator('.calc-clock-out').boundingBox(), rest=await page.locator('.calc-break-row').boundingBox();

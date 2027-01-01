@@ -618,7 +618,7 @@ function updateRateSettingsSummary(){
   const hasRate=raw!==""&&rateText!=="—";
   summary.dataset.rateMissing=String(!hasRate);
   if(hasRate)summary.removeAttribute("data-i18n");else summary.dataset.i18n="runtime.rate.notSet";
-  summary.textContent=hasRate?rateText:tr("runtime.rate.notSet","لم يتم تحديد سعر الساعة بعد");
+  summary.textContent=hasRate?rateText:tr("runtime.rate.notSet","غير محدد");
 }
 $("rateSettingsToggle").addEventListener("click",()=>{
   setRateSettingsOpen($("rateSettingsToggle").getAttribute("aria-expanded")!=="true");
