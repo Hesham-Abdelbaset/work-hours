@@ -4940,19 +4940,17 @@ html[dir="ltr"] .contact-links .contact-arrow{
 /* Personal account destination and balanced five-item navigation. */
 .account-page-content{display:grid;gap:14px;max-width:100%}
 #account .account-profile-card{margin:0;width:100%}
-/* Work Hours floating navigation dock — same component for Web and Android. */
+/* Work Hours edge-to-edge navigation bar — same component for Web and Android. */
 /* MainActivity already pads the Android WebView for system bars and display cutouts.
    Do not reserve the bottom gesture inset twice. Browser/PWA still uses its own inset. */
 :root{
   --wh-system-bottom:env(safe-area-inset-bottom,0px);
   --wh-dock-safe:var(--wh-system-bottom);
-  --wh-dock-gap:12px;
-  --wh-dock-reserve:92px;
+  --wh-dock-reserve:74px;
 }
 :root[data-wh-native-android="true"]{
   --wh-dock-safe:0px;
-  --wh-dock-gap:5px;
-  --wh-dock-reserve:84px;
+  --wh-dock-reserve:74px;
 }
 :root .tabs.app-tabs{
   --dock-surface:#fff;
@@ -4961,34 +4959,34 @@ html[dir="ltr"] .contact-links .contact-arrow{
   --dock-active:#0b6589;
   --dock-gradient:linear-gradient(142deg,#168ed0 3%,#08b190 100%);
   --dock-height:58px;
-  --dock-disc:36px;
+  --dock-disc:34px;
   --dock-glyph:22px;
-  --dock-raised-top:-10px;
-  --dock-radius:17px;
+  --dock-active-top:-3px;
   --dock-label:11px;
   position:fixed;
   z-index:999;
-  left:50%;
-  right:auto;
-  bottom:calc(var(--wh-dock-gap) + var(--wh-dock-safe));
-  transform:translateX(-50%);
+  left:0;
+  right:0;
+  bottom:0;
+  transform:none;
   direction:inherit;
   box-sizing:border-box;
   display:grid;
   grid-template-columns:repeat(5,minmax(0,1fr));
   align-items:stretch;
-  width:min(584px,calc(100vw - 24px));
-  max-width:584px;
-  height:var(--dock-height);
-  min-height:var(--dock-height);
+  width:auto;
+  max-width:none;
+  height:calc(var(--dock-height) + var(--wh-dock-safe));
+  min-height:calc(var(--dock-height) + var(--wh-dock-safe));
   margin:0;
-  padding:5px 3px 4px;
+  padding:5px 3px calc(4px + var(--wh-dock-safe));
   gap:0;
-  border:1px solid var(--dock-border);
-  border-radius:var(--dock-radius);
+  border:0;
+  border-top:1px solid var(--dock-border);
+  border-radius:0;
   background:var(--dock-surface);
-  box-shadow:0 6px 18px rgba(31,49,62,.11),0 2px 5px rgba(31,49,62,.04);
-  overflow:visible;
+  box-shadow:0 -3px 12px rgba(31,49,62,.08);
+  overflow:hidden;
   isolation:isolate;
 }
 :root .tabs.app-tabs .tab{
@@ -5058,7 +5056,7 @@ html[dir="ltr"] .contact-links .contact-arrow{
   text-shadow:none;
   pointer-events:none;
 }
-/* The selected destination rises from the dock on a rounded surface cradle. */
+/* A larger selected icon stays inside the full-width navigation bar. */
 :root .tabs.app-tabs .tab.active{
   color:var(--dock-active);
   background:transparent;
@@ -5066,31 +5064,9 @@ html[dir="ltr"] .contact-links .contact-arrow{
   transform:none;
   z-index:3;
 }
-:root .tabs.app-tabs .tab.active::before,
-:root .tabs.app-tabs .tab.active::after{
-  content:"";
-  position:absolute;
-  z-index:0;
-  left:50%;
-  transform:translateX(-50%);
-  background:var(--dock-surface);
-  pointer-events:none;
-}
-:root .tabs.app-tabs .tab.active::before{
-  top:calc(var(--dock-raised-top) - 3px);
-  width:calc(var(--dock-disc) + 6px);
-  height:calc(var(--dock-disc) + 6px);
-  border-radius:50%;
-  box-shadow:0 -2px 8px rgba(31,49,62,.035);
-}
-:root .tabs.app-tabs .tab.active::after{
-  top:-4px;
-  width:calc(var(--dock-disc) + 14px);
-  height:14px;
-  border-radius:50% 50% 0 0 / 100% 100% 0 0;
-}
+:root .tabs.app-tabs .tab.active::before,:root .tabs.app-tabs .tab.active::after{content:none}
 :root .tabs.app-tabs .tab.active .nav-icon{
-  top:var(--dock-raised-top)!important;
+  top:var(--dock-active-top)!important;
   width:var(--dock-disc);
   height:var(--dock-disc);
   padding:calc((var(--dock-disc) - var(--dock-glyph)) / 2 - 1px);
@@ -5129,18 +5105,17 @@ html[dir="ltr"] .contact-links .contact-arrow{
   box-shadow:none;
   transform:none;
 }
-main.container{padding-bottom:calc(var(--wh-dock-reserve) + var(--wh-dock-safe))}
-.app-legal-footer{padding-bottom:calc(var(--wh-dock-reserve) + var(--wh-dock-safe))!important}
-:root[data-wh-native-android="true"] #historyBackToTop{bottom:80px}
+main.container{padding-bottom:0}
+.app-legal-footer{margin:6px auto 0;padding:6px 14px calc(var(--wh-dock-reserve) + var(--wh-dock-safe))!important}
+#historyBackToTop{bottom:calc(76px + var(--wh-dock-safe))}
+:root[data-wh-native-android="true"] #historyBackToTop{bottom:76px}
 @media(max-width:360px){
   :root .tabs.app-tabs{
     --dock-height:56px;
-    --dock-disc:34px;
+    --dock-disc:32px;
     --dock-glyph:21px;
-    --dock-raised-top:-9px;
-    --dock-radius:17px;
+    --dock-active-top:-3px;
     --dock-label:10.5px;
-    width:calc(100vw - 16px);
     padding-inline:2px;
   }
   :root .tabs.app-tabs .tab .nav-icon{top:4px}
@@ -5148,21 +5123,20 @@ main.container{padding-bottom:calc(var(--wh-dock-reserve) + var(--wh-dock-safe))
 }
 @media(max-width:340px){:root .tabs.app-tabs{--dock-label:10px}}
 @media(min-width:600px){
-  :root{--wh-dock-gap:18px;--wh-dock-reserve:110px}
-  :root[data-wh-native-android="true"]{--wh-dock-gap:8px;--wh-dock-reserve:100px}
+  :root{--wh-dock-reserve:82px}
+  :root[data-wh-native-android="true"]{--wh-dock-reserve:82px}
   :root .tabs.app-tabs{
     --dock-height:66px;
-    --dock-disc:42px;
+    --dock-disc:38px;
     --dock-glyph:24px;
-    --dock-raised-top:-11px;
-    --dock-radius:19px;
+    --dock-active-top:-3px;
     --dock-label:12px;
-    padding:6px 7px 5px;
+    padding:6px 7px calc(5px + var(--wh-dock-safe));
   }
   :root .tabs.app-tabs .tab .nav-icon{top:6px}
   :root .tabs.app-tabs .tab > span{bottom:5px}
-  #historyBackToTop{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
-  :root[data-wh-native-android="true"] #historyBackToTop{bottom:88px}
+  #historyBackToTop{bottom:calc(84px + var(--wh-dock-safe))}
+  :root[data-wh-native-android="true"] #historyBackToTop{bottom:84px}
 }
 @media(prefers-reduced-motion:reduce){
   :root .tabs.app-tabs .tab,.tabs.app-tabs .tab .nav-icon{transition:none}
@@ -5210,7 +5184,17 @@ body > header.hero .hero-actions{flex:0 0 auto;gap:5px;margin-inline-start:auto}
 body > header.hero #whLanguageTrigger{min-width:44px;height:40px;padding:0 8px;gap:5px;border-radius:11px;font-size:11px}
 body > header.hero #whLanguageTrigger svg{width:17px;height:17px}
 body > header.hero .download-app-btn{height:40px;min-height:40px;min-width:40px;border-radius:11px}
-main.container,:root[data-app-theme="premium"] main.container{margin-top:0;margin-bottom:22px}
+main.container,:root[data-app-theme="premium"] main.container{width:100%;min-width:0;margin-top:0;margin-bottom:0;padding-bottom:0}
 @media(max-width:520px){body > header.hero .download-app-btn{width:40px;padding:0}body > header.hero .download-app-btn span{display:none}body > header.hero .brand-icon{width:38px;height:38px;flex-basis:38px}body > header.hero .brand-icon svg{width:29px;height:29px}}
 @media(max-width:360px){body > header.hero{padding-inline:10px}body > header.hero .hero-top{gap:6px}body > header.hero #whLanguageTrigger{padding-inline:6px;gap:4px}body > header.hero p{font-size:10px}}
+}
+
+/* Keep app scrolling vertical; intentional table scrollers remain local. */
+@media screen{
+html:has(body > main.container > .app-tabs),body:has(> main.container > .app-tabs){width:100%;max-width:100%;min-width:0;overflow-x:hidden;overscroll-behavior-x:none}
+@supports(overflow:clip){html:has(body > main.container > .app-tabs),body:has(> main.container > .app-tabs){overflow-x:clip}}
+main.container>.page,main.container .panel,main.container .form-grid{min-width:0;max-width:100%}
+body>.app-legal-footer{width:100%;margin-top:6px;overflow-wrap:anywhere}
+body>.app-legal-footer .footer-links{gap:5px 12px;margin-bottom:5px}
+body>.app-legal-footer .footer-links a{min-width:0;overflow-wrap:anywhere}
 }
