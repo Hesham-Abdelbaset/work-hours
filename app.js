@@ -687,7 +687,7 @@ function setBreakDurationValue(minutes){
 }
 
 
-// The card readout is only a visual representation of the existing 24-hour input.
+// Display the same 24-hour input in the cards, with a localized AM/PM caption. The wheel remains 12-hour.
 function updateClockCards(){
   for(const id of ["startTime","endTime"]){
     const input=$(id),digits=$(id+"Digits"),period=$(id+"Period");
@@ -695,7 +695,7 @@ function updateClockCards(){
     const parts=input.value.split(":");
     if(!/^\d{2}$/.test(parts[0]||"")||!/^\d{2}$/.test(parts[1]||"")){digits.textContent="—";period.textContent="";period.removeAttribute("data-i18n");continue;}
     const hour=Number(parts[0]),pm=hour>=12;
-    digits.textContent=String(hour%12||12).padStart(2,"0")+":"+parts[1];
+    digits.textContent=parts[0]+":"+parts[1];
     period.dataset.i18n=pm?"runtime.time.pm":"runtime.time.am";
     period.textContent=tr(period.dataset.i18n,pm?"PM":"AM");
   }

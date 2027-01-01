@@ -139,7 +139,7 @@ async function main() {
             const mini=await page.locator('.mini-summary').boundingBox(), footer=await page.locator('.app-legal-footer').boundingBox();
             assert(mini&&footer&&footer.y-(mini.y+mini.height)>=-1&&footer.y-(mini.y+mini.height)<=24,'no artificial blank space before footer: '+JSON.stringify({mini,footer}));
             assert.equal(await page.locator('#startTimeDigits').innerText(),'08:00');
-            assert.equal(await page.locator('#endTimeDigits').innerText(),'05:00');
+            assert.equal(await page.locator('#endTimeDigits').innerText(),'17:00');
             const date=await page.locator('.calc-date-row').boundingBox(), rate=await page.locator('#rateSettingsToggle').boundingBox(), start=await page.locator('.calc-clock-in').boundingBox(), end=await page.locator('.calc-clock-out').boundingBox(), rest=await page.locator('.calc-break-row').boundingBox();
             assert(date&&rate&&start&&end&&rest);
             assert(date.y<rate.y&&rate.y<start.y&&Math.abs(start.y-end.y)<2&&rest.y>start.y,'calculator entry order');
@@ -152,6 +152,17 @@ async function main() {
             }
             const startDigits=await page.locator('#startTimeDigits').boundingBox(), startPeriod=await page.locator('#startTimePeriod').boundingBox();
             assert(startDigits&&startPeriod&&startPeriod.y>=startDigits.y+startDigits.height-1&&Math.abs(startDigits.x+startDigits.width/2-(start.x+start.width/2))<=2&&Math.abs(startPeriod.x+startPeriod.width/2-(start.x+start.width/2))<=2,'time and period centered inside large card');
+            for(const [clock,expected] of [['in',theme==='premium'?'rgb(24, 68, 55)':'rgb(238, 249, 244)'],['out',theme==='premium'?'rgb(62, 53, 39)':'rgb(255, 247, 232)']]){
+              const g=await page.locator('.calc-clock-'+clock).evaluate(card=>{
+                const box=e=>e.getBoundingClientRect().toJSON(),edit=card.querySelector('.time-card-edit'),icon=card.querySelector('.time-card-status-icon'),period=card.querySelector('.time-card-period'),input=card.querySelector('input');
+                return {card:box(card),edit:box(edit),icon:box(icon),period:box(period),input:box(input),bg:getComputedStyle(card).backgroundColor};
+              });
+              assert.equal(g.bg,expected,'clock card reference color '+clock);
+              assert(Math.abs(g.icon.x+g.icon.width/2-(g.card.x+g.card.width/2))<1,'clock icon centered '+clock);
+              assert(g.edit.right<g.card.right&&g.edit.bottom<g.card.bottom&&g.card.right-g.edit.right<=14&&g.card.bottom-g.edit.bottom<=14,'pencil in bottom-right corner '+clock);
+              assert(g.edit.x>=g.period.right||g.edit.y>=g.period.bottom||g.edit.bottom<=g.period.y,'pencil overlaps period '+clock);
+              assert(g.input.width>=g.card.width-3&&g.input.height>=g.card.height-3,'entire clock card must remain clickable '+clock);
+            }
             const rateValue=await page.locator('.rate-settings-value').boundingBox(), dateValue=await page.locator('.fixed-date-field').boundingBox(), restValue=await page.locator('.calc-break-row .break-duration-control').boundingBox(), rateLabel=await page.locator('#rateSettingsToggle>.label-with-icon').boundingBox();
             assert(rateValue&&dateValue&&restValue&&rateLabel,'rate and field alignment boxes');
             // Long translated labels may wrap on narrow screens; keep the control aligned without clipping.
@@ -226,6 +237,12 @@ async function main() {
       await calc.page.setViewportSize({width:390,height:844});
       assert.equal(await calc.page.locator('#startTime').inputValue(),'08:00');
       assert.equal(await calc.page.locator('#startTimeDigits').innerText(),'08:00');
+      await calc.page.evaluate(()=>{const el=document.getElementById('endTime');el.value='00:05';el.dispatchEvent(new Event('input',{bubbles:true}));});
+      assert.equal(await calc.page.locator('#endTimeDigits').innerText(),'00:05');
+      assert.equal(await calc.page.locator('#endTimePeriod').getAttribute('data-i18n'),'runtime.time.am');
+      await calc.page.evaluate(()=>{const el=document.getElementById('endTime');el.value='12:00';el.dispatchEvent(new Event('input',{bubbles:true}));});
+      assert.equal(await calc.page.locator('#endTimeDigits').innerText(),'12:00');
+      assert.equal(await calc.page.locator('#endTimePeriod').getAttribute('data-i18n'),'runtime.time.pm');
       await calc.page.evaluate(()=>{
         const set=(id,value)=>{const el=document.getElementById(id); if(id==='breakMinutes'&&!Array.from(el.options).some(o=>o.value===value))el.add(new Option(value,value)); el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));};
         set('startTime','08:00');set('endTime','18:00');set('breakMinutes','60');
@@ -236,7 +253,7 @@ async function main() {
       assert.equal(await calc.page.locator('.calc-pay-card .money-currency').innerText(),'AED');
       assert.equal(await calc.page.locator('#regularHours').isVisible(),true);
       assert.equal(await calc.page.locator('#overtimeHours').isVisible(),true);
-      assert.equal(await calc.page.locator('#endTimeDigits').innerText(),'06:00');
+      assert.equal(await calc.page.locator('#endTimeDigits').innerText(),'18:00');
       const payCard=await calc.page.locator('.calc-pay-card').boundingBox(), netCard=await calc.page.locator('.calc-net-card').boundingBox(), regularCard=await calc.page.locator('.calc-regular-card').boundingBox(), overtimeCard=await calc.page.locator('.calc-overtime-card').boundingBox();
       assert(payCard&&netCard&&regularCard&&overtimeCard);
       assert(payCard.y<netCard.y&&netCard.y<regularCard.y&&Math.abs(regularCard.y-overtimeCard.y)<2,'earnings hierarchy');
