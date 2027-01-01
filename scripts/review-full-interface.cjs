@@ -150,6 +150,20 @@ async function main() {
             assert.equal(await page.locator('#calcCloudInfo .calc-cloud-popover').isVisible(),false);
             const info=await page.locator('#calcCloudInfo summary').boundingBox(),heading=await page.locator('.calculator-heading h2').boundingBox();
             assert(info&&heading,'calculator heading and information button exist');
+            const headingBox=await page.locator('#home .calculator-heading').boundingBox();
+            const topGap=headingBox.y-(hero.y+hero.height);
+            assert(topGap>=5&&topGap<=10,'calculator must not waste vertical space above the title: '+JSON.stringify({topGap,language,theme,width}));
+            assert.equal(await page.locator('#home').evaluate(el=>getComputedStyle(el).paddingTop),'4px');
+            assert.equal(info.height,44,'retain the accessible information touch target');
+            if(native&&language==='ar'&&theme==='classic'&&width===390){
+              await page.setViewportSize({width:390,height:810});
+              await page.evaluate(()=>document.getElementById('appScrollRegion').scrollTo(0,0));
+              await settle(page);
+              const summaryBox=await page.locator('#home .mini-summary').boundingBox(),navBox=await page.locator('.app-tabs').boundingBox();
+              assert(summaryBox&&navBox&&summaryBox.y+summaryBox.height<=navBox.y+1,'monthly summary must be fully visible above navigation at 390x810: '+JSON.stringify({summaryBox,navBox}));
+              await page.setViewportSize({width:390,height:844});
+              await settle(page);
+            }
             const gap=language==='en'?info.x-(heading.x+heading.width):heading.x-(info.x+info.width);
             assert(gap>=-1&&gap<=6,'information icon must sit beside title '+language+' '+width+' gap='+gap);
             assert.equal(await page.locator('#home .field-outline-icon[data-pictogram] image').count(),4,'all calculator fields have illustrated pictograms');
