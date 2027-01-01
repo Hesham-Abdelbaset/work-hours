@@ -5217,3 +5217,21 @@ main.container>.page,main.container .panel,main.container .form-grid{min-width:0
 #appScrollRegion[data-scroll-locked="true"]{overflow-y:hidden;touch-action:none}
 @media(min-width:600px){html.workhours-app-shell{--wh-dock-layout-height:66px}}
 }
+
+/* Information and help are an account destination in the standalone Android app. */
+#account .account-help-panel{display:none}
+@media screen{
+:root[data-wh-native-android="true"] #appScrollRegion > .app-legal-footer{display:none!important}
+:root[data-wh-native-android="true"] #appScrollRegion{padding-bottom:8px}
+:root[data-wh-native-android="true"] #account .account-help-panel{display:block;margin:0;padding:13px!important;border-radius:17px;box-shadow:0 3px 12px #18374a0b!important}
+#account .account-help-panel h3{margin:0 0 7px;font-size:15px;font-weight:750;color:var(--ink)}
+#account .account-help-links{display:grid;min-width:0}
+#account .account-help-links a{display:flex;align-items:center;gap:10px;min-height:44px;padding:9px 2px;color:var(--ink);text-decoration:none;font-size:13px;font-weight:600;border-bottom:1px solid var(--line)}
+#account .account-help-links a:last-child{border-bottom:0}
+#account .account-help-links a span{flex:1;min-width:0;overflow-wrap:anywhere}
+#account .account-help-icon,#account .account-help-chevron{width:20px;height:20px;flex:0 0 20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--muted)}
+#account .account-help-chevron{width:16px;height:16px;flex-basis:16px}
+html[dir="rtl"] #account .account-help-chevron{transform:scaleX(-1)}
+#account .account-help-links a:focus-visible{outline:2px solid var(--blue);outline-offset:1px;border-radius:6px}
+#account .account-help-note{font-size:11px;line-height:1.6;color:var(--muted);margin:9px 0 0;padding-top:9px;border-top:1px solid var(--line)}
+}

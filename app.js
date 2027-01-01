@@ -895,7 +895,7 @@ function calculate(){
     monthlySalary:Number($("monthlySalary").value),notes:$("notes").value.trim(),
     settlementNotes:$("settlementNotes").value.trim()};
   $("netHours").textContent=minutesToTime(result.netMinutes);$("dailyPay").textContent=moneyAmount(result.pay);
-  $("regularHours").textContent=minutesToTime(result.regularMinutes);$("overtimeHours").textContent=minutesToTime(result.overtimeMinutes);$("overtimePay").textContent=moneyAmount(result.overtimePay);
+  $("regularHours").textContent=minutesToTime(result.regularMinutes);$("overtimeHours").textContent=minutesToTime(result.overtimeMinutes);$("overtimeHours").closest(".calc-overtime-card").dataset.overtimeState=result.overtimeMinutes>0?"positive":"empty";$("overtimePay").textContent=moneyAmount(result.overtimePay);
   $("carryOvertimeDisplay").textContent=minutesToTime(result.carryOvertimeMinutes);
   $("payableOvertimeDisplay").textContent=minutesToTime(result.payableOvertimeMinutes);
   updateCalculatorSettlement(result);
