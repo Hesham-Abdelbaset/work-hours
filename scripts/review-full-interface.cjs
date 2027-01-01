@@ -140,6 +140,10 @@ async function main() {
             assert(rate.height>=date.height-2&&rate.height<=date.height+extraHeight&&rate.height>=rest.height-2&&rate.height<=rest.height+extraHeight,'consistent row heights: '+language+' '+width+' '+JSON.stringify({date:date.height,rate:rate.height,rest:rest.height}));
             assert(Math.abs(rateValue.x-dateValue.x)<=2&&Math.abs(rateValue.width-dateValue.width)<=2&&Math.abs(rateValue.x-restValue.x)<=2,'aligned rate, date and rest fields');
             assert(language==='en'?rateLabel.x<rateValue.x:rateValue.x<rateLabel.x,'rate follows reading direction');
+            for(const selector of ['#home .fixed-date-field','#home .rate-settings-value','#home .break-duration-control']){
+              const look=await page.locator(selector).evaluate(el=>{const s=getComputedStyle(el);return {background:s.backgroundColor,border:s.borderTopWidth,shadow:s.boxShadow};});
+              assert.deepEqual(look,{background:'rgba(0, 0, 0, 0)',border:'0px',shadow:'none'},'no nested field box '+selector);
+            }
             assert.equal(await page.locator('#rateSettingsSummary').getAttribute('data-rate-missing'),'false');
             assert.equal(await page.locator('#rateSettingsSummary').evaluate(el=>getComputedStyle(el).color),theme==='premium'?'rgb(139, 226, 190)':'rgb(7, 139, 115)');
             assert.match(await page.locator('#rateSettingsSummary').innerText(),/20\.00/);
