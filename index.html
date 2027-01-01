@@ -38,7 +38,7 @@
   </style>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=20270101-fixed-shell-v248">
+  <link rel="stylesheet" href="styles.css?v=20270101-clock-cards-v249">
   <link rel="stylesheet" href="activity-overlay.css?v=20270101-thin-ring-v231">
   <script src="install.js" defer></script>
   <style>
@@ -999,18 +999,20 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
 #home .form-grid{display:block;margin:0;min-width:0}
 #home .work-entry-frame{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;margin:0;min-width:0}
 #home .work-entry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch;min-width:0}
-#home .calc-time-card{--time-fill:var(--calc-blue-fill);--time-edge:var(--calc-blue-edge);--time-accent:var(--calc-blue);display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:142px;gap:5px;padding:10px 7px 8px;border:1px solid var(--time-edge);border-radius:16px;background:var(--time-fill);cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}
-#home .calc-time-card.calc-clock-out{--time-fill:var(--calc-green-fill);--time-edge:var(--calc-green-edge);--time-accent:var(--calc-green)}
-#home .calc-time-card>.label-with-icon{margin:0;min-width:0;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;color:var(--calc-text)!important;font-size:clamp(12px,3.4vw,14px);font-weight:750;text-align:center;line-height:1.4}
-#home .calc-time-card>.label-with-icon img{display:block;width:31px;height:31px;flex:0 0 31px;object-fit:contain}
-#home .calc-time-card .time-picker-field{position:relative;display:grid;place-items:center;min-height:69px;width:100%;margin:0;padding:0}
+/* Reference clock cards: green arrival, warm amber departure, centered readout. */
+#home .calc-time-card{--time-fill:var(--calc-green-fill);--time-edge:var(--calc-green-edge);--time-accent:var(--calc-green);--time-digit:#142138;display:flex;position:relative;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:142px;gap:4px;padding:11px 8px;border:1px solid var(--time-edge);border-radius:15px;background:var(--time-fill);cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}
+#home .calc-time-card.calc-clock-out{--time-fill:var(--calc-amber-fill);--time-edge:var(--calc-amber-edge);--time-accent:var(--calc-amber)}
+:root[data-app-theme="premium"] #home .calc-time-card{--time-digit:var(--calc-text)}
+#home .calc-time-card>.label-with-icon{margin:0;min-width:0;display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;color:var(--calc-muted)!important;font-size:clamp(12px,3.5vw,14px);font-weight:550;text-align:center;line-height:1.4}
+#home .calc-time-card>.label-with-icon .time-card-status-icon{display:block;width:26px;height:26px;flex:0 0 26px;fill:none;stroke:var(--time-accent);stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+#home .calc-time-card .time-picker-field{position:static;display:grid;place-items:center;min-height:62px;width:100%;margin:0;padding:0}
 #home .calc-time-card .time-picker-field::after{display:none!important}
 #home .calc-time-card .time-picker-field input[type="time"]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;opacity:0!important;z-index:3;cursor:pointer}
-#home .calc-time-card .time-card-readout{min-width:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 4px;pointer-events:none}
-#home .calc-time-card .time-card-digits{font-size:clamp(25px,7vw,34px);line-height:1.15;font-weight:850;color:var(--calc-text)!important;font-variant-numeric:tabular-nums;direction:ltr;white-space:nowrap;letter-spacing:-.045em}
-#home .calc-time-card .time-card-period{font-size:12px;line-height:1.3;font-weight:700;color:var(--time-accent)!important;white-space:nowrap}
-#home .calc-time-card .time-picker-arrow{position:static;transform:none;width:17px;height:17px;pointer-events:none}
-#home .calc-time-card .time-picker-arrow svg{width:17px;height:17px;stroke:var(--time-accent)!important}
+#home .calc-time-card .time-card-readout{min-width:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 4px;pointer-events:none}
+#home .calc-time-card .time-card-digits{font-size:clamp(28px,8.3vw,38px);line-height:1.1;font-weight:850;color:var(--time-digit)!important;font-variant-numeric:tabular-nums;direction:ltr;white-space:nowrap;letter-spacing:-.035em}
+#home .calc-time-card .time-card-period{font-size:12px;line-height:1.3;font-weight:550;color:var(--calc-muted)!important;white-space:nowrap}
+#home .calc-time-card .time-card-edit{position:absolute;right:10px;bottom:10px;width:15px;height:15px;pointer-events:none;color:var(--calc-muted);display:grid;place-items:center}
+#home .calc-time-card .time-card-edit svg{display:block;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 #home .calc-time-card:focus-within,#home .calc-break-row:focus-within,#home .calc-date-row:focus-within{outline:2px solid var(--calc-blue);outline-offset:2px}
 #home .calc-time-card:active{transform:scale(.985)}
 #home .calc-break-row{grid-column:1/-1;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:9px;min-width:0;padding:3px 11px;border:1px solid var(--calc-border);border-radius:14px;background:var(--calc-soft);cursor:pointer}
@@ -1070,7 +1072,7 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
 #home #workForm.panel{margin-bottom:11px}
 #home .calc-date-row>.label-with-icon,#home .rate-settings-toggle>.label-with-icon,#home .calc-break-row>.label-with-icon,#home .calc-notes>summary .label-with-icon{font-weight:650}
 #home .calc-date-row .label-with-icon img,#home .rate-settings-toggle .label-with-icon img,#home .calc-break-row>.label-with-icon img,#home .calc-notes>summary img{width:21px;height:21px;flex-basis:21px}
-#home .calc-time-card>.label-with-icon{font-weight:650}
+#home .calc-time-card>.label-with-icon{font-weight:550}
 #home #calculateBtn{font-weight:750}
 #home .rate-settings-toggle small[data-rate-missing="true"]{font-size:13px;color:var(--calc-muted)!important}
 #home .mini-summary.panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:0;row-gap:7px;padding:10px!important;margin-bottom:0;border:1px solid var(--calc-border)!important;border-radius:17px;background:var(--calc-surface)!important;text-align:center}
@@ -1087,8 +1089,8 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
 #home .mini-summary .mini-summary-copy small{font-size:11px;color:var(--calc-muted)!important;line-height:1.25;overflow-wrap:anywhere}
 #home .mini-summary .mini-summary-copy b{font-size:clamp(14px,4vw,21px);line-height:1.2;font-weight:800;color:var(--calc-text)!important;margin:0;overflow-wrap:anywhere}
 #home .mini-summary .mini-summary-copy .money-currency{font-size:10px;line-height:1.1}
-@media(max-width:360px){#home #workForm.panel{padding:9px!important;gap:7px}#home .calc-date-row,#home .calc-break-row,#home .rate-settings-toggle{padding:3px 8px;gap:6px}html[lang="ur"] #home .rate-settings-toggle>.label-with-icon{font-size:12px;line-height:1.3;gap:5px}html[lang="ur"] #home .rate-settings-toggle>.label-with-icon img{width:20px;height:20px;flex-basis:20px}#home .calc-date-row .fixed-date-field,#home .calc-break-row .break-duration-control,#home .rate-settings-value{flex-basis:126px}#home .calc-time-card{min-height:136px}#home .calc-time-card>.label-with-icon img{width:28px;height:28px;flex-basis:28px}#home .work-entry-grid{gap:7px}#home #result{padding:10px}#home .result-grid{gap:7px}#home .result-grid>div{padding:8px;gap:5px}#home .calc-result-icon{width:23px;height:23px}#home .calc-pay-card .calc-result-icon{width:33px;height:33px}#home .mini-summary.panel{padding:8px!important;row-gap:5px;column-gap:0}}
-@media(min-width:700px){#home #workForm.panel{padding:14px!important;gap:9px}#home .calc-time-card{min-height:150px;padding:11px}#home .calc-time-card>.label-with-icon img{width:34px;height:34px;flex-basis:34px}#home .calc-time-card .time-picker-field{min-height:72px}#home .calc-date-row .fixed-date-field,#home .calc-break-row .break-duration-control,#home .rate-settings-value{flex-basis:190px}#home #result{padding:17px}#home .mini-summary .mini-summary-item{padding:8px!important}}
+@media(max-width:360px){#home #workForm.panel{padding:9px!important;gap:7px}#home .calc-date-row,#home .calc-break-row,#home .rate-settings-toggle{padding:3px 8px;gap:6px}html[lang="ur"] #home .rate-settings-toggle>.label-with-icon{font-size:12px;line-height:1.3;gap:5px}html[lang="ur"] #home .rate-settings-toggle>.label-with-icon img{width:20px;height:20px;flex-basis:20px}#home .calc-date-row .fixed-date-field,#home .calc-break-row .break-duration-control,#home .rate-settings-value{flex-basis:126px}#home .calc-time-card{min-height:136px}#home .calc-time-card>.label-with-icon .time-card-status-icon{width:24px;height:24px;flex-basis:24px}#home .work-entry-grid{gap:7px}#home #result{padding:10px}#home .result-grid{gap:7px}#home .result-grid>div{padding:8px;gap:5px}#home .calc-result-icon{width:23px;height:23px}#home .calc-pay-card .calc-result-icon{width:33px;height:33px}#home .mini-summary.panel{padding:8px!important;row-gap:5px;column-gap:0}}
+@media(min-width:700px){#home #workForm.panel{padding:14px!important;gap:9px}#home .calc-time-card{min-height:150px;padding:11px}#home .calc-time-card>.label-with-icon .time-card-status-icon{width:30px;height:30px;flex-basis:30px}#home .calc-time-card .time-picker-field{min-height:72px}#home .calc-date-row .fixed-date-field,#home .calc-break-row .break-duration-control,#home .rate-settings-value{flex-basis:190px}#home #result{padding:17px}#home .mini-summary .mini-summary-item{padding:8px!important}}
 @media(prefers-reduced-motion:reduce){#home .calc-time-card,#home .calc-notes>summary svg{transition:none}#home .calc-notes[open]>.notes-field{animation:none}}
 
 /* History reference card — independent of the legacy .summary-grid rules. */
@@ -1420,19 +1422,19 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
           <section class="work-entry-frame" aria-label="بيانات يوم العمل" data-i18n-aria-label="calc.work.aria">
             <div class="work-entry-grid">
               <label class="calc-time-card calc-clock-in">
-                <span class="label-with-icon startTime"><img src="icons/enter.png" alt=""><span data-i18n="calc.start">وقت الحضور</span></span>
+                <span class="label-with-icon startTime"><svg class="time-card-status-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5M3 12h12m-5-5 5 5-5 5"/></svg><span data-i18n="calc.start">وقت الحضور</span></span>
                 <div class="start-time-picker time-picker-field">
                   <input id="startTime" type="time" value="08:00" required>
                   <span class="time-card-readout" aria-hidden="true"><strong class="time-card-digits" id="startTimeDigits" dir="ltr">08:00</strong><small class="time-card-period" id="startTimePeriod" data-i18n="runtime.time.am">صباحًا</small></span>
-                  <span class="time-picker-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+                  <span class="time-card-edit" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m16.5 3.5 4 4M4 16l12-12 4 4L8 20H4z"/></svg></span>
                 </div>
               </label>
               <label class="calc-time-card calc-clock-out">
-                <span class="label-with-icon endTime"><img src="icons/exit.png" alt=""><span data-i18n="calc.end">وقت الانصراف</span></span>
+                <span class="label-with-icon endTime"><svg class="time-card-status-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5m-1-9h12m-5-5 5 5-5 5"/></svg><span data-i18n="calc.end">وقت الانصراف</span></span>
                 <div class="end-time-picker time-picker-field">
                   <input id="endTime" type="time" value="17:00" required>
-                  <span class="time-card-readout" aria-hidden="true"><strong class="time-card-digits" id="endTimeDigits" dir="ltr">05:00</strong><small class="time-card-period" id="endTimePeriod" data-i18n="runtime.time.pm">مساءً</small></span>
-                  <span class="time-picker-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+                  <span class="time-card-readout" aria-hidden="true"><strong class="time-card-digits" id="endTimeDigits" dir="ltr">17:00</strong><small class="time-card-period" id="endTimePeriod" data-i18n="runtime.time.pm">مساءً</small></span>
+                  <span class="time-card-edit" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m16.5 3.5 4 4M4 16l12-12 4 4L8 20H4z"/></svg></span>
                 </div>
               </label>
 
@@ -2122,7 +2124,7 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
       workHoursAppBootStarted = true;
       if (window.WorkHoursI18n?.ready) await window.WorkHoursI18n.ready;
       const appScript = document.createElement("script");
-      appScript.src = "app.js?v=20270101-fixed-shell-v248";
+      appScript.src = "app.js?v=20270101-clock-cards-v249";
       appScript.onerror = () => {
         workHoursAppBootStarted = false;
         const gate = document.getElementById("accountGate");
