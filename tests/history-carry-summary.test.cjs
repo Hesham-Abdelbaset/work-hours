@@ -1,0 +1,61 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const app=fs.readFileSync("app.js","utf8");
+const html=fs.readFileSync("index.html","utf8");
+const start=app.indexOf("function renderHistoryCarrySummary(");
+const end=app.indexOf("function renderHistory(){",start);
+function fixture(){
+  const ids=["historyCarrySummary","historyCarryLabel","historyPeriodPayLabel","historyCarryHours","historyCarryPay","historyPeriodPay"];
+  const nodes=Object.fromEntries(ids.map(id=>[id,{dataset:{},hidden:true,textContent:""}]));
+  const format=(m)=>Math.floor(m/60)+":"+String(m%60).padStart(2,"0");
+  const money=(v)=>Number(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const context=vm.createContext({$:id=>nodes[id],tr:(key,fallback)=>fallback,minutesToTime:format,moneyAmount:money});
+  vm.runInContext(app.slice(start,end),context);
+  return {nodes,render:context.renderHistoryCarrySummary};
+}
+test("History summary exposes the already-calculated carried hours, their value, and current period earnings",()=>{
+  const {nodes,render}=fixture();
+  render({minutes:180,amount:152},58.48,false,true);
+  assert.equal(nodes.historyCarrySummary.hidden,false);
+  assert.equal(nodes.historyCarryHours.textContent,"3:00");
+  assert.equal(nodes.historyCarryPay.textContent,"152.00");
+  assert.equal(nodes.historyPeriodPay.textContent,"58.48");
+  assert.equal(nodes.historyCarryLabel.dataset.i18n,"history.summary.carriedPrevious");
+  assert.equal(nodes.historyPeriodPayLabel.dataset.i18n,"history.summary.currentMonthPay");
+});
+test("switching month/range updates the card without retaining old amounts or mislabeling the selected period",()=>{
+  const {nodes,render}=fixture();
+  render({minutes:180,amount:152},58.48,false,true);
+  render({minutes:65,amount:20},10,true,true);
+  assert.equal(nodes.historyCarryHours.textContent,"1:05");
+  assert.equal(nodes.historyCarryPay.textContent,"20.00");
+  assert.equal(nodes.historyPeriodPay.textContent,"10.00");
+  assert.equal(nodes.historyCarryLabel.dataset.i18n,"history.summary.carriedRange");
+  assert.equal(nodes.historyPeriodPayLabel.dataset.i18n,"history.summary.currentRangePay");
+  render({minutes:0,amount:0},10,false,true);
+  assert.equal(nodes.historyCarrySummary.hidden,true);
+  assert.equal(nodes.historyCarryHours.textContent,"0:00");
+  assert.equal(nodes.historyCarryPay.textContent,"0.00");
+  render({minutes:65,amount:20},10,true,false);
+  assert.equal(nodes.historyCarrySummary.hidden,true);
+});
+test("a nonzero carry quantity is displayed even with zero monetary value",()=>{
+  const {nodes,render}=fixture();
+  render({minutes:60,amount:0},0,false,true);
+  assert.equal(nodes.historyCarrySummary.hidden,false);
+  assert.equal(nodes.historyCarryHours.textContent,"1:00");
+  assert.equal(nodes.historyCarryPay.textContent,"0.00");
+});
+test("display consumes the existing carry settlement without altering worked hours or final pay",()=>{
+  assert.match(app,/const finalPay=recordsPay\+carryIn\.amount;/);
+  assert.match(app,/\$\("totalPay"\)\.textContent=moneyAmount\(finalPay\);/);
+  assert.match(app,/\$\("totalHours"\)\.textContent=minutesToTime\(mins\);/);
+  assert.match(app,/renderHistoryCarrySummary\(carryIn,recordsPay,isRange,validRange\);/);
+  assert.match(html,/id="historyCarrySummary" hidden/);
+  const card=html.slice(html.indexOf('id="historyCarrySummary"'),html.indexOf('class="history-period-heading"'));
+  assert.match(card,/id="historyCarryHours"/);
+  assert.match(card,/id="historyCarryPay"/);
+  assert.match(card,/id="historyPeriodPay"/);
+});

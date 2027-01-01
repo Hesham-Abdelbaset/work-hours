@@ -1167,5 +1167,10 @@
   "history.summary.totalHours": "کام کے کل گھنٹے",
   "history.summary.daysCaption": "اس مدت میں {total} میں سے {done} دن مکمل ہوئے",
   "history.summary.breakdown": "({regular} بنیادی + {overtime} اضافی)",
-  "history.summary.monthCaption": "اس ماہ {total} میں سے {done} دن مکمل ہوئے"
+  "history.summary.monthCaption": "اس ماہ {total} میں سے {done} دن مکمل ہوئے",
+  "history.summary.carriedPrevious": "پچھلے مہینے سے منتقل شدہ گھنٹے",
+  "history.summary.carriedRange": "اس مدت میں منتقل شدہ گھنٹے",
+  "history.summary.carriedPay": "منتقل شدہ گھنٹوں کی اجرت",
+  "history.summary.currentMonthPay": "منتقلی سے پہلے موجودہ مہینے کی اجرت",
+  "history.summary.currentRangePay": "منتقلی سے پہلے مدت کی اجرت"
 }

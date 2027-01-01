@@ -29,6 +29,12 @@ async function makePage(browser, language, theme, width, native, sample = true) 
     const salary = days * 8 * 20;
     const onboarding = {preferredLanguage:language,lastRoute:'home',introCompletedAt:1,initialSetupCompletedAt:2};
     let data = {onboarding:structuredClone(onboarding),settings:{workerName:'Review User',normalHours:8,overtimeMultiplier:2,currency:'AED',weeklyRestDays:[0],rateMode:'monthly',monthlyRates:{[month]:{salary,days,dailyHours:8,hourlyRate:20}},monthlyOvertimeSettlements:{},appearanceTheme:theme},records:sample?[{id:'review-sample',date:day,start:'08:00',end:'18:00',breakMinutes:60,netMinutes:540,regularMinutes:480,overtimeMinutes:60,overtimePay:40,rate:20,pay:200,overtimeMultiplier:2,carryOvertimeMinutes:0,payableOvertimeMinutes:60,rateMode:'monthly',rateMonth:month,monthlySalary:salary,notes:''}]:[]};
+    // The previous work cycle contributes 3 carried hours at 20 × 2 = 120,
+    // not three extra hours worked in the selected calendar month.
+    const previousMonthDate=new Date(date.getFullYear(),date.getMonth()-1,25,12);
+    const previousDay=previousMonthDate.getFullYear()+'-'+String(previousMonthDate.getMonth()+1).padStart(2,'0')+'-25';
+    if(sample) data.records.push({id:'review-carry',date:previousDay,start:'08:00',end:'19:00',breakMinutes:0,netMinutes:660,regularMinutes:480,overtimeMinutes:180,overtimePay:0,rate:20,pay:160,overtimeMultiplier:2,carryOvertimeMinutes:180,payableOvertimeMinutes:0,rateMode:'monthly',rateMonth:previousDay.slice(0,7),notes:''});
+    window.__reviewPreviousDay=previousDay;
     window.__reviewSnapshot=()=>structuredClone(data);
     window.WorkHoursAccount={
       ready:Promise.resolve(true),
@@ -117,7 +123,15 @@ async function main() {
           assert.equal(await page.locator('.page.active').getAttribute('id'),tab);
           assert.equal(await page.locator('html').getAttribute('data-app-theme'),theme);
           if(tab==='history'){
-            assert.equal(await page.locator('#totalPay').innerText(),'200.00');
+            assert.equal(await page.locator('#totalPay').innerText(),'320.00');
+            assert.equal(await page.locator('#historyCarrySummary').isVisible(),true);
+            assert.equal(await page.locator('#historyCarryHours').innerText(),'3:00');
+            assert.equal(await page.locator('#historyCarryPay').innerText(),'120.00');
+            assert.equal(await page.locator('#historyPeriodPay').innerText(),'200.00');
+            assert.equal(await page.locator('#historyCarryLabel').getAttribute('data-i18n'),'history.summary.carriedPrevious');
+            const carryBox=await page.locator('#historyCarrySummary').boundingBox();
+            assert.ok(carryBox&&carryBox.x>=0&&carryBox.x+carryBox.width<=width+1);
+            await verify(page,'#historyCarrySummary',language+'-'+theme+'-'+width+'-carry-summary',errors,false);
             assert.equal(await page.locator('#totalHours').innerText(),'9:00');
             assert.equal(await page.locator('#totalDays').innerText(),'1');
             assert.equal(await page.locator('#history [data-i18n="history.summary.completed"]').count(),1);
@@ -152,6 +166,7 @@ async function main() {
       await calc.page.waitForFunction(()=>!document.getElementById('saveBtn').disabled);
       await calc.page.locator('.tab[data-tab="history"]').click();
       assert.equal(await calc.page.locator('#totalPay').innerText(),'200.00');
+      assert.equal(await calc.page.locator('#historyCarrySummary').isVisible(),false);
       await verify(calc.page,'#history','ar-classic-390-saved-history',calc.errors,true);
     }finally{await calc.context.close();}
 

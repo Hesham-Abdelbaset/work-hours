@@ -1167,5 +1167,10 @@
   "history.summary.totalHours": "Total work hours",
   "history.summary.daysCaption": "{done} of {total} days completed in this period",
   "history.summary.breakdown": "({regular} regular + {overtime} overtime)",
-  "history.summary.monthCaption": "{done} of {total} days completed this month"
+  "history.summary.monthCaption": "{done} of {total} days completed this month",
+  "history.summary.carriedPrevious": "Hours carried over from the previous month",
+  "history.summary.carriedRange": "Hours carried over within the period",
+  "history.summary.carriedPay": "Carried-over earnings",
+  "history.summary.currentMonthPay": "Current month's earnings before carry-over",
+  "history.summary.currentRangePay": "Period earnings before carry-over"
 }
