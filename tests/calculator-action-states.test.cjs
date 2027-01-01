@@ -90,3 +90,11 @@ test("only a confirmed cloud save commits candidate records, triggers haptic, an
   assert.match(html,/<details class="calc-details" id="calculationDetails">/);
   assert.match(html,/id="overtimeSettlement" hidden/);
 });
+
+test("history shortcut is dismissed by the accepted History route, not merely hidden behind the page",()=>{
+  const route=source.slice(source.indexOf("function showTab(tab){"),source.indexOf("function updateHistoryBackToTop()"));
+  assert.match(route,/if\(calculatorAction!=="idle"\)return;/);
+  assert.match(route,/if\(tab==="history"\)\{\s*renderHistory\(\);[\s\S]*?getElementById\("showHistoryBtn"\);\s*if\(savedRecordShortcut\)savedRecordShortcut\.style\.display="none";/);
+  assert.match(source,/historyBtn\.addEventListener\("click", function \(\) \{\s*showTab\("history"\)/);
+  assert.match(source,/if\(historyBtn\)historyBtn\.style\.display="block"/);
+});

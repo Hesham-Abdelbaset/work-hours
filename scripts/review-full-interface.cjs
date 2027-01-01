@@ -441,6 +441,7 @@ async function main() {
       assert.equal(await calc.page.locator('#result').isVisible(),true);
       assert.equal(await calc.page.locator('#carryOvertimeHours').inputValue(),'30');
       assert.equal(await calc.page.locator('#carryOvertimeDisplay').innerText(),'0:30');
+      assert.equal(await calc.page.locator('#showHistoryBtn').isVisible(),false,'failed save must not reveal the history shortcut');
       await calc.page.locator('#carryOvertimeHours').selectOption('0');
       await calc.page.locator('#saveBtn').click();
       await calc.page.waitForFunction(()=>document.getElementById('saveBtn').dataset.saveState==='saved');
@@ -451,6 +452,12 @@ async function main() {
       assert.equal(saved.netMinutes,540);assert.equal(saved.regularMinutes,480);assert.equal(saved.overtimeMinutes,60);assert.equal(saved.pay,200);assert.equal(saved.notes,'Review draft');
       assert.equal(await calc.page.evaluate(()=>window.__reviewRecordWrites),2);
       await calc.page.waitForFunction(()=>!document.getElementById('saveBtn').disabled);
+      assert.equal(await calc.page.locator('#showHistoryBtn').isVisible(),true,'confirmed save exposes the History shortcut');
+      await calc.page.locator('#showHistoryBtn').click();
+      assert.equal(await calc.page.locator('.page.active').getAttribute('id'),'history');
+      assert.equal(await calc.page.locator('#showHistoryBtn').evaluate(el=>el.style.display),'none','opening History consumes the shortcut');
+      await calc.page.locator('.tab[data-tab="home"]').click();
+      assert.equal(await calc.page.locator('#showHistoryBtn').isVisible(),false,'shortcut stays hidden on return to calculator');
       await calc.page.locator('.tab[data-tab="history"]').click();
       assert.equal(await calc.page.locator('#totalPay').innerText(),'200.00');
       assert.equal(await calc.page.locator('#historyPayBreakdown').isVisible(),true,'zero carry still explains the total');
@@ -459,6 +466,21 @@ async function main() {
       assert.equal(await calc.page.locator('#historyCarrySummary').count(),0);
       assert.equal(await calc.page.locator('#totalHours').innerText(),'9:00','no incoming carry preserves base plus payable overtime');
       await verify(calc.page,'#history','ar-classic-390-saved-history',calc.errors,true);
+      // A subsequent confirmed edit also reveals the shortcut, and opening
+      // via the bottom navigation (not the shortcut) consumes it.
+      await calc.page.locator('#recordsList [data-edit]').first().click();
+      assert.equal(await calc.page.locator('.page.active').getAttribute('id'),'home');
+      assert.equal(await calc.page.locator('#showHistoryBtn').isVisible(),false);
+      await calc.page.locator('#notes').fill('Review draft updated');
+      await calc.page.locator('#saveBtn').click();
+      await calc.page.waitForFunction(()=>document.getElementById('saveBtn').dataset.saveState==='idle'&&document.getElementById('showHistoryBtn').style.display==='block');
+      assert.equal(await calc.page.locator('#showHistoryBtn').isVisible(),true,'another confirmed save exposes the shortcut again');
+      await calc.page.locator('.tab[data-tab="history"]').click();
+      assert.equal(await calc.page.locator('#showHistoryBtn').evaluate(el=>el.style.display),'none','dock navigation consumes the shortcut too');
+      await calc.page.locator('.tab[data-tab="home"]').click();
+      assert.equal(await calc.page.locator('#showHistoryBtn').isVisible(),false);
+      assert.equal(await calc.page.evaluate(()=>window.__reviewSnapshot().records.length),1,'editing keeps a single saved record');
+      assert.equal(await calc.page.evaluate(()=>window.__reviewSnapshot().records[0].notes),'Review draft updated');
     }finally{await calc.context.close();}
 
     // Actual sign-in/OTP presentation and first-run screens; never send codes.

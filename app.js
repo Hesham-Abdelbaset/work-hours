@@ -497,7 +497,13 @@ function showTab(tab){
     const currentRoute = account.getOnboarding().lastRoute;
     if (currentRoute !== navTab) account.updateOnboarding({lastRoute:navTab}).catch(error => console.warn("Could not save current page to cloud:",error));
   }
-  if(tab==="history")renderHistory();
+  if(tab==="history"){
+    renderHistory();
+    // The successful-save shortcut is one-use: visiting History through
+    // either the shortcut or the dock consumes it until the next saved day.
+    const savedRecordShortcut=document.getElementById("showHistoryBtn");
+    if(savedRecordShortcut)savedRecordShortcut.style.display="none";
+  }
   if(tab==="settings")fillSettings();
   if(previousTab!==tab){const region=document.getElementById("appScrollRegion");if(region)region.scrollTop=0;}
   // Wait for two paint frames after the destination and its content are ready.
