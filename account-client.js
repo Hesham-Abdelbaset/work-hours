@@ -239,6 +239,30 @@
     try { return await reconcileCloud(); }
     finally { releaseProgress?.(); }
   }
+  // A transient per-window flag, never included in the cloud account and never
+  // written to localStorage. A newly opened tab/WebView starts a new session.
+  const LAUNCH_TOUR_SESSION_KEY = "work-hours-launch-tour-session-v1";
+  function launchSessionTag() {
+    try {
+      // Packaged Preview exposes the Activity instance ID; bind the temporary
+      // flag to it so a recreated Activity cannot inherit an old launch flag.
+      const id = window.WorkHoursNativeMigration?.getLaunchId?.();
+      if (id) return "android:" + id;
+    } catch (_) {}
+    return "window";
+  }
+  function getLaunchContext() {
+    let seen = false, navigationType = "";
+    try { seen = sessionStorage.getItem(LAUNCH_TOUR_SESSION_KEY) === launchSessionTag(); } catch (_) {}
+    try {
+      navigationType = window.performance?.getEntriesByType?.("navigation")?.[0]?.type ||
+        (window.performance?.navigation?.type === 1 ? "reload" : window.performance?.navigation?.type === 2 ? "back_forward" : "");
+    } catch (_) {}
+    return {seen,navigationType};
+  }
+  function rememberOpenApp() {
+    try { sessionStorage.setItem(LAUNCH_TOUR_SESSION_KEY, launchSessionTag()); } catch (_) {}
+  }
   async function enterAccount(data, options = {}) {
     const profile = data || await api("me");
     if (profile.deviceStatus === "transfer_required" || profile.deviceStatus === "transferred" || profile.deviceStatus === "revoked") {
@@ -269,7 +293,7 @@
       return false;
     }
     const destination = window.WorkHoursOnboarding.entryDestination(
-      cloudData, document.body?.dataset?.workhoursPage, options.afterLogin === true, location.search
+      cloudData, document.body?.dataset?.workhoursPage, options.afterLogin === true, location.search, getLaunchContext()
     );
     if (destination) {
       // Navigation always follows this authenticated account's cloud snapshot.
@@ -278,6 +302,7 @@
       location.replace(destination);
       return true;
     }
+    if (document.body?.dataset?.workhoursPage === "index.html" && window.WorkHoursOnboarding.step(cloudData) === "ready") rememberOpenApp();
     finishReady();
     return true;
   }
@@ -346,6 +371,7 @@
     ready,
     getData() { return cloudData ? cloneData(cloudData) : null; },
     getOnboarding() { return normalizeOnboarding(cloudData?.onboarding); },
+    getLaunchContext,
     async updateOnboarding(patch) {
       if (!readyDone || !cloudData) throw new Error(tr("account.cloud.notReady", "لم يكتمل تحميل بيانات الحساب السحابية بعد."));
       const current = normalizeOnboarding(cloudData.onboarding);

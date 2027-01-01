@@ -48,8 +48,8 @@
     const language = LANGUAGES.includes(snapshot.settings.preferredLanguage) ? snapshot.settings.preferredLanguage : null;
     return normalize({preferredLanguage: language, introCompletedAt: now, initialSetupCompletedAt: now, lastRoute: "home"});
   }
-  // A launch tour is separate from persistent account onboarding. Only the
-  // one-time navigation from the tour/setup may enter the ready calculator.
+  // A launch tour is separate from persistent account onboarding. A ready
+  // account already inside this window must not be sent back to the tour.
   function canShowIntro(snapshot) {
     return ["intro", "ready"].includes(step(snapshot));
   }
@@ -59,14 +59,24 @@
     const params = new URLSearchParams(search);
     return page + "?from-intro=1" + (params.has("weekly-review") ? "&weekly-review=1" : "");
   }
-  function entryDestination(snapshot, currentPage, afterLogin, search = "") {
+  function entryDestination(snapshot, currentPage, afterLogin, search = "", launch = {}) {
     const page = target(snapshot);
     if (page === "index.html") {
-      if (currentPage === "welcome.html") return null;
       const params = new URLSearchParams(search);
-      if (currentPage === "index.html" && !afterLogin && params.get("from-intro") === "1") return null;
-      return "welcome.html" + (params.has("weekly-review") ? "?weekly-review=1" : "");
+      const weekly = params.has("weekly-review") ? "?weekly-review=1" : "";
+      // A tour URL opened while the app is already running is not a new launch.
+      if (currentPage === "welcome.html") return launch.seen ? "index.html" + weekly : null;
+      const continuing = launch.seen === true || (currentPage === "index.html" &&
+        (params.get("from-intro") === "1" || ["reload", "back_forward"].includes(launch.navigationType)));
+      if (continuing) {
+        if (currentPage === "index.html" && !afterLogin) return null;
+        // Account switching in the same running window opens the home page.
+        return introExitDestination(snapshot, search);
+      }
+      return "welcome.html" + weekly;
     }
+    // First-run language, introduction, and actual settings are mandatory even
+    // if another account already completed a tour in this open window.
     return afterLogin || page !== currentPage ? page : null;
   }
   const api = Object.freeze({ normalize, validRequiredSettings, step, target, legacyUpgrade, canShowIntro, introExitDestination, entryDestination });
