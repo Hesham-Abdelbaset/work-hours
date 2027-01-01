@@ -981,13 +981,13 @@
 html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
 #home .calc-date-row .fixed-date-arrow svg{width:17px;height:17px;stroke:var(--calc-blue)!important}
 #home .rate-settings-panel{margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:14px!important}
-#home .rate-settings-toggle{min-height:65px;padding:11px 12px;gap:9px;background:var(--calc-blue-fill)!important;border:1px solid var(--calc-blue-edge)!important;border-radius:14px;box-shadow:none!important;color:var(--calc-text)!important;text-align:start}
-#home .rate-settings-toggle-copy{gap:5px}
-#home .rate-settings-toggle .label-with-icon{font-size:13px;color:var(--calc-text)!important;gap:8px}
+#home .rate-settings-toggle{display:flex;flex-direction:row;align-items:center;justify-content:space-between;width:100%;min-width:0;min-height:0;padding:9px 11px;gap:9px;background:var(--calc-soft)!important;border:1px solid var(--calc-border)!important;border-radius:14px;box-shadow:none!important;color:var(--calc-text)!important;text-align:start}
+#home .rate-settings-toggle>.label-with-icon{flex:1;min-width:0;margin:0;font-size:13px;line-height:1.4;color:var(--calc-text)!important;gap:7px}
 #home .rate-settings-toggle .label-with-icon img{width:24px;height:24px;flex:0 0 24px}
-#home .rate-settings-toggle small{padding:0;padding-inline-start:32px;font-size:clamp(14px,3.8vw,19px);font-weight:800;color:var(--calc-blue)!important;line-height:1.35;overflow-wrap:anywhere}
-#home .rate-settings-toggle small[data-rate-missing="true"]{font-size:12px;font-weight:600;color:var(--calc-muted)!important}
-#home .rate-settings-chevron{stroke:var(--calc-blue)!important}
+#home .rate-settings-value{position:relative;display:flex;align-items:center;justify-content:center;flex:0 1 146px;min-width:0;min-height:44px;padding:4px 7px;padding-inline-end:27px;border:1px solid var(--calc-border);border-radius:10px;background:var(--calc-surface)!important}
+#home .rate-settings-toggle small{display:block;min-width:0;width:100%;padding:0;font-size:14px;font-weight:800;color:var(--calc-green)!important;line-height:1.35;text-align:center;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#home .rate-settings-toggle small[data-rate-missing="true"]{font-size:11px;font-weight:600;color:var(--calc-muted)!important;line-height:1.2}
+#home .rate-settings-chevron{position:absolute;inset-inline-end:6px;width:17px;height:17px;stroke:var(--calc-blue)!important}
 #home #monthlyRateGroup{margin:8px 0 0;min-width:0}
 #home .form-grid{display:block;margin:0;min-width:0}
 #home .work-entry-frame{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;margin:0;min-width:0}
@@ -1068,8 +1068,8 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
 #home .mini-summary .mini-summary-copy small{font-size:11px;color:var(--calc-muted)!important;line-height:1.25;overflow-wrap:anywhere}
 #home .mini-summary .mini-summary-copy b{font-size:clamp(14px,4vw,21px);line-height:1.2;font-weight:800;color:var(--calc-text)!important;margin:0;overflow-wrap:anywhere}
 #home .mini-summary .mini-summary-copy .money-currency{font-size:10px;line-height:1.1}
-@media(max-width:360px){#home #workForm.panel{padding:10px!important;gap:9px}#home .calc-date-row,#home .calc-break-row{padding:8px;gap:6px}#home .calc-date-row .fixed-date-field,#home .calc-break-row .break-duration-control{flex-basis:126px}#home .calc-time-card>.label-with-icon img{width:28px;height:28px}#home .work-entry-grid{gap:8px}#home #result{padding:10px}#home .result-grid{gap:7px}#home .result-grid>div{padding:8px;gap:5px}#home .calc-result-icon{width:23px;height:23px}#home .calc-pay-card .calc-result-icon{width:33px;height:33px}#home .mini-summary.panel{padding:8px!important;gap:5px}}
-@media(min-width:700px){#home #workForm.panel{padding:19px!important;gap:13px}#home .calc-time-card{padding:15px}#home .calc-time-card>.label-with-icon img{width:38px;height:38px}#home .calc-time-card .time-picker-field{min-height:83px}#home .calc-date-row .fixed-date-field,#home .calc-break-row .break-duration-control{flex-basis:190px}#home #result{padding:17px}#home .mini-summary .mini-summary-item{padding:12px 8px!important}}
+@media(max-width:360px){#home #workForm.panel{padding:10px!important;gap:9px}#home .calc-date-row,#home .calc-break-row,#home .rate-settings-toggle{padding:8px;gap:6px}#home .calc-date-row .fixed-date-field,#home .calc-break-row .break-duration-control,#home .rate-settings-value{flex-basis:126px}#home .calc-time-card>.label-with-icon img{width:28px;height:28px}#home .work-entry-grid{gap:8px}#home #result{padding:10px}#home .result-grid{gap:7px}#home .result-grid>div{padding:8px;gap:5px}#home .calc-result-icon{width:23px;height:23px}#home .calc-pay-card .calc-result-icon{width:33px;height:33px}#home .mini-summary.panel{padding:8px!important;gap:5px}}
+@media(min-width:700px){#home #workForm.panel{padding:19px!important;gap:13px}#home .calc-time-card{padding:15px}#home .calc-time-card>.label-with-icon img{width:38px;height:38px}#home .calc-time-card .time-picker-field{min-height:83px}#home .calc-date-row .fixed-date-field,#home .calc-break-row .break-duration-control,#home .rate-settings-value{flex-basis:190px}#home #result{padding:17px}#home .mini-summary .mini-summary-item{padding:12px 8px!important}}
 @media(prefers-reduced-motion:reduce){#home .calc-time-card,#home .calc-notes>summary svg{transition:none}#home .calc-notes[open]>.notes-field{animation:none}}
 
 /* History reference card — independent of the legacy .summary-grid rules. */
@@ -1380,11 +1380,11 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
         <section class="rate-settings-panel" aria-label="احسب سعر الساعة" data-i18n-aria-label="calc.rate.title">
           <div class="rate-section">
             <button id="rateSettingsToggle" class="rate-settings-toggle" type="button" aria-expanded="false" aria-controls="monthlyRateGroup">
-              <span class="rate-settings-toggle-copy">
-                <span class="label-with-icon startTime"><img src="icons/select.png" alt=""><span data-i18n="calc.rate.title">احسب سعر الساعة</span></span>
+              <span class="label-with-icon startTime"><img src="icons/select.png" alt=""><span data-i18n="calc.rate.title">احسب سعر الساعة</span></span>
+              <span class="rate-settings-value">
                 <small id="rateSettingsSummary" data-i18n="calc.rate.missing">لم يتم تحديد سعر الساعة بعد</small>
+                <svg class="rate-settings-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
               </span>
-              <svg class="rate-settings-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
           </div>
 

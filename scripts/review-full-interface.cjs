@@ -133,6 +133,18 @@ async function main() {
             assert(date&&rate&&start&&end&&rest);
             assert(date.y<rate.y&&rate.y<start.y&&Math.abs(start.y-end.y)<2&&rest.y>start.y,'calculator entry order');
             assert(Math.abs(start.width-end.width)<2&&start.width>100,'balanced time cards');
+            const rateValue=await page.locator('.rate-settings-value').boundingBox(), dateValue=await page.locator('.fixed-date-field').boundingBox(), restValue=await page.locator('.calc-break-row .break-duration-control').boundingBox(), rateLabel=await page.locator('#rateSettingsToggle>.label-with-icon').boundingBox();
+            assert(rateValue&&dateValue&&restValue&&rateLabel,'rate and field alignment boxes');
+            assert(Math.abs(rate.height-date.height)<=2&&Math.abs(rate.height-rest.height)<=2,'consistent row heights');
+            assert(Math.abs(rateValue.x-dateValue.x)<=2&&Math.abs(rateValue.width-dateValue.width)<=2&&Math.abs(rateValue.x-restValue.x)<=2,'aligned rate, date and rest fields');
+            assert(language==='en'?rateLabel.x<rateValue.x:rateValue.x<rateLabel.x,'rate follows reading direction');
+            assert.equal(await page.locator('#rateSettingsSummary').getAttribute('data-rate-missing'),'false');
+            assert.equal(await page.locator('#rateSettingsSummary').evaluate(el=>getComputedStyle(el).color),theme==='premium'?'rgb(139, 226, 190)':'rgb(7, 139, 115)');
+            assert.match(await page.locator('#rateSettingsSummary').innerText(),/20\.00/);
+            await page.locator('#rateSettingsToggle').click();
+            assert.equal(await page.locator('#monthlyRateGroup').isVisible(),true);
+            await page.locator('#rateSettingsToggle').click();
+            assert.equal(await page.locator('#monthlyRateGroup').isVisible(),false);
           }
           if(tab==='history'){
             assert.equal(await page.locator('#totalPay').innerText(),'320.00');
