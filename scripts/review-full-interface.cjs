@@ -15,8 +15,8 @@ const glyphError = /â[€“”€™œ]|ðŸ|(?:Ø|Ù|Û|Ú)[\u0080-\u00bf\u20
 fs.mkdirSync(report,{recursive:true});
 let count = 0;
 
-async function makePage(browser, language, theme, width, native, sample = true) {
-  const context = await browser.newContext({viewport:{width,height:844},deviceScaleFactor:1,serviceWorkers:'block',reducedMotion:'reduce',timezoneId:'Asia/Dubai'});
+async function makePage(browser, language, theme, width, native, sample = true, options = {}) {
+  const context = await browser.newContext({viewport:{width,height:options.height||844},deviceScaleFactor:options.scale||1,serviceWorkers:'block',reducedMotion:'reduce',timezoneId:'Asia/Dubai'});
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
   const errors = [];
@@ -107,9 +107,91 @@ async function verify(page, selector, label, errors, screenshot) {
   console.log('PASS full interface: '+label);
 }
 
+// Store captures use synthetic records; no customer data or live advertising.
+async function storeAssets(browser,dir){
+  fs.mkdirSync(dir,{recursive:true});
+  const assetLabels={ar:["سجّل ساعاتك","وتابع أجرك بسهولة","عربي"],en:["Track your work hours","Know your time and pay","English"],ur:["اپنے کام کے اوقات درج کریں","اپنی اجرت آسانی سے دیکھیں","اردو"]};
+  for(const language of languages){
+    const out=path.join(dir,language);fs.mkdirSync(out,{recursive:true});
+    const {context,page,errors,open}=await makePage(browser,language,'classic',420,true,true,{height:840,scale:3});
+    async function shot(selector,name){
+      await settle(page);
+      assert.equal(await page.locator(selector).first().isVisible(),true,name);
+      assert.deepEqual(errors,[],name);
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),name);
+      const file=path.join(out,name+'.jpg');
+      await page.screenshot({path:file,type:'jpeg',quality:96,animations:'disabled',fullPage:false});
+      return file;
+    }
+    let home,history;
+    try{
+      await open('index.html');
+      await page.evaluate(()=>{
+        document.getElementById('accountGate').hidden=true;
+        document.getElementById('accountProfileCard').hidden=false;
+        document.getElementById('accountProfileName').textContent='Demo';
+        document.getElementById('accountProfileEmail').textContent='demo@example.invalid';
+        document.getElementById('accountProfileLicenseStatus').textContent='Active';
+        document.getElementById('accountProfileLicenseSlot').append(document.getElementById('licensePanel'));
+      });
+      await page.addScriptTag({url:origin+'/work-hours-core.js'});
+      await page.addScriptTag({url:origin+'/app.js'});
+      await page.locator('.tab[data-tab="home"]').click();
+      await page.evaluate(()=>document.getElementById('appScrollRegion').scrollTo(0,0));
+      home=await shot('#home','01-calculator');
+      await page.locator('.tab[data-tab="history"]').click();
+      await page.evaluate(()=>document.getElementById('appScrollRegion').scrollTo(0,0));
+      history=await shot('#history','02-monthly-report');
+      await page.locator('#recordsList .daily-record-card').first().evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+      await shot('#recordsList .daily-record-card','03-day-details');
+      await page.locator('.tab[data-tab="settings"]').click();
+      await page.evaluate(()=>document.getElementById('appScrollRegion').scrollTo(0,0));
+      await shot('#settings','04-settings');
+    }finally{await context.close();}
+    // Onboarding is genuine app UI, captured at the same store-compatible aspect.
+    const intro=await makePage(browser,language,'classic',420,true,true,{height:840,scale:3});
+    try{
+      await intro.open('welcome.html');
+      // Existing fixture initializes welcome slides with synthetic first-run state.
+      await intro.page.evaluate(()=>{document.querySelectorAll('[data-slide]').forEach(el=>el.classList.toggle('active',Number(el.dataset.slide)===0));});
+      await settle(intro.page);
+      if(await intro.page.locator('.slide[data-slide="0"]').isVisible())await intro.page.screenshot({path:path.join(out,'05-welcome.jpg'),type:'jpeg',quality:96,animations:'disabled'});
+    }finally{await intro.context.close();}
+    // Feature graphic: actual app screen images in phone frames; no synthetic UI.
+    const banner=await browser.newPage({viewport:{width:1024,height:500},deviceScaleFactor:1});
+    try{
+      const image=f=>'data:image/jpeg;base64,'+fs.readFileSync(f).toString('base64');
+      const [title,subtitle]=assetLabels[language];
+      const rtl=language!=='en';
+      await banner.setContent(`<!doctype html><html dir="${rtl?'rtl':'ltr'}"><meta charset="utf-8"><style>
+        *{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Arabic",sans-serif;color:#122b48;background:linear-gradient(125deg,#eef7ff,#d8ebfc);height:500px;width:1024px;overflow:hidden}
+        main{height:100%;display:grid;grid-template-columns:43% 57%;align-items:center;padding:46px 47px;gap:10px}
+        section{position:relative;z-index:2}small{font-size:25px;color:#2264ba;font-weight:700}h1{font-size:48px;line-height:1.22;margin:18px 0 10px}p{font-size:26px;line-height:1.35;color:#38596e;margin:0}
+        .phones{direction:ltr;position:relative;height:410px}.phone{position:absolute;width:199px;height:398px;object-fit:cover;border:5px solid #213b5c;border-radius:22px;box-shadow:0 20px 38px #163b7040;top:5px;background:white}
+        .front{left:119px;top:0;transform:rotate(-6deg);z-index:1}.back{left:295px;top:28px;transform:rotate(7deg)}
+        [dir=rtl] main{grid-template-columns:43% 57%} [dir=rtl] .phones{transform:translateX(-35px)}
+        [dir=rtl] .front{left:50px}[dir=rtl] .back{left:222px}
+      </style><main><section><small>Work Hours</small><h1>${title}</h1><p>${subtitle}</p></section><div class="phones"><img class="phone back" src="${image(history)}"><img class="phone front" src="${image(home)}"></div></main></html>`);
+      await banner.evaluate(()=>document.fonts.ready);
+      await banner.screenshot({path:path.join(out,'feature-1024x500.jpg'),type:'jpeg',quality:95});
+    }finally{await banner.close();}
+  }
+  const icon=await browser.newPage({viewport:{width:512,height:512}});
+  try{
+    // Original app artwork, square Play Store canvas. Google applies its own mask.
+    let svg=fs.readFileSync(path.join(root,'icon.svg'),'utf8').replace('rx="15"','rx="0"');
+    await icon.setContent('<style>body{margin:0}svg{display:block;width:512px;height:512px}</style>'+svg);
+    await icon.screenshot({path:path.join(dir,'icon-512.png'),omitBackground:false});
+  }finally{await icon.close();}
+  fs.copyFileSync(path.join(root,'docs','play-store-listing.json'),path.join(dir,'play-store-listing.json'));
+  fs.writeFileSync(path.join(dir,'README.txt'),'Work Hours store draft. Screenshots show synthetic records in the real interface; no user data, no live ads. Review all images before upload. Locales: ar/en/ur. Feature graphics are 1024×500; phone screenshots 1260×2520; icon 512×512.\n');
+  console.log('Play Store assets generated: '+dir);
+}
+
 async function main() {
   const browser=await chromium.launch({headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{}),args:['--no-sandbox']});
   try {
+    if(process.env.PLAY_STORE_DIR){await storeAssets(browser,process.env.PLAY_STORE_DIR);if(process.env.PLAY_STORE_ONLY==='true')return;}
     for(const language of languages)for(const theme of themes)for(const width of [320,390,768]){
       const native=width!==768;
       const {context,page,errors,open}=await makePage(browser,language,theme,width,native);

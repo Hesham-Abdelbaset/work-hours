@@ -467,6 +467,8 @@
   let licenseEventsSocket = null;
   let licenseEventsReconnectTimer = null;
   function connectLicenseEvents() {
+    // Bundled Android uses authenticated HTTP status polling instead of a cross-origin socket.
+    if (window.Capacitor?.isNativePlatform?.() && location.origin === "https://localhost") return;
     if (!navigator.onLine || (state !== "licensed" && state !== "revoked") || !("WebSocket" in window)) return;
     if (licenseEventsSocket && (licenseEventsSocket.readyState === WebSocket.OPEN || licenseEventsSocket.readyState === WebSocket.CONNECTING)) return;
     try {
@@ -782,7 +784,10 @@
     setupCodeDownloads();
     const purchaseButton = document.getElementById("licensePurchaseButton");
     const purchaseMessage = document.getElementById("licensePurchaseMessage");
-    if (purchaseButton) {
+    if (purchaseButton && window.Capacitor?.isNativePlatform?.() && location.origin === "https://localhost") {
+      window.WorkHoursPlayBilling?.setup(purchaseButton, purchaseMessage);
+      if (!window.WorkHoursPlayBilling) purchaseButton.disabled = true;
+    } else if (purchaseButton) {
       purchaseButton.addEventListener("click", async () => {
         if (!paddleReady || !window.Paddle) {
           purchaseButton.disabled = true;
@@ -863,7 +868,7 @@
     try {
       const pendingTransaction = sessionStorage.getItem("work-hours-pending-paddle-transaction-v1");
       const pendingClaimToken = sessionStorage.getItem("work-hours-pending-paddle-claim-v1");
-      if (pendingTransaction && pendingClaimToken) {
+      if (!(window.Capacitor?.isNativePlatform?.() && location.origin === "https://localhost") && pendingTransaction && pendingClaimToken) {
         showPurchaseActivationStatus();
         claimPurchase(pendingTransaction, pendingClaimToken).catch(() => { finishPurchaseActivationStatus(false); });
       }

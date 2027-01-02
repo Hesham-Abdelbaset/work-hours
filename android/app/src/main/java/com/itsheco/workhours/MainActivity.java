@@ -28,10 +28,12 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);
-        upgradeLegacySessionCookie(cookies);
+        if (BuildConfig.DEBUG) upgradeLegacySessionCookie(cookies);
 
         registerPlugin(WorkHoursFeedbackPlugin.class);
         registerPlugin(WorkHoursAdsPlugin.class);
+        registerPlugin(WorkHoursApiPlugin.class);
+        registerPlugin(WorkHoursBillingPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         android.view.View decorView = getWindow().getDecorView();
@@ -52,10 +54,10 @@ public class MainActivity extends BridgeActivity {
         webView.setVerticalScrollBarEnabled(false);
         // Stop the native edge stretch/bounce from moving the fixed app shell.
         webView.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
-        cookies.setAcceptThirdPartyCookies(webView, true);
+        cookies.setAcceptThirdPartyCookies(webView, BuildConfig.DEBUG);
         // This bridge is exposed only to the packaged https://localhost app.
         // The old Preview origin is inspected in a separate hidden WebView.
-        webView.addJavascriptInterface(new LegacyStorageBridge(), "WorkHoursNativeMigration");
+        if (BuildConfig.DEBUG) webView.addJavascriptInterface(new LegacyStorageBridge(), "WorkHoursNativeMigration");
     }
 
     private void upgradeLegacySessionCookie(CookieManager cookies) {

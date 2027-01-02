@@ -1208,5 +1208,12 @@
   "runtime.dailyCard.factorOne": "سعر ساعة الإضافي",
   "runtime.dailyCard.totalOvertime": "إجمالي الإضافي",
   "settings.adsPrivacy": "خيارات خصوصية الإعلانات",
-  "runtime.print.unavailable": "تعذر فتح الطباعة. حاول مرة أخرى."
+  "runtime.print.unavailable": "تعذر فتح الطباعة. حاول مرة أخرى.",
+  "play.restore": "استعادة المشتريات",
+  "play.verifyFailed": "تعذر التحقق من الشراء لهذا الحساب.",
+  "play.retryAck": "تم التفعيل. ستتم إعادة تأكيد الشراء عند فتح التطبيق.",
+  "play.restored": "تم التحقق من الشراء وتفعيل الترخيص.",
+  "play.pending": "الدفع قيد الانتظار. لن يتم تفعيل الترخيص قبل اكتماله.",
+  "play.noPurchases": "لم يتم العثور على مشتريات لهذا الحساب في Google Play.",
+  "play.unavailable": "الشراء عبر Google Play غير متاح حاليًا."
 }

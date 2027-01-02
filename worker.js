@@ -1,3 +1,4 @@
+import { reconcileVoids } from "./functions/api/play/billing.mjs";
 import { onRequest as handleLicenseRequest } from "./functions/api/license/[[path]].js";
 import { onRequest as handleAccountRequest } from "./functions/api/account/[[path]].js";
 import { onRequest as handleBackupRequest } from "./functions/api/backup/[[path]].js";
@@ -71,5 +72,6 @@ export default {
 
   async scheduled(controller, env, ctx) {
     ctx.waitUntil(sendDueReminders(env));
+    if(Math.floor(controller.scheduledTime/60000)%60===0) ctx.waitUntil(reconcileVoids(env).catch(()=>console.error("Google Play void reconciliation failed")));
   }
 };

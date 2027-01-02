@@ -9,6 +9,9 @@ preview_urls = false
 routes = [{ pattern = "workhours.itsheco.com", custom_domain = true }]
 
 [vars]
+PLAY_BILLING_ENABLED = "false"
+PLAY_BILLING_ALLOW_TEST_PURCHASES = "false"
+# Cloudflare Secrets: PLAY_SERVICE_ACCOUNT_JSON, PLAY_BILLING_ACCOUNT_KEY
 PADDLE_ENVIRONMENT = "production"
 PADDLE_CLIENT_TOKEN = "REPLACE_WITH_LIVE_PUBLIC_CLIENT_TOKEN"
 PADDLE_PRICE_ID = "REPLACE_WITH_LIVE_PRICE_ID"
@@ -23,9 +26,9 @@ run_worker_first = ["/api/*"]
 
 [[d1_databases]]
 binding = "DB"
-database_name = "work-hours-licenses"
-# Verify this previously documented database and review migrations/backups first.
-database_id = "5c6d2120-8e94-439c-ac0c-6d2d61763f03"
+database_name = "work-hours-production"
+# Confirm a dedicated production database ID; never reuse Preview or an unverified existing DB.
+database_id = "REPLACE_WITH_VERIFIED_PRODUCTION_D1_ID"
 migrations_dir = "migrations"
 
 [[r2_buckets]]

@@ -63,6 +63,7 @@ jobs:
       PLAY_RELEASE_ENABLED: ${{ vars.PLAY_RELEASE_ENABLED }}
       WEB_PRODUCTION_READY: ${{ vars.WEB_PRODUCTION_READY }}
       PRODUCTION_ORIGIN: ${{ vars.PRODUCTION_ORIGIN }}
+      PRODUCTION_D1_DATABASE_ID: ${{ vars.PRODUCTION_D1_DATABASE_ID }}
       PRODUCTION_R2_BUCKET: ${{ vars.PRODUCTION_R2_BUCKET }}
     steps:
       - uses: actions/checkout@v4

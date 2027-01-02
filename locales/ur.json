@@ -1208,5 +1208,12 @@
   "runtime.dailyCard.factorOne": "ایک گھنٹے کی شرح",
   "runtime.dailyCard.totalOvertime": "کل اضافی وقت",
   "settings.adsPrivacy": "اشتہارات کی رازداری کے اختیارات",
-  "runtime.print.unavailable": "پرنٹنگ نہیں کھل سکی۔ دوبارہ کوشش کریں۔"
+  "runtime.print.unavailable": "پرنٹنگ نہیں کھل سکی۔ دوبارہ کوشش کریں۔",
+  "play.restore": "خریداری بحال کریں",
+  "play.verifyFailed": "اس اکاؤنٹ کی خریداری کی تصدیق نہ ہو سکی۔",
+  "play.retryAck": "لائسنس فعال ہے۔ ایپ کھولنے پر خریداری کی تصدیق دوبارہ ہوگی۔",
+  "play.restored": "خریداری کی تصدیق ہو گئی اور تاحیات لائسنس فعال ہو گیا۔",
+  "play.pending": "ادائیگی زیر التوا ہے۔ ادائیگی مکمل ہونے پر لائسنس فعال ہو گا۔",
+  "play.noPurchases": "اس Google Play اکاؤنٹ کے لیے کوئی خریداری نہیں ملی۔",
+  "play.unavailable": "Google Play سے خریداری فی الحال دستیاب نہیں۔"
 }

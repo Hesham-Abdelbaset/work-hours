@@ -1,3 +1,4 @@
+import * as PlayBilling from "../play/billing.mjs";
 const SESSION_COOKIE = "wh_account_session";
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const CODE_TTL_MS = 10 * 60 * 1000;
@@ -553,6 +554,22 @@ async function handle(request, env) {
   if (path === "verify-code" && request.method === "POST") return verifyCode(request, env);
   if (path === "google" && request.method === "POST") return googleLogin(request, env);
 
+  if (path === "play-billing-config" && request.method === "GET") {
+    const session=await currentSession(request,env);
+    if(!session)return json({authenticated:false},401);
+    if(!PlayBilling.enabled(env,request.url))return json({enabled:false});
+    return json({enabled:true,productId:PlayBilling.PRODUCT,accountKey:await PlayBilling.accountKey(env,session.email)});
+  }
+  if (path === "play-billing-claim" && request.method === "POST") {
+    const session=await currentSession(request,env);
+    if(!session)return json({authenticated:false},401);
+    if(!PlayBilling.enabled(env,request.url))return json({error:"PLAY_BILLING_UNAVAILABLE"},503);
+    let data;try{data=await readJsonLimited(request,8192);}catch(e){return json({error:"INVALID_PURCHASE"},e?.status||400);}
+    try {
+      const {status,...result}=await PlayBilling.claim(env,session,data.purchaseToken,()=>currentSession(request,env));
+      return json(result,status);
+    }catch(e){return json({error:"PLAY_VERIFICATION_UNAVAILABLE"},e?.status===404||e?.status===400?409:503);}
+  }
   if (path === "me" && request.method === "GET") {
     const session = await currentSession(request, env);
     if (!session) return json({ authenticated: false }, 401);

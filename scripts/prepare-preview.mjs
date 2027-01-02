@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const output = path.join(root, 'preview-dist');
-const files = ['index.html','activity-overlay.js','activity-overlay.css','welcome.html','settings.html','styles.css','legal.css','legal.js','app.js','account-client.js','onboarding-policy.js','i18n.js','license-client.js','work-hours-core.js','install.js','manifest.webmanifest','icon.svg','my-photo.jpg','sw.js','_headers','app-ads.txt'];
+const files = ['index.html','activity-overlay.js','activity-overlay.css','welcome.html','settings.html','styles.css','legal.css','legal.js','app.js','account-client.js','native-api.js','play-billing-client.js','onboarding-policy.js','i18n.js','license-client.js','work-hours-core.js','install.js','manifest.webmanifest','icon.svg','my-photo.jpg','sw.js','_headers','app-ads.txt'];
 const optionalFiles = new Set(['my-photo.jpg']);
 const directories = ['locales','icons','about','admin','contact','cookies','delete-account','faq','guide','privacy','terms','work-hours','vendor'];
 await rm(output, { recursive: true, force: true });

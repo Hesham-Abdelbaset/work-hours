@@ -16,6 +16,8 @@ const files = [
   'legal.js',
   'app.js',
   'account-client.js',
+  'native-api.js',
+  'play-billing-client.js',
   'onboarding-policy.js',
   'i18n.js',
   'license-client.js',

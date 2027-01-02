@@ -1208,5 +1208,12 @@
   "runtime.dailyCard.factorOne": "One hourly rate",
   "runtime.dailyCard.totalOvertime": "Total overtime",
   "settings.adsPrivacy": "Ad privacy options",
-  "runtime.print.unavailable": "Unable to open printing. Please try again."
+  "runtime.print.unavailable": "Unable to open printing. Please try again.",
+  "play.restore": "Restore purchases",
+  "play.verifyFailed": "Could not verify this purchase for your account.",
+  "play.retryAck": "License activated. Purchase confirmation will retry when you open the app.",
+  "play.restored": "Purchase verified and lifetime license activated.",
+  "play.pending": "Payment pending. Your license activates when payment completes.",
+  "play.noPurchases": "No purchases found for this Google Play account.",
+  "play.unavailable": "Google Play purchase is currently unavailable."
 }

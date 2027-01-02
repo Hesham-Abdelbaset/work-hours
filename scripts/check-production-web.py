@@ -2,12 +2,13 @@
 import os
 import pathlib
 import tomllib
+import uuid
 from urllib.parse import urlparse
 
-def verify(config, origin, approved_bucket):
+def verify(config, origin, approved_bucket, approved_database):
     parsed = urlparse(origin)
     assert parsed.scheme == "https" and parsed.hostname and not parsed.path.strip("/") and not parsed.query and not parsed.fragment and not parsed.username and not parsed.password and parsed.port is None, "A verified HTTPS production domain is required"
-    assert "preview" not in parsed.hostname and not parsed.hostname.endswith(".workers.dev"), "Never target the preview Worker"
+    assert parsed.hostname == "workhours.itsheco.com", "Only the approved official domain is permitted"
     assert config.get("name") == "work-hours" and config.get("main") == "worker.js", "Wrong production Worker"
     assert config.get("workers_dev") is False and config.get("preview_urls") is False, "Production must not expose preview URLs"
     assert not config.get("env") and not config.get("route"), "Unexpected environment override"
@@ -15,8 +16,9 @@ def verify(config, origin, approved_bucket):
     assets = config.get("assets", {})
     assert assets.get("directory") in ("./production-dist", "production-dist") and assets.get("binding") == "ASSETS", "Use only the prepared asset allowlist"
     assert assets.get("run_worker_first") == ["/api/*"], "API routes must use the Worker"
+    assert approved_database and str(uuid.UUID(approved_database)) == approved_database, "Set the approved production D1 ID"
     dbs = config.get("d1_databases", [])
-    assert len(dbs) == 1 and dbs[0].get("binding") == "DB" and dbs[0].get("database_name") == "work-hours-licenses" and dbs[0].get("database_id") == "5c6d2120-8e94-439c-ac0c-6d2d61763f03", "Wrong production database"
+    assert len(dbs) == 1 and dbs[0].get("binding") == "DB" and dbs[0].get("database_name") == "work-hours-production" and dbs[0].get("database_id") == approved_database, "Wrong production database"
     buckets = config.get("r2_buckets", [])
     assert approved_bucket and "preview" not in approved_bucket.lower(), "Set the approved production R2 bucket"
     assert len(buckets) == 1 and buckets[0].get("binding") == "BACKUPS" and buckets[0].get("bucket_name") == approved_bucket, "Wrong backup bucket"
@@ -29,5 +31,5 @@ if __name__ == "__main__":
     path = pathlib.Path("wrangler.production.toml")
     assert os.environ.get("WEB_PRODUCTION_READY") == "true", "Production Worker, accounts, database, R2 and payment setup are not approved"
     assert path.is_file(), "Separate production configuration must be provisioned and reviewed first"
-    verify(tomllib.loads(path.read_text()), os.environ.get("PRODUCTION_ORIGIN", ""), os.environ.get("PRODUCTION_R2_BUCKET", ""))
+    verify(tomllib.loads(path.read_text()), os.environ.get("PRODUCTION_ORIGIN", ""), os.environ.get("PRODUCTION_R2_BUCKET", ""), os.environ.get("PRODUCTION_D1_DATABASE_ID", ""))
     print("Verified separate production Worker target")
