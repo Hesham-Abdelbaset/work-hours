@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/production-private-mail.yml'
       - 'scripts/configure-production-private-mail.py'
+      - 'scripts/test-production-mail-check.py'
       - 'scripts/test-production-key-identity.cjs'
       - 'config/production-public-keys.json'
   workflow_dispatch:
@@ -32,6 +33,7 @@ jobs:
           python3 scripts/test-production-private-key-preflight.py
           python3 scripts/test-production-web.py
           python3 -m py_compile scripts/configure-production-private-mail.py
+          python3 scripts/test-production-mail-check.py
           npm ci
           npm run check:syntax
           npm test

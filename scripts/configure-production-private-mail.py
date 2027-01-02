@@ -41,6 +41,24 @@ def private_config(db,data):
         raise AuditError('Unsafe private-only configuration')
     return config,c['vars']
 
+def classify_mail_failure(raw,content_type):
+    # Only fixed diagnostic labels may reach logs, never raw API response text.
+    if b'error code: 1010' in raw.lower():
+        return 'gateway client identification rejected (1010)'
+    try:
+        payload=json.loads(raw)
+    except (ValueError,UnicodeError):
+        return 'non-JSON gateway response' if 'json' not in content_type.lower() else 'invalid JSON response'
+    if not isinstance(payload,dict):
+        return 'unexpected response format'
+    name=payload.get('name')
+    safe_names={'invalid_api_key':'invalid API key','missing_api_key':'missing API key',
+        'restricted_api_key':'restricted API key','validation_error':'request or sender validation failed',
+        'domain_not_verified':'sender domain not verified','rate_limit_exceeded':'rate limit exceeded',
+        'daily_quota_exceeded':'daily quota exceeded','monthly_quota_exceeded':'monthly quota exceeded',
+        'not_found':'resource not found','not_authorized':'not authorized','invalid_access':'invalid access'}
+    return safe_names.get(name,'unclassified API rejection') if isinstance(name,str) else 'unclassified API rejection'
+
 def mail_test(key,run_id):
     # Only an owner-approved single test message to the project's existing owner.
     if not re.fullmatch(r'\d+',run_id):raise AuditError('Missing reviewed workflow run ID')
@@ -48,13 +66,17 @@ def mail_test(key,run_id):
         'subject':'Work Hours - Production email verification',
         'text':'The Work Hours production email service has passed its sending test. The production domain is not yet public.'}
     req=urllib.request.Request('https://api.resend.com/emails',data=json.dumps(message).encode(),method='POST',headers={
-        'Authorization':'Bearer '+key,'Content-Type':'application/json',
+        'Authorization':'Bearer '+key,'Content-Type':'application/json',\n        'Accept':'application/json','User-Agent':'WorkHours-Production-MailCheck/1.0',
         'Idempotency-Key':'work-hours-production-mail-check-'+run_id})
     try:
         with urllib.request.build_opener(a['NoRedirect']).open(req,timeout=45) as response:
             result=json.load(response)
     except urllib.error.HTTPError as exc:
-        raise AuditError(f'Resend sending test failed: HTTP {exc.code}; verify restricted key and sender domain before retry') from None
+        try:
+            detail=classify_mail_failure(exc.read(8192),exc.headers.get('Content-Type',''))
+        except (OSError,ValueError,AttributeError):
+            detail='diagnostic unavailable'
+        raise AuditError(f'Resend sending test failed: HTTP {exc.code}; {detail}. Response body withheld.') from None
     except (urllib.error.URLError,ValueError,TimeoutError,OSError):
         raise AuditError('Resend sending test interrupted; response withheld') from None
     if not isinstance(result,dict) or not result.get('id'):
