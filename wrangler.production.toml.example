@@ -14,7 +14,9 @@ PLAY_BILLING_ALLOW_TEST_PURCHASES = "false"
 # Cloudflare Secrets: PLAY_SERVICE_ACCOUNT_JSON, PLAY_BILLING_ACCOUNT_KEY
 PADDLE_ENVIRONMENT = "production"
 PADDLE_CLIENT_TOKEN = "REPLACE_WITH_LIVE_PUBLIC_CLIENT_TOKEN"
-PADDLE_PRICE_ID = "REPLACE_WITH_LIVE_PRICE_ID"
+PADDLE_PRODUCT_ID = "pro_01mbb4ye4c9mee99fp1fs8xfkg"
+PADDLE_PRICE_ID = "pri_01mbb53s66gp72c21sf1mecgzy"
+# Owner-provided live catalog identifiers; confirm via Paddle API before public activation.
 PADDLE_API_BASE_URL = "https://api.paddle.com"
 VAPID_PUBLIC_KEY = "BGhpUlvwUwndbE9KQg68BFRjRflU-XJZtiyXtr9Flvww7zznGCkPMa0_lr5dhAVNX7c-gLKCUA6xKLFLmkcQ5kM"
 VAPID_SUBJECT = "mailto:itsheco3@gmail.com"

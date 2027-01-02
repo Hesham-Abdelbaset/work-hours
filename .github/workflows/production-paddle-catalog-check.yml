@@ -1,0 +1,25 @@
+name: Work Hours production Paddle catalog preparation (no publish)
+on:
+  push:
+    branches: [release]
+    paths:
+      - 'config/production-paddle-catalog.json'
+      - 'tests/production-paddle-catalog.test.mjs'
+      - 'wrangler.production.toml.example'
+      - '.github/workflows/production-paddle-catalog-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/release'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/production-paddle-catalog.test.mjs

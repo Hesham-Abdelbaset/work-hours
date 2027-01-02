@@ -1,0 +1,13 @@
+{
+  "environment": "production",
+  "productId": "pro_01mbb4ye4c9mee99fp1fs8xfkg",
+  "priceId": "pri_01mbb53s66gp72c21sf1mecgzy",
+  "currency": "USD",
+  "unitAmountMinor": 599,
+  "taxMode": "internal",
+  "billingCycle": null,
+  "quantity": {"minimum": 1, "maximum": 1},
+  "appTrialDays": 7,
+  "checkoutEnabled": false,
+  "catalogVerifiedViaApi": false
+}
