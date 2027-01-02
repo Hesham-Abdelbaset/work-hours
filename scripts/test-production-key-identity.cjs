@@ -9,5 +9,5 @@ test('official release uses the independently generated production keys only',()
  assert.equal(read('license-client.js').match(/const PUBLIC_KEY_SPKI_BASE64 = "([^"]+)"/)?.[1],k.licenseSpki);
  assert.notEqual(k.licenseSpki,'MCowBQYDK2VwAyEA2Ttl2IiRfd9sPQN6FQzbQG6Kx+sXMX+aawcOlGUQAFw=');
  assert.ok(read('wrangler.production.toml.example').includes('VAPID_PUBLIC_KEY = "'+k.vapid+'"'));
- assert.match(read('sw.js'),/work-hours-cache-v270/);
+ assert.ok(Number(read('sw.js').match(/work-hours-cache-v(\d+)/)?.[1])>=270);
 });

@@ -3,6 +3,9 @@
   // Never log Google identity tokens or other credential-bearing plugin results.
   if (window.Capacitor?.isNativePlatform?.()) window.Capacitor.logFromNative = () => {};
   const API = "/api/account";
+  const GOOGLE_WEB_CLIENT_ID = "269333989603-7p88surcpele0sddioi0b66m2aj3enck.apps.googleusercontent.com";
+  // Pending the official Play App Signing SHA-1 and Android OAuth client.
+  const GOOGLE_ANDROID_CLIENT_ID = "";
   const DEVICE_KEY = "work-hours-license-device-v1";
   const LEGACY_SYNC_KEY = "work-hours-account-sync-v1";
   try { localStorage.removeItem(LEGACY_SYNC_KEY); } catch (_) {}
@@ -56,10 +59,13 @@
   function el(id) { return document.getElementById(id); }
   function tr(key, fallback) { return window.WorkHoursI18n?.translate(key, fallback) || fallback; }
   function setGoogleSignInVisible(visible) {
+    visible = Boolean(visible) && (!isNativeAndroid() || Boolean(GOOGLE_ANDROID_CLIENT_ID));
     const target = el("googleSignInButton");
     if (target) target.hidden = !visible;
     const section = target?.closest(".google-auth-section");
     if (section) section.hidden = !visible;
+    const divider = document.querySelector(".account-login-divider");
+    if (divider) divider.hidden = !visible;
   }
   let noticeTimer = null;
   function message(value, kind = "info") {
@@ -254,8 +260,7 @@
       el("accountLoginForm").hidden = true;
       el("accountCodeForm").hidden = true;
       setGoogleSignInVisible(false);
-      const loginDivider = document.querySelector(".account-login-divider");
-      if (loginDivider) loginDivider.hidden = true;
+
       el("accountTransferPanel").hidden = false;
       el("accountSignedEmail").textContent = profile.user?.email || email;
       message(tr("account.device.other", "هذا الحساب مرتبط بجهاز آخر. يمكنك نقل الحساب إلى هذا الجهاز بعد التحقق من بريدك الإلكتروني."), "warning");
@@ -304,8 +309,7 @@
         el("accountCodeForm").hidden = true;
         el("accountTransferPanel").hidden = true;
         setGoogleSignInVisible(true);
-        const divider = document.querySelector(".account-login-divider");
-        if (divider) divider.hidden = false;
+
       } else {
         if (!el("accountGate")) { console.warn("Account session restore failed on intro page:", error); location.replace("settings.html"); return; }
         gate(true);
@@ -313,8 +317,7 @@
         el("accountCodeForm").hidden = true;
         el("accountTransferPanel").hidden = true;
         setGoogleSignInVisible(true);
-        const divider = document.querySelector(".account-login-divider");
-        if (divider) divider.hidden = false;
+
         message(error.message,"error");
       }
     } finally {
@@ -381,7 +384,7 @@
 
   let googleTokenClient = null;
   let nativeGoogleSignIn = null;
-  const GOOGLE_WEB_CLIENT_ID = "269333989603-hkh46ercpbv9uefcj8egsfqhurkr5pcl.apps.googleusercontent.com";
+
   function isNativeAndroid() {
     return window.Capacitor?.isNativePlatform?.() === true &&
       window.Capacitor?.getPlatform?.() === "android";
@@ -487,6 +490,10 @@
     if (!button || button.dataset.initialized === "true") return false;
     if (isNativeAndroid()) {
       button.dataset.initialized = "true";
+      if (!GOOGLE_ANDROID_CLIENT_ID) {
+        setGoogleSignInVisible(false);
+        return true;
+      }
       initializeNativeGoogleSignIn(button);
       return true;
     }
@@ -522,6 +529,7 @@
     }
   },15000);
   document.addEventListener("DOMContentLoaded", async () => {
+    if (isNativeAndroid() && !GOOGLE_ANDROID_CLIENT_ID) setGoogleSignInVisible(false);
     const emailForm = el("accountLoginForm");
     const codeForm = el("accountCodeForm");
     const transferButton = el("accountTransferButton");
@@ -574,8 +582,7 @@
         emailForm.hidden = true;
         codeForm.hidden = false;
         setGoogleSignInVisible(false);
-        const loginDivider = document.querySelector(".account-login-divider");
-        if (loginDivider) loginDivider.hidden = true;
+
         el("accountCodeEmail").textContent = email;
         el("accountOtp")?.focus();
         startResendCountdown(60);
@@ -624,8 +631,7 @@
       codeForm.hidden = true;
       emailForm.hidden = false;
       setGoogleSignInVisible(true);
-      const loginDivider = document.querySelector(".account-login-divider");
-      if (loginDivider) loginDivider.hidden = false;
+
       challengeId = "";
       if (resendInterval) window.clearInterval(resendInterval);
       resendInterval = null;

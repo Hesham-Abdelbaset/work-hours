@@ -1,0 +1,67 @@
+name: Work Hours private production release refresh
+on:
+  push:
+    branches: [release]
+    paths:
+      - '.github/workflows/production-private-refresh.yml'
+      - 'scripts/refresh-private-production.py'
+      - 'tests/production-oauth.test.cjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: work-hours-production
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/release'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: |
+          node --test tests/production-oauth.test.cjs
+          node --test scripts/test-production-key-identity.cjs
+          python3 scripts/test-bootstrap-production-worker.py
+          python3 scripts/test-production-private-key-preflight.py
+          python3 scripts/test-production-web.py
+          python3 -m py_compile scripts/refresh-private-production.py
+          npm ci
+          npm run check:syntax
+          npm test
+  refresh:
+    if: github.ref == 'refs/heads/release'
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Build exact release assets without credentials
+        run: |
+          npm ci
+          npm run prepare:preview
+          mv preview-dist production-dist
+      - name: Refresh only already isolated production Worker
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_AUDIT_TOKEN: ${{ secrets.CLOUDFLARE_AUDIT_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_BOOTSTRAP_TOKEN }}
+          PRODUCTION_ORIGIN: ${{ vars.PRODUCTION_ORIGIN }}
+          PRODUCTION_D1_DATABASE_ID: ${{ vars.PRODUCTION_D1_DATABASE_ID }}
+          PRODUCTION_R2_BUCKET: ${{ vars.PRODUCTION_R2_BUCKET }}
+          PRODUCTION_RELEASE_ENABLED: ${{ vars.PRODUCTION_RELEASE_ENABLED }}
+          WEB_PRODUCTION_READY: ${{ vars.WEB_PRODUCTION_READY }}
+        run: python3 scripts/refresh-private-production.py

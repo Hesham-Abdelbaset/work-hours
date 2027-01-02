@@ -274,15 +274,17 @@ async function completeVerifiedLogin(env, request, email, rawDeviceId, now = Dat
 }
 
 
-const GOOGLE_WEB_CLIENT_ID = "269333989603-hkh46ercpbv9uefcj8egsfqhurkr5pcl.apps.googleusercontent.com";
+const GOOGLE_WEB_CLIENT_ID = "269333989603-7p88surcpele0sddioi0b66m2aj3enck.apps.googleusercontent.com";
+// No production Android OAuth client until official Play signing certificate is known.
+const GOOGLE_ANDROID_CLIENT_ID = "";
 async function verifyGoogleIdToken(idToken) {
+  if (!GOOGLE_ANDROID_CLIENT_ID) throw new Error("Google sign-in for Android is not configured.");
   if (typeof idToken !== "string" || idToken.length < 100 || idToken.length > 8192) throw new Error("Google did not return a valid identity token. Please try again.");
   const response = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(idToken), {headers:{"accept":"application/json"},cf:{cacheTtl:0}});
   if (!response.ok) throw new Error("Google could not verify this sign-in. Please try again.");
   const info = await response.json();
   if ((info.aud || "") !== GOOGLE_WEB_CLIENT_ID) throw new Error("The Google identity token was issued for a different application client.");
-  const GOOGLE_ANDROID_CLIENT_ID = "269333989603-56as67m10uk60br6bhhh404o0g3n1ck3.apps.googleusercontent.com";
-  if (info.azp && info.azp !== GOOGLE_ANDROID_CLIENT_ID) throw new Error("The Google identity token was issued by an untrusted Android client.");
+  if (info.azp !== GOOGLE_ANDROID_CLIENT_ID) throw new Error("The Google identity token was issued by an untrusted Android client.");
   if (!Number.isFinite(Number(info.exp)) || Number(info.exp) * 1000 <= Date.now()) throw new Error("The Google sign-in token has expired. Please try again.");
   if (!["accounts.google.com", "https://accounts.google.com"].includes(info.iss)) throw new Error("Google returned an untrusted token issuer.");
   const email = normalizeEmail(info.email || "");
@@ -313,6 +315,7 @@ async function googleLogin(request, env) {
   let data;
   try { data = await readJsonLimited(request, 16384); }
   catch (error) { return json({error:"بيانات تسجيل الدخول غير صالحة."},error?.status||400); }
+  if (data?.idToken && !GOOGLE_ANDROID_CLIENT_ID) return json({error:"GOOGLE_ANDROID_NOT_CONFIGURED"},503);
   try {
     const email = data.idToken ? await verifyGoogleIdToken(data.idToken) : await verifyGoogleAccessToken(data.accessToken);
     return await completeVerifiedLogin(env,request,email,data.deviceId);
