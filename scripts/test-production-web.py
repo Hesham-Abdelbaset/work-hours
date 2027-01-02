@@ -11,7 +11,7 @@ baseline = {
     "d1_databases": [{"binding": "DB", "database_name": "work-hours-production", "database_id": "5c6d2120-8e94-439c-ac0c-6d2d61763f03"}],
     "r2_buckets": [{"binding": "BACKUPS", "bucket_name": "official-backups"}],
     "durable_objects": {"bindings": [{"name": "LICENSE_EVENTS", "class_name": "LicenseEventsHub"}]},
-    "vars": {"PADDLE_ENVIRONMENT": "production"},
+    "vars": {"PADDLE_ENVIRONMENT": "production", "PADDLE_API_BASE_URL": "https://api.paddle.com", "PADDLE_CLIENT_TOKEN": "live_example_for_test", "PADDLE_PRICE_ID": "pri_example_for_test", "PLAY_BILLING_ALLOW_TEST_PURCHASES": "false"},
 }
 class GuardTests(unittest.TestCase):
     def test_expected_production_is_accepted(self):
@@ -31,6 +31,27 @@ class GuardTests(unittest.TestCase):
                 config[key] = value
                 with self.assertRaises(AssertionError):
                     verify(config, "https://workhours.itsheco.com", "official-backups", "5c6d2120-8e94-439c-ac0c-6d2d61763f03")
+    def test_preview_database_id_cannot_be_renamed_into_production(self):
+        config = copy.deepcopy(baseline)
+        preview = "f8fbb851-7f12-4e56-a6f2-ae76af8594b8"
+        config["d1_databases"][0]["database_id"] = preview
+        with self.assertRaises(AssertionError):
+            verify(config, "https://workhours.itsheco.com", "official-backups", preview)
+
+    def test_placeholders_and_test_billing_are_rejected(self):
+        for key, value in [
+            ("PADDLE_CLIENT_TOKEN", "test_example"),
+            ("PADDLE_PRICE_ID", "REPLACE_WITH_LIVE_PRICE_ID"),
+            ("PADDLE_API_BASE_URL", "https://sandbox-api.paddle.com"),
+            ("VAPID_PUBLIC_KEY", "REPLACE_WITH_PRODUCTION_PUBLIC_VAPID_KEY"),
+            ("PLAY_BILLING_ALLOW_TEST_PURCHASES", "true"),
+        ]:
+            with self.subTest(key=key):
+                config = copy.deepcopy(baseline)
+                config["vars"][key] = value
+                with self.assertRaises(AssertionError):
+                    verify(config, "https://workhours.itsheco.com", "official-backups", "5c6d2120-8e94-439c-ac0c-6d2d61763f03")
+
     def test_unapproved_domains_are_rejected(self):
         for origin in ["http://workhours.itsheco.com", "https://preview.example.com", "https://work-hours-preview.itsheco3.workers.dev"]:
             with self.subTest(origin=origin), self.assertRaises(AssertionError):

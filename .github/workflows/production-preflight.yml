@@ -1,0 +1,62 @@
+name: Work Hours production database preflight (local only)
+on:
+  push:
+    branches: [release-preparation]
+    paths:
+      - 'migrations/**'
+      - 'scripts/verify-production-schema.py'
+      - 'scripts/check-production-web.py'
+      - 'scripts/test-production-web.py'
+      - '.github/workflows/production-preflight.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fresh-database:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Verify fresh schema and production safeguards
+        run: |
+          python3 scripts/verify-production-schema.py
+          python3 scripts/test-production-web.py
+      - name: Install repository-pinned Wrangler
+        run: npm ci
+      - name: Apply migrations twice to a disposable LOCAL D1 only
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_API_KEY CLOUDFLARE_EMAIL
+          scratch="$(mktemp -d "$RUNNER_TEMP/work-hours-d1-local.XXXXXX")"
+          trap 'rm -rf "$scratch"' EXIT
+          cp -R migrations "$scratch/migrations"
+          cat > "$scratch/wrangler.toml" <<'EOF'
+          name = "work-hours-local-schema-test"
+          compatibility_date = "2026-12-04"
+          workers_dev = false
+          preview_urls = false
+          [[d1_databases]]
+          binding = "DB"
+          database_name = "work-hours-local-schema-test"
+          database_id = "00000000-0000-4000-8000-000000000001"
+          migrations_dir = "migrations"
+          EOF
+          export WRANGLER_SEND_METRICS=false
+          # Fixed fake UUID and explicit --local; never use any real resource.
+          npx --no-install wrangler d1 migrations apply DB --local --persist-to "$scratch/state" --config "$scratch/wrangler.toml"
+          npx --no-install wrangler d1 migrations apply DB --local --persist-to "$scratch/state" --config "$scratch/wrangler.toml"
+          npx --no-install wrangler d1 execute DB --local --persist-to "$scratch/state" --config "$scratch/wrangler.toml" --json --command "SELECT count(*) AS applied FROM d1_migrations;" > "$scratch/applied.json"
+          python3 - "$scratch/applied.json" <<'PY'
+          import json, pathlib, sys
+          result = json.loads(pathlib.Path(sys.argv[1]).read_text())
+          assert isinstance(result, list) and result[0].get("success")
+          assert result[0]["results"][0]["applied"] == len(list(pathlib.Path("migrations").glob("*.sql"))), "Not all migrations applied exactly once"
+          print("Wrangler D1 confirmed all migrations applied once.")
+          PY
