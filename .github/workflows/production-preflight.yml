@@ -1,7 +1,7 @@
 name: Work Hours production database preflight (local only)
 on:
   push:
-    branches: [release-preparation]
+    branches: [release-preparation, release]
     paths:
       - 'migrations/**'
       - 'scripts/verify-production-schema.py'

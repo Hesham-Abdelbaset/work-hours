@@ -1,7 +1,7 @@
 # TEMPLATE ONLY — not a deployable/approved configuration.
 # Do not rename to wrangler.production.toml until the owner has provisioned and
 # verified the production D1, separate R2, Durable Object and live payment settings.
-name = "work-hours"
+name = "work-hours-production"
 main = "worker.js"
 compatibility_date = "2026-12-04"
 workers_dev = false
@@ -33,7 +33,7 @@ migrations_dir = "migrations"
 
 [[r2_buckets]]
 binding = "BACKUPS"
-bucket_name = "REPLACE_WITH_VERIFIED_PRODUCTION_BUCKET"
+bucket_name = "work-hours-backups-production"
 
 [[durable_objects.bindings]]
 name = "LICENSE_EVENTS"

@@ -1,9 +1,9 @@
 # خطة تجهيز خادم Work Hours الرسمي — 2 يناير 2027
 
-النطاق المعتمد: https://workhours.itsheco.com. معزول عن Preview. هذا الفرع للتحضير فقط ولا توجد بيانات اعتماد أو موارد إنتاج مؤكدة. لا يُفعّل نشر من هذا الفرع.
+النطاق المعتمد: https://workhours.itsheco.com. معزول عن Preview. يظل النشر معطلاً حتى قبول الموارد والاختبارات وموافقة المالك على commit محدد. تم تشغيل فحص القراءة فقط عبر البيئة المحمية production.
 
 ## Cloudflare
-1. تحقق من ملكية النطاق ووجود Worker قديم باسم work-hours. لا تستبدل Worker قائمًا أو قاعدة بيانات قبل مراجعة المستخدم ونسخة احتياطية. أنشئ D1 منفصلة باسم work-hours-production (أو قرر مسار نقل مستقل)، وR2 خاصة بالإنتاج غير عامة. راجع سجل Durable Object وأضف الربط. سجّل المعرّفات التي تم التحقق منها في إعداد البيئة المحمية.
+1. جرد Cloudflare الفعلي بتاريخ 2 يناير 2027 (GitHub Actions run 53266183536): Worker قديم باسم `work-hours` موجود، وكذلك Preview؛ النطاق `workhours.itsheco.com` غير مربوط بأي Worker ولا سجلات DNS مطابقة وقت الفحص. للحفاظ على التطبيقات والبيانات القديمة، اعتمد اسم Worker جديدًا `work-hours-production`، وقاعدة D1 جديدة `work-hours-production`، وحاوية R2 خاصة `work-hours-backups-production` (لم توجد في نتائج الجرد الافتراضي وقت الفحص). لا تعِد استخدام أو تعديل المورد القديم أو Preview. تحقق من توفر اسم Worker الجديد والموارد قبل إنشائها، وخذ نسخة احتياطية عند أي قرار لاحق بنقل بيانات قديمة. سجّل معرف D1 الذي تم التحقق منه في البيئة المحمية.
 2. انسخ wrangler.production.toml.example إلى wrangler.production.toml بعد الموافقة فقط. استبدل كل REPLACE_ بقيم صحيحة. تأكد من DNS/TLS والنطاق. لا تنقل حسابات أو بيانات Preview.
 3. جهّز أسرار الإنتاج في Cloudflare فقط (لا تحفظ في GitHub ولا ترسل في المحادثة): ACCOUNT_SESSION_SECRET، ADMIN_SESSION_SECRET، BACKUP_ENCRYPTION_KEY (32 بايت Base64)، RESEND_API_KEY، مفتاح توقيع مطابق للمفتاح العام في license-client.js، أسرار Paddle/VAPID اللازمة، PLAY_SERVICE_ACCOUNT_JSON، PLAY_BILLING_ACCOUNT_KEY (عشوائي طويل ومستقر). راجع أسماء الأسرار الفعلية في الكود قبل التهيئة.
 4. تحقق من جميع SQL migrations على قاعدة مؤقتة أولاً؛ خذ نسخة D1/R2 ثم طبّق migrations على الإنتاج بعد الموافقة. فعّل Cron كل دقيقة للتذكيرات؛ تسوية مشتريات Google الملغاة تعمل مرة كل ساعة. راقب فشل التسوية؛ فترة Google المتاحة 30 يومًا.
