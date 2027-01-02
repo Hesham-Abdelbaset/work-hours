@@ -1,0 +1,64 @@
+name: Work Hours Paddle review site (private bootstrap)
+on:
+  push:
+    branches: [release]
+    paths:
+      - '.github/workflows/paddle-review-private.yml'
+      - 'scripts/deploy-paddle-review-private.py'
+      - 'scripts/test-paddle-review-private.py'
+      - 'scripts/smoke-paddle-review-local.mjs'
+      - 'tests/paddle-live-preparation.test.mjs'
+      - 'paddle-review/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: work-hours-production
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/release'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Review tests and local Cloudflare runtime smoke test (no credentials)
+        run: |
+          node --test tests/paddle-live-preparation.test.mjs
+          node --test tests/production-paddle-catalog.test.mjs
+          python3 scripts/test-paddle-review-private.py
+          npm ci
+          node scripts/smoke-paddle-review-local.mjs
+  create:
+    if: github.ref == 'refs/heads/release'
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install project-pinned Wrangler without Cloudflare credentials
+        run: npm ci
+      - name: Create only independent private review Worker after owner approval
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_AUDIT_TOKEN: ${{ secrets.CLOUDFLARE_AUDIT_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_BOOTSTRAP_TOKEN }}
+          PRODUCTION_ORIGIN: ${{ vars.PRODUCTION_ORIGIN }}
+          PRODUCTION_D1_DATABASE_ID: ${{ vars.PRODUCTION_D1_DATABASE_ID }}
+          PRODUCTION_R2_BUCKET: ${{ vars.PRODUCTION_R2_BUCKET }}
+          PRODUCTION_RELEASE_ENABLED: ${{ vars.PRODUCTION_RELEASE_ENABLED }}
+          WEB_PRODUCTION_READY: ${{ vars.WEB_PRODUCTION_READY }}
+        run: python3 scripts/deploy-paddle-review-private.py
