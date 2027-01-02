@@ -1,0 +1,50 @@
+name: Work Hours initialize production D1 (schema only)
+on:
+  push:
+    branches: [release]
+    paths:
+      - '.github/workflows/production-d1-initialize.yml'
+      - 'scripts/initialize-production-d1.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: work-hours-production
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify checked-in migrations and safeguards locally
+        run: |
+          python3 -B scripts/verify-production-schema.py
+          python3 -B scripts/test-production-web.py
+          python3 -m py_compile scripts/initialize-production-d1.py
+  initialize:
+    if: github.ref == 'refs/heads/release'
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install repository-pinned Wrangler
+        run: npm ci
+      - name: Initialize only the verified empty production D1
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_AUDIT_TOKEN: ${{ secrets.CLOUDFLARE_AUDIT_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_MIGRATION_TOKEN }}
+          PRODUCTION_D1_DATABASE_ID: ${{ vars.PRODUCTION_D1_DATABASE_ID }}
+          PRODUCTION_ORIGIN: ${{ vars.PRODUCTION_ORIGIN }}
+          PRODUCTION_R2_BUCKET: ${{ vars.PRODUCTION_R2_BUCKET }}
+        run: python3 -B scripts/initialize-production-d1.py
