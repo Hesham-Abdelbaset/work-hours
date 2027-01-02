@@ -33,6 +33,7 @@ const directories = [
   'about',
   'contact',
   'cookies',
+  'delete-account',
   'faq',
   'guide',
   'privacy',

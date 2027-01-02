@@ -1,0 +1,26 @@
+{
+  "packageName": "com.itsheco.workhours",
+  "category": "Productivity",
+  "website": "https://workhours.itsheco.com",
+  "privacyPolicy": "https://workhours.itsheco.com/privacy/",
+  "accountDeletion": "https://workhours.itsheco.com/delete-account/",
+  "supportEmail": "itsheco3@gmail.com",
+  "containsAds": true,
+  "localizations": {
+    "ar": {
+      "title": "حساب ساعات العمل - Work Hours",
+      "shortDescription": "سجّل ساعات العمل والإضافي وتابع أجرك وتقاريرك الشهرية بسهولة.",
+      "fullDescription": "Work Hours يساعدك على تنظيم وقت عملك وفهم ساعاتك وأجرك بسهولة.\n\n• سجل وقت الحضور والانصراف والاستراحة لكل يوم.\n• احسب الساعات الأساسية والإضافية ومقابلها حسب إعداداتك.\n• تابع ساعاتك وأجرك المستحق من خلال ملخصات وتقارير شهرية.\n• أضف الملاحظات وراجع الأيام المسجلة أو عدّلها.\n• صدّر تقاريرك أو اطبعها عند الحاجة.\n• اضبط العملة والراتب وأيام الراحة بما يناسبك.\n\nيتوفر التطبيق بالعربية والإنجليزية والأردية، مع حساب لمزامنة سجلاتك وإعداداتك. يلزم اتصال بالإنترنت لحفظ البيانات ومزامنتها.\n\nتتوفر تجربة لمدة سبعة أيام، ثم ترخيص مدى الحياة مقابل شراء واحد. يحتوي التطبيق على إعلانات."
+    },
+    "en-US": {
+      "title": "Work Hours",
+      "shortDescription": "Track your work hours, overtime, wages and monthly reports in one place.",
+      "fullDescription": "Work Hours helps you organize your work time and understand your hours and pay.\n\n• Record arrival time, departure time and daily breaks.\n• Calculate regular and overtime hours and the corresponding pay using your settings.\n• Review monthly hours, earnings and daily records.\n• Add notes, edit records and export or print reports.\n• Customize your currency, salary settings and weekly rest days.\n\nAvailable in Arabic, English and Urdu. Sign in to synchronize your work records and settings. An internet connection is required to save and synchronize data.\n\nA seven-day trial is available, followed by a one-time lifetime license purchase. The app contains ads."
+    },
+    "ur": {
+      "title": "Work Hours - کام کے اوقات",
+      "shortDescription": "کام کے اوقات، اضافی وقت، اجرت اور ماہانہ رپورٹس آسانی سے دیکھیں۔",
+      "fullDescription": "Work Hours سے اپنے کام کے اوقات منظم کریں اور اجرت کا حساب سمجھیں۔\n\n• حاضری، روانگی اور وقفے کے اوقات درج کریں۔\n• بنیادی اور اضافی اوقات اور اجرت کا حساب کریں۔\n• ماہانہ خلاصے اور روزانہ کے ریکارڈ دیکھیں۔\n• نوٹس شامل کریں، ریکارڈ میں ترمیم کریں اور رپورٹ پرنٹ یا ایکسپورٹ کریں۔\n• کرنسی، تنخواہ اور ہفتہ وار چھٹی کے دن مقرر کریں۔\n\nعربی، انگریزی اور اردو میں دستیاب ہے۔ ریکارڈ اور ترتیبات کی ہم آہنگی کے لیے اکاؤنٹ اور انٹرنیٹ کنکشن درکار ہے۔\n\nسات دن کی آزمائشی مدت کے بعد ایک بار کی خریداری سے تاحیات لائسنس ملتا ہے۔ ایپ میں اشتہارات شامل ہیں۔"
+    }
+  }
+}

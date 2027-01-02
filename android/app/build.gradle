@@ -13,6 +13,7 @@ android {
     defaultConfig {
         applicationId "com.itsheco.workhours"
         minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 28
         versionName "1.2.16"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
