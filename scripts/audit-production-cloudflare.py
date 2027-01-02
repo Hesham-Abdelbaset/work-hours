@@ -8,6 +8,7 @@ import json
 import os
 import re
 import sys
+import uuid
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -15,7 +16,8 @@ import urllib.request
 BASE = "https://api.cloudflare.com/client/v4"
 HOST = "workhours.itsheco.com"
 ZONE = "itsheco.com"
-PROD_WORKER = "work-hours"
+PROD_WORKER = "work-hours-production"
+LEGACY_WORKER = "work-hours"
 PREVIEW_WORKER = "work-hours-preview"
 DB_NAMES = ("work-hours-production", "work-hours-licenses", "work-hours-licenses-preview")
 R2_NAMES = ("work-hours-backups-production", "work-hours-backups", "work-hours-backups-preview")
@@ -101,6 +103,8 @@ def matching_route(pattern):
 def classify_worker(name):
     if name == PROD_WORKER:
         return "planned Work Hours production Worker"
+    if name == LEGACY_WORKER:
+        return "legacy Work Hours Worker"
     if name == PREVIEW_WORKER:
         return "Preview Worker"
     if not name:
@@ -123,6 +127,7 @@ def main():
 
     print("Cloudflare inventory | GET only | no deploy, mutations, row queries, or object access")
     errors = []
+    blockers = []
     def check(label, callback):
         try:
             return callback()
@@ -134,23 +139,36 @@ def main():
     workers = check("Workers", lambda: list_pages(fetch, "Workers", f"/accounts/{account}/workers/workers"))
     if workers is not None:
         print("WORKERS")
-        for name in (PROD_WORKER, PREVIEW_WORKER):
+        for name in (PROD_WORKER, LEGACY_WORKER, PREVIEW_WORKER):
             display_presence(name, present(workers, name))
+        if present(workers, PROD_WORKER):
+            blockers.append("New Worker name already in use; review before deploying")
+        else:
+            print("New dedicated Worker name not found at time of read-only check")
 
     dbs = check("D1", lambda: list_pages(fetch, "D1", f"/accounts/{account}/d1/database"))
     if dbs is not None:
         print("D1 DATABASES (metadata only)")
         for name in DB_NAMES:
             display_presence(name, present(dbs, name))
-        for row in dbs:
-            if row.get("name") == DB_NAMES[0]:
-                db_id = row.get("uuid")
-                if db_id == PREVIEW_DB:
-                    print("STOP: production name matches known Preview database")
-                elif db_id == LEGACY_DB:
-                    print("STOP: production name matches known legacy database")
+        matched_dbs = [row for row in dbs if row.get("name") == DB_NAMES[0]]
+        if len(matched_dbs) != 1:
+            blockers.append("Exactly one production-named D1 required")
+        else:
+            db_id = matched_dbs[0].get("uuid")
+            try:
+                valid_id = str(uuid.UUID(str(db_id))) == db_id
+            except (ValueError, AttributeError, TypeError):
+                valid_id = False
+            if not valid_id or db_id in (PREVIEW_DB, LEGACY_DB):
+                blockers.append("Production D1 ID invalid or matches a protected legacy/Preview ID")
+            else:
+                detail = check("Production D1 details", lambda: fetch("Production D1 details", f"/accounts/{account}/d1/database/{db_id}").get("result"))
+                if isinstance(detail, dict) and detail.get("uuid") == db_id and detail.get("name") == DB_NAMES[0]:
+                    print("Dedicated production database: identity confirmed, distinct from both protected D1 IDs")
+                    print("D1 metadata confirmed; table contents/emptiness not queried or asserted")
                 else:
-                    print("Production-named database requires ownership and emptiness review before use")
+                    blockers.append("Production D1 metadata not verified")
         print("Known Preview database ID visible: " + ("YES" if any(r.get("uuid") == PREVIEW_DB for r in dbs) else "NO"))
         print("Known legacy database ID visible: " + ("YES" if any(r.get("uuid") == LEGACY_DB for r in dbs) else "NO"))
 
@@ -159,6 +177,21 @@ def main():
         print("R2 BUCKETS (default jurisdiction; metadata only)")
         for name in R2_NAMES:
             display_presence(name, present(buckets, name))
+        matches = [row for row in buckets if row.get("name") == R2_NAMES[0]]
+        if len(matches) != 1:
+            blockers.append("Exactly one production-named default-jurisdiction R2 bucket required")
+        else:
+            root = f"/accounts/{account}/r2/buckets/{R2_NAMES[0]}/domains"
+            managed = check("R2 managed public endpoint", lambda: fetch("R2 managed public endpoint", root + "/managed").get("result"))
+            custom = check("R2 custom endpoints", lambda: fetch("R2 custom endpoints", root + "/custom").get("result"))
+            if isinstance(managed, dict) and managed.get("enabled") is False:
+                print("Production R2 r2.dev public endpoint: DISABLED")
+            else:
+                blockers.append("Production R2 public managed endpoint not confirmed disabled")
+            if isinstance(custom, dict) and isinstance(custom.get("domains"), list) and not custom["domains"]:
+                print("Production R2 custom public domains: NONE")
+            else:
+                blockers.append("Production R2 custom endpoints exist or are unverified")
 
     domains = check("Worker custom domains", lambda: list_pages(fetch, "Worker custom domains", f"/accounts/{account}/workers/domains", {"hostname": HOST}))
     if domains is not None:
@@ -192,7 +225,10 @@ def main():
     if errors:
         print("AUDIT INCOMPLETE: " + ", ".join(errors) + ". Do not assume missing resources are available.")
         return 1
-    print("AUDIT COMPLETE: read-only inventory recorded; manual review required before provisioning or deploying.")
+    if blockers:
+        print("AUDIT BLOCKERS: " + "; ".join(blockers))
+        return 1
+    print("AUDIT COMPLETE: dedicated resources and public R2 endpoints checked; manual review required before migrations or deploying.")
     return 0
 
 if __name__ == "__main__":
