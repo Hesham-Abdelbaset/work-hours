@@ -1,6 +1,7 @@
-const CACHE = "work-hours-cache-v268";
+const CACHE = "work-hours-cache-v269";
 const ASSETS = [
   "./styles.css", "./activity-overlay.css", "./activity-overlay.js", "./app.js", "./install.js", "./account-client.js", "./onboarding-policy.js", "./i18n.js", "./vendor/capacitor-core.js", "./vendor/capacitor-google-sign-in.js",
+  "./fonts/urdu.css", "./fonts/NotoSansArabic-Regular.woff2", "./fonts/NotoSansArabic-Bold.woff2",
   "./locales/ar.json", "./locales/ur.json", "./locales/en.json",
   "./license-client.js", "./manifest.webmanifest", "./icon.svg", "./icons/wh-loader.svg", "./icons/work-hours-pictograms-v252.png",
 ];
@@ -82,6 +83,7 @@ self.addEventListener("notificationclick", event => {
 // HTML navigation, account data, API responses, and user records are never cached.
 const STATIC_ASSETS = new Set([
   "styles.css", "activity-overlay.css", "activity-overlay.js", "app.js", "install.js", "account-client.js", "onboarding-policy.js", "i18n.js", "vendor/capacitor-core.js", "vendor/capacitor-google-sign-in.js",
+  "fonts/urdu.css", "fonts/NotoSansArabic-Regular.woff2", "fonts/NotoSansArabic-Bold.woff2",
   "locales/ar.json", "locales/ur.json", "locales/en.json",
   "license-client.js", "manifest.webmanifest", "icon.svg", "icons/wh-loader.svg", "my-photo.jpg"
 ]);

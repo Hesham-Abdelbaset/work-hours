@@ -85,8 +85,38 @@ async function makePage(browser, language, theme, width, native, sample = true, 
     assert.equal(await page.evaluate(()=>window.WorkHoursI18n.getLanguage()),language);
     assert.equal(await page.locator('html').getAttribute('dir'),language==='en'?'ltr':'rtl');
     await page.evaluate(()=>document.fonts.ready);
+    if(language==='ur') await verifyUrduFont(page);
   }
   return {context,page,errors,open};
+}
+
+// Chromium must actually use the packaged font; text-only Unicode checks
+// cannot detect missing-glyph boxes from fonts without Urdu characters.
+async function verifyUrduFont(page){
+  const probeId='wh-urdu-glyph-probe';
+  const sample='کےہھٹڑگچپژں';
+  await page.evaluate(async({probeId,sample})=>{
+    const font='Work Hours Urdu';
+    for(const weight of [400,700]){
+      const faces=await document.fonts.load(weight+' 20px "'+font+'"',sample);
+      if(!faces.length||faces.some(face=>face.status!=='loaded'))throw new Error('Missing packaged Urdu font: '+weight);
+    }
+    if(!getComputedStyle(document.body).fontFamily.includes(font))throw new Error('Urdu font is not applied to the UI');
+    const node=document.createElement('span');node.id=probeId;
+    node.style.cssText='position:fixed;top:-100px;left:0;font-size:20px;line-height:2;pointer-events:none';
+    node.textContent=sample;document.body.appendChild(node);
+  },{probeId,sample});
+  const cdp=await page.context().newCDPSession(page);
+  try{
+    await cdp.send('DOM.enable');await cdp.send('CSS.enable');
+    const {root:{nodeId}}=await cdp.send('DOM.getDocument');
+    const {nodeId:probe}=await cdp.send('DOM.querySelector',{nodeId,selector:'#'+probeId});
+    for(const weight of [400,700]){
+      await page.evaluate(({probeId,weight})=>{const node=document.getElementById(probeId);node.style.fontWeight=String(weight);node.getBoundingClientRect();},{probeId,weight});
+      const {fonts}=await cdp.send('CSS.getPlatformFontsForNode',{nodeId:probe});
+      assert(fonts.length>0 && fonts.every(font=>font.isCustomFont && /Noto\s*Sans\s*Arabic/i.test(font.familyName)), 'Urdu text requires bundled custom font: '+JSON.stringify(fonts));
+    }
+  }finally{await cdp.detach();await page.evaluate(probeId=>document.getElementById(probeId)?.remove(),probeId);}
 }
 
 async function settle(page){await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));}
@@ -163,7 +193,8 @@ async function storeAssets(browser,dir){
       const image=f=>'data:image/jpeg;base64,'+fs.readFileSync(f).toString('base64');
       const [title,subtitle]=assetLabels[language];
       const rtl=language!=='en';
-      await banner.setContent(`<!doctype html><html dir="${rtl?'rtl':'ltr'}"><meta charset="utf-8"><style>
+      const embedUrdu=language==='ur'?fs.readFileSync(path.join(root,'fonts','urdu.css'),'utf8').replace(/url\("\.\/([^"]+\.woff2)"\)/g,(_,name)=>'url("data:font/woff2;base64,'+fs.readFileSync(path.join(root,'fonts',name)).toString('base64')+'")'):'';
+      await banner.setContent(`<!doctype html><html lang="${language}" dir="${rtl?'rtl':'ltr'}"><meta charset="utf-8"><style>
         *{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Arabic",sans-serif;color:#122b48;background:linear-gradient(125deg,#eef7ff,#d8ebfc);height:500px;width:1024px;overflow:hidden}
         main{height:100%;display:grid;grid-template-columns:43% 57%;align-items:center;padding:46px 47px;gap:10px}
         section{position:relative;z-index:2}small{font-size:25px;color:#2264ba;font-weight:700}h1{font-size:48px;line-height:1.22;margin:18px 0 10px}p{font-size:26px;line-height:1.35;color:#38596e;margin:0}
@@ -171,8 +202,10 @@ async function storeAssets(browser,dir){
         .front{left:119px;top:0;transform:rotate(-6deg);z-index:1}.back{left:295px;top:28px;transform:rotate(7deg)}
         [dir=rtl] main{grid-template-columns:43% 57%} [dir=rtl] .phones{transform:translateX(-35px)}
         [dir=rtl] .front{left:50px}[dir=rtl] .back{left:222px}
+      ${embedUrdu}
       </style><main><section><small>Work Hours</small><h1>${title}</h1><p>${subtitle}</p></section><div class="phones"><img class="phone back" src="${image(history)}"><img class="phone front" src="${image(home)}"></div></main></html>`);
       await banner.evaluate(()=>document.fonts.ready);
+      if(language==='ur')await verifyUrduFont(banner);
       await banner.screenshot({path:path.join(out,'feature-1024x500.jpg'),type:'jpeg',quality:95});
     }finally{await banner.close();}
   }

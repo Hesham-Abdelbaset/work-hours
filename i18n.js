@@ -149,7 +149,7 @@
       }
       current = language;
       dictionary = next;
-      if (language === "ur") ensureUrduFont();
+      if (language === "ur") await ensureUrduFont();
       // Local language is only a display cache; authenticated onboarding reads the cloud value.
       if (!options.previewOnly) try { localStorage.setItem(STORAGE_KEY, language); } catch (_) {}
       if (document.body) applyTranslations();
@@ -183,17 +183,16 @@
     return SUPPORTED.map(code => '<button type="button" class="wh-language-option" data-language="' + code + '" aria-pressed="' + (code === current) + '"><span class="wh-language-option-name">' + escapeHtml(languageName(code)) + '</span><span class="wh-language-check" aria-hidden="true">&#10003;</span></button>').join("");
   }
 
-  let urduFontRequested = false;
-  function ensureUrduFont() {
-    if (urduFontRequested || document.querySelector("link[data-wh-urdu-font]")) return;
-    urduFontRequested = true;
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = "https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;500;600;700&display=swap";
-    link.media = "print";
-    link.onload = () => { link.media = "all"; };
-    link.onerror = () => { urduFontRequested = false; link.remove(); };
-    document.head.appendChild(link);
+  async function ensureUrduFont() {
+    // Packaged in both Android and web assets; no dependency on an external font.
+    if (!document.fonts?.load) return;
+    const sample = "کام کے اوقات ہر گھنٹے کی اہمیت ہے";
+    try {
+      await Promise.all([
+        document.fonts.load('400 16px "Work Hours Urdu"', sample),
+        document.fonts.load('700 16px "Work Hours Urdu"', sample)
+      ]);
+    } catch (error) { console.warn("Bundled Urdu font could not be loaded:", error); }
   }
 
   function injectStyles() {
@@ -201,7 +200,7 @@
     const style = document.createElement("style");
     style.id = "whLanguageStyles";
     style.textContent = `
-      html[lang="ur"] body,html[lang="ur"] button,html[lang="ur"] input,html[lang="ur"] select,html[lang="ur"] textarea{font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic",Tahoma,sans-serif}
+      html[lang="ur"] body,html[lang="ur"] button,html[lang="ur"] input,html[lang="ur"] select,html[lang="ur"] textarea{font-family:"Work Hours Urdu","Cairo",Tahoma,Arial,sans-serif}
       html[lang="ur"] body{line-height:2}
       
 
@@ -366,7 +365,7 @@
     }
     try { dictionary = await loadLanguage(current); }
     catch (error) { console.error("Work Hours default language unavailable:",error); dictionary = {}; }
-    if (current === "ur") ensureUrduFont();
+    if (current === "ur") await ensureUrduFont();
     // Keep Arabic as the source-text fallback and load the selected locale.
     // The third locale is fetched only if the user switches to it.
     if (current !== "ar") {

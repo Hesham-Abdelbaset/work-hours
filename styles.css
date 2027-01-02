@@ -1,3 +1,4 @@
+@import url("./fonts/urdu.css");
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
 :root{--blue:#1264e8;--blue2:#0d53c7;--ink:#17243a;--muted:#738098;--line:#e2e9f5;--bg:#f3f6fc;--green:#16834b;--red:#d93d4b}
 *{box-sizing:border-box}

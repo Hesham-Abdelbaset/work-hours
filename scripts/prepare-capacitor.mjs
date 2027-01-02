@@ -31,6 +31,7 @@ const files = [
 
 const directories = [
   'locales',
+  'fonts',
   'icons',
   'about',
   'contact',

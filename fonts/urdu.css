@@ -1,0 +1,33 @@
+/* Self-hosted font for Urdu. Arabic, English and Latin digits keep their usual fonts.
+   Noto Sans Arabic is distributed under the SIL OFL 1.1 (see OFL-NotoSansArabic.txt). */
+@font-face {
+  font-family: "Work Hours Urdu";
+  src: url("./NotoSansArabic-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 500;
+  font-display: block;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: "Work Hours Urdu";
+  src: url("./NotoSansArabic-Bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600 900;
+  font-display: block;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+html[lang="ur"] body,
+html[lang="ur"] button,
+html[lang="ur"] input,
+html[lang="ur"] select,
+html[lang="ur"] textarea,
+html[lang="ur"] .motion-slide,
+html[lang="ur"] .motion-slide > .motion-scene text,
+html[lang="ur"] .motion-slide .actions > *,
+html[lang="ur"] .work-calendar-heading strong,
+html[lang="ur"] .work-day,
+[data-language="ur"] .wh-language-option-name,
+[data-language="ur"] .wh-language-choice-name,
+html[lang="ur"] .wh-language-current {
+  font-family: "Work Hours Urdu","Cairo",Tahoma,Arial,sans-serif;
+}
