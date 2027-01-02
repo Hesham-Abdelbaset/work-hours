@@ -66,7 +66,8 @@ def mail_test(key,run_id):
         'subject':'Work Hours - Production email verification',
         'text':'The Work Hours production email service has passed its sending test. The production domain is not yet public.'}
     req=urllib.request.Request('https://api.resend.com/emails',data=json.dumps(message).encode(),method='POST',headers={
-        'Authorization':'Bearer '+key,'Content-Type':'application/json',\n        'Accept':'application/json','User-Agent':'WorkHours-Production-MailCheck/1.0',
+        'Authorization':'Bearer '+key,'Content-Type':'application/json',
+        'Accept':'application/json','User-Agent':'WorkHours-Production-MailCheck/1.0',
         'Idempotency-Key':'work-hours-production-mail-check-'+run_id})
     try:
         with urllib.request.build_opener(a['NoRedirect']).open(req,timeout=45) as response:
