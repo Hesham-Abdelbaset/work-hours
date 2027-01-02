@@ -13,8 +13,8 @@ android {
     defaultConfig {
         applicationId "com.itsheco.workhours"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 27
-        versionName "1.2.15"
+        versionCode 28
+        versionName "1.2.16"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'

@@ -1221,7 +1221,7 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
 @media(prefers-reduced-motion:reduce){#account .account-action-buttons button{transition:none!important}}
 </style>
 <style id="wh-ad-banner-layout">
-/* Reserved History banners only: regular document flow, no ad SDK or requests yet. */
+/* Three reserved inline History placements; native Android fills only a fully visible slot. */
 #history > .wh-ad-banner{
   box-sizing:border-box;position:static;display:grid;place-items:center;width:100%;min-width:0;min-height:76px;
   margin:14px 0 18px;padding:6px;border:1px solid #d6e2ed;border-radius:14px;
@@ -2160,7 +2160,7 @@ html[dir="rtl"] #home .calc-date-row .fixed-date-display{padding:0 7px 0 27px}
       workHoursAppBootStarted = true;
       if (window.WorkHoursI18n?.ready) await window.WorkHoursI18n.ready;
       const appScript = document.createElement("script");
-      appScript.src = "app.js?v=20270102-native-admob-v267";
+      appScript.src = "app.js?v=20270102-history-banners-v268";
       appScript.onerror = () => {
         workHoursAppBootStarted = false;
         const gate = document.getElementById("accountGate");

@@ -40,6 +40,9 @@ async function makePage(browser, language, theme, width, native, sample = true) 
     window.__reviewHaptics=0;
     window.__reviewAdSaves=0;
     window.__reviewNativePrints=0;
+    window.__reviewBannerPayload=null;
+    window.__reviewBannerRequests=[];
+    window.__reviewBannerPrintWasHidden=false;
     window.__reviewWebPrints=0;
     window.print=()=>{window.__reviewWebPrints++;};
     window.__reviewFailNextRecordWrite=false;
@@ -51,7 +54,7 @@ async function makePage(browser, language, theme, width, native, sample = true) 
       saveData:async next=>{if(JSON.stringify(next.records)!==JSON.stringify(data.records)){window.__reviewRecordWrites++;await new Promise(resolve=>setTimeout(resolve,220));if(window.__reviewFailNextRecordWrite){window.__reviewFailNextRecordWrite=false;throw new Error('Simulated connection failure');}}data=structuredClone({...next,onboarding:next.onboarding||onboarding}); return true;}
     };
     window.WorkHoursLicense={canWrite:()=>true,getState:()=>'licensed'};
-    window.Capacitor={isNativePlatform:()=>native,getPlatform:()=>native?'android':'web',Plugins:{WorkHoursFeedback:{saved:async()=>{window.__reviewHaptics++;return {performed:true};}},WorkHoursAds:{prepare:async()=>({required:false}),getPrivacyStatus:async()=>({required:false}),afterSave:async()=>{window.__reviewAdSaves++;return {shown:false};},printReport:async()=>{window.__reviewNativePrints++;return {started:true};}}}};
+    window.Capacitor={isNativePlatform:()=>native,getPlatform:()=>native?'android':'web',Plugins:{WorkHoursFeedback:{saved:async()=>{window.__reviewHaptics++;return {performed:true};}},WorkHoursAds:{prepare:async()=>({required:false}),getPrivacyStatus:async()=>({required:false}),afterSave:async()=>{window.__reviewAdSaves++;return {shown:false};},syncHistoryBanner:async payload=>{window.__reviewBannerPayload=payload;window.__reviewBannerRequests.push(payload.placement);},hideHistoryBanner:async()=>{window.__reviewBannerPayload=null;},printReport:async()=>{window.__reviewBannerPrintWasHidden=window.__reviewBannerPayload===null;window.__reviewNativePrints++;return {started:true};}}}};
   },{language,theme,native,sample});
   await context.route('**/*',async route=>{
     const u = new URL(route.request().url());
@@ -134,6 +137,7 @@ async function main() {
           assert.equal(await page.locator('.page.active').getAttribute('id'),tab);
           assert.equal(await page.locator('#home .wh-ad-banner').count(),0,'calculator remains ad-free');
           if(tab==='history'){
+            if(!native)assert.equal(await page.evaluate(()=>window.__reviewBannerRequests.length),0,'web must not request Android banners');
             const reserved=page.locator('#history > .wh-ad-banner[data-ad-state="reserved"]');
             assert.equal(await reserved.count(),3,'three non-interactive reserved History banners');
             const banners=await reserved.evaluateAll(els=>els.map(el=>({id:el.dataset.adPlacement,position:getComputedStyle(el).position,rect:el.getBoundingClientRect().toJSON(),interactive:el.querySelectorAll('a,button,iframe').length,viewport:innerWidth})));
@@ -479,8 +483,23 @@ async function main() {
       assert.equal(await calc.page.locator('#historyCarrySummary').count(),0);
       assert.equal(await calc.page.locator('#totalHours').innerText(),'9:00','no incoming carry preserves base plus payable overtime');
       await verify(calc.page,'#history','ar-classic-390-saved-history',calc.errors,true);
+      for(const placement of ['history-summary','history-weekly','history-records']){
+        await calc.page.locator('[data-ad-placement="'+placement+'"]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+        await calc.page.waitForFunction(id=>window.__reviewBannerPayload?.placement===id,placement);
+        const payload=await calc.page.evaluate(()=>window.__reviewBannerPayload);
+        assert(payload.x>=0&&payload.y>=0&&payload.x+payload.width<=payload.viewportWidth&&payload.y+payload.height<=payload.viewportHeight,'native banner is entirely within the viewport');
+      }
+      await calc.page.locator('.tab[data-tab="home"]').click();
+      await calc.page.waitForFunction(()=>window.__reviewBannerPayload===null);
+      const requestsOutside=await calc.page.evaluate(()=>window.__reviewBannerRequests.length);
+      await calc.page.waitForTimeout(600);
+      assert.equal(await calc.page.evaluate(()=>window.__reviewBannerRequests.length),requestsOutside,'no banner requests in calculator');
+      await calc.page.locator('.tab[data-tab="history"]').click();
+      await calc.page.locator('[data-ad-placement="history-weekly"]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      await calc.page.waitForFunction(()=>window.__reviewBannerPayload?.placement==='history-weekly');
       await calc.page.locator('#printReport').click();
       await calc.page.waitForFunction(()=>window.__reviewNativePrints===1);
+      assert.equal(await calc.page.evaluate(()=>window.__reviewBannerPrintWasHidden),true,'native banner is hidden before printing');
       assert.equal(await calc.page.evaluate(()=>window.__reviewWebPrints),0,'Android uses the native print sheet');
       assert.equal(await calc.page.evaluate(()=>window.__reviewAdSaves),1,'print click does not invoke a save advertisement');
       // A subsequent confirmed edit also reveals the shortcut, and opening

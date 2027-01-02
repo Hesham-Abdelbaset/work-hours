@@ -44,6 +44,7 @@ public class WorkHoursAdsPlugin extends Plugin {
     private PrintJob activePrint;
     private boolean printPaused;
     private boolean printReturning;
+    private HistoryBannerController historyBanners;
 
     private static final class Slot {
         final String unitId;
@@ -63,6 +64,39 @@ public class WorkHoursAdsPlugin extends Plugin {
     private boolean canRequest() {
         return !destroyed && !consentForm && (BuildConfig.DEBUG
             || (consentFinished && consent != null && consent.canRequestAds()));
+    }
+
+    private boolean canDisplayHistoryBanner() {
+        return foreground() && initialized && canRequest() && !showing
+            && activePrint == null && !printReturning;
+    }
+
+    @PluginMethod
+    public void syncHistoryBanner(PluginCall call) {
+        main.post(() -> {
+            try {
+                if (available()) {
+                    if (historyBanners == null) historyBanners = new HistoryBannerController(
+                        getActivity(), getBridge().getWebView(), this::canDisplayHistoryBanner);
+                    historyBanners.update(call);
+                }
+            } catch (RuntimeException error) {
+                hideHistoryBanners();
+                Log.w(TAG, "History banner unavailable", error);
+            } finally { call.resolve(); }
+        });
+    }
+
+    @PluginMethod
+    public void hideHistoryBanner(PluginCall call) {
+        main.post(() -> {
+            if (historyBanners != null) historyBanners.hideFromWeb(call);
+            call.resolve();
+        });
+    }
+
+    private void hideHistoryBanners() {
+        if (historyBanners != null) historyBanners.hide();
     }
 
     @PluginMethod
@@ -89,6 +123,7 @@ public class WorkHoursAdsPlugin extends Plugin {
                 () -> {
                     if (!available()) return;
                     consentForm = true;
+                    hideHistoryBanners();
                     UserMessagingPlatform.loadAndShowConsentFormIfRequired(getActivity(), error -> {
                         consentForm = false;
                         consentFinished = true;
@@ -131,6 +166,7 @@ public class WorkHoursAdsPlugin extends Plugin {
                 return;
             }
             consentForm = true;
+            if (historyBanners != null) historyBanners.clearForPrivacyChange();
             // Never retain ads requested using the old privacy selection.
             generation++;
             for (Slot slot : new Slot[]{save, print}) {
@@ -239,6 +275,7 @@ public class WorkHoursAdsPlugin extends Plugin {
         InterstitialAd ad = slot.ad;
         slot.ad = null;
         showing = true;
+        hideHistoryBanners();
         try {
             ad.setFullScreenContentCallback(new FullScreenContentCallback() {
                 @Override public void onAdShowedFullScreenContent() {
@@ -276,6 +313,7 @@ public class WorkHoursAdsPlugin extends Plugin {
             try {
                 PrintManager manager = (PrintManager) getActivity().getSystemService(Context.PRINT_SERVICE);
                 if (manager == null) throw new IllegalStateException("No print service");
+                hideHistoryBanners();
                 printPaused = false;
                 activePrint = manager.print("Work Hours",
                     getBridge().getWebView().createPrintDocumentAdapter("Work Hours"),
@@ -295,6 +333,7 @@ public class WorkHoursAdsPlugin extends Plugin {
     @Override
     protected void handleOnPause() {
         super.handleOnPause();
+        if (historyBanners != null) historyBanners.pause();
         if (activePrint != null) printPaused = true;
         // If the app leaves the foreground again, abandon this return opportunity.
         if (printReturning) printReturning = false;
@@ -303,6 +342,7 @@ public class WorkHoursAdsPlugin extends Plugin {
     @Override
     protected void handleOnResume() {
         super.handleOnResume();
+        if (historyBanners != null) historyBanners.resume();
         if (activePrint != null && printPaused) {
             final PrintJob job = activePrint;
             activePrint = null;
@@ -328,6 +368,7 @@ public class WorkHoursAdsPlugin extends Plugin {
         destroyed = true;
         generation++;
         main.removeCallbacksAndMessages(null);
+        if (historyBanners != null) { historyBanners.destroy(); historyBanners = null; }
         save.ad = null;
         print.ad = null;
         activePrint = null;

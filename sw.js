@@ -1,4 +1,4 @@
-const CACHE = "work-hours-cache-v267";
+const CACHE = "work-hours-cache-v268";
 const ASSETS = [
   "./styles.css", "./activity-overlay.css", "./activity-overlay.js", "./app.js", "./install.js", "./account-client.js", "./onboarding-policy.js", "./i18n.js", "./vendor/capacitor-core.js", "./vendor/capacitor-google-sign-in.js",
   "./locales/ar.json", "./locales/ur.json", "./locales/en.json",

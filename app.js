@@ -63,6 +63,89 @@ function getNativeAds(){
   }catch(_){}
   return null;
 }
+// Android uses native AdViews, not HTML ad iframes. Only a completely visible
+// History slot may renew its short native geometry lease. A moving, clipped or
+// covered slot never exposes an ad, and leaving History revokes the lease.
+let bannerRevision=Date.now(), bannerSent=false, bannerQuietUntil=0, bannerSignature="";
+let bannerTouching=false, bannerPrinting=false, bannerTimer=null;
+const bannerRev=()=>bannerRevision=Math.max(Date.now(),bannerRevision+1);
+function hideHistoryBanner(force=false){
+  if(!bannerSent&&!force)return;
+  bannerSent=false;
+  try{
+    const ads=getNativeAds();
+    if(typeof ads?.hideHistoryBanner==="function")Promise.resolve(ads.hideHistoryBanner({revision:bannerRev()})).catch(()=>{});
+  }catch(_){}
+}
+function bannerLayoutChanged(){
+  bannerQuietUntil=performance.now()+180;
+  bannerSignature="";
+  hideHistoryBanner();
+}
+function visibleHistoryBanner(){
+  if(document.visibilityState!=="visible"||bannerTouching||bannerPrinting||window.matchMedia("print").matches)return null;
+  const history=$("history"),scroll=$("appScrollRegion");
+  if(!history?.classList.contains("active")||!scroll||!$("accountGate")?.hidden)return null;
+  if($("monthPickerDialog")&&!$("monthPickerDialog").hidden)return null;
+  if(scroll.dataset.scrollLocked==="true")return null;
+  const vv=window.visualViewport;
+  if(vv&&(Math.abs(vv.scale-1)>.01||Math.abs(vv.offsetLeft)>.5||Math.abs(vv.offsetTop)>.5||Math.abs(vv.height-innerHeight)>8))return null;
+  const clip=scroll.getBoundingClientRect();
+  const bounds={left:Math.max(0,clip.left)+2,top:Math.max(0,clip.top)+2,right:Math.min(innerWidth,clip.right)-2,bottom:Math.min(innerHeight,clip.bottom)-2};
+  const back=$("historyBackToTop");
+  const backRect=back?.classList.contains("is-visible")?back.getBoundingClientRect():null;
+  const candidates=[];
+  for(const slot of history.querySelectorAll(":scope > .wh-ad-banner")){
+    const mount=slot.querySelector("[data-ad-mount]");
+    if(!mount)continue;
+    const r=mount.getBoundingClientRect();
+    // Leave a small inset and require the full creative area within the scroll viewport.
+    const x=Math.ceil(r.left)+2,y=Math.ceil(r.top)+2,right=Math.floor(r.right)-2,bottom=Math.floor(r.bottom)-2;
+    if(x<bounds.left||y<bounds.top||right>bounds.right||bottom>bounds.bottom||right-x<120||bottom-y<32)continue;
+    if(backRect&&x<backRect.right&&right>backRect.left&&y<backRect.bottom&&bottom>backRect.top)continue;
+    // Native content must not cover a dialog, header, floating control, toast or other web element.
+    const points=[[x+1,y+1],[right-1,y+1],[x+1,bottom-1],[right-1,bottom-1],[(x+right)/2,(y+bottom)/2]];
+    if(points.some(([px,py])=>!mount.contains(document.elementFromPoint(px,py))))continue;
+    candidates.push({placement:slot.dataset.adPlacement,x,y,width:right-x,height:bottom-y,viewportWidth:innerWidth,viewportHeight:innerHeight});
+  }
+  // At most one creative in the viewport: choose the slot nearest its centre.
+  candidates.sort((a,b)=>Math.abs(a.y+a.height/2-(bounds.top+bounds.bottom)/2)-Math.abs(b.y+b.height/2-(bounds.top+bounds.bottom)/2));
+  return candidates[0]||null;
+}
+function refreshHistoryBanner(){
+  const ads=getNativeAds();
+  if(typeof ads?.syncHistoryBanner!=="function")return;
+  const candidate=visibleHistoryBanner();
+  if(!candidate){hideHistoryBanner();bannerSignature="";return;}
+  const signature=[candidate.placement,candidate.x,candidate.y,candidate.width,candidate.height,candidate.viewportWidth,candidate.viewportHeight].join(":");
+  if(signature!==bannerSignature){
+    bannerSignature=signature;
+    bannerQuietUntil=performance.now()+180;
+    hideHistoryBanner();return;
+  }
+  if(performance.now()<bannerQuietUntil)return;
+  bannerSent=true;
+  try{Promise.resolve(ads.syncHistoryBanner({...candidate,revision:bannerRev()})).catch(()=>{});}
+  catch(_){hideHistoryBanner();}
+}
+function startHistoryBanners(){
+  const ads=getNativeAds();
+  if(bannerTimer!==null||typeof ads?.syncHistoryBanner!=="function")return;
+  const scroll=$("appScrollRegion");
+  scroll?.addEventListener("scroll",bannerLayoutChanged,{passive:true});
+  window.addEventListener("resize",bannerLayoutChanged,{passive:true});
+  window.visualViewport?.addEventListener("resize",bannerLayoutChanged,{passive:true});
+  window.visualViewport?.addEventListener("scroll",bannerLayoutChanged,{passive:true});
+  document.addEventListener("pointerdown",()=>{bannerTouching=true;hideHistoryBanner();},{passive:true,capture:true});
+  for(const event of ["pointerup","pointercancel"])window.addEventListener(event,()=>{bannerTouching=false;bannerLayoutChanged();},{passive:true,capture:true});
+  window.addEventListener("blur",()=>{bannerTouching=false;bannerLayoutChanged();});
+  window.addEventListener("focus",bannerLayoutChanged);
+  document.addEventListener("visibilitychange",bannerLayoutChanged);
+  window.addEventListener("pagehide",()=>{hideHistoryBanner(true);});
+  window.addEventListener("beforeprint",()=>{bannerPrinting=true;hideHistoryBanner(true);});
+  window.addEventListener("afterprint",()=>{bannerPrinting=false;bannerLayoutChanged();});
+  bannerTimer=setInterval(refreshHistoryBanner,250);
+}
 function applyAdsPrivacyStatus(status){
   const entry=$("adsPrivacyEntry");
   if(entry)entry.hidden=status?.required!==true;
@@ -76,6 +159,7 @@ function prepareNativeAds(){
     if(!ads)return;
     if(ads.addListener)Promise.resolve(ads.addListener("privacyStatusChanged",applyAdsPrivacyStatus)).catch(()=>{});
     if(ads.prepare)Promise.resolve(ads.prepare()).then(applyAdsPrivacyStatus).catch(()=>{});
+    startHistoryBanners();
   }catch(_){}
 }
 function notifyCompletedSaveAd(){
@@ -505,6 +589,7 @@ function showTab(tab){
   if(calculatorAction!=="idle")return;
   const previousTab=document.querySelector(".page.active")?.id;
   if(!VALID_TABS.has(tab))tab="home";
+  if(previousTab!==tab){hideHistoryBanner(true);bannerLayoutChanged();}
   const navTab=tab==="contact"?"account":tab;
   document.querySelectorAll(".tab").forEach(b=>{
     const isActive=b.dataset.tab===navTab;
@@ -1499,6 +1584,8 @@ async function printCurrentReport(){
   const ads=getNativeAds();
   if(typeof ads?.printReport!=="function"){window.print();return;}
   printingReport=true;
+  bannerPrinting=true;
+  hideHistoryBanner(true);
   try{
     // Native PrintManager opens the actual print sheet first. Its return
     // lifecycle (not this click) determines whether a print ad is eligible.
@@ -1507,7 +1594,7 @@ async function printCurrentReport(){
     if(result?.started!==true)showToast(tr("runtime.print.unavailable","تعذر فتح الطباعة. حاول مرة أخرى."),"warning");
   }catch(error){
     showToast(tr("runtime.print.unavailable","تعذر فتح الطباعة. حاول مرة أخرى."),"error");
-  }finally{printingReport=false;}
+  }finally{printingReport=false;bannerPrinting=false;bannerLayoutChanged();}
 }
 $("printReport").addEventListener("click",printCurrentReport);
 $("printReportBottom").addEventListener("click",printCurrentReport);
