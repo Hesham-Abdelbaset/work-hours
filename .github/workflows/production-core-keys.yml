@@ -6,6 +6,7 @@ on:
       - '.github/workflows/production-core-keys.yml'
       - 'scripts/production-key-vault.cjs'
       - 'scripts/check-production-private-keys.py'
+      - 'scripts/test-production-private-key-preflight.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,6 +28,7 @@ jobs:
       - run: |
           node scripts/production-key-vault.cjs self-test
           python3 scripts/test-bootstrap-production-worker.py
+          python3 scripts/test-production-private-key-preflight.py
           python3 -m py_compile scripts/check-production-private-keys.py
   provision:
     if: github.ref == 'refs/heads/release'

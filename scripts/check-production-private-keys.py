@@ -7,13 +7,21 @@ import sys
 b=runpy.run_path(str(pathlib.Path(__file__).with_name('bootstrap-production-worker.py')))
 a=b['audit']
 EXPECTED={'ACCOUNT_SESSION_SECRET','ADMIN_SESSION_SECRET','BACKUP_ENCRYPTION_KEY','LICENSE_KEY_ENCRYPTION_SECRET','LICENSE_ISSUANCE_SECRET','LICENSE_PRIVATE_KEY_PKCS8','VAPID_PRIVATE_KEY','PLAY_BILLING_ACCOUNT_KEY'}
+def inventory_token(account,path,token,read):
+    # The temporary Workers token intentionally has no zone/DNS permissions.
+    # Both identities check Worker, D1, R2 and secret names; domain and route
+    # checks use the dedicated read-only audit token, never a write permission.
+    if path == '/zones' or path.startswith('/zones/') or path == f'/accounts/{account}/workers/domains':
+        return read
+    return token
+
 def main():
     if sys.argv[1:] not in (['before'],['after']):
         raise b['AuditError']('Invalid check stage')
     account,db,read,write=b['validate'](os.environ)
     for token in (read,write):
         def fetch(label,path,params=None,headers=None):
-            return a['request_json'](token,label,path,params,headers)
+            return a['request_json'](inventory_token(account,path,token,read),label,path,params,headers)
         b['verify_storage'](fetch,account,db)
         b['verify_private_worker'](fetch,account,db)
         rows=fetch('Secret names',f"/accounts/{account}/workers/scripts/{b['NAME']}/secrets").get('result')
