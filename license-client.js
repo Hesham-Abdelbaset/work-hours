@@ -8,7 +8,7 @@
   const trText = value => window.WorkHoursI18n?.translateText?.(value) ?? value;
   const OFFLINE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
   // Public Ed25519 SPKI key; the matching private key stays in Cloudflare Secrets.
-  const PUBLIC_KEY_SPKI_BASE64 = "MCowBQYDK2VwAyEA2Ttl2IiRfd9sPQN6FQzbQG6Kx+sXMX+aawcOlGUQAFw=";
+  const PUBLIC_KEY_SPKI_BASE64 = "MCowBQYDK2VwAyEALmLTUDcgxusQ+qeYvami87idCUWKQuCWzSJYi5fMy6w=";
   let state = "pending";
   let detail = null;
   let generatedRecoveryCode = (() => { try { return localStorage.getItem(RECOVERY_CODE_KEY) || ""; } catch (_) { return ""; } })();
