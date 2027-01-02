@@ -27,7 +27,13 @@ test('Play store listing meets text limits and uses the agreed official site',()
   }
 });
 test('release launch config is a non-deployable template and target SDK is explicit',()=>{
-  assert.match(read('wrangler.production.toml.example'),/REPLACE_WITH_VERIFIED_PRODUCTION_BUCKET/);
-  assert.match(read('wrangler.production.toml.example'),/workers_dev = false/);
+  const template=read('wrangler.production.toml.example');
+  assert.match(template,/^name = "work-hours-production"$/m);
+  assert.match(template,/^bucket_name = "work-hours-backups-production"$/m);
+  assert.match(template,/^database_id = "REPLACE_WITH_VERIFIED_PRODUCTION_D1_ID"$/m);
+  assert.match(template,/^PADDLE_CLIENT_TOKEN = "REPLACE_WITH_LIVE_PUBLIC_CLIENT_TOKEN"$/m);
+  assert.match(template,/^workers_dev = false$/m);
+  assert.match(template,/^preview_urls = false$/m);
+  assert.doesNotMatch(template,/^bucket_name = "(?:work-hours-backups|work-hours-backups-preview)"$/m);
   assert.match(read('android/app/build.gradle'),/targetSdkVersion rootProject\.ext\.targetSdkVersion/);
 });

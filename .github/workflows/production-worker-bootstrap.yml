@@ -6,6 +6,7 @@ on:
       - '.github/workflows/production-worker-bootstrap.yml'
       - 'scripts/bootstrap-production-worker.py'
       - 'scripts/test-bootstrap-production-worker.py'
+      - 'tests/play-launch-preparation.test.cjs'
   workflow_dispatch:
 permissions:
   contents: read
